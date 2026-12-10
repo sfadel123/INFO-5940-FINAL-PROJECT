@@ -2,7 +2,9 @@
 
 ## Executive Summary
 
-Our project is an agent that personalizes travelers itineraries based on their specific interests. The LLM agent will ask users their destination, dates, budget, and key areas of interest. From these inputs, the agent will create a personalized itinerary that gives the traveler local and harder to find activities that they may not have found otherwise. It addresses the desire travelers have to truly explore the place they are visiting, without relying on popular and TikTok recommendations and without the time spent doing deep research themselves or the money spent on a travel agent. With these agents, users are expected to be more excited about their travel plans and gain access to local activities that fit with their interests.
+Our project is an LLM-powered travel planner that turns personal interests and travel constraints into sourced, feasible itineraries. It helps travelers discover local experiences and, when desired, iconic attractions without doing all the research themselves. A reusable profile and an adaptive typed or spoken conversation establish what matters for this trip. The traveler confirms the agent's understanding, chooses among grounded recommendations and approves changes.
+
+Status: RA1 approved the revised vision baseline at 2026-12-09T21:58:03Z. SA1/WA1 later approved stories/workflow; ADR1–ADR7 approved the design plan and selected routes at 2026-12-09T23:32:55Z. DA1=A approved the generated Application Design and the provider/export refinements below at 2026-12-10T18:41:59Z. UGR1 approves the unit plan; UA1=A approves the generated unit package at 2026-12-10T19:08:08Z. Revised Inception is complete after final consistency checks. No implementation is claimed; Construction remains on hold.
 
 ## Business Context
 
@@ -20,56 +22,96 @@ The team selected these three traveler personas during User Stories planning (S1
 
 ### Success measurement
 
-KPIs are measured during team evaluation rounds, not with live users. Each round uses 10 sample traveler profiles across 3 destinations. The team selected New York City, London, and Paris, with ten synthetic profiles distributed 4/3/3; their dates, budgets and interests are documented in aidlc-docs/inception/application-design/application-design.md. Activity-based KPIs use only the final itinerary per profile and its latest ratings; retain the full revision-request count, report generation failures separately, and report empty denominators as N/A rather than 100%. For each itinerary, log only anonymous data: a random itinerary ID, number of activities, number of revision requests, number of baseline overlaps, link-check results, and activity ratings.
+KPIs are measured in team evaluation rounds, not live-user telemetry. Retain ten synthetic traveler profiles across New York City, London and Paris (4/3/3); update the fixtures for the new scope during Application Design. Team ratings and outcomes must be real observations, not fabricated favorable results. Candidate hotel variants are not separate accepted test itineraries.
 
-| KPI | Definition and denominator | Target |
+Use each final accepted itinerary and its latest activity ratings, retaining the full revision-request count. Report generation failures separately and empty denominators as N/A.
+
+| KPI | Definition | Target |
 | --- | --- | --- |
-| Activity approval rate | Thumbs-up ratings divided by rated activities | At least 70% |
-| Revision rate | Test itineraries needing more than two revision requests divided by test itineraries | Under 30% |
-| Local-discovery rate | Recommended activities absent from the baseline and meeting the local criteria below, divided by all recommended activities | At least 70% |
-| Source coverage | Recommended activities whose source link loads in an automated check, divided by all recommended activities | 100% |
+| Activity approval | Final activities rated four/five stars divided by rated final activities | At least 70%, across modes |
+| Revision rate | Test itineraries with more than two revision requests divided by test itineraries | Under 30% |
+| Local discovery | Qualifying local activities divided by all final recommended activities in the reported mode | At least 70% for Hidden gems; report actual Mixed/Iconic results without that target |
+| Baseline mix | Baseline overlaps divided by all final recommended activities in the reported mode | Report actual mix; no fixed Mixed/Iconic percentage |
+| Source coverage | Final activities whose source link loads automatically divided by all final recommended activities | 100%, across modes |
 
-The team will review these KPIs after each round of testing and use them to adjust prompts, search queries, and ranking rules. A short satisfaction questionnaire after the trip is a future addition.
+Keep anonymous random itinerary IDs, activity/revision/baseline counts, link-check results and star ratings in ratings.jsonl. This draft adds attraction mode and qualifying-local count so the chosen mode-specific KPIs can be reproduced. Keep identifying data and free-text feedback out of that export; it remains ignored by Git and deleted after the demo. Source-link loading measures availability, not factual accuracy.
 
 ## Full Scope Vision
 
-The goal of this agent is to provide individuals with more personalized travel recommendations based on interests, budget, and destination. Long term, the product would add saved profiles that learn from ratings and past trips, an optional personality quiz (for example, introvert or extrovert, spontaneous or structured), social media sources, booking, and calendar export.
+The product supports planning, in-trip discovery and learning from feedback. Saved profiles/history, group planning, lodging alternatives, maps, voice, calendar-file export and recaps are now part of the team's final-demo scope, subject to the specific boundaries below. Personalization uses saved context and confirmed preferences; automatic model retraining is not promised.
 
 ## MVP Features in Scope
 
-Our MVP will focus on providing individuals with a customized itinerary for their travels.
+### Accounts, profile and adaptive interview
 
-- **Conversational Preference Intake:** The chatbot will ask the individual a series of questions in conversation to understand their travel preferences, with follow-up questions when an answer is vague (for example, asking whether "art" means museums or hands-on classes). These include the destination, time of travel, budget, and preferred areas of activities. Maximum trip length is 5 inclusive calendar days, for one traveler. The English-language interface accepts any single destination. Live trips start today or later in destination local time. After collecting required fields, allow at most three additional interest-clarification turns and require confirmation of a valid preference summary before generation. Missing or invalid required fields still need correction.
-- **Budget:** One total activity budget covers the whole trip for one traveler, including activity tickets and fees only. Flights, lodging, meals, and local transport are excluded. The user chooses a budget currency, default USD; preserve the entered amount/currency and convert both that budget and verified activity prices to USD for comparison and totals. Label conversions as estimates with their source and rate date. Use the team-selected European Central Bank daily reference-rate download, which replaces the earlier planned WSJ source. Cache one dated snapshot for the trip and reuse it for revisions. Rates must be positive, dated, and no more than seven calendar days old. If the budget cannot be converted, pause generation or revision and offer correction/retry while preserving existing valid state; changing confirmed preferences requires a confirmed new trip. Currency coverage is limited to usable published rates, independently of the destination city. Never invent rates or silently substitute a source. Unknown prices and prices without valid conversions are labeled "unverified," flagged to the user, and excluded from the verified subtotal; they are not counted as verified zero-cost activities. An itinerary with unknown prices does not establish that the full trip's activity cost fits the budget.
-- **Recommendations:** The LLM agent gathers activities from the internet that fit the user's preferences, accounting for event times and activity reviews. The initial generation and all revisions of the same trip share up to 2 activity searches per trip day, capped at 10 in total, with up to 5 results each. Once exhausted, revisions use existing candidates only. The baseline is a separate system Tavily search for "top things to do in [destination]," run once per itinerary generation and returning up to 10 results. It does not count toward the activity-search limit. The baseline is cached in the session so revisions reuse it; the five-results-per-search and shared ten-search maximum apply only to activity searches. Baseline matching may use provider-returned page content as well as titles, URLs, and snippets. If no usable baseline is available, stop generation with an explanation and retry action. At most one activity per itinerary may match that baseline. All other activities must qualify as local: absent from the baseline and either independent (not a chain), a time-limited event (pop-up, class, festival), or found through a local source (local news, city or venue event listings, community organizations). The model must cite its evidence; Python checks baseline overlap by name and URL. Each item includes one sentence explaining how it matches the user's stated interests. A time-limited event is scheduled only if a retrieved source establishes an occurrence during the trip.
-- **Daily Itinerary Generation:** Target 2 to 4 distinct activities per day. If too few suitable, distinct activities are found, show fewer, tell the user how many were found, suggest broadening their interests, and never invent activities. Each activity shows its time, location, estimated duration, estimated cost (or "unverified"), source link, and explanation of interest fit.
-- **Scheduling Feasibility:** All times use the destination's local time zone. Use a source-provided duration when available; otherwise estimate by activity type and similar activities, label the estimate, and require a positive duration that fits the remaining schedule. There is no fixed 30–180-minute estimate range. Activities must not overlap and must have a 30-minute buffer between them. Schedule activities between 9:00 AM and 10:00 PM and within opening hours when known; otherwise label hours "unverified." Route optimization remains out of scope.
-- **Feedback and Revisions:** Users give a thumbs up or down plus an optional preset reason: "too touristy," "too expensive," "wrong time," or "not my interest." There is no free-text feedback. A thumbs-down marks an activity without replacing it immediately. When the user clicks "Update itinerary" or asks in chat, the agent replaces only thumbs-down activities. A thumbs-up locks an activity. Unaffected activities and all preferences stay unchanged. If no suitable replacement exists, retain the disliked activity visibly marked and explain the shortfall. A chat request to change preferences may propose a new trip, but requires confirmation before discarding the old itinerary and creating a fresh session and baseline.
-- **Source Provenance and Privacy:** Retrieved sources and canonical trip state (preferences, itinerary, ratings/locks, caches and counters) are held in server memory, tied to a random session ID, and cleared on restart or confirmed new trip. Inactive sessions expire after two hours, excluding active operations. The browser is a display/input copy; a page reload starts a fresh flow. The browser sends that session ID with each request. The backend rejects any source ID in a submitted itinerary or revision that does not belong to that session. Anonymous evaluation data and ratings are stored in `ratings.jsonl`, listed in `.gitignore`, never committed, and deleted after the final demo.
+Provide real signup/login and email-code verification through the selected planned Gmail SMTP/TLS route. Sender access is unconfigured and real delivery remains a Construction check. Require name, email/password, birthday, at least one interest, and diet/accessibility responses allowing none/prefer not to share. Support up to five interests. Gender, dislikes and a perfect-day description are optional. Settings and chat can edit preferences; ask whether edits affect future trips only or propose changes to the current trip.
 
-- **Desktop Interface and Errors:** Show chat alongside day-grouped cards in Chrome and Safari, with keyboard-operable controls, visible focus, readable contrast, text rating labels, and clear progress/errors. Keep one generation/update request open with a waiting indicator; Python controls the generation steps and tool limits. Mobile-specific testing is out of scope. For ordinary model/activity-search failures, retry once within existing limits, then show a safe retry action while preserving the last valid itinerary and inputs.
+The profile survey supplies reusable starting information. The LLM's trip interview adapts to the answers: extract several facts at once, skip known details, ask focused follow-ups, explain conflicting wishes and distinguish strict constraints from flexible preferences. Inferred pace, mood, social intensity or aesthetic preferences stay proposals until corrected/confirmed. Retain at most three optional interest-clarification turns after required fields are valid; required corrections and unresolved conflicts still need resolution.
+
+Offer English typing or turn-taking English speech, with visible text and a full typing fallback. Browser voice support is documented after testing; no universal-browser promise. Explain possible external audio processing and provide microphone controls. Never store raw recordings in the app. The interface stays English while searches may use relevant destination languages.
+
+### Trip scope, budgets and lodging
+
+Accept a single destination and one to ten inclusive days for solo or group travel. New live trips begin today or later in destination local time; saved trips may become ongoing or historical. Collect party size and relevant arrival/departure, trip type, reservations, must-see activities, transport preferences, spending tier, pace/free time and lodging-radius preferences. Optional omissions are not invented.
+
+Use separate activity-ticket/fee, lodging and food budgets, each per person for the whole trip; derive and show party totals and estimated shares. Flights/local transport remain excluded. Preserve the selected currency (default USD) and compare verified budgets/costs in USD using dated ECB reference data. Label conversion estimates with source/date, retain the trip snapshot and seven-day freshness policy, and pause if the budget cannot convert. Unknown prices or unclear price units are unverified and excluded from verified totals, never treated as free; partial prices do not prove overall budget compliance.
+
+Booked lodging anchors one plan, using the supplied location and labeled entered cost. Otherwise, compare up to three suitable sourced hotel options and an itinerary variant for each, sharing the search allowance and evidence. The traveler selects one accepted plan. Provide fewer options honestly. Dining recommendations respect the stated food budget and constraints; no invented availability or suitability.
+
+### Deliberate discovery and evidence
+
+The model proposes specific interest/neighborhood and relevant local-language queries. Discover through supported non-social sources such as local news, venue/city/community listings, event listings, tourism boards and independent blogs; verify important facts through suitable venue/organizer/official evidence. Named services in the meeting notes are candidates for access review, not automatically selected integrations.
+
+The trip shares min(2 × trip days, 10) discovery searches across generation, hotel alternatives, activities, dining, requested nearby discovery and revisions; each returns up to five results. Retries and extra query languages count. Existing evidence is reused when the allowance is exhausted. Separate source verification, weather/map and other provider calls need explicit bounds during design; they cannot be used to bypass discovery limits.
+
+Run the separate system Tavily baseline search for "top things to do in [destination]" once at generation, returning up to ten results. Cache it for the trip and reuse it for variants/revisions. Stop generation if no usable baseline is available. Python checks overlap by name/URL; the model cites evidence.
+
+An activity is local only when absent from the baseline and supported as independent/not a chain, a time-limited event, or found through a local source. Hidden gems permits at most one baseline attraction; all other activities meet local criteria. Mixed and Iconic permit popular attractions and use qualitative preference ranking, not a fixed percentage. Report actual proportions honestly.
+
+A seven-factor 0–100 heuristic ranks interest fit, local authenticity, budget, geography, source reliability, review quality and uniqueness. Weights and missing-evidence rules need design review; scores never replace evidence or override strict constraints. Preserve original-language links and explain recommendations in English. Unverified translations/claims remain uncertain, with essential unverified candidates omitted.
+
+### Itinerary, schedule, map and weather
+
+Target two to four distinct activities daily, with room for the chosen pace/free time and known arrival/departure limits. Show location, time, duration, cost/uncertainty, source and interest-fit explanation. If too few suitable options exist, report how many were found, suggest broader interests and never invent fillers.
+
+Use destination-local time, no activity overlap, a 30-minute buffer, and the 9 AM–10 PM activity window. Respect known opening hours; otherwise label hours unverified. Source durations when available or label positive activity-based estimates. Time-limited events require evidence of dates during the trip. Preserve fixed reservations and explain conflicts; overnight lodging is not a daytime activity slot. Route optimization is excluded.
+
+Show an interactive Leaflet map using OpenStreetMap tiles, with bounded Nominatim lookups of known public places under its use policy. Display lodging and activity/dining symbols; do not invent coordinates or claim travel-time guarantees. The itinerary stays usable when map data is unavailable. Use the selected Open-Meteo route for sourced current weather/forecasts only for supported dates, with Celsius/Fahrenheit, attribution and source/time; otherwise show unavailable. Access, limits and actual coverage remain unverified. Weather never silently changes a plan. Live transport-disruption monitoring is future scope.
+
+### Nearby results and confirmed changes
+
+Offer a non-social nearby activity/venue list, initially within ten miles with an adjustable radius. With permission, movement while the page is open reorders/filters previously retrieved candidates. A manual-location fallback remains. Additional discovery is deliberate and spends remaining trip searches; movement itself does not. Do not track in the background or retain location history.
+
+Show proposed changes and obtain confirmation. Preserve completed, booked and explicitly locked items unless the traveler unlocks them; preserve unaffected activities/preferences. Unlocking an app item does not cancel an external booking. If a replacement cannot be found, retain the accepted activity and explain the shortfall. Saved history is preserved when starting a confirmed new trip.
+
+### Sharing, booking links, feedback and history
+
+One organizer edits. Friends receive a downloaded static, read-only HTML snapshot with safe trip/source/cost details and styling that can match the website. It excludes private account/profile/feedback data and active scripts. The organizer sends the file independently; already downloaded or shared copies cannot be remotely revoked. The app supplies external booking links, a user-maintained checklist and arithmetic cost shares; it does not book, charge or transfer money. Download a .ics calendar file for import into the traveler's calendar; no calendar-account connection or automatic sync.
+
+Collect one-to-five-star activity ratings, favorites and open-ended post-trip feedback for future personalization. Feedback alone does not replace activities; explicit locks remain separate from star ratings in this draft. Provide monthly/yearly recaps from actual saved history; show empty periods honestly and label any synthetic demo history.
+
+### Data and interface
+
+Retain selected profiles/preferences, trips with citations, favorites, ratings and feedback until account deletion, and wipe all demo application data after the final demo. Keep product stores out of Git. Do not retain raw audio, full chat logs or location history long term. Private product feedback and anonymous evaluation data are separate.
+
+Temporary sessions remain random, backend-authoritative and expiring; restart clears temporary memory, not authorized saved history. The browser supplies a session ID plus authenticated context and holds a display/input copy. Backend checks account/trip/source ownership; reload cannot restore forged evidence or reset quota. SQLite behind storage interfaces is now selected for durable local data; exact schemas, authentication, concurrency and deletion controls remain later design work.
+
+Use a responsive English browser interface with keyboard-operable controls, focus/contrast, text labels and clear progress/errors. Keep ordinary bounded retries and valid prior state on failure. Tested device/browser/voice coverage will be documented, not assumed.
 
 ### Planned model
 
-The planned model is Qwen3 4B (`qwen3:4b` via Ollama), called with the OpenAI Python client through Ollama's OpenAI-compatible API. Model suitability, tool calling, and performance will be tested during Construction. Qwen3 8B (`qwen3:8b`) is the fallback on a laptop with more memory.
+Qwen3 4B (qwen3:4b via Ollama), called with the OpenAI Python client through Ollama's OpenAI-compatible API, remains planned and unverified. Construction must test suitability, tool/structured-output behavior, latency and memory. Qwen3 8B (qwen3:8b) on a higher-memory laptop remains the fallback.
 
 ## MVP Features Out of Scope
 
-- **Direct Bookings:** Users will not be able to book activities directly through the website as there are risks with payment information and an inability to coordinate with other websites.
-- **Calendar Integration:** The itinerary will not be able to be directly exported to the calendar of the individual traveler.
-- **Route Optimization:** The agent will not be able to give the best way of transport to each activity.
-- Also out of scope: user accounts and saved profiles (only anonymous evaluation data and ratings are kept for KPI tracking), scraping TikTok or other social media, the personality quiz, and multi-city or group trips.
+Social-media scraping/media feeds; direct reservations, payments and transfers; friend editing; calendar account connection/two-way sync; live transport-disruption monitoring; route optimization; multi-city trips; native/background location tracking; public/cloud deployment and containers. A separate personality quiz is not added beyond the selected profile/interview experience.
 
-## Open Questions
+## Design and Verification Still Required
 
-- During Construction, verify Qwen3 4B tool calling, latency, and memory use on the demo laptop, and determine whether the planned Qwen3 8B fallback is needed.
-- During Construction, verify ECB download/parsing, supported currencies, date/rounding behavior and safe failures against the approved design. No working rate integration is claimed yet.
-- Verify Tavily account access and usage limits before integration.
+ADR1–ADR7 select clear internal boundaries, SQLite, planned Gmail SMTP/TLS, Leaflet/OSM/Nominatim, Open-Meteo, static HTML and .ics. The generated design proposes fourteen logical components within one local app; Units review still determines the formal work breakdown. Review authentication/deletion, exact schemas/source recovery, provider access/cache/request limits, scoring/freshness, hotel/party arithmetic, changed-trip invalidation, calendar-import behavior and recap windows at their named detailed design gates. Verify model and live integrations during Construction; no provider account, purchase or successful test is assumed.
 
-Application Design answers AD1–AD6 resolve the evaluation fixtures, ECB source, rate policy, missing-budget behavior, session lifecycle and high-level contracts. The generated design documents require their own review; detailed algorithms, tests and model benchmarks remain Construction work.
+The [revised requirements](aidlc-docs/inception/requirements/requirements.md), [Application Design](aidlc-docs/inception/application-design/application-design.md) and [current change review](aidlc-docs/inception/plans/inception-revision-application-design-review.md) trace the actual decisions. Revised stories/workflow are approved; DA1 approves the generated design and UA1 approves the revised unit mapping; revised Inception is complete. Original versions remain historical; see the [completion review and handoff](aidlc-docs/inception/plans/inception-revision-completion-review.md).
 
-The answered Inception questions and confirmed decisions are recorded in aidlc-docs/inception/requirements/ and aidlc-docs/audit.md. Requirements Analysis is approved; generated user stories and personas have their own review gate.
+## Future Scope
 
-## Future scope
-
-- How can we gather recommendations from social media so we have more versatility in response beyond web search? Social-media scraping remains outside the MVP.
+Explore social-media recommendations/media, direct bookings/payment handling, calendar synchronization, collaborative editing and live transport-disruption information through future scope/access reviews. The team also hopes to relax the MVP search constraints later; that does not authorize unlimited usage or bypass provider limits now.

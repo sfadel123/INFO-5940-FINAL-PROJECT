@@ -1,5 +1,7 @@
 # Startup and Existing-Code Review Plan
 
+Historical November startup/baseline record, preserved below. December revised Inception is now approved and complete; use the [completion review](inception-revision-completion-review.md) and [current state](../../aidlc-state.md) for current authority.
+
 - [x] Resolve and read AGENTS.md and common rule files.
 - [x] Display the full welcome message once.
 - [x] Scan extension directories and load only opt-in files; no unconditional extensions found.

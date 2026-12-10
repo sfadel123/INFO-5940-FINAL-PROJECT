@@ -2,7 +2,7 @@
 
 ## 1. Project Technical Summary
 
-Our project is a personalized travel-planning application that helps travelers discover cultural activities aligned with their interests, travel dates, and budgets. Users will describe their trip and interests to a chatbot, receive a daily itinerary with supporting source links, and request revisions.
+Our planned local travel planner combines reusable accounts/preferences with an adaptive English typed or spoken interview, sourced itineraries for solo/group trips, lodging alternatives, maps/nearby discovery, weather, confirmed revisions, calendar-file export and feedback/history. The model proposes content; Python validates tools, evidence and constraints. The revised requirements baseline was approved through RA1 at 2026-12-09T21:58:03Z. ADR1–ADR7 approved the design plan/provider choices at 2026-12-09T23:32:55Z; DA1=A approved the reconciled design/input package at 2026-12-10T18:41:59Z. These are not implemented features.
 
 | Item | Planned approach |
 | --- | --- |
@@ -16,7 +16,7 @@ Our project is a personalized travel-planning application that helps travelers d
 
 The team has selected Python. The architecture will prioritize a small number of dependencies and clearly separated responsibilities so members can understand, test, and maintain the application together.
 
-For the mid-semester milestone, we will complete Inception and stop before Construction.
+The mid-semester Inception baseline was approved. The current Inception revision prepares the final-demo scope; revised requirements, stories, design and units have their own gates. Construction remains on hold.
 
 ## 2. Programming Languages and Package Management
 
@@ -24,7 +24,7 @@ For the mid-semester milestone, we will complete Inception and stop before Const
 | --- | --- | --- |
 | Python | 3.12 | Backend, search integration, and LLM interaction |
 | HTML and CSS | Standard browser-supported features | Chat and itinerary interface |
-| JavaScript | Minimal browser-side code | Submit requests and update results |
+| JavaScript | Browser-side code | Chat, voice controls, map interaction and page-open location updates |
 | pip | Version documented during setup | Install Python dependencies |
 | venv | Python standard library | Isolate each developer's environment |
 
@@ -41,9 +41,10 @@ During Construction, tested package versions will be pinned in requirements file
 | Uvicorn | Local application server | Runs the FastAPI application |
 | Jinja2 | HTML templates | Keeps the interface within the Python project |
 | OpenAI Python client | Calls to Ollama | Uses the selected OpenAI-compatible API |
-| Tavily Python SDK | External activity searches | Provides a search interface for retrieving activity sources |
+| Tavily Python SDK | External activity, lodging and dining discovery | Provides a search interface for retrieving activity sources |
 | pytest | Automated tests | Tests application rules and failure cases |
 | HTTPX / FastAPI TestClient | API tests | Exercises endpoints without starting a separate application server |
+| Leaflet | Selected browser map library under ADR4 | Displays map markers and the selected OSM tile layer; tested version remains a Construction choice |
 
 FastAPI supports both [Jinja2 templates](https://fastapi.tiangolo.com/advanced/templates/) and [testing with pytest and TestClient](https://fastapi.tiangolo.com/tutorial/testing/).
 
@@ -71,151 +72,161 @@ The planned model is Qwen3 4B, using the Ollama identifier `qwen3:4b`, called wi
 | Web application | `http://127.0.0.1:8000` |
 | Ollama OpenAI-compatible endpoint | `http://localhost:11434/v1/` |
 | User interface | Browser on the same laptop |
-| Activity search | External Tavily service over HTTPS |
-| Currency-rate retrieval | Planned automated download of official ECB daily reference data over HTTPS; runtime integration verified during Construction |
+| Discovery search | External Tavily service over HTTPS |
+| Currency-rate retrieval | Planned automated ECB reference-data download over HTTPS; runtime integration to be verified during Construction |
+| Durable local storage | SQLite behind repository interfaces, selected by ADR2; exact library/schema/transactions remain detailed design |
+| Verification mail | Planned Gmail via authenticated SMTP over TLS, selected by ADR3; sender access is not configured or tested |
+| Map and place lookup | Leaflet/OSM public tiles and bounded Nominatim HTTPS public-place lookup, selected by ADR4 |
+| Weather | Open-Meteo HTTPS weather for noncommercial use, selected by ADR5; actual date coverage/freshness limits checked later |
+| Speech | Conditional English browser/device recognition and voices with notice/text fallback; no additional speech vendor selected |
 
 The OpenAI Python client will connect to Ollama using the placeholder key `ollama`, which the local server ignores. This connection does not require a paid OpenAI API key. [Ollama documentation](https://docs.ollama.com/api/openai-compatibility)
 
-The product will run locally but will require internet access for live activity searches. No cloud application hosting, containers, or public deployment are required for the MVP.
+The product will run locally but requires internet access for live search and other selected external capabilities. No cloud application hosting, containers, or public deployment are required for the MVP.
 
-External services are the planned search provider, the team-selected [European Central Bank reference-rate download](https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html), and GitHub for collaboration. AD4=A explicitly replaces the earlier planned WSJ source after its automated access remained unverified. Use the published structured rate data; no browser scraping, access bypass, invented rates or silent provider substitution. Cache a dated snapshot per trip and reuse it for revisions. Published data is not proof of a working application integration; download/parsing and failures must be checked during Construction. No paid provider account is assumed. Additional services still require team review.
+External integrations retain Tavily discovery, ECB reference data and GitHub collaboration. Actual ADR choices add planned Gmail SMTP/TLS, Leaflet/OSM/Nominatim and Open-Meteo, with SQLite for local persistence. Browser speech processing may be external under RF4/RV1; the model remains local. These choices do not verify account access or authorize purchases. Check authentication permissions, quotas/costs/licenses, versions and finite request/cache limits before dependent implementation; perform actual integration checks during Construction.
+
+Keep the ECB policy from AD4–AD6: official structured data, no scraping/access bypass/invented rates or silent substitution; one dated trip snapshot reused for revisions with freshness checks. No working integration is claimed. Social platform/media integration, Google Calendar authorization, direct bookings and payments are excluded.
 
 ## 5. Architecture and Development Patterns
 
-The application will use a single Python application divided into modules, rather than independently deployed services.
+Retain one local modular Python application and Python-guided orchestration. Under ADR1, the revised Application Design proposes fourteen logical components, separating identity, profile/history, geography/weather, exports and durable repositories from the original responsibilities. DA1 approves this package; fourteen components do not imply fourteen deployed services or work units. UGR1 approves U01 with fourteen modules; UA1 approves the generated unit mapping and the old version is archived. Revised Inception is complete; implementation remains future work.
 
-Responsibilities will be separated into:
+Responsibilities now include account/profile/history access, adaptive intake, voice/interface, bounded discovery and verification, model integration, category/party costs, currency, itinerary constraints, saved source provenance, maps/nearby/weather, confirmed changes, exports and anonymous evaluation. High-level responsibilities/methods/dependencies are specified in the revised Application Design for review; exact schemas, authentication, transactions and business algorithms remain at their named Construction design gates.
 
-- Preferences: validate destination, dates, budget, currency, and interests.
-- Search: retrieve candidate activities and preserve source information.
-- LLM integration: send bounded prompts and process model/tool responses.
-- Itinerary: organize activities, validate constraints, and handle revisions.
-- Currency conversion: preserve budget input/currency, retrieve validated ECB reference-rate data, convert comparable amounts to USD, and expose source/date and unavailable-rate status.
-- Interface/API: display the chat, results, errors, and source links.
+### Intended flow
 
-The approved coordination approach is a Python-guided flow: the model proposes content at defined steps, and Python controls execution. Generation and revision use one open HTTP request with a waiting indicator, without a background-job/status API.
+1. Authenticate/verify the account and load owner-authorized profile/history.
+2. Offer English typing or turn-taking voice. Extract multiple facts, skip known fields, clarify uncertainty/conflicts, distinguish lasting versus trip-only preferences, and confirm a valid summary.
+3. Reuse profile evidence carefully; keep inferred preferences correctable. Retain three optional interest-clarification turns after required fields are valid; required corrections cannot be skipped by reaching the cap.
+4. Retrieve the separate baseline and execute bounded model-proposed discovery/verification.
+5. Generate one lodging-anchored plan or up to three hotel-based variants sharing evidence and allowance. Validate structured output, costs, schedule, mode and source ownership.
+6. Present results, map/weather and uncertainty; accept one plan.
+7. Preview requested changes and apply only after confirmation, preserving protected/unaffected state. Save selected history/feedback and offer read-only/calendar exports.
 
-The intended flow is:
+Keep the existing open HTTP generation request with a progress indicator as the prior design approach, to be reconciled with the larger scope. No background job API is selected here. The LLM cannot execute arbitrary code/shell commands or unrestricted network requests.
 
-1. Gather required trip preferences, allow up to three additional interest-clarification turns, and require confirmation of a valid preference summary. Missing/invalid fields still require correction.
-2. Let the model propose activity-search queries.
-3. Validate and execute permitted searches in Python.
-4. Provide retrieved information to the model.
-5. Validate and display the itinerary.
-6. Apply requested revisions to thumbs-down activities while preserving locked and unaffected activities and all preferences.
+### API and operation conventions
 
-The model may request the defined search tool, but it will not be allowed to execute arbitrary code, shell commands, or unrestricted network requests. Maximum trip length is 5 days. The initial generation and all revisions of the same trip share up to 2 activity searches per trip day, capped at 10 in total, with up to 5 results each. Once exhausted, revisions use retrieved candidates only. Retries cannot reset or exceed the allowance. These limits apply only to activity searches; the separate system baseline search does not count toward them.
+- Retain /api/v1/ JSON endpoints, lowercase hyphenated URLs, snake_case fields/functions, ISO dates, explicit currencies and Pydantic validation; invalid requests return 422.
+- Existing chat/feedback routes are planned interfaces, not working endpoints. Account, trip, source, voice, map/weather and export contracts require revised design.
+- Ordinary model/discovery failures allow one automatic retry within limits, then a safe retry action; preserve accepted state and consumed calls.
+- Retain existing 120-second model and 30-second search/rate call limits, 300-second generation/update deadline and twelve-model-call cap including retries until reviewed. They are resource limits, not performance results. Bound every added provider/verification/voice workload before code.
+- Preserve request_id/expected_version and serialized mutations of shared trip state; identical replays do not repeat searches or counts, and stale/conflicting changes cannot overwrite accepted state.
 
-### API conventions
+### Trip, budget and schedule conventions
 
-- JSON endpoints will use the `/api/v1/` prefix. Planned endpoints are `POST /api/v1/chat` (send a message and receive the chatbot's reply) and `POST /api/v1/feedback` (rate an activity).
-- URLs will use lowercase, hyphen-separated words.
-- JSON fields and Python functions will use `snake_case`.
-- Dates will use ISO format: `YYYY-MM-DD`.
-- Budgets will include an explicit currency.
-- Pydantic will validate request and response structures.
-- Invalid inputs will return HTTP 422.
-- Ordinary model/activity-search failures allow one automatic retry within configured limits; persistent failures show a safe error and retry action while preserving the last valid itinerary and inputs. No invented substitute results. Baseline failure stops new generation as described below.
-- The browser sends the random session ID with each request. The backend validates that every source ID in a submitted itinerary or revision belongs to that session and rejects any that do not.
+- One destination, one to ten inclusive days, positive party size. New live trips start today or later in destination local time; saved ongoing/history trips remain usable. Target two to four distinct activities daily and explain fewer/zero results honestly.
+- Record available arrival/departure times, reservations, lodging, must-see requests, transport preferences, pace/free time, attraction mode and radius. Unknown optional values are not invented; conflicts are shown before acceptance.
+- Activity-ticket/fee, lodging and food budgets are each per person for the whole trip. Show per-person and derived party totals and arithmetic shares; flights/local transport remain excluded. Keep categories separate rather than silently transferring budget.
+- Preserve selected budget currency (default USD), original quotes and their units, and labeled traveler-entered costs. Normalize per-person/per-party/per-room/per-night prices correctly; detailed occupancy/category arithmetic is a design task. Unclear price basis, unknown price or invalid conversion is unverified and excluded from verified subtotals, never zero.
+- Compare verified amounts in USD from one positive finite dated ECB snapshot, no more than seven days old and not future/undated. Normalize EUR quotes to USD per currency unit; USD identity needs no external quote. Compare unrounded decimal values and show cents half-up after summing. Label conversion source/date/estimate.
+- Pin rates for variants/revisions and do not silently reprice fixed items. If a budget cannot convert, pause and preserve accepted state. Snapshot/destination/duration changes need an explicit invalidation/confirmation policy at design; an ordinary revision cannot silently reset search quota.
+- Destination-local activity times: 9 AM–10 PM, no overlaps, 30-minute buffers, known opening hours or unverified labels. Use source durations or positive labeled activity-based estimates with no fixed 30–180-minute range.
+- Respect supplied arrival/departure and fixed reservations. Overnight lodging is separate from daytime activities. Preserve incompatible booked items and request a resolution; never silently move them. Time-limited events require occurrence evidence during the trip. Maps/distance do not guarantee transport time or optimized routes.
 
-### Trip, budget, and scheduling conventions
+### Search, baseline, evidence and ranking
 
-- The English interface accepts any single destination. Trips cover one traveler for 1–5 inclusive days and start today or later in destination local time; reversed dates are invalid. Target 2 to 4 activities per day. When there are too few suitable, distinct activities, show fewer, state how many were found, suggest broadening interests, and never invent activities.
-- One total activity budget covers tickets and fees for the whole trip for one traveler. Flights, lodging, meals, and local transport are excluded. The user selects the budget currency, default USD. Preserve that original amount/currency, and convert both the budget and verified activity prices into USD for comparison and totals. Show conversion labels, source, and rate date; converted amounts are estimates.
-- Unknown prices or prices without a valid conversion are labeled "unverified," flagged, and excluded from verified totals, never treated as verified zero costs. Do not claim full budget compliance when prices or budget conversion are unverified. If the budget itself cannot be converted, pause generation/revision with retry/correction guidance, preserving inputs and any accepted itinerary. Confirmed preference changes require a new trip.
-- Use a dated positive finite ECB rate snapshot, at most seven calendar days old at use; reject future/undated data. Normalize EUR-based quotes to USD per source-currency unit from the same snapshot. USD identity needs no external rate. Coverage is USD plus currencies with valid published rates; unsupported activity conversions remain unverified, and destination coverage is separate from currency coverage.
-- Pin the snapshot for the trip and reuse it for revisions. Recheck freshness; stale rates must not silently reprice fixed activities. A confirmed new trip can obtain a fresh snapshot. Compare unrounded decimal amounts; display USD cents with half-up rounding and round the subtotal only after summing unrounded values. Retain original amounts, source/date and estimate labels.
-- All activity times use the destination's local time zone. Use source-provided durations when available; otherwise estimate from activity type and similar activities, label the estimate, and require a positive duration that fits the remaining schedule. No fixed 30–180-minute range applies.
-- Activities must not overlap. Leave a 30-minute buffer between activities and schedule them between 9:00 AM and 10:00 PM. Respect opening hours when known; otherwise label hours "unverified." Route optimization remains out of scope. Time-limited events require retrieved evidence of an occurrence during the trip; omit events with incompatible or unconfirmed dates.
+The same trip shares min(2 × trip days, 10) discovery attempts, up to five results each, across activities, dining, lodging/hotel variants, requested nearby discovery and revisions. Retries and alternative-language queries count. Movement filters/reorders existing nearby candidates, never starts a search automatically. Exhaustion means cached candidates and honest shortfalls.
 
-### Local recommendation baseline
+The separate system Tavily query "top things to do in [destination]" returns up to ten results once at generation and is cached for all variants/revisions. It is outside the discovery cap and five-result limit. Use returned names/URLs/snippets/content; no invented baseline members. An unavailable usable baseline stops generation with explanation/retry. Destination-changing requests need reviewed invalidation, not reuse of the wrong baseline.
 
-Run a separate system Tavily search for "top things to do in [destination]" once per itinerary generation, returning up to 10 results as the baseline. This search does not count toward the activity-search limit and is not subject to the five-results-per-activity-search limit. Cache the baseline in server memory for the session so revisions reuse it rather than running another baseline search. The cached baseline is cleared with the session sources when the server restarts. At most one activity per itinerary may match that baseline. An activity counts as local if it is absent from the baseline and meets at least one criterion:
+Python checks baseline overlap by name/URL. Local requires absence from baseline plus cited independent/not-chain, dated-event or local-source evidence. Hidden gems admits at most one overlap; other activities must qualify as local. Mixed/Iconic allow popular attractions with qualitative preference ranking and reported proportions, not a fixed mixture.
 
-- Independent (not a chain).
-- A time-limited event (pop-up, class, festival).
-- Found through a local source: local news, city or venue event listings, or community organizations.
+Use neighborhood/interest-specific queries and languages relevant to the destination/evidence, with no English-only restriction or fixed language allowlist. Preserve source links and provide English explanations; do not promise every-language quality or query every language. Unknown meaning stays unverified; essential unverified claims disqualify a candidate.
 
-The model must cite its evidence, and Python checks baseline overlap by name and URL. Baseline evidence can include provider-returned page content when available, as well as titles, snippets, and URLs; no browser scraping or invented attraction names. If no usable baseline is available, stop generation with an explanation and retry action. Every activity other than the permitted baseline overlap must meet the local criteria.
+Discover through supported non-social local/news/event/venue/municipal/community/tourism/blog sources, then verify important claims against appropriate venue/organizer/official evidence. The seven-factor 0–100 fit score covers interest, locality, budget, geography, source reliability, review quality and uniqueness. Weights, freshness thresholds and missing-evidence handling remain design work. Scores/reviews cannot override hard checks or stand in for current availability. Separate verification/map/weather/provider calls require explicit bounds and cannot hide fresh discovery.
 
-### Data and recommendation conventions
+### Accounts, temporary sessions and durable provenance
 
-The MVP will not require accounts or a database. Server memory owns the confirmed preferences, accepted itinerary, ratings/locks, retrieved sources, baseline, rate snapshot, counters, version and request receipts. A random session ID is created at bootstrap and sent with subsequent requests. The browser holds only an in-memory display/input copy; it cannot restore source authority or change fixed trip state. No localStorage or persistent cookies are introduced. Reloading starts a fresh flow. Clear the old session on confirmed new trip and all sessions on restart; expire inactive sessions after two hours, excluding active operations. Unknown, cross-session or expired source references are rejected.
+Provide real signup/login and email-code verification. Required profile data: name, email/password, birthday, at least one interest, diet/accessibility responses allowing none/prefer not to share; up to five interests. Gender/dislikes/perfect-day text are optional. Retain the meeting-note categories including Other. Settings/chat edits distinguish current versus future trips.
 
-Mutating commands include request_id and expected_version. Allow one mutation per session; identical request replays return the prior outcome without repeating searches/counts, while conflicting payloads or stale versions receive a conflict. Preserve consumed search counts and successful caches on failure. Concrete contracts and approved text/call/output/deadline limits are documented in [Application Design](aidlc-docs/inception/application-design/application-design.md); detailed schemas and implementation remain Construction work.
+Save profiles/confirmed preferences, accepted trips with citations, favorites, ratings and feedback until account deletion; delete all demo application data after the final demo. Do not retain raw recordings, full chat logs or location history long term. Keep application stores out of Git, separate from anonymous metrics. SQLite and planned Gmail SMTP/TLS are selected. Exact database access library/schema, authentication/session mechanisms, verification expiry/attempt controls and safe deletion remain detailed design tasks; no database or sender is configured yet.
 
-Each recommended activity must reference a source retrieved by the application. Python code will resolve validated session-owned source identifiers into URLs rather than accepting arbitrary model-generated citations.
+Random sessions remain temporary and backend-authoritative. The browser sends its session ID with authenticated context and trip identity; it holds a display/input copy, not source authority. Sessions expire after two idle hours excluding active work and clear on restart. Saved selected data survives reload/restart until deletion; resuming requires owner authorization, validated evidence and retained quota. Reject unknown/cross-account/wrong-trip/session-invalid source references. Never accept arbitrary model/browser citations.
 
-Unknown prices, hours, or availability will be labeled as unverified. Search results and source links do not guarantee factual accuracy, so users will be directed to confirm details with the venue.
+Saved citations preserve provenance, not permanent factual freshness. Detailed retained evidence, revalidation, authentication/session storage and cache policies need design review. Account deletion must revoke access and remove retained private data; read-only sharing cannot expose profile/feedback/credentials.
 
-Feedback has only thumbs up or down and an optional preset reason: "too touristy," "too expensive," "wrong time," or "not my interest." No free-text feedback is collected. A thumbs-down marks an activity without immediate replacement. Clicking "Update itinerary" or asking in chat replaces only thumbs-down activities. A thumbs-up locks an activity. Unaffected activities and all preferences stay unchanged. If no replacement fits remaining constraints, keep the original visibly marked as disliked and explain the shortfall. Chat may propose changed preferences as a new trip, but requires confirmation before discarding the old itinerary/session and creating a fresh session/baseline.
+### Voice, map, weather and nearby behavior
 
-During team evaluation rounds, persist only anonymous data per itinerary: a random itinerary ID, number of activities, number of revision requests, number of baseline overlaps, link-check results, and activity ratings. Store this in the local JSON Lines file `ratings.jsonl`, listed in `.gitignore`, never committed, and deleted after the final demo. Do not persist destinations, travel dates, budgets, chat text, or session IDs in that file. KPIs are not measured with live users.
+English spoken input/replies use browser/device capabilities where available, with visible recognized text, microphone controls and clear notice that recognition may process audio externally. Preserve full typing fallback on unsupported/denied/failed voice. No raw recording storage, full-duplex interruption requirement or all-browser guarantee. Test actual browser/device/voice combinations.
 
-Direct booking, persistent profiles, calendar integration, route optimization, social-media scraping, and multi-city or group trips are outside scope.
+Display the ADR4-selected Leaflet/OSM interactive map with lodging and activity/dining types; known public-place coordinates may be resolved through bounded Nominatim queries and must retain provenance/uncertainty or traveler-input labels. Retain a readable itinerary if maps fail. The nearby non-social list starts at ten miles with adjustable radius; page-open permission-based movement re-filters cached candidates and manual location remains possible. Do not retain location history or track in the background.
+
+The ADR5-selected Open-Meteo route displays sourced current/forecast values only for covered dates, with attribution/source/time and Celsius/Fahrenheit. Otherwise display unavailable. Never invent weather or automatically change an itinerary. Live transport disruptions are future. Provider access, coverage/freshness and request/cache bounds remain design tasks.
+
+### Changes, feedback, sharing and exports
+
+Every proposed itinerary change needs traveler confirmation. Protect booked/completed/explicitly locked items unless unlocked; preserve unaffected content/preferences. A failed replacement retains the accepted item and explains the gap. App unlocking/checklists do not cancel or create external reservations.
+
+Five-star ratings, favorites and open-ended post-trip feedback support personalization through saved context, not automatic model training. Ratings alone do not replace activities; this draft separates explicit locks from ratings. Monthly/yearly recaps use actual retained history; empty periods and synthetic demo history are labeled honestly.
+
+One organizer edits; ADR6 selects a downloaded static read-only HTML snapshot with safe trip/source/cost details, no active scripts/private profile/feedback/account data and styling that can match the website. Use permitted bundled styles/assets; no public share server or offline OSM tile bundle. Already downloaded/sent copies cannot be remotely revoked. Provide external booking links/checklist and estimated cost shares without reservations/payments. ADR7 selects .ics for user calendar import; no calendar account access/synchronization. Exact safe projection/assets, calendar time zones/IDs/duplicate imports and recap windows remain detailed design/testing work.
+
+### Evaluation data convention
+
+Team-only evaluation uses ten synthetic input scenarios across New York City/London/Paris (4/3/3), with fixtures updated in Application Design and ratings/results actually observed later. The anonymous ratings.jsonl file is ignored by Git and deleted after the demo.
+
+Allow random itinerary ID, activity/revision/baseline counts, link-check results and one-to-five-star ratings. This draft adds mode and qualifying-local count, plus anonymous activity indices if needed to align results, so mode-specific metrics are reproducible. Exclude account/session IDs, identifying profile data, destinations/dates/budgets, raw chat/audio/location, free-text feedback and source contents. Product feedback has separate private storage/cleanup under RF3.
 
 ## 6. Security and Privacy Requirements
 
-We will use the following project-specific security checklist as the risk framework for this local MVP. These controls are planned for Construction; they are not claims of completed security verification.
+These are project-specific requirements for planned implementation, not completed security verification.
 
-| Risk category | Planned control |
+| Risk | Planned control |
 | --- | --- |
-| Exposed credentials | Store API keys in runtime environment variables; exclude local secret files from Git; commit only dummy example configuration |
-| Unnecessary personal-data collection | Collect only trip preferences; no payment, passport, home-address, or account credentials |
-| Disclosure through search queries | Send only destination, dates, and relevant search interests; do not send entire conversations |
-| Malicious retrieved text or prompt injection | Treat retrieved content as untrusted data; enforce tool permissions in Python |
-| Unsafe generated output | Validate structured responses; escape displayed text; restrict source links to HTTP/HTTPS |
-| Excessive requests or resource use | Bound input sizes, search calls, retries, and model output; apply timeouts |
-| Unintended network access | Bind local services to loopback interfaces; do not expose the unauthenticated demo publicly |
-| Sensitive logging | Log request identifiers, timings, and error categories rather than complete travel profiles or credentials; evaluation records contain only the anonymous fields listed in section 5 |
-| Feedback privacy | No free-text feedback; use only the four preset reasons; ignore `ratings.jsonl` in Git and delete it after the final demo |
-| Source provenance | Keep retrieved sources in server memory by random session ID; reject source IDs outside that session; clear sources on server restart |
-| Dependency vulnerabilities | Review dependencies before adoption and updates; use pip-audit during Construction and before the demo |
+| Secrets/credentials | Runtime environment for service secrets; no real keys, passwords, codes or private stores in Git or model/search/log payloads; never persist plaintext passwords |
+| Account/trip access | Authenticate owners; verify account/trip/session/source ownership; prevent cross-account data access; protect verification/reset/session flows through reviewed design |
+| Excessive personal data | Collect only selected profile/trip fields; allow none/prefer-not-to-share where chosen; no payment/passport/home-address collection |
+| Search disclosure | Send needed destination/dates/search interests, not names, email, birthday, full profiles or conversations |
+| Voice/location privacy | Notice and controls for possible external audio processing; no app recording storage or long-term chat/location history |
+| Persistence/deletion | Separate private product data and anonymous metrics; account deletion/revoked access; wipe demo application data and anonymous exports after the demo; Git exclusions before introducing stores |
+| Retrieved instructions/output | Treat sources as untrusted; typed bounded validation, safe displayed text, HTTP/HTTPS source links and validated fetch destinations |
+| Quota/concurrency | Backend-authoritative trip counters, version/replay checks and bounded tools/retries; reload/restart cannot mint quota |
+| Local/network exposure | Loopback-bound application; HTTPS for external app-initiated HTTP requests, plus ADR3's narrow authenticated SMTP-over-TLS exception for Gmail verification; no plaintext fallback. Responsive layout does not authorize public or LAN deployment |
+| Logging/sharing | Minimal identifiers/timing/error categories; no private profiles/feedback/credentials in diagnostics or read-only shares; explicit KPI allowlist |
+| Dependencies | Purpose/license/access review, pin tested versions and run pip-audit during Construction |
 
-Account authentication is not included because this is a single-user local demonstration without persistent accounts. Per-session source ownership checks remain required. Any later public or multi-user deployment will require a new security review.
+Account authentication and durable storage are now in scope. The old no-account/no-database exemption is superseded; storage protection, verification/session controls and deletion must be designed and tested before use. A local demonstration is not a production-security claim. Additional external processors/providers must be identified at design.
 
-Local loopback communication may use HTTP. External service communication must use HTTPS. Apart from the anonymous evaluation records and ratings described above, the application will not intentionally persist traveler data, so database encryption is not applicable to the initial design.
-
-The optional Security Baseline and Resiliency Baseline extensions are disabled by the team (C5=B and Q17=B); the project-specific controls above remain required.
+Security Baseline remains disabled under C5=B and Resiliency under Q17=B. The project-specific controls above still apply; no extension is silently enabled.
 
 ## 7. Testing Requirements
 
-| Test type | Scope | Tools |
+| Test type | Required coverage |
+| --- | --- |
+| Unit | Date/party/category-price validation, currency arithmetic, schedule/mode invariants, evidence mapping, scoring and metrics |
+| API/access | Typed requests, owner/trip/source checks, verification/login/deletion, conflicts/replays and quota persistence |
+| Integration | Ollama/Tavily/ECB plus selected email/storage/map/weather/speech paths, with controlled live checks |
+| User flow | Profile → adaptive conversation → hotel/itinerary choice → confirmed change → sharing/calendar → feedback/recap |
+| Failure/privacy | Missing evidence, unavailable provider/language/voice/location/weather, unverified prices, malicious sources/URLs and private-data leakage |
+| Presentation | Keyboard/accessibility, English labels, responsive layouts and actually supported browser/device/voice combinations |
+
+Use pytest and FastAPI TestClient/HTTPX. Routine tests mock external model/search/rate and added provider responses; test deterministic rules directly. Retain at least 80% line coverage for deterministic preference/itinerary validation using pytest-cov. Expand meaningful tests with the chosen features; do not count example placeholders as product coverage.
+
+Partial property-based testing remains for pure functions/serialization: PBT-02/03/07/08/09, with invariants, domain generators, shrinking, failure seeds, CI and a reviewed framework choice. Other PBT rules are advisory. No framework is installed or test executed by this revision.
+
+Use ten synthetic traveler inputs in the existing NYC/London/Paris 4/3/3 distribution, updated during design. Actual team ratings/results must be recorded. Evaluate each final accepted itinerary once, latest ratings, full revision requests, failures separately and empty denominators as N/A. Candidate hotel variants are not additional final test itineraries.
+
+| KPI | Denominator and numerator | Target |
 | --- | --- | --- |
-| Unit | Date validation, budget checks, source mapping, and preference handling | pytest |
-| API | Request validation, response structures, and error behavior | FastAPI TestClient |
-| Integration | Ollama and search-service adapters | Controlled live checks during Construction |
-| User-flow | Chatbot conversation → itinerary → revision | Manual browser testing with documented scenarios |
-| Security | Malicious source content, invalid inputs, secret exposure, and unsafe links | Automated tests and review |
+| Activity approval | Four/five-star final ratings / rated final activities | At least 70%, all modes |
+| Revision rate | Test itineraries with more than two revision requests / test itineraries | Under 30% |
+| Local discovery | Qualifying local final activities / all final activities in the reported mode | At least 70% for Hidden gems; report Mixed/Iconic without numeric target |
+| Baseline mix | Baseline overlaps / all final activities in the reported mode | Report actual proportions; no fixed Mixed/Iconic mix |
+| Source coverage | Final activities with an automatically loading source link / all final activities | 100%, all modes |
 
-Routine automated tests will mock external model, search, and currency-rate responses. Internal business logic will be tested directly.
+Automated link checks establish availability, not factual accuracy. Free-text product feedback is excluded from anonymous KPI records. No achieved target is asserted.
 
-The team enabled partial property-based testing for pure functions and serialization round-trips. Carry PBT-02/03/07/08/09 into later design and Construction: round-trip/invariant tests, domain-aware generators, shrinking, reproducible seeds, CI integration, and an appropriate framework selected through team review. Other PBT rules are advisory. No framework has been selected or installed by this document.
+Retain desktop Chrome/Safari checks and add responsive/page-open location scenarios. Test/document available voice rather than promising all browsers. Typed flow must remain usable without voice. Actual physical-device/network coverage is a design review item; loopback alone does not establish mobile access.
 
-The initial target is at least 80% line coverage for deterministic preference-validation and itinerary-validation modules, measured with pytest-cov. Coverage will supplement meaningful tests rather than replace them.
-
-Evaluation will use 10 sample traveler profiles across 3 destinations during team evaluation rounds, not with live users. The team selected New York City, London, and Paris, with ten approved synthetic fixtures distributed 4/3/3 in [Application Design](aidlc-docs/inception/application-design/application-design.md). Use final itineraries only for activity-based KPIs, count each final activity once with its latest rating, retain full revision counts, report failures separately, and report empty denominators as N/A. Profiles will vary interests, budgets, and dates. For each itinerary, log only a random itinerary ID, activity count, revision-request count, baseline-overlap count, link-check results, and activity ratings in `ratings.jsonl` as described in section 5.
-
-| KPI | Numerator | Denominator | Target |
-| --- | --- | --- | --- |
-| Activity approval rate | Thumbs-up ratings | Rated activities | At least 70% |
-| Revision rate | Itineraries needing more than two revision requests | Test itineraries | Under 30% |
-| Local-discovery rate | Activities absent from the baseline and meeting the local criteria | All recommended activities | At least 70% |
-| Source coverage | Activities whose source link loads in an automated check | All recommended activities | 100% |
-
-After each test round, the team will calculate these KPIs and check relevance, source traceability, treatment of unknown details, and preservation of constraints during revisions. Automated link loading checks measure source coverage; they do not establish factual accuracy.
-
-Tests will not require identical LLM wording across runs. Instead, they will check structured properties and failure handling.
-
-The UI scope is desktop Chrome and Safari with chat alongside day-grouped cards, keyboard-operable controls, visible focus, readable contrast, text rating labels, and clear progress/errors. Mobile-specific testing is out of scope.
-
-During Construction, unit and API tests must pass before merging changes. Live integration and browser checks must pass before the final demo. Model latency and memory use will be measured on the demonstration laptop before establishing a realistic performance target.
+During Construction, pin and run unit/API checks before merge and controlled integration/browser checks before the demo; record failures honestly. Benchmark the model on the demonstration laptop before claiming performance. Every teammate must run the finished application, and a teammate must validate final README instructions on a fresh setup as required by the assignment.
 
 ## 8. Example Code and Conventions
 
 The following examples establish a small validation pattern: business logic is separate from HTTP handling, requests are typed, and errors are tested.
 
-They belong in a standalone `examples/trip-validation/` folder, with an explanation of how to run them. They illustrate conventions rather than implement itinerary generation. The examples below are unchanged from the supplied draft's code; they do not implement the new five-day trip limit.
+They belong in a standalone `examples/trip-validation/` folder, with an explanation of how to run them. They illustrate conventions rather than implement itinerary generation. The examples below are unchanged from the supplied draft's code; they do not implement the new ten-day trip limit.
 
 ### Example function — rules.py
 
@@ -317,6 +328,8 @@ The team will run these examples with pytest and report the result. No passing t
 
 ## 9. Applicability and Changes
 
-Brownfield inventories, migration plans, cloud regions, production infrastructure, and message queues are not applicable to this greenfield local MVP.
+The project remains a locally run greenfield product with only an existing illustrative example. Cloud regions/production infrastructure are not required; public/network deployment or new services need review.
 
-The team reviewed the initial input before Inception. Revisions incorporate recorded Requirements Analysis and approved Application Design answers AD1–AD6; the generated design artifacts have a separate review gate. Any later changes to the model, search provider, framework, scope, or security constraints will be discussed and recorded through the shared AI-DLC workflow.
+The RA1 baseline incorporated actual R1/RC/RF/RV decisions and was approved with requirements.md, vision.md, README.md and its itemized register at 2026-12-09T21:58:03Z. Subsequent SA1/WA1 approvals cover revised stories/workflow. ADR1–ADR7 select the providers/storage/export routes now reflected here; DA1 now approves the generated design and these reconciliations. The revised unit mapping received separate UA1=A generated-artifact approval at 2026-12-10T19:08:08Z; the final consistency checkpoint completes revised Inception.
+
+The final assignment requires eventual Construction through Build and Test, runnable code, real results and complete setup documentation. This design/input review starts none of that work. Construction remains on hold. See the [generated Application Design](aidlc-docs/inception/application-design/application-design.md) and [itemized review](aidlc-docs/inception/plans/inception-revision-application-design-review.md); UGR1 approves the [current Units plan](aidlc-docs/inception/plans/unit-of-work-plan.md); its generated artifacts are approved through [UA1](aidlc-docs/inception/plans/inception-revision-units-approval-questions.md). See the [completion review and handoff](aidlc-docs/inception/plans/inception-revision-completion-review.md); Construction still requires separate authorization.

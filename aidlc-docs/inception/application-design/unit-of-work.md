@@ -1,122 +1,125 @@
 # Unit of Work — Cultural Travel Planner
 
-Status: Generated Units artifact explicitly approved by the team with "approve and finish inception ", recorded 2026-11-25T02:27:53Z. Units Generation and Inception are complete. Work stopped before Construction; implementation and runtime verification remain future work.
+Status: **Revised Inception complete.** UA1=A recorded 2026-12-10T19:08:08Z; final consistency checkpoint recorded 2026-12-10T19:13:11Z. Construction NOT STARTED. Generated under UGR1=A approval recorded 2026-12-10T18:49:43Z; no implementation or runtime-test success is claimed.
 
 ## 1. Unit definition
 
 | Field | Definition |
 | --- | --- |
-| Unit ID and name | U01 — Cultural Travel Planner |
-| Boundary | The entire local modular application, including the desktop UI, Python backend, adapters and team evaluation support |
-| Business outcome | Help one traveler plan a short, interest-matched cultural trip from retrieved evidence, review costs/scheduling, and revise only disliked activities |
-| Story allocation | All US-01 through US-17, each assigned once to U01; 59 existing acceptance scenarios remain authoritative |
-| Quality scope | All 19 functional requirements and six NFRs, plus the recorded disposition of DEF-01–DEF-07 |
-| Deployment | One local FastAPI application; local Ollama is an external runtime dependency, not another application unit |
-| Team ownership | Shared by the team under UG1=A; work divided in team meetings, with no permanent named module owners |
-| Later implementation | One application-unit Construction loop when separately requested; internal modules may be worked on as smaller tasks |
+| Unit | U01 — Cultural Travel Planner |
+| Boundary | One local Python/FastAPI application, browser interface, fourteen internal modules, selected adapters/repositories and team evaluation support |
+| Business outcome | Help a traveler or group organizer confirm preferences, discover sourced experiences, compare feasible plans and costs, control changes and reuse saved travel history |
+| Story allocation | All US-01–US-41 assigned once to U01; all 176 existing acceptance criteria retained |
+| Quality scope | FR-01–FR-29, NFR-01–NFR-06 and the remaining obligations of DEF-01–DEF-15 |
+| Deployment | One loopback-bound application; Ollama and other providers are integration dependencies, not extra application units |
+| Ownership | Shared team ownership retained from UG1=A and UGR1=A; work allocated in team meetings |
+| Future workflow | One U01 Construction loop through the approved design/code gates, followed by whole-product Build and Test |
+| Current approval | UGR1 plan and UA1 generated package approved; revised Inception complete; stopped before Construction |
 
-This follows the [approved unit plan](../plans/unit-of-work-plan.md), [Application Design](application-design.md), [requirements](../requirements/requirements.md) and [stories](../user-stories/stories.md). The installed Units rule groups a monolith into one application unit with internal modules. Nine modules are neither nine microservices nor nine independently deployed units.
+This implements the approved [revised unit plan](../plans/unit-of-work-plan.md) and [Application Design](application-design.md). The November unit artifacts are archived verbatim in [audit.md](../../audit.md). Their old nine-module, five-day, activity-only and anonymous-session scope is superseded by the approved December design.
 
-The user-facing personas remain Recent Graduate, Abroad Student and Cultural Explorer. Team Evaluator is the separate evaluation role, not a new account type, dashboard or independently deployed product.
+Fourteen modules provide internal work boundaries within U01. They do not create fourteen deployments, independently versioned services or mandatory named owners. P01 Recent Graduate, P02 Abroad Student, P03 Cultural Explorer, R01 Team Evaluator and R02 Read-only Recipient retain the meanings in [personas.md](../user-stories/personas.md).
 
-## 2. Included capabilities and boundary
+## 2. Included product behavior
 
-U01 includes conversational intake and explicit preference confirmation; bounded discovery and cached baseline retrieval; evidence-grounded itinerary proposals; deterministic locality, date/time, budget and source validation; accessible day cards; preset feedback and controlled revisions; confirmed new trips; ephemeral server sessions; and anonymous team evaluation/cleanup support.
+The complete authoritative behavior remains in [requirements](../requirements/requirements.md), [stories](../user-stories/stories.md) and the five approved design artifacts. The unit includes:
 
-The approved rules remain unchanged:
+- Real accounts/email verification, reusable profiles, favorites, private post-trip feedback, saved trips/history and truthful monthly/yearly recaps. Durable data is owner-scoped; account deletion and post-demo cleanup are required.
+- Adaptive English typed or conditional spoken interviews, editable recognized text, external-processing notice and typing fallback. Confirm required facts and inferred preferences; limit additional optional clarification to three turns.
+- One destination and 1–10 days, solo or group planning. Preserve the three attraction modes, party size and distinct per-person whole-trip activity/lodging/food budgets; show comparable category and party totals with original currencies, ECB estimates and honest unknown price/basis labels.
+- A shared discovery allowance of min(2 × trip days, 10) attempts, up to five results each, covering variants, dining/lodging, translated queries, deliberate nearby discovery, revisions and retries. The separate up-to-ten baseline runs once, is cached and reused; failed/empty baseline stops dependent generation.
+- Retrieved original-language evidence, English explanations, deterministic source/owner checks and evidenced local discovery. Hidden gems permits at most one baseline-overlap activity; Mixed/Iconic retain their approved qualitative balance and measured proportions. Scores cannot override hard constraints.
+- Up to three lodging-based alternatives when applicable, with one accepted plan; booked lodging is an anchor. Activities, dining and lodging remain separately typed. Target 2–4 distinct activities per day, report fewer/zero honestly and never invent recommendations, availability or prices.
+- Destination-local scheduling between 09:00 and 22:00, no overlaps, thirty-minute buffers, known opening hours/event-date evidence and labeled unknown hours/estimated durations. Preserve arrival/departure and booked/protected commitments under the approved rules.
+- One-to-five-star ratings, explicit locks, traveler-reported bookings/completion and confirmed revision previews. Ratings alone do not mutate the plan; accepted changes preserve unaffected preferences and protected items. A genuinely new trip is confirmed while retaining authorized history.
+- Maps, sourced date-covered weather and nearby filtering with permission/manual fallback. Filtering cached candidates does not spend searches; new discovery requires a deliberate request within the existing allowance. No continuous location history is retained.
+- External booking links/checklists and arithmetic cost splits, plus sanitized styled static HTML and .ics downloads. One organizer edits; recipients receive read-only copies. Downloaded/shared copies cannot be remotely revoked.
+- Explicit team evaluation with the ten approved New York City/London/Paris synthetic inputs in the 4/3/3 distribution. Actual outcomes and latest ratings produce only allowlisted anonymous records and the approved KPI denominators; private feedback is separate.
 
-- One traveler and one destination, one to five inclusive destination-local days. Target two to four distinct activities per day; show fewer or zero honestly, with the actual count and broadening guidance.
-- Activity searches across the initial generation and all revisions share `min(2 * trip_days, 10)` attempts, at most five results each. The separate baseline returns up to ten results, is outside that allowance and is cached for revisions.
-- At most one activity overlaps the evidenced baseline. Every other activity needs a cited qualifying local criterion; Python checks source ownership, name/URL overlap and deterministic constraints.
-- Schedule within 09:00–22:00 destination-local time, without overlaps, with a 30-minute buffer. Respect known hours and evidenced event dates; label unknown hours and estimated durations.
-- The budget covers one traveler's whole-trip activity tickets/fees. Preserve original amounts/currencies and use the approved pinned ECB snapshot for estimated USD comparison. Missing budget conversion pauses work; unknown/unconvertible activity prices are flagged and excluded from the verified subtotal.
-- Thumbs down only marks an activity; an explicit update replaces eligible disliked activities. Thumbs up locks, and neutral activities/preferences remain unchanged. Confirm a new trip before changing preferences or clearing the old session.
-- Server memory owns trip state, evidence, baseline/rates, counters, votes and request guards. Browser memory is a display/input copy. Restart, confirmed reset and the approved idle-expiry rule clear session authority.
-- Team evaluation uses the ten approved New York City/London/Paris profiles, final snapshots/latest ratings and agreed denominators. Persist only the six approved anonymous field groups; never commit ratings.jsonl and delete it after the final demo.
+Preserve the detailed bounded operations, trust rules and temporary/durable lifecycles in [methods](component-methods.md), [services](services.md), [dependencies](component-dependency.md) and [the consolidated design](application-design.md). No limit, provider, currency policy or product feature changes through this decomposition.
 
-The detailed bounds, error meanings, rate policy, fixtures and lifecycle remain in the approved [design](application-design.md), [method contracts](component-methods.md) and [service flows](services.md). This document does not replace or relax them.
+The product still excludes multi-city planning, social-media scraping, route optimization, background tracking, reservations/payments/transfers, live calendar-account synchronization and public/cloud deployment. The static sharing file is not a hosted collaboration service. Detailed implementation decisions remain at their named later gates; they are not permission to silently cut approved features.
 
-Outside U01's MVP scope: multi-city/group trips, accounts or saved profiles, production/cloud hosting, social-media scraping, route optimization, flights/lodging/meals/transport planning, booking/payments, and an evaluator dashboard. Model/provider verification is future work, not an additional feature or a new unit.
+## 3. Fourteen internal modules and code locations
 
-## 3. Internal modules and responsibilities
+The component IDs are the module IDs. The locations below were approved in UGR1; no directories or source files have been created.
 
-The component IDs remain the module IDs. Shared support code is part of U01, not a tenth business module. Each module has shared team ownership; the primary module in the story map denotes technical responsibility only.
-
-| Module | Responsibility | Owned interface/data boundary | Explicit restriction |
-| --- | --- | --- | --- |
-| C01 Desktop UI/API | Render chat/cards, waiting/errors and accessible controls; accept typed commands | HTTP routes and sanitized TripView/OperationResult display | Calls C03; browser copies cannot authorize mutations or source ownership |
-| C02 Preferences | Validate required input, local dates and activity-budget scope; confirm valid summaries | Pure PreferenceDraft/ConfirmedPreferences rules | No external retrieval or mutable session access |
-| C03 Trip coordinator | Sequence intake, generation, feedback, revision, new trips and evaluation | Application operations; passes immutable context and commits through C08 | Python controls tools and limits; only validated results may be accepted |
-| C04 Model adapter | Interpret interests/evidence and propose bounded queries/schedules | Typed proposals through the OpenAI client and local Ollama | No direct search, code execution, source authority or state mutation |
-| C05 Search/evidence adapter | Execute permitted Tavily baseline/activity requests | EvidenceBatch with provider result rank, URLs and available evidence | Does not assign session authority, change quotas or silently retry outside permits |
-| C06 Currency | Acquire dated ECB data and provide separately callable pure arithmetic | RateSnapshot/availability and original-plus-USD conversion results | Validation may use only pure arithmetic, never rate-fetching side effects |
-| C07 Itinerary validation | Check evidence, locality, distinctness, schedule/budget and preserved revision fields | Immutable ValidationContext to ValidationReport | No network, files or live store access; uses C06 pure arithmetic only |
-| C08 Ephemeral sessions | Own preferences, accepted result, votes/locks, sources, pinned caches, quotas, version and receipts | Coordinator-only operation guards, reservations, registration and commit/reset interfaces | No database/browser persistence; failures do not refund consumed searches |
-| C09 Team evaluation | Check eligible links, project anonymous records, calculate KPIs and support cleanup | Validated final snapshot input; six-field record projection; bounded link/file effects | No raw chat/profile persistence, live-user telemetry or new account/dashboard |
-
-The [dependency artifact](unit-of-work-dependency.md) defines allowed internal calls and external boundaries. The [story map](unit-of-work-story-map.md) allocates stories, requirements and future verification without duplicating user stories.
-
-## 4. Code organization strategy
-
-These are approved planning locations under the repository root, not files created by Inception. Preserve `examples/trip-validation/` as the separate existing teaching example; do not move, import it as production planner code, or expand its tests during this stage.
-
-| Planned location | Module or purpose |
-| --- | --- |
-| `src/travel_planner/main.py` | Startup/composition wiring for the single local application |
-| `src/travel_planner/contracts.py` | Shared typed commands, proposals, context, views and evaluation projections |
-| `src/travel_planner/config.py` | Runtime configuration access; secrets remain environment variables |
-| `src/travel_planner/web/` | C01 HTTP boundary |
-| `src/travel_planner/templates/` and `src/travel_planner/static/` | C01 Jinja2, CSS and minimal JavaScript |
-| `src/travel_planner/preferences.py` | C02 pure preference rules |
-| `src/travel_planner/coordinator.py` | C03 orchestration |
-| `src/travel_planner/adapters/model.py` | C04 Ollama adapter |
-| `src/travel_planner/adapters/search.py` | C05 Tavily adapter |
-| `src/travel_planner/currency/` | C06 rate acquisition separated from pure arithmetic |
-| `src/travel_planner/validation/` | C07 deterministic itinerary rules |
-| `src/travel_planner/sessions.py` | C08 process-memory session store |
-| `src/travel_planner/evaluation/` | C09 pure metrics/record projection separated from link/file operations |
-| `tests/unit/` and `tests/api/` | Later deterministic and mocked API verification |
-| `tests/integration/` | Later integration checks; routine checks use fakes, live runs are deliberate |
-| `tests/property/` and `tests/fixtures/` | Later partial PBT and reusable synthetic inputs; framework still deferred |
-| `config/`, if a file is needed | Nonsecret configuration only |
-| `aidlc-docs/` | Workflow documentation only; never application code |
-| `ratings.jsonl` at the repository root | Future local anonymous evaluation output; ignored, never committed, deleted after demo |
-
-Shared contracts/configuration do not import module implementations. Startup wiring may instantiate modules and supply their dependencies; it does not bypass the request-time graph. Keep pure C06/C09 operations separable from their I/O interfaces. Exact helper files, schemas, injection mechanics and dependency manifests are later design/code-plan work; no versions, framework or package setup is selected here.
-
-## 5. Ownership and coordination
-
-UG1=A explicitly retains shared team ownership. The team divides specific work at meetings and reviews the results together; no permanent owner for C01–C09 is invented. Sophia remains the designated shared-session operator. That role does not assign all implementation, evaluation or technical decisions to her.
-
-Internal module contracts provide manageable task boundaries within U01. Coordinate changes to shared contracts, canonical session state and cross-module invariants together. The approved dependency order is documented in the dependency artifact; it is not a schedule, an automatic parallel-agent assignment or a new workflow per teammate.
-
-## 6. Later verification and readiness boundary
-
-U01 carries all NFRs. Keep Python 3.12, pip/venv, FastAPI, Pydantic v2, Uvicorn, Jinja2 and minimal JavaScript. Planned qwen3:4b via Ollama/OpenAI client and fallback qwen3:8b remain subject to actual Construction measurements and suitable hardware. Tavily entitlement, ECB ingestion, tested dependency versions/licenses and the PBT framework still need their recorded later checks.
-
-After a later explicit Construction request, revisit the approved outlook: Functional Design, NFR Requirements, NFR Design, minimal local Infrastructure Design, Code Generation, then Build and Test. This is one per-unit loop for U01. Integration and browser checks, actual evaluation rounds and demo cleanup remain future obligations. Do not treat an Inception document check as a passing application test or achieved KPI.
-
-The unit definition, module/code organization, dependencies, story/requirement mapping and deferred verification work are documented and validated. Separate generated-artifact approval was received at 2026-11-25T02:27:53Z; it is distinct from the earlier UG2 plan approval.
-
-## 7. Extension applicability
-
-Security Baseline and Resiliency Baseline: N/A, disabled by the team's C5=B and Q17=B. Their extension rules are skipped; project-specific privacy, bounds and failure requirements still apply. Partial PBT remains enabled only for pure functions and serialization round-trips.
-
-| Rule | Current Units status | Rationale / later obligation |
+| Module | Approved future location | Responsibility and boundary |
 | --- | --- | --- |
-| PBT-01 | N/A | Advisory in partial mode; detailed property identification belongs to Functional Design |
-| PBT-02 | N/A | No serialization code/tests generated; shared contracts and C09 record projection retain round-trip obligations |
-| PBT-03 | N/A | No pure implementations/tests generated; C02/C06/C07 and pure C09 functions retain invariant obligations |
-| PBT-04 | N/A | Advisory; request-idempotency semantics remain later functional/example checks |
-| PBT-05 | N/A | Advisory; no oracle implementation created |
-| PBT-06 | N/A | Advisory; no mandatory stateful/live-model PBT is added |
+| C01 Browser UI/API | src/travel_planner/web/, templates/, static/ within that package | Responsive English pages, accessible controls, conditional voice, map display and download actions; typed calls to C03/C10/C11 |
+| C02 Preference rules | src/travel_planner/preferences.py | Pure profile/trip validation, supplied/inferred/confirmed distinctions and constraint rules |
+| C03 Trip application services | src/travel_planner/coordinator.py plus src/travel_planner/application/ | Thin coordinating entry point and focused use-case functions for intake, discovery/variants, accepted selection, ratings, confirmed changes, recovery and export |
+| C04 Model adapter | src/travel_planner/adapters/model.py | Planned Ollama/OpenAI-client proposals within approved bounds; no autonomous retrieval or accepted-state writes |
+| C05 Discovery/evidence | src/travel_planner/adapters/search.py plus src/travel_planner/adapters/sources.py | Tavily permits, known-source verification and safe link checks; separate discovery from verification |
+| C06 Currency/costs | src/travel_planner/currency/ | ECB acquisition separated from pure price-unit, category/party and conversion arithmetic |
+| C07 Domain validation | src/travel_planner/validation/ | Pure provenance/locality, constraints, time/cost, protected-difference, geographic and safe-export checks |
+| C08 Temporary sessions | src/travel_planner/sessions.py | Owner-bound transient context, working evidence/proposals and expiry; no durable quota reset |
+| C09 Team evaluation | src/travel_planner/evaluation/ | Anonymous final-record projection, actual ratings, link-check orchestration and pure KPI calculations |
+| C10 Identity | src/travel_planner/identity/ | Real account verification through planned Gmail, authentication/owner context and access revocation |
+| C11 Profiles/history | src/travel_planner/profiles/ | Reusable profile, favorites, private feedback, saved history and truthful recap projections |
+| C12 Location/weather | src/travel_planner/geography/ | Bounded known-place lookup, public geocode cache, supported weather and cached nearby filtering |
+| C13 Exports | src/travel_planner/exports/ | Sanitized styled static HTML and .ics from a frozen accepted snapshot |
+| C14 Repositories | src/travel_planner/repositories/ | Scoped SQLite account/profile/trip/evidence/quota/history/cache interfaces plus a separate anonymous evaluation-file adapter |
+
+Shared support remains inside U01:
+
+| Approved future location | Purpose |
+| --- | --- |
+| src/travel_planner/contracts.py | Neutral typed commands, contexts, proposals, views and records; no reverse imports from implementations |
+| src/travel_planner/config.py | Runtime configuration; provider credentials remain outside Git/browser/model payloads |
+| src/travel_planner/main.py | Startup/composition wiring; request-time calls still obey the module matrix |
+| tests/unit/, tests/api/ | Meaningful pure-function and mocked HTTP/command checks |
+| tests/integration/ | Routine boundary checks using fakes and separate deliberate live checks |
+| tests/property/, tests/fixtures/ | Partial PBT and reusable synthetic/domain inputs; framework still deferred |
+| config/ only if needed | Nonsecret configuration |
+| Private runtime store location, settled under DEF-08 | SQLite/private data and journals excluded from Git before creation; no store created by Inception |
+| ratings.jsonl at repository root | Separate anonymous team output; ignored, uncommitted and deleted after the demo |
+| aidlc-docs/ | Workflow documentation only |
+| examples/trip-validation/ | Existing standalone teaching example, preserved unchanged and separate from future planner implementation |
+
+C03 retains a thin coordinator and focused application-use-case files. C05 separates discovery from known-source verification. C06 keeps ECB I/O away from pure arithmetic; C09 keeps pure metrics/projections away from C14 anonymous file I/O. Exact helper files, schemas, libraries and manifests are later design/code-plan work.
+
+## 4. Ownership, authority and coordination
+
+All modules have shared team ownership. Sophia's session-operator role does not assign all implementation or evaluation to her. Primary-module labels in [the story map](unit-of-work-story-map.md) identify technical responsibilities only; they are not teammate assignments or new workflow instances.
+
+C10 establishes server-authenticated owner context. C08 holds temporary sessions/working material; C14 retains selected owner/trip/history/provenance/quota/version data. Source IDs and browser state cannot independently authorize access or restore quota. Each service/repository checks the applicable owner/trip/version at the actual boundary.
+
+Cross-module changes to contracts, source authority, protected revisions, durable attempt reservations, deletion and anonymous evaluation must be coordinated. A new session, failed call or restart does not refund consumed discovery. Accepted content changes only after validation and confirmation/version checks; exact transactions and concurrency mechanics remain later Functional/NFR work.
+
+Public geocode caches contain public-place information without traveler identity/location history. Private profile/feedback data does not enter read-only exports or anonymous metrics. These boundaries and the approved integration order are in [unit-of-work-dependency.md](unit-of-work-dependency.md).
+
+## 5. Future verification and stage obligations
+
+Keep the approved local stack and planned qwen3:4b through Ollama's OpenAI-compatible API/OpenAI Python client, with untested qwen3:8b fallback. SQLite, planned Gmail SMTP/TLS, Leaflet/OSM/Nominatim, Open-Meteo, Tavily, ECB and conditional browser speech retain their approved access/policy/failure constraints. No working account, live integration or model suitability is claimed.
+
+Once separately authorized in the discussed new Construction chat, U01 proceeds through Functional Design, NFR Requirements, NFR Design, focused local Infrastructure Design and approved Code Generation planning/execution. Whole-product Build and Test follows. Exact schemas/algorithms and all fifteen DEF tasks remain assigned to their named stages in the story map.
+
+Meaningful examples/API/integration checks and partial PBT accompany implementation. Retain the target of at least 80% line coverage for deterministic preference/itinerary-validation modules; run actual model/provider/browser checks and ten-profile team evaluations, recording honest failures and N/A denominators. Every teammate's actual run and a fresh-laptop README setup check remain final-assignment obligations. Documentation checks are not substitutes for those results.
+
+Keep build/test records, updated input/requirement/story documents and final README aligned with what is actually implemented. After the later Build and Test phase, stop before Operations as required by the final assignment. No Construction or Operations work is performed here.
+
+## 6. Extension applicability
+
+Security Baseline and Resiliency Baseline remain disabled and skipped. Project-specific account/privacy/source/failure requirements still apply. Partial PBT is enforced later only for pure functions and serialization round-trips; other PBT rules remain advisory.
+
+| Rule | Current Units result | Rationale / retained later work |
+| --- | --- | --- |
+| PBT-01 | N/A | Advisory; detailed property identification belongs to Functional Design |
+| PBT-02 | N/A | No serialization implementation; retain round-trips and documented lossy projections for contracts/storage transformations/exports |
+| PBT-03 | N/A | No pure implementation; retain preference, money, validation and anonymous-metric invariants |
+| PBT-04 | N/A | Advisory; replay/idempotence still needs functional/example verification |
+| PBT-05 | N/A | Advisory; no oracle implementation is created |
+| PBT-06 | N/A | Advisory; no mandatory stateful/live-provider PBT is introduced |
 | PBT-07 | N/A | Domain generators and reusable strategies are later test work |
-| PBT-08 | N/A | Shrinking, failure seeds and CI integration remain Construction obligations |
-| PBT-09 | N/A | Framework selection/configuration remains DEF-05 for later NFR/design |
-| PBT-10 | N/A | Advisory; the 59 story scenarios and complementary example tests remain required |
+| PBT-08 | N/A | Shrinking, seeds, reproducible failures and CI remain later obligations |
+| PBT-09 | N/A | Framework selection/configuration remains DEF-05 at NFR/code gates |
+| PBT-10 | N/A | Advisory; all 176 scenarios retain meaningful complementary example tests |
 
-No applicable extension blocker. This applicability record makes no implementation or test-success claim.
+No applicable document-stage extension blocker. This is a planning/coverage assessment, not implementation or security certification.
 
-## 8. Final approval boundary
+## 7. Generated-artifact review
 
-The team explicitly approved this definition, the dependency artifact and the story map with "approve and finish inception ", recorded 2026-11-25T02:27:53Z. This final approval is separate from UG1/UG2. G7, Units Generation and Inception are complete. Work has stopped before Construction; no implementation, commit or push is authorized or performed by this completion.
+UGR1 approved the plan and organization; the separate actual UA1=A now approves this [unit definition](unit-of-work.md), [dependencies](unit-of-work-dependency.md), [story map](unit-of-work-story-map.md), allocations and disclosed status updates.
+
+Final consistency is complete; see the [completion review](../plans/inception-revision-completion-review.md). Revised Inception is complete and work stopped before Construction. No code, runtime tests, setup, provider actions, new chat, commit or push.

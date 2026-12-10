@@ -1,89 +1,205 @@
 # Component Methods and Interface Contracts
 
-Status: Application Design artifacts approved by the team with "approve & continue", recorded 2026-11-25T02:02:35Z. Units Generation may begin. No implementation, integration, performance or test success is claimed.
+Status: DA1=A approved these revised high-level interfaces at 2026-12-10T18:41:59Z. Method notation specifies contracts, not executable code, selected implementation classes or tested endpoints. Detailed schemas/algorithms remain assigned to Functional/NFR Design.
 
-These are proposed high-level interfaces generated under the approved plan. They are design notation, not implemented Python classes/routes. Detailed schemas, algorithms and tests belong to Construction Functional Design. Public fields/functions use snake_case, dates use ISO format, and money uses decimal values.
+## Shared contracts
 
-## Shared types and data ownership
+Use typed Python/Pydantic boundaries, snake_case fields, ISO dates, explicit IANA destination time zone and decimal money. Browser requests never supply authoritative ownership, quotas, baseline, rate snapshots or acceptance results.
 
-| Type | Important content / invariant |
+| Contract | Required meaning and ownership |
 | --- | --- |
-| CommandMeta | session_id, request_id, expected_version; applies after bootstrap; identifiers are opaque random values |
-| PreferenceDraft | Incomplete intake fields and clarification count; never sufficient authorization to generate |
-| ConfirmedPreferences | One destination/country/time zone, start/end dates, original total budget/currency, interests and confirmation version; immutable within the trip |
-| EvidenceBatch / SourceRecord | Provider results with rank, title, URL and available text; server assigns source_id and session ownership on registration |
-| Baseline | Successful separate query, up to ten ranked result records and evidence-backed attraction names/URLs/aliases; cached for the trip |
-| EvidenceRef | Session-owned source_id plus supporting excerpt and claimed field/local criterion; source URL resolved by server |
-| RateSnapshot | Source URL/date, EUR quotation basis, positive finite currency rates and normalized USD rates; pinned to the session; no model-supplied rates |
-| CandidateActivity | Evidence-backed identity/name/location, interests explanation, event occurrence evidence if needed, duration with source/estimate label, known/unverified price/hours, locality evidence references |
-| ScheduledActivity / Itinerary | Activity identity, destination-local date/start/end, duration, source references, uncertainty labels and price data; at most four distinct activities/day |
-| RatingCommand | Current activity ID, thumbs_up or thumbs_down, optional allowed preset reason; no free-text feedback |
-| ValidationContext | Immutable confirmed preferences, session source map, baseline, rates and prior accepted itinerary/ratings; pure validators receive this instead of accessing live state |
-| ValidationReport | Structured constraint/evidence errors and warnings; a failed final validation cannot authorize a commit |
-| ValidatedSnapshot | Accepted final itinerary with validation receipt, latest ratings, revision count and random itinerary ID; evaluation needs its resolved public links but no raw chat or full source text |
-| SessionSnapshot / TripView | Internal canonical snapshot versus sanitized browser view; TripView omits secrets, raw source caches, internal traces and unrelated-session data |
-| OperationResult | Current version, result category, safe message, optional TripView, warnings/shortfall counts and allowed retry/correction action |
-| EvaluationRecord | Exactly itinerary_id, activity_count, revision_request_count, baseline_overlap_count, link_check_results and activity_ratings |
-| RoundReport | Derived metrics and separate failure/round-completeness counts; no new persisted traveler/profile mapping |
+| AuthContext | Server-established verified account identity and access context. Never accept an owner ID as authentication. No password/code in downstream context. |
+| SessionRef | Random, owner-bound temporary session ID with expiry/active-operation context. Recreate after expiry/restart and reauthorize saved data. |
+| RequestMeta | request_id plus expected_version for a mutation; associate the command and outcome with the owner/trip. Same ID with changed payload is a conflict. |
+| Profile / ProfilePatch | Selected required/optional fields, up to five interests, explicit none/prefer-not-to-share values and current/future scope. Secret login fields are processed separately from reusable preference context. |
+| PreferenceDraft | Supplied facts, correctable inferences, ambiguity/conflict markers, strict/flexible and lasting/current distinctions; optional-turn count. |
+| ConfirmedPreferences | Explicitly accepted destination, dates, party/category budgets, mode, interests and supplied constraints/lodging details; versioned and server-owned. |
+| TripContext | Owner/trip/session association, saved version, selected plan, baseline/rate snapshot, durable attempt counters/receipts, protections and source index. Constructed on server. |
+| RetrievalPermit | Purpose (baseline, discovery, known-source verification or link check), allowed targets/limits, deadline and reservation identity. Only discovery consumes its shared attempt allowance; other purposes have their own finite reviewed bounds. |
+| EvidenceRecord | Opaque source ID; owner/trip registration; original URL/title/language and retrieved time; retained supporting text/claim references and date relevance. Saved provenance is historical, not guaranteed availability. |
+| BaselineSnapshot | Destination identity, successful system query/time, up to ten evidenced ranked entries and normalized names/URLs. Reused for the same trip; never an empty successful popularity list. |
+| RateSnapshot | ECB URL/source date, same-date positive finite EUR-based quotes, derived USD-per-unit values and validity; retain original amounts, snapshot identity and conversion estimate labels. USD identity needs no network quote. |
+| MoneyQuote / CostSummary | Category, original amount/currency, per-person/party/room/night basis, source/traveler-entered provenance and verification status; separate comparable category subtotals and party/per-person shares. Unknown basis is not zero. |
+| Candidate / CandidateAssessment | Activity/dining/hotel identity, source IDs, claims/evidence, original-language references, coordinates and certainty, price units, schedule/event fields and the seven fit factors. A score cannot bypass a hard constraint. |
+| PlanVariant | One lodging anchor and its own proposed schedule/cost summary; variants share the trip's evidence/baseline/rates/quota. Unselected variants are not accepted trips or extra KPI cases. |
+| ItinerarySnapshot | One accepted plan version with confirmed preferences, distinct activities, separately typed dining/lodging, sources, totals, ratings, explicit locks and traveler-reported bookings/completion. |
+| RevisionPreview | Base version, requested change scope, proposed differences, constraint/evidence report and protected-item treatment. No mutation of accepted content until confirmation. |
+| ValidationContext / ValidationReport | Immutable canonical owner/trip/source/baseline/rate/preference/protection facts; deterministic pass/fail findings plus safe field-level explanations. Never built from an untrusted browser snapshot. |
+| GeoPoint / WeatherView | Coordinates with source or traveler-input label and accuracy/uncertainty; weather source/time/date coverage/unit or explicit unavailable status. Current location is temporary, not retained history. |
+| ExportView / CalendarView | Explicit allowlisted public trip projection for the selected accepted version; useful sources and estimate labels, no credentials/private profile/feedback/session IDs. Calendar carries destination time-zone context. |
+| AnonymousEvaluationRecord | random itinerary ID, activity/revision/baseline counts, source-link results, latest stars, attraction mode, qualifying-local count and anonymous activity indices. Forbid every other field. |
+| OperationResult | Typed state, safe explanation, appropriate view/preview/reference, current version and permitted next action. States distinguish completed, needs_input, needs_confirmation, limited, unavailable, conflict and cancelled. |
 
-The activity_ratings array is ordered with the final activities and contains a nullable vote plus optional preset reason; link_check_results follows the same ordering and contains load outcomes without source URLs. These nested values remain within the approved field groups. The file serializer receives only the allowlisted EvaluationRecord projection, not the full snapshot used for link checks. Ratings allow only too touristy, too expensive, wrong time, or not my interest. Replaced activities are excluded from the final arrays.
+Exact field lengths, request-body limits and enum serialization remain DEF-04/08/10/14; retain applicable historical limits until reviewed. The 1–10-day scope permits at most forty activity slots from the four-per-day ceiling; dining/lodging remain separately typed. This is a capacity bound, not a promise of forty recommendations.
 
-## Public interface inventory
+## Component interfaces
 
-| Endpoint | Request | Response / effect |
+All commands below are conceptual typed request objects, with only fields appropriate to that operation. Private repository/service calls include AuthContext; raw credentials are confined to C10.
+
+### C01 — Browser and HTTP boundary
+
+| Interface | Input → output | Purpose / constraint |
 | --- | --- | --- |
-| GET / | None | Local desktop page; application assets remain same-origin |
-| POST /api/v1/sessions | Bootstrap request; no pre-existing session ID | New random session ID, initial version and empty TripView |
-| POST /api/v1/chat | CommandMeta and message | Clarification, proposed preference summary, or result of an explicitly requested update; conversational text alone cannot silently change confirmed preferences |
-| POST /api/v1/confirm-preferences | CommandMeta and displayed summary version | Confirms a valid unmodified summary; otherwise requests correction |
-| POST /api/v1/generate | CommandMeta | Open request returns validated initial itinerary, honest partial/empty outcome, or safe failure; confirmed preferences required |
-| POST /api/v1/feedback | CommandMeta and RatingCommand | Updated canonical rating/lock and version; no replacement call |
-| POST /api/v1/update-itinerary | CommandMeta | Targeted replacement of disliked activities; no-op/no-replacement result when appropriate |
-| POST /api/v1/confirm-new-trip | CommandMeta and pending new-trip proposal version | Invalidates old session and returns a fresh intake session only after explicit confirmation |
-| POST /api/v1/evaluation/complete | CommandMeta for the final accepted snapshot | Team-triggered link checks, anonymous final record and metric contribution; no new account/dashboard |
+| handle_command(context, command) | Authorized context and validated request → OperationResult/view | Dispatch to C03, or C10 identity/C11 profile reads as applicable; safe error mapping. |
+| render_trip(view) | Sanitized TripView → accessible page | Chat/day cards, maps/alternatives, warnings, distinct dining/lodging and category/party totals. |
+| capture_voice(capabilities, consent) | User controls → correctable transcript or text fallback | Turn-taking English recognition; notice external processing, release microphone on stop/navigation. Browser lifecycle bounds are DEF-09. |
+| speak_reply(text, capabilities) | Safe assistant text → speech or readable text | Conditional local/browser voices; no full-duplex or universal-support claim. |
+| present_download(file) | Validated export result → download | The exported file has no live app/session authority. |
 
-The browser disables duplicate mutations while awaiting a response and shows readable waiting/retry/error text. No polling job/status endpoint is introduced. Chat may identify an update request, but C03 routes it to the same revision method/guards used by the button. A tentative new-trip suggestion does not reset anything.
+### C02 — Preferences
 
-Malformed or out-of-bounds inputs return HTTP 422; unknown/expired session references return a safe expired-session response, proposed HTTP 410; conflicting versions/in-flight mutations return 409. Provider failures/timeouts are distinguished from schema errors, proposed 502/504, with safe categories and existing view preserved. A missing budget conversion returns a typed blocked/correction outcome, never a successful budget-compliant itinerary. Exact error schemas are a Functional Design task; these meanings are fixed for this review.
-
-## Method inventory
-
-| Component | Signature / contract | Purpose and important outcomes |
+| Interface | Input → output | Purpose / constraint |
 | --- | --- | --- |
-| C01 | render_view(view: TripView) -> HTML | Accessible escaped chat/cards; visible uncertainty, count, focus and rating labels |
-| C01 | dispatch(command: TypedCommand) -> OperationResult | Validate public envelope and map the coordinator result to HTTP/UI; never accept browser state as authority |
-| C02 | validate_preferences(draft: PreferenceDraft, destination_today: date) -> PreferenceValidation | Required-field corrections or typed valid preferences; 1–5 inclusive days and future/live start rule |
-| C02 | confirm_preferences(draft: PreferenceDraft, summary_version: int) -> ConfirmedPreferences | Accept only the actual valid summary the traveler confirmed |
-| C03 | start_session() -> SessionSnapshot | Bootstrap C08 state and return the random identifier and initial version; no prior session required |
-| C03 | handle_chat(meta: CommandMeta, message: str) -> OperationResult | Bounded intake/clarification or an explicit action routed through its own guards |
-| C03 | generate(meta: CommandMeta) -> OperationResult | Coordinate a new generation with existing confirmed preferences, caches, quotas and validation |
-| C03 | rate(meta: CommandMeta, rating: RatingCommand) -> OperationResult | Change latest rating/lock only; unchanged activity content |
-| C03 | revise(meta: CommandMeta) -> OperationResult | Replace thumbs-down targets only; preserve fixed context; retain unmatched disliked activities |
-| C03 | confirm_new_trip(meta: CommandMeta, proposal_version: int) -> SessionSnapshot | Reset only the confirmed proposal; return a fresh session for valid intake |
-| C03 | complete_evaluation(meta: CommandMeta) -> EvaluationResult | Guard the final snapshot and coordinate C09 exactly once for the requested completion |
-| C04 | interpret_intake(context: IntakeContext) -> IntakeProposal | Extract/clarify without inventing required fields or exceeding optional interest turns |
-| C04 | propose_queries(preferences: ConfirmedPreferences, allowance: int) -> QueryProposal | Return permitted search-query proposals; Python chooses count and execution |
-| C04 | interpret_evidence(batch: EvidenceBatch, context: ModelContext) -> EvidenceProposal | Identify evidenced baseline entities/candidates; retain source references and uncertainty |
-| C04 | propose_itinerary(context: DraftContext) -> ItineraryProposal | Draft sourced schedule or replacements; no direct mutation, URL authority, or tool execution |
-| C05 | search_baseline(query: str, permit: SearchPermit) -> EvidenceBatch | Separate system query, max ten results, no hidden retries/crawl |
-| C05 | search_activities(query: str, permit: SearchPermit) -> EvidenceBatch | Max five results; every dispatched attempt consumes a reserved activity-search slot |
-| C06 | acquire_rates(deadline: Deadline) -> RateAvailability | Fetch the official documented ECB daily data; bounded retrieval/parse, source date/direction validation, typed missing/stale/error result |
-| C06 | convert_to_usd(money: Money, snapshot: RateSnapshot) -> ConversionResult | Pure conversion preserving originals; USD identity; unsupported amounts remain explicitly unavailable |
-| C06 | summarize_costs(items: ActivityPrices, budget: Money, snapshot: RateSnapshot) -> CostSummary | Unrounded comparisons, rounded display, verified subtotal and missing-price flags; missing budget blocks work |
-| C07 | validate_initial(proposal: ItineraryProposal, context: ValidationContext) -> ValidationReport | Grounding, locality, distinctness, schedule, prices/budget and item limits |
-| C07 | validate_revision(proposal: ItineraryProposal, context: ValidationContext) -> ValidationReport | All initial constraints plus unchanged preferences/locked/neutral activities |
-| C07 | compare_baseline(identity: ActivityIdentity, baseline: Baseline) -> MatchResult | Python name/URL matching yields match, clear non-match or ambiguous; ambiguous cannot claim local status |
-| C08 | create_session() -> SessionSnapshot | Allocate isolated empty in-memory state and a random session ID |
-| C08 | begin_operation(meta: CommandMeta) -> OperationLease | Validate session/version; replay completed request or reserve one mutation; reject reused request ID with different payload |
-| C08 | reserve_search(lease: OperationLease, kind: SearchKind) -> SearchPermit | Reserve baseline attempt or increment cumulative activity allowance before external dispatch |
-| C08 | register_sources(lease: OperationLease, batch: EvidenceBatch) -> SourceRegistryView | Assign server IDs/ownership and retain evidence for this session |
-| C08 | commit_result(lease: OperationLease, result: ValidatedResult) -> SessionSnapshot | Atomically replace only approved state fields and increment version; release lease and record request receipt |
-| C08 | finish_failure(lease: OperationLease, error: SafeError) -> SessionSnapshot | Preserve accepted itinerary/preferences; keep consumed calls/caches, update receipt/version as appropriate and release lease |
-| C08 | reset_or_expire(session_id: str, reason: ResetReason) -> None | Clear canonical state/evidence on confirmed reset, restart or idle expiry |
-| C09 | check_links(final: ValidatedSnapshot, policy: LinkCheckPolicy) -> LinkCheckResults | Bounded public HTTP/HTTPS checks; failed/blocked/unsafe links do not count as loaded |
-| C09 | create_record(final: ValidatedSnapshot, checks: LinkCheckResults) -> EvaluationRecord | Pure projection to the six allowed field groups using latest final-activity ratings |
-| C09 | write_final_record(record: EvaluationRecord) -> RecordReceipt | Explicit completion upserts one final record per itinerary ID; no pooled obsolete snapshot or raw profile write |
-| C09 | calculate_kpis(records: EvaluationRecords, failures: FailureSummary) -> RoundReport | Agreed denominators, N/A for empty denominators, failures and incomplete rounds visible |
-| C09 | delete_ratings_after_demo(path: RatingsPath) -> CleanupResult | Future team-invoked deletion of the local ratings file; not executed in Inception |
+| validate_profile(profile) | Profile → ValidationReport | Required/optional fields and one-to-five interests; no invented omissions. |
+| merge_preference_proposal(draft, proposal) | Draft and typed extraction → PreferenceDraft | Keep evidence of user statements, inferences and unresolved conflicts separate. |
+| validate_trip(draft, local_today) | PreferenceDraft and destination date → ValidationReport | One destination, 1–10 inclusive days for new trips, positive party and category/currency requirements. Existing ongoing/history access uses its distinct context. |
+| build_confirmation(draft) | Validated draft → confirmation summary | Strict/flexible, current/lasting and inferred values readable before explicit acceptance. |
 
-Auxiliary types such as Deadline, SearchPermit, OperationLease and MatchResult are internal contract names. Their detailed representations and race/error algorithms are deferred to Functional Design. A permit cannot be supplied by the model/browser. Core validators and currency arithmetic must stay testable independently of provider clients and storage.
+### C03 — Trip application services
+
+| Interface | Input → output | Purpose / constraint |
+| --- | --- | --- |
+| converse(ctx, request_meta, message) | Authorized transient context → summary/question result | Use C11's relevant history and C04 extraction; count optional turns, retain text fallback and explicit confirmation. |
+| confirm_preferences(ctx, request_meta, confirmation) | Accepted summary → ConfirmedPreferences | Validate and version canonical preferences; unconfirmed model inference cannot become a hard fact. |
+| generate_variants(ctx, request_meta) | Confirmed TripContext → candidate variants/result | Obtain/reuse baseline, rates and shared evidence; bounded model proposals and deterministic checks. Preserve previous accepted content on failure. |
+| select_variant(ctx, request_meta, variant_ref) | Server-held validated variant → accepted snapshot | Recheck ownership/version and constraints; save only selected plan/evidence plus required durable trip control state. |
+| preview_revision(ctx, request_meta, change_request) | Requested change → RevisionPreview/result | Record the user request for later accounting, protect fixed content and spend only remaining shared quota. |
+| accept_revision(ctx, request_meta, preview_ref) | Current valid preview + confirmation → snapshot | Revalidate against current version/protections; atomic acceptance or conflict. |
+| set_rating_or_protection(ctx, request_meta, command) | Stars/explicit lock/completion/booking command → view | Separate rating and protection semantics; booking is traveler-reported only. |
+| apply_profile_change(ctx, request_meta, scoped_patch) | Current/future choice → preview or saved profile | Current-trip effects require preview/confirmation; future-only leaves accepted trip unchanged. |
+| create_new_trip(ctx, request_meta, confirmation) | Explicit new-trip intent → new draft/context | Preserve old history; distinct trip baseline/quota only after genuine new-trip creation. |
+| get_trip_view(ctx, trip_ref) | Reauthorized saved context → sanitized view | Authoritative reload with persisted quota/evidence and no browser-restored authority. |
+| prepare_export(ctx, trip_ref, format) | Accepted version → C13 file result | Build sanitized frozen projection; no external sending or live access grant. |
+| complete_team_evaluation(ctx, trip_ref, evaluation_request) | Explicit team evaluation action → C09 result | Final accepted snapshot once, latest stars and full revision accounting; no ordinary-user telemetry. |
+
+### C04 — Model adapter
+
+| Interface | Input → output | Purpose / constraint |
+| --- | --- | --- |
+| interpret_message(task_context, message, limits) | Minimal known facts + message → ExtractionProposal | Multi-fact extraction, question/summary suggestions and correctable inference. |
+| propose_queries(search_context, limits) | Interests/place/language goals → QueryProposal list | Python validates count, disclosure and purpose before C05 receives any permit. |
+| assess_candidates(evidence_context, limits) | Retrieved excerpts + relevant preferences → CandidateAssessment proposals | Original sources, seven-factor rationale and uncertainty; no fabricated reviews/claims. |
+| draft_plan(plan_context, limits) | Admitted candidates and fixed constraints → PlanVariant proposal | No invented IDs/activities or direct acceptance; structured validation applies. |
+
+Every call uses the remaining operation deadline and call budget. Disable or account for client-level automatic retries so they cannot bypass approved limits. Provider/model choice is not a working tool-call guarantee.
+
+### C05 — Discovery and verification
+
+| Interface | Input → output | Purpose / constraint |
+| --- | --- | --- |
+| fetch_baseline(destination, permit) | System baseline permit → BaselineEvidence/result | One up-to-ten-result query; no invented/empty usable baseline. |
+| discover(query, permit) | Reserved discovery attempt → EvidenceBatch/result | Up to five results; retries/languages/dining/hotels/near-me all share the same trip allowance. |
+| verify_known_sources(targets, permit) | Already-discovered safe targets → ClaimEvidence/result | Bounded legitimate page retrieval; no exploratory crawling, browser scraping or quota bypass. |
+| check_links(targets, permit) | Safe source URLs → availability results | Bounded availability only; never factual endorsement. Follow safe destination/redirect controls. |
+
+### C06 — Currency and costs
+
+| Interface | Input → output | Purpose / constraint |
+| --- | --- | --- |
+| acquire_ecb_snapshot(policy, deadline) | Approved ECB access policy → RateSnapshot/result | Network adapter only; no source substitution or invented rates. |
+| validate_snapshot(snapshot, use_date) | Rates/date → ValidationReport | Same-date, finite positive, no future/undated rates and seven-day maximum age using the current UTC calendar date; boundary tests remain required. |
+| compare_currency(money, snapshot) | Original money → comparable USD or unverified result | Pure decimal conversion with original value/source/date/estimate retained. |
+| normalize_quote(quote, party_context) | Explicit price units → cost or needs_input/unverified | No guessed room/night/occupancy multiplier; exact rules are DEF-03/12. |
+| summarize_costs(quotes, budgets, party_context) | Verified quotes → CostSummary | Per-category comparisons, unrounded sums, half-up cents display and arithmetic shares; no payment. |
+
+### C07 — Domain validation
+
+| Interface | Input → output | Purpose / constraint |
+| --- | --- | --- |
+| validate_sources(proposal, context) | References/evidence + canonical index → ValidationReport | Owner/trip/current-session binding, citation presence and supporting-evidence checks. |
+| compare_baseline(candidate, baseline) | Evidenced names/URLs → overlap/uncertain identity | Retain normalization policy and source-evidenced aliases; uncertainty cannot manufacture local status. |
+| validate_candidates(candidates, context) | Claims/mode/strict constraints → admitted set/report | Local evidence, dated occurrences, distinctness and essential uncertainty before ranking/acceptance. |
+| validate_schedule(plan, context) | Intervals + constraints → ValidationReport | Destination-local 9–22 window, duration/opening hours, 30-minute buffers, arrival/bookings and honest gaps. |
+| validate_plan(plan, context) | Candidate plan + canonical context → validated snapshot/report | Combine ownership, time, mode, category budgets, unique IDs and result limits. |
+| validate_change(previous, preview, context) | Accepted/changed snapshots → report | Preserve unaffected/protected items and preferences unless explicitly authorized; no quota/baseline shortcut. |
+| validate_geo_or_export(value, policy) | Coordinate/export projection → report | Explicit certainty/safe fields; pure validation, not network geocoding or access grants. |
+
+### C08 — Temporary sessions
+
+| Interface | Input → output | Purpose / constraint |
+| --- | --- | --- |
+| create_session(owner_context) | Verified identity → SessionRef | Random, owner-bound, no secret in model context. |
+| require_session(ctx, session_ref) | Auth/session → temporary workspace or failure | Enforce two idle hours excluding active operations; no browser reconstruction. |
+| update_workspace(ctx, change) | Valid temporary changes → workspace | Only working proposals, bounded conversation and transient location/evidence. |
+| close_session_or_owner(scope) | Sign-out/expiry/deletion → invalidated sessions | Release transient state; server restart clears all sessions. Durable trip quota stays in C14. |
+
+### C09 — Evaluation
+
+| Interface | Input → output | Purpose / constraint |
+| --- | --- | --- |
+| evaluate_final(snapshot_projection, transient_links, permit) | Final selected anonymous projection + links → evaluation result | C05 checks links; all source URLs are transient, not output record fields. |
+| calculate_metrics(records) | Valid allowlisted records → KPI results | Final-once/latest-star, mode-specific denominators; empty denominator is N/A. |
+| write_record(record) | Valid AnonymousEvaluationRecord → file receipt | Deliberate team completion only; C14 evaluation adapter writes ratings.jsonl, never private snapshots. |
+| clear_evaluation_store(cleanup_request) | Authorized team cleanup → result | Delete actual local file after demo; report real failures. |
+
+### C10 — Identity
+
+| Interface | Input → output | Purpose / constraint |
+| --- | --- | --- |
+| register(signup_command) | Credentials/profile input → verification state | No plaintext persistence, prompt/search forwarding or fake successful delivery. |
+| send_or_resend_code(verification_ref, policy) | Permitted attempt → delivery state | Planned Gmail SMTP with authenticated TLS; bounded expiry/resends/attempts require DEF-08. |
+| verify_email(code_command) | Valid bounded challenge response → verified state | Invalid/expired code cannot verify an account; protect code material. |
+| authenticate(credentials) | Login → AuthContext and SessionRef/result | Verified owner only; exact password/session library and browser credential transport are NFR decisions. |
+| sign_out(ctx) | Authorized context → revoked session | Temporary access ends; saved owner data remains. |
+| delete_account(ctx, confirmation) | Confirmed owner deletion → deletion result | Revoke access/temporary contexts and remove retained owner records; delayed provider results cannot restore a deleted account. |
+
+### C11 — Profile/history
+
+| Interface | Input → output | Purpose / constraint |
+| --- | --- | --- |
+| get_or_save_profile(ctx, profile_command) | Owner + valid profile → profile view | Scope current-trip consequences through C03; no cross-owner reads. |
+| relevant_context(ctx, trip_draft) | Saved selected history → minimal preference context | Correctable relevance only; no raw full-chat/history dump to external search. |
+| set_favorite_or_feedback(ctx, command) | Favorite/private post-trip feedback → owner view | No automatic plan mutation, lock, training or anonymous free-text export. |
+| list_history_or_recap(ctx, period) | Owner/period → history-derived view | Preserve provenance and genuine empty periods; detailed windows/count rules are DEF-13. |
+
+### C12 — Location/weather
+
+| Interface | Input → output | Purpose / constraint |
+| --- | --- | --- |
+| resolve_public_places(known_places, permit) | Public evidence/address queries → labeled GeoPoints | Nominatim policy and whole-app pacing; reuse public cached results; no personal/live-location request. |
+| weather(destination, dates, unit, permit) | Public destination + dates → WeatherView | Open-Meteo coverage/source/time and Celsius/Fahrenheit; unavailable outside coverage. |
+| nearby_cached(candidates, temporary_position, radius) | Existing candidates + transient position → filtered/reordered list | Pure distance/filter path via C07; zero discovery calls and no location history. |
+| map_view(plan_view) | Chosen variant/accepted view → typed markers | Correct lodging/activity/dining types and uncertainty; Leaflet display uses OSM tiles. |
+
+### C13 — Exports
+
+| Interface | Input → output | Purpose / constraint |
+| --- | --- | --- |
+| render_html(export_view, visual_assets) | Safe frozen view + permitted styles/assets → HTML file | Branded read-only snapshot, no scripts/forms/private state; escaped text and safe links. |
+| render_calendar(calendar_view) | Accepted activities/time-zone context → .ics file | File import only; version label/source links and warning that prior imports are not synchronized. |
+
+### C14 — Repositories
+
+| Interface | Input → output | Purpose / constraint |
+| --- | --- | --- |
+| account_or_profile_operation(ctx, command) | Scoped identity/profile request → private record/result | Credential material limited to identity methods; SQLite details hidden from callers. |
+| load_trip(ctx, trip_ref) | Authorized owner/trip → canonical saved context | Load version, protections, selected evidence, baseline/rates and consumed allowance together. |
+| reserve_attempt(ctx, trip_ref, request_meta, purpose) | Authorized operation → durable receipt/permit or limit/conflict | Reserve before network use; duplicate attempts/restarts cannot regain allowance. |
+| record_evidence_or_attempt(ctx, receipt, result) | Registered retrieval → canonical evidence/attempt outcome | Preserve successful evidence and consumed calls even if generation later fails. |
+| commit_trip_change(ctx, request_meta, validated_change) | Expected version + validated data → new version or conflict | Atomic selected-state mutation; no stale overwrite or deleted-owner resurrection. |
+| profile_history_operation(ctx, command) | Owner-scoped favorite/feedback/history request → result | Narrow storage interface; no access for another owner or anonymous exporter. |
+| public_geo_cache_operation(query_key, command) | Public place-only key/data → cached provider result | No owner identifier, private profile or live-position history; retention/licensing controls in DEF-07/10. |
+| evaluation_file_operation(anonymous_command) | Strict record/cleanup request → result | Separate JSONL adapter; cannot serialize a private account/trip object. |
+| delete_owner_data(ctx) / delete_demo_data(scope) | Reviewed authorized deletion → truthful result | Include records, citations, receipts and app-owned caches/files as applicable; do not claim erasure of externally shared files. |
+
+## HTTP and failure conventions
+
+Retain the existing planned route family, adapting superseded behavior to the approved account/stars/confirmation rules. These are proposed contracts, not working endpoints:
+
+| Route | Current high-level meaning |
+| --- | --- |
+| GET / | Local page/assets, with no private data disclosed before authentication |
+| POST /api/v1/sessions | Establish an owner-bound temporary session through C10's verified authentication flow; exact credential transport is later |
+| POST /api/v1/chat | Adaptive conversation or an explicitly requested change preview; no silent acceptance |
+| POST /api/v1/confirm-preferences | Confirm the current valid summary/version |
+| POST /api/v1/generate | Bounded generation of one lodging-based plan or candidate hotel variants |
+| POST /api/v1/feedback | Save one-to-five-star feedback; locks and replacement are separate actions |
+| POST /api/v1/update-itinerary | Create a targeted revision preview; replace old automatic thumbs-down behavior |
+| POST /api/v1/confirm-new-trip | Explicitly create a new trip context while retaining saved history; no anonymous reset of the current trip's quota |
+| POST /api/v1/evaluation/complete | Deliberate local team evaluation of the final accepted snapshot; no live-user telemetry |
+
+New resource contracts cover registration/email verification, sign-out/deletion, profiles/history, variant selection, confirmation of revision previews, explicit locks/bookings, map/weather/nearby views and exports. Their exact paths/schemas are finalized in Functional/NFR Design before code; no background-job route or public share URL is implied.
+
+Invalid shapes/values retain 422; missing valid authentication uses 401; unknown or unauthorized private resources use a non-disclosing 404. Retain 410 for an unknown/expired temporary-session reference, 409 for stale/reused-conflicting requests or concurrent mutation, and 502/504 distinctions for bad upstream response/timeout. Rate/verification throttling uses 429; a provider unavailable for other reasons may use 503 with a safe action. Expected product outcomes such as insufficient evidence, missing conversion or a preview use typed OperationResult states. These mappings are presented for DA1 review and are not implemented API behavior.
+
+Never return stack traces, secrets or raw source instructions as error text. Unavailable weather/maps/voice have their explicit fallbacks; unavailable baseline or budget conversion stops the dependent generation. All accepted content, consumed attempts and appropriate evidence survive operation failure.

@@ -1,90 +1,119 @@
-# Unit of Work Dependencies
+# Unit and Module Dependencies
 
-Status: Generated Units artifact explicitly approved by the team with "approve and finish inception ", recorded 2026-11-25T02:27:53Z. Units Generation and Inception are complete. Work stopped before Construction; implementation and runtime verification remain future work.
+Status: **Revised Inception complete.** UA1=A recorded 2026-12-10T19:08:08Z; final consistency checkpoint recorded 2026-12-10T19:13:11Z. Construction NOT STARTED. Generated under UGR1=A approval recorded 2026-12-10T18:49:43Z; no implementation or runtime-test success is claimed.
 
-## 1. Unit-level dependency matrix
+## 1. Application-unit matrix
 
-A row depends on a column. A dash means no dependency on another application unit; internal module calls are listed separately below.
-
-| Dependent unit | U01 |
+| Unit → dependency | U01 |
 | --- | --- |
-| U01 — Cultural Travel Planner | - |
+| U01 — Cultural Travel Planner | — |
 
-There is exactly one application unit. U01 does not depend on a second application unit and has no self-dependency. The browser UI, backend and evaluation support belong to U01. Local Ollama, external providers and the ratings file are runtime/data boundaries, not extra units or separate Construction loops.
+U01 is the entire local modular application and has no other application-unit dependency. The empty diagonal means no inter-unit self-edge; it does not erase the internal calls below. Fourteen modules, SQLite and external adapters do not become separate Construction units.
 
-See the [unit definition](unit-of-work.md), [story map](unit-of-work-story-map.md), approved [component dependencies](component-dependency.md) and [service flows](services.md).
+## 2. Approved internal-module matrix
 
-## 2. Internal module dependency matrix
+X means the row module may call the column module's documented interface. The matrix reproduces [component-dependency.md](component-dependency.md) from DA1 exactly: fourteen modules and 25 direct permissions. Return values/data flow do not create extra reverse call permissions.
 
-This matrix preserves the approved component matrix exactly. A row calls a column through typed in-process interfaces. D is an ordinary internal call; P is the pure currency arithmetic interface only. A dash means no direct runtime call.
+| Caller → dependency | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| C01 | — | — | X | — | — | — | — | — | — | X | X | — | — | — |
+| C02 | — | — | — | — | — | — | — | — | — | — | — | — | — | — |
+| C03 | — | X | — | X | X | X | X | X | X | — | X | X | X | X |
+| C04 | — | — | — | — | — | — | — | — | — | — | — | — | — | — |
+| C05 | — | — | — | — | — | — | — | — | — | — | — | — | — | — |
+| C06 | — | — | — | — | — | — | — | — | — | — | — | — | — | — |
+| C07 | — | X | — | — | — | X | — | — | — | — | — | — | — | — |
+| C08 | — | — | — | — | — | — | — | — | — | — | — | — | — | — |
+| C09 | — | — | — | — | X | — | — | — | — | — | — | — | — | X |
+| C10 | — | — | — | — | — | — | — | X | — | — | — | — | — | X |
+| C11 | — | X | — | — | — | — | — | — | — | — | — | — | — | X |
+| C12 | — | — | — | — | — | — | X | — | — | — | — | — | — | X |
+| C13 | — | — | — | — | — | — | X | — | — | — | — | — | — | — |
+| C14 | — | — | — | — | — | — | — | — | — | — | — | — | — | — |
 
-| Caller | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| C01 UI/API | - | - | D | - | - | - | - | - | - |
-| C02 Preferences | - | - | - | - | - | - | - | - | - |
-| C03 Coordinator | - | D | - | D | D | D | D | D | D |
-| C04 Model | - | - | - | - | - | - | - | - | - |
-| C05 Search | - | - | - | - | - | - | - | - | - |
-| C06 Currency | - | - | - | - | - | - | - | - | - |
-| C07 Validation | - | - | - | - | - | P | - | - | - |
-| C08 Session store | - | - | - | - | - | - | - | - | - |
-| C09 Evaluation | - | - | - | - | - | - | - | - | - |
+The graph is acyclic. Shared contracts/configuration are neutral support code and do not import implementations. Startup may wire dependencies; ordinary requests still follow this matrix. C03 coordinates focused application services. Adapters and repositories never call the coordinator or browser layer.
 
-Text interpretation: C01 calls C03. C03 coordinates C02 and C04–C09. C07 may use C06's pure arithmetic. Other modules have no direct dependency on another business module. The graph is acyclic; the dependency is not a permission for C07 to download rates. A shared listing URL or cached model proposal never establishes independent source authority.
+Narrow permissions are mandatory:
 
-Shared contracts and runtime configuration are support definitions inside U01. They must not import business-module implementations. Startup wiring can instantiate and inject implementations, but it cannot bypass the request-time boundaries. Browser code calls C01's HTTP routes, not internal Python modules directly. No message broker, internal service-to-service HTTP, shared-package release process or independently deployed module is introduced.
+- C07 calls C02 and only the pure part of C06; validation cannot acquire rates or perform other I/O.
+- C09 accesses C05 for permitted link checks and only C14's anonymous evaluation-file interface. It cannot read private account/profile/trip repositories through that dependency.
+- C10 uses C08/C14 account/session boundaries. C11 uses C02 and profile/history repositories. C12 uses C07 and only the non-personal public geocode cache.
+- C13 uses C07 to validate a prepared export projection. It cannot query repositories or fetch arbitrary sources.
+- C01 calls C03/C10/C11. C03 receives server-authenticated context from the HTTP boundary; this does not add a C03-to-C10 dependency.
+- Shared types, return values and contributor labels in the story map are not permission to bypass owner/source/version checks or the call graph.
 
-## 3. Contract handoffs and state ownership
+## 3. Contracts and handoffs
 
-| Handoff | Data crossing the boundary | Enforcement / failure responsibility |
+| Handoff | Modules / shared contract | Required boundary |
 | --- | --- | --- |
-| Browser to C01 to C03 | Typed command, session ID after bootstrap, request ID and expected version | C01 validates the envelope; C03 applies operation routing/guards through C08; browser snapshots are not authoritative |
-| C03 to C02 | Draft/summary and explicit destination-local date context | Pure valid/invalid preference result; required fields and confirmation cannot be invented |
-| C03 to C04 | Bounded task context and permitted evidence | Typed proposals only; invalid/truncated structure fails safely and cannot commit state |
-| C03 to C05 | Python-issued search permit and permitted query | Return EvidenceBatch; no hidden retrieval outside baseline/activity allowances |
-| C03 to C08 | Source batches, reservations, validated result and operation outcome | C08 assigns source ownership, retains canonical state and atomically controls counters/version/commit |
-| C03 to C06 | Rate-acquisition request or pure conversion inputs | Dated snapshot/availability or conversion result; unsupported budget blocks generation/revision under AD5 |
-| C03 to C07 | Immutable ValidationContext and initial/revision proposal | All constraints must pass before commit; validate source ownership and preserve fixed revision fields |
-| C07 to C06 | Money and supplied immutable RateSnapshot | Pure conversion only; no provider or store access |
-| C03 to C09 | Validated final snapshot with latest votes and actual revision count | C09 checks eligible links and serializes only the six-field projection; no raw traveler profile is persisted |
-| C03 to C01 | Safe OperationResult/TripView | Display approved uncertainty, shortfalls, errors and allowed actions without raw caches or secrets |
+| Identity to protected requests | C01 → C10; AuthContext, SessionRef; C10 → C08/C14 | Server-established verified identity; submitted owner IDs are not authentication; credentials/codes excluded from downstream model/search context |
+| Profile to interview | C01 → C11/C03; C11 → C02/C14; ProfilePatch, PreferenceDraft | Use only relevant owner context; preserve supplied/inferred/confirmed and current-versus-lasting distinctions |
+| Discovery reservation to provider call | C03 → C14/C05; RequestMeta, RetrievalPermit, EvidenceRecord | Reserve consumed discovery durably before issue; separate baseline/discovery/verification/link permits; failed work does not reset allowance |
+| Proposal to accepted plan | C03 → C04/C06/C07/C08/C14; PlanVariant, ValidationContext, ItinerarySnapshot | Immutable server facts, evidence/constraints, one selected variant, explicit acceptance and expected version; model output cannot write accepted state |
+| Rating or requested change | C01 → C03; RevisionPreview, protected-difference report | Ratings alone do not mutate the plan; confirm scoped changes and preserve unaffected/locked/booked/completed content |
+| Saved-trip recovery | C01 → C10/C03; C03 → C08/C14 | Reauthorize owner/trip/sources into new temporary context; preserve durable baseline/rates/consumed attempts; browser copies cannot restore authority |
+| Geographic/weather display | C03 → C12; C12 → C07/public-cache C14; GeoPoint, WeatherView | Sourced/labeled coordinates, supported dates, separate finite provider bounds; cached filtering does not create discovery |
+| HTML/calendar download | C03 → C13; C13 → C07; ExportView, CalendarView | Frozen accepted-version allowlist with uncertainty/source labels; no credentials, private feedback, scripts or live authority |
+| Anonymous evaluation | C03 → C09; C09 → C05/evaluation-file C14; AnonymousEvaluationRecord | Team-triggered final snapshot, exact allowlist, no persistent owner-to-anonymous-ID crosswalk; actual link outcomes/latest stars |
+| Deletion and cleanup | C10 → C08/account C14; explicit team evaluation cleanup through C09/file C14 | Revoke access and erase applicable retained data; version/owner checks prevent late requests from resurrecting deleted data |
 
-C08 owns confirmed preferences, the accepted itinerary, votes/locks, sources, baseline, rate snapshot, consumed quotas and request receipts. C03 obtains context and passes immutable snapshots to validators/evaluation. Adapters do not mutate C08 directly; C01 does not bypass C03 to read or write it. No cyclic back-reference to the coordinator is required.
+These handoffs allocate the approved interfaces and flows; exact transactions, events and failure recovery remain DEF-04/08/14 work. A contributor in [the story map](unit-of-work-story-map.md) may be reached transitively through its authorized caller; it does not create a new direct edge.
 
-Only validated itinerary changes commit. Failure retains the last accepted content, consumed search attempts and successful caches; it does not refund external calls. Replayed identical requests return the retained outcome; changed payloads under a reused ID and stale versions produce conflict. A confirmed new trip, server restart or approved expiry clears the old session authority. Exact lock/receipt algorithms remain DEF-04.
+## 4. Runtime and external boundaries
 
-## 4. External, storage and runtime dependencies
+| Boundary | Caller / transport | Purpose and constraint |
+| --- | --- | --- |
+| Browser ↔ app | C01; loopback HTTP | Existing local app, typed JSON/HTML and file downloads; identity/session transport details in NFR Design. Responsive layout does not authorize LAN/cloud exposure. |
+| App ↔ Ollama | C04; local OpenAI-compatible API | Planned Qwen model with minimal typed task context and bounded calls; no paid OpenAI service or tested suitability implied. |
+| App ↔ Tavily | C05; HTTPS | Distinct baseline/discovery permits and limits; consumed discovery attempts persist before issue. |
+| App ↔ known source pages | C05; HTTPS and validated source/redirect policy | Legitimate bounded verification/link checks; validate destinations/redirects, prohibit private/internal fetch targets and browser scraping. Public HTTP links can remain references; without a verified secure fetch target, report verification unavailable. Do not assume an HTTPS equivalent exists. |
+| App ↔ ECB | C06 network adapter; HTTPS | Selected structured reference data; same-date/freshness and snapshot policy, no invented fallback. |
+| App ↔ Gmail | C10 email adapter; authenticated SMTP over TLS | Actual ADR3 choice with planned access only; no plaintext transport, secrets in runtime environment and no verification material in model/logs. |
+| Browser ↔ OSM tiles | Leaflet in C01; HTTPS | Normal interactive tiles, visible attribution, browser identification/referrer and caching; no offline/bulk prefetch. |
+| App ↔ Nominatim | C12; HTTPS | Known public-place lookups, switchable endpoint, whole-app maximum one request per second and cache; no personal/live-position input or generic discovery. |
+| App ↔ Open-Meteo | C12; HTTPS | Public destination/date weather, attribution/coverage/freshness and explicit unavailable state; detailed finite limits before code. |
+| Browser ↔ speech provider | Conditional C01 browser capability | Possible external recognition processing with notice; typed fallback, no app-retained raw audio or guaranteed browser support. |
+| App ↔ SQLite | C14; local repository interface | Authoritative private selected data, ownership and durable quota/receipts; no remote database service. |
+| App ↔ anonymous JSONL | C09 via C14 file adapter | Explicit team-only allowlisted evaluation; file ignored/uncommitted and deleted after demo. |
+| Browser ↔ downloaded files | C13/C01; local download | Static HTML and .ics, sanitized before creation; no outgoing email/share service, hosted public URL or account sync. |
 
-| U01 module | Boundary | Role and limits | Remaining verification |
-| --- | --- | --- | --- |
-| C01 | Desktop Chrome/Safari and local FastAPI/Uvicorn | Same-origin loopback requests and Jinja2/minimal-JavaScript UI; open generation/update request with a waiting indicator | Keyboard, focus, labels, errors and complete browser flows |
-| C04 | Local Ollama through the OpenAI Python client | Planned qwen3:4b; qwen3:8b fallback only after suitability/hardware verification; bounded model requests | DEF-06 quality/latency/memory and fallback hardware; DEF-07 tested dependency compatibility |
-| C05 | Tavily over HTTPS | Separate baseline up to ten results; activity attempts use the cumulative trip allowance and up to five results each | DEF-07 account/quotas/cost/access, provider results and retry accounting |
-| C06 acquisition | Official ECB structured daily data over HTTPS | Dated trip snapshot; reuse during revisions, check freshness and preserve approved currency labels/policy | DEF-02 actual retrieval/parsing and DEF-03 arithmetic/freshness/failure checks |
-| C09 link checks | Retrieved session-owned public HTTP/HTTPS source links | Bounded availability checks; reject unsafe/private/local targets and unsafe redirects; no browser scraping | DEF-04 exact link bounds plus failure/redirect handling |
-| C08 | Process memory | Canonical session state/caches only; clear on restart/reset/expiry | Isolation, races, receipts, expiry and consumed-quota retention |
-| C09 record I/O | Repository-root ratings.jsonl | Explicit final-evaluation write/upsert of only approved anonymous fields; ignored and deleted after demo | Allowlist, one record per itinerary ID, replay behavior, file-update/cleanup verification |
+All app-initiated external HTTP requests use HTTPS, with the approved narrow authenticated SMTP-over-TLS exception for Gmail. Public HTTP source links may remain references, but app retrieval requires a legitimately verified secure target; otherwise verification is unavailable. No insecure fallback or assumed HTTPS equivalent.
 
-Source availability is not factual verification, and a documented provider format is not a working integration. No live dependency is needed for routine unit/API tests: supply typed fakes and deterministic fixtures at the adapter boundary. Controlled live checks and actual team evaluation belong to later Construction.
+Known-source verification, geocoding, weather, tile loading and speech must obey their own approved purpose and finite limits. They cannot become hidden activity discovery. Nominatim's whole-app limit and cache policy must be coordinated across team machines; separate per-laptop limits are not an aggregate compliance claim. Actual provider permissions/setup, tested versions and controlled live behavior remain Construction work.
 
-Runtime configuration is shared within U01; secrets remain environment variables and do not enter browser output, Git or diagnostic content. Python 3.12/pip/venv and the approved framework stack remain unchanged. No extra provider, queue, database, package manager or cloud resource is added by this map.
+## 5. State lifecycles and isolation
 
-## 5. Future integration order within U01
+| Data | Owner and lifetime | Trust boundary |
+| --- | --- | --- |
+| Authentication/verification material | C10/C14 protected records and C08 temporary challenge/session state as finalized in NFR Design | Never model/search inputs, shared HTML, anonymous metrics or diagnostics |
+| Temporary conversation, working proposals/location | Owner-bound C08; two idle hours excluding active operations; cleared on restart | Browser IDs alone cannot restore or grant access |
+| Selected trip/profile/history/feedback | Owner-bound C14 until account deletion/post-demo cleanup | Reauthorize on recovery; no cross-owner repository query |
+| Trip quota/baseline/rates/attempt receipts | C14 durable canonical trip controls | Reload/retry/restart and variants do not reset allowance or choose a new baseline |
+| Retained selected source evidence | C14 owner/trip citations with provenance; C08 working material temporary | Stored evidence is historical; bind it to new authorized sessions before reuse |
+| Public geocode cache | C14 non-personal public-place cache, separate from private mappings; policy/retention in DEF-10 | No traveler identifiers/position history; cache hit does not authorize access to another trip |
+| Anonymous metrics | Separate allowlisted JSONL, no persistent profile crosswalk; deleted after demo | No free text, private source content/URLs, identity or destination fields |
+| Exported copy | Organizer-controlled downloaded snapshot | App cannot revoke a copy already sent or printed; no embedded live authority |
 
-This is the approved plan's dependency order, not an implementation schedule or a new Construction authorization. Relevant checks accompany each part.
+C14 is authoritative for selected durable owner/trip controls. C08's two-hour idle expiry excludes active operations and clears temporary state on restart, without clearing a saved trip's consumed allowance. Saved evidence is historical evidence, not proof that a page still loads or a claim remains current.
 
-1. Establish shared contracts/configuration and pure C02/C06/C07 rules; keep C09's pure record/metric transformations separately testable. C06 arithmetic precedes its C07 use.
-2. Define isolated C08 session operations and C04/C05/C06/C09 external or file boundaries, with fakes for routine verification. Provider availability is not required to validate contracts.
-3. Integrate C03 with these boundaries and immutable context; verify confirmation, search reservations, commit/failure behavior, targeted updates and new-trip guards.
-4. Connect C01 to C03 through the approved journeys, with accessible controls, safe rendering and open-request waiting/error handling.
-5. Connect final-snapshot evaluation and verify the complete flow, including the allowlisted record, KPI denominators, source checks and cleanup instructions. Perform deliberate live/model/browser evaluation only after the relevant prerequisites are checked.
+Short atomic accepted-state writes must preserve expected-version/ownership protections; consumed attempt reservations remain even if validation/provider work fails. Do not hold an unbounded transaction open across external work. Detailed concurrency, replay, locking and final-evaluation publication mechanisms remain the approved later design tasks.
 
-The exact method/error schemas, concurrency mechanics, source/prompt/link numeric bounds and test implementation remain later Functional/NFR/code-planning tasks. The future per-unit stage sequence still applies once to U01; these internal collaboration steps do not bypass it or create separate workflows per teammate.
+## 6. Approved future integration order
 
-## 6. Verification and approval scope
+This is the UGR1 coordination sequence inside the single U01 workflow, not a new implementation authorization or a set of separately completed unit loops.
 
-The one-unit matrix has no inter-unit edges. The nine-module matrix matches the approved design and is acyclic; the sole validation-to-currency dependency is marked pure. Shared support, provider boundaries and session ownership do not add hidden reverse calls. Story/requirement coverage and later verification are in the story map.
+1. Complete necessary Functional/NFR decisions, shared contracts and pure preference/money/validation/anonymous-projection rules.
+2. Establish scoped repositories, temporary sessions, owner/deletion/recovery behavior and provider fakes; resolve storage/authentication controls before private files are created.
+3. Connect identity/profile, bounded model/discovery/rates and focused trip services through confirmed intake to one accepted plan.
+4. Integrate protected revisions, alternatives/dining, bookings/history, map/weather/nearby and exports through the same authority and quota boundaries.
+5. Integrate final-snapshot evaluation and complete cross-story/failure/deletion verification, then deliberate live/model/browser evaluation during authorized Construction.
 
-New unit artifacts use tables and text. The already-approved component diagrams remain available in component-dependency.md; no new diagram renderer or visual validation claim is needed here. Current document checks are distinct from runtime/provider tests.
+Add meaningful checks with each part. Routine tests use typed fakes rather than requiring live providers. The final assignment still requires real measured integrations, every teammate's run and fresh-laptop setup verification later; no such result is implied here.
 
-Security/Resiliency extensions remain disabled; partial PBT applicability and each rule's later obligation are recorded in unit-of-work.md. No applicable extension blocker is introduced by these boundaries. The team approved all three generated unit artifacts with "approve and finish inception ", recorded 2026-11-25T02:27:53Z. Inception is complete and work has stopped before Construction.
+## 7. Validation and approval boundary
+
+The unit matrix has one unit and no inter-unit edges. The internal matrix matches DA1 exactly and is acyclic; its restricted interfaces remain unchanged. This document uses tables/text and reuses the approved design diagrams by reference, so no new diagram renderer or graphical-validation claim is needed.
+
+All six NFRs and fifteen DEF obligations are allocated in [the story map](unit-of-work-story-map.md). Disabled extensions remain skipped; individual partial-PBT applicability is in [the unit definition](unit-of-work.md). No applicable document-stage blocker.
+
+All three artifacts are approved through actual [UA1](../plans/inception-revision-units-approval-questions.md)=A. The [final consistency and handoff](../plans/inception-revision-completion-review.md) completes revised Inception. Work stopped before Construction; no code, runtime tests, provider actions, setup, commit or push.

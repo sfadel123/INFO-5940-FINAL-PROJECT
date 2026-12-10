@@ -1,4 +1,6 @@
-# Requirements Review: Input Document Changes
+# Historical Requirements Review: Input Document Changes
+
+This records the November 24 review. Its historical WSJ/source and prior scope wording is not the current product specification. The December 8 changes are in [the revision review register](inception-revision-requirements-review.md), approved through RA1 at 2026-12-09T21:58:03Z.
 
 Status: Approved with the Requirements Analysis review package; exact response "Approved " recorded 2026-11-24T21:03:33Z. These edits reconcile actual team answers with the original input wording. Original answers are preserved in question files and audit snapshots. No example code, AGENTS.md, rule files, or .gitignore was changed.
 

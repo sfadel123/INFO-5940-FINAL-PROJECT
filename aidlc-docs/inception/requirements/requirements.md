@@ -1,266 +1,357 @@
 # Personalized Cultural Travel Planner — Requirements
 
-Status: Requirements baseline approved at 2026-11-24T21:03:33Z; reconciled with AD1–AD6 and plan approval recorded 2026-11-25T01:32:46Z. Generated Application Design separately approved with "approve & continue", recorded 2026-11-25T02:02:35Z. No implementation, passing tests, model suitability or working rate integration is claimed.
+Status: RA1 approved the revised requirements/input baseline at 2026-12-09T21:58:03Z, incorporating R1, meeting notes, RC/RF/RV. SA1/WA1 later approved revised stories/workflow. ADR1–ADR7 approved the design plan and selected routes at 2026-12-09T23:32:55Z. DA1=A approved the generated design and the provider/storage/export/transport refinements below at 2026-12-10T18:41:59Z; historical approvals are preserved. Construction remains on hold; no passing integration/model test is claimed.
 
 ## 1. Intent analysis
 
-- User request: run one shared AI-DLC v1.0.1 Inception workflow from approved inputs, record actual team answers/approvals, and stop after Units Generation approval before Construction.
-- Request type: new product. Existing code consists only of the illustrative trip-validation example reviewed in Reverse Engineering.
-- Scope: a single local application with multiple responsibilities: conversational intake, bounded retrieval, model/tool orchestration, currency conversion, itinerary validation, session provenance, feedback, and evaluation.
-- Complexity/depth: moderate; Standard requirements depth with explicit acceptance criteria and traceability.
-- Product purpose: help travelers discover cultural activities matched to their interests, dates, and budget, including less-promoted local experiences.
-- Why an LLM: interpret natural-language interests, propose focused search queries, assess retrieved evidence for relevance, explain matches, and revise disliked activities. Python enforces budgets, scheduling, source ownership, and tool boundaries.
+- Request: address the milestone feedback and team-proposed changes through the shared AI-DLC v1.0.1 workflow before Construction.
+- Type: substantial enhancement of the planned product; existing application code remains the standalone trip-validation example.
+- Scope: one local product with adaptive conversation, accounts/history, voice, bounded discovery/verification, group budgets, lodging alternatives, maps/nearby results, confirmed revisions, exports and evaluation.
+- Depth: Comprehensive requirements review because the selected scope changes most user journeys, data ownership and integrations. This increases documentation detail without restarting or erasing approved work.
+- Purpose: help travelers discover experiences that fit their interests, constraints and desired balance of local and iconic attractions.
+- LLM role: interpret multiple facts in natural language, clarify uncertainty and trade-offs, propose focused searches, assess evidence and explain recommendations. Python controls permitted tools, quotas, ownership, arithmetic and acceptance checks. Saved preferences provide context; feedback does not automatically retrain the model.
 
-## 2. Sources, precedence, and team decisions
+## 2. Sources and decision precedence
 
-Source keys used below:
+- [README](../../../README.md), [vision](../../../vision.md), [technical environment](../../../tech-env.md): revised input drafts accompanying this review.
+- [Meeting notes](inception-revision-meeting-notes.md): full narrative, with proposal groups P01–P18 mapped in the impact review.
+- [R1](inception-revision-questions.md), [RC2–RC13](inception-revision-decision-questions.md), [RF1–RF8](inception-revision-follow-up-questions.md), [RV1–RV2](inception-revision-language-voice-questions.md): actual team answers.
+- [Answer review](inception-revision-answer-review.md), [change/review register](inception-revision-requirements-review.md) and [audit](../../audit.md): interpretations, itemized changes and verbatim records.
+- Retained baseline: [Q1–Q18](requirement-verification-questions.md), [C1–C5](requirements-analysis-clarification-questions.md), [D1–D2](requirements-analysis-remaining-questions.md), [AD1–AD6](../plans/application-design-plan.md), and persona choices S1/SC1.
+- Final assignment, received December 7: complete the shared workflow through Construction Build and Test, with genuine records, runnable code, synchronized documents and README, presentation/demo and individual peer evaluation. Due December 16, 2026, 11:59 PM. Assignment examples do not authorize implementation, new chats, commits or submission.
 
-- R: [README.md](../../../README.md).
-- V: [vision.md](../../../vision.md).
-- T: [tech-env.md](../../../tech-env.md), the actual technical-input filename.
-- Q1–Q18: [original verification answers](requirement-verification-questions.md).
-- C1–C5: [first clarification answers](requirements-analysis-clarification-questions.md).
-- D1–D2: [remaining clarification answers](requirements-analysis-remaining-questions.md).
-- [Audit](../../audit.md): verbatim answer snapshots and actual UTC recording timestamps.
-- User Stories [S1–S3](../plans/story-generation-plan.md) and [SC1](../plans/story-planning-clarification-questions.md): later persona grouping decisions; requirements behavior unchanged.
-- Milestone assignment: attached assignment read at workflow start; requires requirements, stories/personas, workflow plan, application design, units/dependencies/story map, and audit/state records. Milestone due November 24, 2026; Construction belongs to the final-project stage.
+Later specific team choices resolve earlier conflicts. RC2 includes the proposed capabilities, subject to RC8's social-media deferral, RC10's calendar-file boundary and RC11's one-organizer/no-transactions boundary. RV1/RV2 resolve RF4/RF5. RA1 approved that requirements wording; later ADR selections are reconciled below for review with the generated design, without inventing approval of unseen artifacts.
 
-All 25 Requirements answer tags and six Application Design answer tags are filled and validated. Later explicit answers resolve earlier wording; original answers remain unchanged as historical evidence. AD1–AD6 are in [the approved design plan](../plans/application-design-plan.md); the generated [Application Design](../application-design/application-design.md) supplies the current contracts and fixtures.
+Unchanged choices include planned Qwen/Ollama, Python-guided orchestration, Tavily, ECB conversion, ten evaluation profiles across New York City/London/Paris (4/3/3), existing scheduling safeguards, and extension configuration. SA1 approves the revised stories. DA1 approves the generated Application Design; UA1 approves the revised unit mapping and final consistency completes revised Inception. Prior versions remain historical.
 
-| Decision | Current agreed interpretation | Evidence |
-| --- | --- | --- |
-| Geographic coverage | English interface accepts any single destination; evaluation uses ten profiles across three destinations | Q1, C1=B |
-| Evaluation city names | New York City, London, Paris; ten fixtures distributed 4/3/3 | AD3=A resolves D1=B |
-| Currency handling | Preserve traveler-selected budget/currency; convert budget and activity prices to USD for comparison and totals | Q4, C2=B |
-| Rate source | ECB daily reference data; pinned trip snapshot and source/date labels; implementation unverified | AD4=A supersedes C3/D2 source choice |
-| Duration estimates | Activity-based, visibly estimated, no fixed 30–180-minute range; must fit schedule constraints | Q5, C4=B |
-| Activity-search allowance | Shared across initial generation and all revisions of the same trip; baseline is separate | Q9=B, V, T |
-| Security extension | Disabled; project-specific security/privacy requirements remain | C5=B supersedes Q16=A |
-| Resiliency extension | Disabled; agreed failure-handling requirements remain | Q17=B |
-| Property-based testing | Partial, for pure functions and serialization round-trips | Q18=B |
-| Shared workflow operator | Sophia; teammates join calls for shared decisions and approvals | Q15=X |
+## 3. Users and scope
 
-## 3. Users and boundaries
+Retain the Recent Graduate, Abroad Student and Cultural Explorer audiences; the Team Evaluator is a project role. One organizer controls a solo or group trip. Friends can receive a read-only view/export, not edit the organizer's account or trip. Persona refinements belong to User Stories review.
 
-The main audience is travelers in their 20s and 30s who want interest-based local experiences without extensive research. The product remains useful to other travelers. The team selected three traveler personas during User Stories planning: Recent Graduate, Abroad Student, and Cultural Explorer (S1, refined by SC1). The Team Evaluator is a separate project role for the existing evaluation process. Hobby activities and pop-ups remain supported; this persona grouping does not change the single-traveler scope or functional requirements.
+The product runs locally on team laptops with a responsive browser interface. Accept any single destination, one to ten inclusive days, one or more travelers, and activity/lodging/food budgets. Geographic acceptance does not promise worldwide evaluation or data coverage.
 
-The MVP runs on one user's laptop in a local desktop browser. Each trip covers one traveler and one city for one to five inclusive calendar days. It does not promise worldwide evaluation coverage merely because users can enter any destination.
+The interface, typed conversation and spoken conversation are English. Discovery can use destination-relevant languages without a fixed language allowlist, within the shared search allowance. Voice is available where browser/device support permits; the complete typed flow remains available.
 
-Out of scope: direct booking/payment, account registration, persistent traveler profiles, multi-city/group trips, route optimization, calendar export, social-media scraping, personality quizzes, mobile-specific layout testing, cloud hosting, containers, and public deployment. Post-trip satisfaction surveys remain future scope. No paid provider access, subscription, or rate API is assumed available.
+Out of MVP scope: social-media scraping/media feeds, direct reservations/payments/transfers, friend editing, calendar account connections/two-way synchronization, live transport-disruption monitoring, route optimization, multi-city trips, native/background location tracking, cloud/public deployment and containers. The profile survey is included; a separate personality-quiz product is not added. No paid service access or working integration is assumed.
 
 ## 4. Functional requirements and acceptance criteria
 
 ### FR-01 — Trip scope and date validation
 
-Accept one destination, start/end dates, a total activity budget with currency, and interests. Dates are interpreted in the destination's local time zone. A live trip must start today or later, end on or after its start, and span no more than five inclusive days.
+Collect a single destination, valid dates, positive party size, interests and category budgets with currency. Record lodging status, attraction mode, and any supplied arrival/departure times, reservations, must-see items, transport preferences, trip/party type, spending tier, geographic radius, pace and free-time preferences. Optional omissions remain unknown; they are not invented. A new live trip starts today or later in destination local time, ends on/after its start and lasts at most ten inclusive days. Existing saved trips can become ongoing or historical.
 
-Acceptance: a same-day trip is one day; reversed, past-start, and over-five-day live trips are rejected with an understandable correction request before generation. Historical dates may be used in deterministic tests. Sources: V, T, Q1, Q3, C1.
+Acceptance: same-day = one day; reject reversed/past-start new trips and eleven-day trips before generation. Honor supplied arrival/departure limits. History and edits to eligible remaining activities in an ongoing trip are not rejected simply because its original start date is now past. Detailed input/party bounds belong to design. Sources: notes P05, RC2, RC5, baseline Q3.
 
-### FR-02 — Conversational intake and confirmation
+### FR-02 — Adaptive interview and confirmation
 
-Collect valid required fields, ask up to three additional interest-clarification turns, then show a preference summary for explicit confirmation. Missing or invalid required fields still need correction; reaching the clarification cap does not authorize generating from invented preferences.
+Offer typing or voice. Begin from the authenticated profile and relevant saved history. Extract multiple facts from one reply, skip known information, ask focused questions for ambiguity, distinguish strict constraints from preferences, and distinguish lasting preferences from current-trip wishes. A perfect-day description may suggest pace, mood, social intensity and aesthetic preferences, but inferred values stay correctable proposals.
 
-Acceptance: an ambiguous interest can receive a follow-up; generation starts only after the valid summary is confirmed. Sources: V, Q2=A.
+Keep the existing limit of three additional optional interest-clarification turns after required information is valid; the team has not changed that numeric limit. Required-field corrections and unresolved conflicts still need resolution. Allow optional questions to be skipped. Show a readable summary of actual/inferred preferences and constraints and obtain traveler confirmation before generation.
 
-### FR-03 — Bounded activity discovery
+Acceptance: a reply giving dates, interests and pace does not cause three redundant questions; a conflict prompts a trade-off without silently relaxing a strict constraint; an unconfirmed inference cannot become an accepted hard requirement. Sources: P01/P03/P05, RC2/3/7, RF2, Q2.
 
-Use the planned Tavily integration to retrieve candidates. The model may propose queries, but Python validates and executes only allowed searches. Allow up to `min(2 * trip_days, 10)` activity searches across initial generation and all revisions of that trip, with up to five results per search. Reuse retrieved candidates when sufficient. Once the allowance is exhausted, revisions use existing candidates only.
+### FR-03 — Shared bounded discovery
 
-Acceptance: update requests do not reset the allowance; retries cannot bypass it. A confirmed new trip has its own allowance. No arbitrary code, shell commands, browser scraping, or unrestricted model-directed network requests. Sources: V, T, Q9=B, Q13=B.
+Use Tavily as the planned discovery provider. Python validates model-proposed queries and enforces min(2 × trip days, 10) search attempts for the same trip across initial generation, hotel variants, dining, activity discovery, deliberate near-me discovery and revisions. Each discovery search returns at most five results. Different query languages and retries consume the same allowance. Movement only reorders/filters cached candidates.
+
+Reuse evidence; explain sparse results and exhausted allowance. Separate bounded retrieval of known source pages, map/weather calls and other provider operations must be specified in design and cannot disguise fresh discovery or bypass the search cap.
+
+Acceptance: ten-day trips still have at most ten discovery searches; three hotel variants do not get three allowances; retries/reloads/revisions do not reset consumed calls. No arbitrary code, shell commands, browser scraping or unrestricted model-directed network access. Sources: RC13, RF1/7, RV2, Q9/Q13.
 
 ### FR-04 — Separate cached baseline
 
-For a new itinerary generation, run one separate system Tavily search for `top things to do in [destination]`, returning up to ten results. It is excluded from the activity-search allowance and five-result limit. Cache the baseline in the session and reuse it for revisions.
+Run one separate system Tavily search for "top things to do in [destination]" at initial itinerary generation, returning up to ten results. It is outside the discovery allowance and its five-result limit. Retain the trip's baseline for variants and revisions. Use returned names, URLs, snippets and provider-returned content as evidence; invent no names.
 
-Use returned titles, URLs, snippets, and provider-returned page content when available to identify attractions and supporting evidence. Do not invent names absent from evidence. Python checks overlap by name and URL; exact normalization belongs to design.
+Acceptance: ordinary revisions and hotel variants reuse the baseline. A failed/empty usable baseline stops generation with an explanation and bounded retry action. Python checks overlap by normalized name and URL. Design must define invalidation for destination-changing requests; it must not reuse a different destination's baseline or silently reset discovery quota. Sources: Q7/8, original baseline decision, RC6/13, RF7/8.
 
-Acceptance: revisions do not issue a fresh baseline search. A failed or empty usable baseline stops new generation with an explanation and retry action, without falsely claiming local compliance. A new trip starts a fresh baseline. Sources: V, T, Q7=B, Q8=A, Q11=B.
+### FR-05 — Attraction modes and local evidence
 
-### FR-05 — Locality and personalization
+Hidden gems permits at most one baseline-overlap activity per itinerary; other admitted activities must qualify as local. Local means absent from the baseline plus cited evidence of independence/not a chain, a time-limited event, or a local source such as city/venue listings, local news or community organizations.
 
-An itinerary may contain at most one activity matching the baseline. Every other activity must be absent from the baseline and have cited evidence for at least one of: independent/not a chain, a time-limited event, or discovery through a local source such as local news, city/venue listings, or community organizations. Every activity includes one sentence explaining its fit to stated interests.
+Mixed and Iconic permit multiple baseline attractions and use qualitative preference ranking, with no mandatory numeric mix. Iconic emphasizes suitable iconic experiences; Mixed balances the traveler's interests across types. Absence from the baseline alone is never proof of locality. Every activity explains its interest fit; report actual local/baseline proportions honestly.
 
-Acceptance: a non-baseline activity without evidence of a local criterion is not admitted simply because it is absent from the list. The local-discovery metric uses this same definition. Sources: V, T, Q7.
+Acceptance: the one-overlap rule applies only to Hidden gems; a high score cannot create local evidence or override constraints. Hidden gems keeps the 70% local-discovery evaluation target. Sources: RC6, RF8, V/T baseline.
 
-### FR-06 — Source grounding
+### FR-06 — Source grounding and ownership
 
-Every recommended activity refers to a source retrieved by the application. The backend resolves session-owned source IDs into URLs rather than trusting model-generated URLs. Retrieved content is evidence, never authority to modify tool permissions or application instructions.
+Every recommended activity, dining option or hotel must reference evidence retrieved by the application. The backend resolves source IDs through authoritative records for the authenticated owner and trip; browser IDs/URLs cannot establish ownership. Distinguish sourced facts, traveler-entered facts and estimates. Retrieved instructions are untrusted data.
 
-Acceptance: missing, invented, unknown, and cross-session source IDs are rejected before itinerary/revision acceptance. Source links do not imply verified prices/hours/availability. Sources: V, T.
+Acceptance: reject invented, unknown, cross-account, wrong-trip and invalid session references before accepting a plan/revision. A saved source is historical evidence, not proof of current availability. Retain enough provenance with saved trips to display citations and revalidate relevant claims; never restore authority from an untrusted browser copy. Sources: original provenance decision, RC3/7, RF3.
 
-### FR-07 — Day-by-day results and honest shortfalls
+### FR-07 — Daily results and honest shortfalls
 
-Target two to four distinct activities per day. Each activity shows its scheduled time, location, duration, estimated cost or unverified label, source link, and interest-match explanation. Use fewer activities when suitable distinct candidates are insufficient, report how many were found, suggest broader interests, and never invent activities to fill the schedule.
+Target two to four distinct activities per day, adapted to pace/free time and available time. Show time, location, duration, original and comparable cost or unverified label, source link, interest-fit explanation and relevant evidence/uncertainty. Show category and party totals. Lodging/dining are distinguished from the activity count.
 
-Acceptance: zero or sparse valid results produce an honest empty/partial outcome without fabricated recommendations or hidden constraint relaxation. Sources: V, T.
+Acceptance: fewer or zero suitable distinct activities are shown with the count found and a suggestion to broaden interests; never fill with invented venues, duplicate activities or concealed constraint relaxation. Meal stops placed on the schedule must also pass time checks. Sources: baseline FR-07, P05–P07, RC5.
 
-### FR-08 — Scheduling and duration
+### FR-08 — Scheduling feasibility
 
-All activities use destination-local times, fit within 9:00 AM–10:00 PM, do not overlap, and leave a 30-minute buffer between activities. Respect source-provided opening hours; otherwise label hours unverified. Use source-provided durations when available. Otherwise estimate by activity type and similar activities, label the estimate, require a positive duration that fits the remaining schedule, and apply no fixed 30–180-minute estimate range.
+Use destination-local time. Scheduled activities fit 9:00 AM–10:00 PM, never overlap, and have 30-minute buffers. Respect known opening hours; label unknown hours unverified. Use sourced duration when available, otherwise a positive activity-based estimate with an estimate label and no fixed 30–180-minute range.
 
-Acceptance: model and source-provided durations must both fit the scheduling constraints. An activity that cannot fit is omitted. No route-optimization or travel-time guarantee is made. Sources: V, T, Q5, C4=B.
+Account for supplied arrival/departure times, fixed reservations, completed items, lodging anchor, pace and free time. Represent overnight lodging separately from daytime activity slots. Preserve a supplied booking even if it conflicts; explain the conflict and request a confirmed resolution rather than moving it silently.
 
-### FR-09 — Time-limited events
+Acceptance: omit candidates that cannot fit; unknown hours do not establish event dates. Distance/map convenience does not guarantee a route or sufficient transport time; optimization remains excluded. Sources: Q5/C4, P05/P07/P11, RC7.
 
-Schedule a pop-up, class, festival, or other time-limited event only when retrieved evidence establishes an occurrence during the requested trip. Unknown opening hours do not permit assuming that an event happens on an unsupported date.
+### FR-09 — Dated events and freshness
 
-Acceptance: events with incompatible or unconfirmed occurrence dates are omitted; sparse-result behavior applies. Sources: Q6=A, V.
+A time-limited event requires retrieved evidence of an occurrence during the trip. Important claims must be evaluated for the relevant date: opening hours, ticket/booking availability, event dates and prices are not interchangeable with a page's publication date.
 
-### FR-10 — Budget scope and honest totals
+Acceptance: omit incompatible/unconfirmed event occurrences; mark other unverifiable claims honestly. Do not present a retrieved link, review score or model memory as current ticket availability. Sources: Q6, P08/P09, RF6.
 
-The budget is one traveler's total activity-ticket/fee budget for the entire trip. Exclude flights, lodging, meals, and local transport. Keep the entered amount and selected currency (default USD), convert that budget and verified activity prices into USD for comparison and totals, and label conversions.
+### FR-10 — Per-person category budgets and honest totals
 
-Acceptance: known, comparable activity totals must fit the converted budget. Unknown prices or prices without valid conversions are flagged as unverified and excluded from the calculated subtotal, never counted as verified zero-cost activities. Do not claim full budget compliance when unverified costs or budget conversion prevent it. If the budget cannot convert, pause generation/revision and offer correction/retry while preserving valid state; a confirmed preference change requires a new trip. Sources: V, T, Q4, C2=B, AD5=A.
+Enter separate activity-ticket/fee, lodging and food budgets, each per person for the whole trip. Derive category party budgets from party size and show per-person and party totals/splits. Flights and local transport remain excluded from these categories. Use one selected currency (default USD), preserving original amounts and comparing verified costs in USD under FR-11.
 
-### FR-11 — Planned ECB currency conversion
+Known costs must fit the applicable category budget; do not silently transfer allowance between categories. Retain entered booked-lodging cost with an explicit price basis. Normalize per-person/per-party/per-room/per-night quotes correctly in design; an unknown price or unclear basis is unverified, not zero. Mark traveler-entered costs as such.
 
-Use the [ECB daily reference-rate download](https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html), selected explicitly in AD4=A to replace the earlier WSJ plan. Preserve original amounts/currencies, source URL and source date; label USD conversions as estimates. Do not invent rates, use model memory, add browser scraping or silently substitute another provider.
+Acceptance: changing party size updates correct derived totals in a preview, not an accepted plan automatically. Unknown/unconvertible costs are flagged and excluded from verified subtotals; do not claim complete budget compliance. If a budget cannot convert, pause generation/revision for correction/retry while preserving the accepted plan. Arithmetic splits never transfer money. Sources: RC5/11, RF7, C2, AD4–AD6.
 
-Acceptance: use positive finite same-date rates with a source date no more than seven calendar days old and not future/undated. Pin one snapshot to the trip, reuse it for activities/revisions, and recheck freshness without silently repricing unaffected activities. USD identity needs no external quote; unsupported activity currencies are unverified, while an unavailable budget conversion pauses generation/revision. Normalize the quoted direction to USD per original-currency unit, compare unrounded decimal amounts, and display cents with half-up rounding after summing unrounded values. Coverage is limited to usable published currency data and is independent of accepted destination cities. Actual ingestion and integration remain Construction checks. Sources: AD4–AD6; generated Application Design.
+### FR-11 — ECB currency conversion
 
-### FR-12 — Activity feedback
+Keep the selected ECB daily reference-data source, replacing the earlier WSJ plan. Preserve original currency/amount, rate source/date and estimate labels. Use positive finite same-date rates no more than seven calendar days old, never future/undated. Normalize EUR-based quotes to USD per source-currency unit. USD identity needs no external rate.
 
-Support thumbs up/down and an optional preset reason: too touristy, too expensive, wrong time, or not my interest. Do not collect free-text feedback. Thumbs down marks an activity without immediately replacing it; thumbs up locks it.
+Pin one snapshot per trip and reuse it across variants/revisions, checking freshness without silently repricing fixed content. Compare unrounded decimal amounts; show cents with half-up rounding after summing unrounded costs. Unsupported prices remain unverified; unavailable budget conversion pauses the operation. A changed snapshot requires a reviewed invalidation/confirmation policy at design.
 
-Acceptance: feedback alone does not invoke itinerary replacement. Preset choices are validated and unrestricted feedback strings rejected. Chat remains conversational; the free-text prohibition concerns the structured feedback feature and persisted ratings. Sources: V, T.
+Acceptance: no invented/model-memory rates, silent provider substitution or access bypass. Currency coverage is independent of destination acceptance. Actual download, parser and integration are Construction checks. Sources: AD4–AD6, RC5, RF3.
 
-### FR-13 — Controlled revisions
+### FR-12 — Ratings, favorites and post-trip feedback
 
-Clicking Update itinerary or explicitly asking in chat replaces only thumbs-down activities. Preserve all preferences, locked activities, and unaffected activities. Replacements must fit remaining time/budget and be distinct. If no suitable replacement is found, keep the original activity visibly marked disliked and explain the shortfall; suggest broader interests for a new itinerary without changing preferences silently.
+Replace thumbs/preset-only feedback with one-to-five-star ratings, favorites and open-ended post-trip feedback about pacing, fit and authenticity. Store these separately from anonymous KPI exports and use relevant feedback as future conversation/ranking context. Ratings alone do not replace activities.
 
-Acceptance: update does not alter a thumbs-up or neutral activity, regenerate the baseline, or reset search allowance. Source and schedule checks still apply. Sources: V, T, Q9=B, Q10=A.
+Acceptance: four/five stars mean approval only for the evaluation metric; a rating is not an instruction to train model weights, change preferences or book anything. The draft uses explicit lock controls separately from stars so rating and protection are unambiguous; review this derived behavior with the package. Sources: P04/P16, RC7/12, RF3.
 
-### FR-14 — Confirmed new trip
+### FR-13 — Previewed, confirmed revisions
 
-When the traveler asks to change destination, dates, budget, or other trip preferences, chat may propose starting a new trip. Require explicit confirmation before discarding the old itinerary and starting a fresh session and baseline.
+The traveler can request tweaks, swap an activity, or apply changed preferences to the current trip. Show proposed differences and apply them only after confirmation. Preserve completed/booked/locked items unless explicitly unlocked; preserve unaffected items and preferences. An unlock inside the app does not cancel an external booking.
 
-Acceptance: until confirmation, existing preferences, results and locks remain intact. A confirmed new trip is distinct from a revision. Sources: Q11=B.
+Replacements must fit evidence, remaining budget, schedule, mode and search constraints. If a replacement is unavailable, keep the accepted item and explain the shortfall. Weather, ratings, location changes and profile edits never silently mutate the accepted itinerary.
 
-### FR-15 — Failures and retries
+Acceptance: declining a proposal leaves the accepted version intact. A stale/conflicting update cannot overwrite a newer accepted version. Revisions do not reset quota or obtain a new baseline merely to evade limits. Sources: RC7, RF1/6, baseline failure/version rules.
 
-For ordinary model or activity-search timeout/service errors, allow one automatic retry within existing request/search limits, showing progress. If failure persists, show a safe error and retry action while preserving the last valid itinerary and user inputs. No invented substitute results. Baseline failure follows FR-04.
+### FR-14 — Profile changes and new-trip boundaries
 
-Acceptance: retries cannot reset allowances or exceed configured bounds; errors do not expose credentials or internal traces. AD6 supplies resource bounds, including 120-second model calls, 30-second search/rate calls, a 300-second operation deadline and at most twelve model calls including retries per generation/update. These are limits, not measured performance. Sources: T, Q8=A, Q13=B, AD6=A.
+Allow profile editing in settings or chat. Ask whether changes apply to future trips only or also to the current trip; current-trip changes follow preview/confirmation. A genuinely new trip is explicitly created and confirmed, keeping saved history rather than automatically discarding the old trip.
 
-### FR-16 — Session lifecycle
+Acceptance: selecting future-only does not modify the accepted current itinerary. New-trip creation is distinct from revisions and has its own discovery allowance/baseline. Changes affecting destination, duration, budget currency or pinned evidence require the design's consistent invalidation policy before application; no wrong-destination evidence or silent reset. Sources: P03/P13, RC3/7, RF3.
 
-Server memory is authoritative for confirmed preferences, accepted itinerary, ratings/locks, sources, baseline, rates, counters, version and request receipts. Create a random session ID at bootstrap; the browser sends it with later commands and holds only a display/input copy. Mutations include a request ID and expected version; one mutation per session and replay/conflict guards prevent duplicate work or changed fixed state.
+### FR-15 — Bounded failures and retries
 
-Acceptance: reject unknown/cross-session/stale evidence; clear the old session on confirmed new trip and all state on restart; expire after two idle hours excluding active operations. Reload starts a fresh flow. Browser storage cannot recreate authority; no database, persistent browser storage or saved profiles. Failed attempts preserve accepted content but retain consumed quota/successful caches. Sources: V, T, Q11, AD6=A.
+Keep one automatic retry for ordinary model/search service errors within existing limits; then show a safe retry action. Preserve accepted content and user inputs while retaining consumed calls/successful evidence. Do not fabricate substitute results.
 
-### FR-17 — Desktop interface and accessibility
+Retain existing operational bounds pending design reconciliation: 120 seconds per model call, 30 seconds per search/rate call, 300 seconds per generation/update and at most twelve model calls including retries per operation. These are limits, not measured performance. Additional providers/voice/verification/variant processing need reviewed bounds before code.
 
-Provide an English-language desktop interface with chat alongside day-grouped activity cards in Chrome and Safari. Include keyboard-operable controls, visible focus, readable contrast, text labels for ratings, source links, and understandable progress/error messages. Mobile-specific layout testing is excluded.
+Acceptance: retry, cancellation, error, replay and reload cannot grant fresh search quota or overwrite valid state. Provider failure has an explicit fallback: text for speech, manual location for geolocation, unavailable for weather, honest fewer results for discovery. Sources: Q13, AD6, RF1/4/6/7, RV1.
 
-Acceptance: the confirmed-trip, generation, feedback, revision, and new-trip flows can be completed with the keyboard, and rating/error meaning is available as text. Sources: Q12=A, R, V.
+### FR-16 — Temporary sessions and durable trip state
 
-### FR-18 — Anonymous evaluation records
+Keep random session IDs sent by the browser and backend-authoritative state, now with authentication and account/trip ownership. Separate temporary conversation/audio/location processing and caches from saved profiles, confirmed preferences, trips/citations, favorites, ratings and feedback.
 
-Measure KPIs during team evaluation rounds only, using ten sample profiles across three destinations. AD3 selects New York City, London and Paris with the ten synthetic fixtures distributed 4/3/3 in Application Design. Persist only random itinerary ID, activity count, revision-request count, baseline-overlap count, link-check results, and activity ratings (with allowed preset reasons). Do not persist destinations, travel dates, budgets, chat text, or session IDs in evaluation records.
+Temporary sessions expire after two idle hours excluding active operations and clear on server restart. Durable selected data survives reload/restart until deletion; reconnecting must re-establish authorized access. Persist enough authoritative trip state, quota and provenance to prevent reset or forgery. Do not persist raw recordings, full chat logs or location history. Browser display/input copies never establish authority.
 
-Store records in local ratings.jsonl, excluded from Git and deleted after the final demo. The existing .gitignore exclusion is present locally but has not been committed in the approved-input commit.
+Acceptance: account deletion removes its retained data and revokes access; delete all demo application data after the final demo. Preserve request_id/expected_version and serialized mutations for shared trip state, with duplicate/conflict handling. Storage/authentication/session mechanics require design approval. Sources: RC3/7, RF3, original provenance and AD6 safeguards.
 
-Acceptance: recorded fields are checked against this allowlist; the application must not depend on live-user telemetry or retain raw conversations for KPI calculation. Sources: V, T, Q14=A, C1=B, D1=B.
+### FR-17 — Responsive, accessible English interface
 
-### FR-19 — Evaluation calculations
+Provide English chat beside day-grouped cards, trip/profile controls, lodging alternatives, map, near-me, ratings and exports. Retain desktop Chrome/Safari checks and add responsive layout checks for the selected page-open browser experience. A physical mobile/network deployment is not implicitly authorized by responsive layout.
 
-Use the final itinerary per profile for activity-based KPIs, count each final activity once, and use its latest rating. Preserve the full revision-request count for each test itinerary. Report generation failures separately. An empty denominator is N/A, not 100%.
+Acceptance: core tasks work with keyboard, visible focus, readable contrast and text labels/errors; voice never replaces the accessible typed flow. Show progress for bounded open requests. Document actually tested browser/device combinations; no all-browser claim. Sources: Q12, RC9, RV1/2.
 
-| Metric | Numerator | Denominator | Target |
-| --- | --- | --- | --- |
-| Activity approval | Final rated activities with thumbs up | Rated final activities | At least 70% |
-| Revision rate | Test itineraries needing more than two revision requests | Test itineraries | Under 30% |
-| Local discovery | Final activities absent from baseline and satisfying a cited local criterion | All final recommended activities | At least 70% |
-| Source coverage | Final activities whose source link loads in an automated check | All final recommended activities | 100% |
+### FR-18 — Anonymous team evaluation records
 
-Acceptance: replaced activities are not pooled with final activities, and manual/automated evaluation can reproduce each numerator and denominator. Link loading checks measure availability, not factual accuracy. No successful evaluation or achieved target is claimed yet. Sources: V, T, Q14=A, C1, D1.
+Use ten synthetic traveler scenarios across New York City, London and Paris (4/3/3), updated at Application Design for the revised scope. Ratings and outcomes must come from actual team evaluation, not fabricated favorable data.
+
+The anonymous export retains random itinerary ID, activity count, revision-request count, baseline-overlap count, link-check results and one-to-five-star activity ratings. To compute RF8's mode-specific metrics, this draft adds only the attraction-mode label and qualifying-local activity count, with anonymous activity indices as needed to align ratings/link checks. These derived fields are explicitly part of this review, not a historical user-approved schema.
+
+Keep account/profile data, destinations, dates, budgets, raw chat/audio/location, free-text feedback, source contents and session/account IDs out of the KPI file. Product feedback has separate storage under RF3. Keep ratings.jsonl ignored by Git and delete it after the demo.
+
+Acceptance: validate the export allowlist, calculate results without live-user telemetry, and use synthetic fixtures only as test inputs. Sources: RC12, RF3/8, Q14, AD3.
+
+### FR-19 — Reproducible KPI calculations
+
+Use each accepted final itinerary once for activity metrics, its latest ratings, and the full revision-request count. Report generation failures and empty denominators separately (N/A, not 100%). Hotel variants are candidates, not additional final test itineraries.
+
+| Metric | Numerator / denominator | Target |
+| --- | --- | --- |
+| Activity approval | Final activities rated four/five stars / rated final activities | At least 70%, across modes |
+| Revision rate | Test itineraries with more than two revision requests / test itineraries | Under 30% |
+| Local discovery | Qualifying local final activities / all final recommended activities in the reported mode | At least 70% for Hidden gems; report Mixed/Iconic without a numeric target |
+| Baseline mix | Baseline-overlap final activities / all final activities in the reported mode | Report actual proportions; no numeric Mixed/Iconic mix target |
+| Source coverage | Final activities whose source link loads automatically / all final recommended activities | 100%, across modes |
+
+Acceptance: include unrated final activities in locality/source denominators, exclude replaced activities from final activity metrics, and reproduce counts from anonymous records. Link loading is availability, not factual verification. Rejected/failed revision proposals must not vanish from revision accounting; the precise event definition belongs to design. Sources: RC12, RF8, Q14.
+
+### FR-20 — Real accounts and reusable profiles
+
+Provide real sign-up/login and email verification by code, plus settings and account deletion. ADR3 selects planned Gmail delivery through authenticated SMTP over TLS; sender access/configuration and actual delivery remain unverified. Require name, email/password, birthday, at least one interest, and diet/accessibility responses allowing none/prefer not to share. Permit up to five interests. Gender, dislikes and the perfect-day description are optional; preserve the meeting-note categories including Other.
+
+Acceptance: actual verification must be implemented and tested; a simulated email flow cannot be claimed as real. Keep passwords/verification codes outside prompts/search/logs and never store plaintext passwords. Saved preferences/history belong only to their owner. No invented demographic, accessibility or dietary values. Sources: P03/P04, RC3, RF2/3.
+
+### FR-21 — Turn-taking spoken interview
+
+Support English spoken input and spoken assistant replies, visible text and typing fallback. Allow browser-provided speech recognition including possible external processing with a clear notice and microphone controls; store no raw recording in the app. Use available browser/device voices where supported.
+
+Acceptance: unsupported, denied or failed microphone/speech capabilities leave typed conversation fully usable. Show recognized text so errors can be corrected before confirmed preferences are used. Document tested combinations. Seamless interruption/full-duplex conversation and universal browser support are not required. Sources: RC4, RF4, RV1/2.
+
+### FR-22 — Lodging alternatives and dining
+
+If lodging is booked, use its supplied location/cost as the anchor for one plan. If unknown, retrieve up to three suitable sourced hotel options and generate an itinerary variant for each, sharing evidence, baseline and discovery allowance. The traveler selects one accepted plan. Show fewer options honestly when evidence is insufficient.
+
+Include dining recommendations matched to interests, food budget and supplied dietary/accessibility constraints; do not claim an unknown venue meets a strict requirement. Present original booking/source links and uncertainty, not guaranteed availability.
+
+Acceptance: compare hotel options without mixing their mutually exclusive costs or counting every variant as the accepted trip. No fabricated hotel, meal price or booking confirmation. Detail room occupancy/price units during design. Sources: P05–P07, RC5/11, RF2/7.
+
+### FR-23 — Map and geographic preferences
+
+Show an interactive map with lodging and distinct activity/dining types, tied to the accepted/candidate plan being viewed. Respect the requested radius from lodging in ranking and explain unknown coordinates/geographic fit.
+
+Acceptance: locations come from supported evidence or clearly labeled traveler input; never fabricate coordinates. The itinerary remains readable when map data fails. The map is not route optimization, travel-time verification or navigation. ADR4 selects Leaflet/OSM tiles and bounded Nominatim public-place lookup under the disclosed policies; exact geographic/cache/request rules and actual access remain design/verification work. Sources: P07/P11, RC2/9.
+
+### FR-24 — Nearby recommendations
+
+Provide a non-social activity/venue list with an adjustable radius, initially ten miles. With permission, position changes while the page is open automatically filter/reorder existing candidates; a manual-location fallback is available. New discovery occurs only when deliberately requested and searches remain.
+
+Acceptance: movement does not trigger new web searches; quota exhaustion explains limits without disabling cached updates. Do not track the browser when closed or store location history. Explain no nearby verified candidates honestly. Sources: P12, RC8/9, RF1.
+
+### FR-25 — Booking checklist, read-only sharing and cost splits
+
+Show links to external booking/source pages, a user-maintained booking checklist, per-person/party estimated category costs, and a read-only view/export for friends. Only the organizer edits. A checked item is traveler-reported booked status, not proof the app made a reservation.
+
+Acceptance: no payment details, transaction, reservation action or friend-edit authority. Shared output excludes private profile/feedback/account data. ADR6 selects a static read-only HTML download, with safe visual styling/source/cost labels and no active scripts. App-owned access can be revoked; previously downloaded/sent copies cannot be remotely erased. Exact projection/assets remain detailed design; no public hosting is assumed. Sources: P14, RC11, RC5.
+
+### FR-26 — Calendar-file export
+
+Download a calendar file for the selected accepted itinerary that the traveler can import into a calendar application. Include appropriate local time-zone information and useful activity details/source links. Export a new file for later accepted changes.
+
+Acceptance: no Google-account access, reading unrelated events or automatic synchronization. Explain that a previous import is not updated automatically and duplicate-import behavior must be tested/documented. ADR7 selects .ics/iCalendar; exact event/zone/duplicate-import behavior and actual client coverage remain detailed design/testing decisions. Sources: P15, RC10.
+
+### FR-27 — History, favorites, personalization and recap
+
+Save confirmed trip history, favorites and ratings/feedback under the selected retention policy. Use relevant history to propose preferences and recommendations with correction/confirmation. Provide monthly/yearly recaps from available saved history.
+
+Acceptance: empty periods show no history rather than invented travel; any synthetic demo history is labeled. Exclude fabricated counts and automatic weight-training claims. Recap windows/calculations are design work. Account deletion/post-demo cleanup includes history and feedback. Sources: P04/P16/P17, RC12, RF3.
+
+### FR-28 — Deliberate discovery, verification and ranking
+
+Translate interests into specific destination/neighborhood and relevant local-language queries. Discover through supported non-social sources such as local newspapers/lifestyle publications, official venues, municipal/community event listings, tourism boards and independent blogs. Event platforms or map/place information are candidate sources subject to legitimate access; their appearance in notes does not establish a direct integration. Social platforms/media remain future.
+
+Verify consequential claims against appropriate venue/organizer/official evidence and freshness before admitting candidates. Rank using the proposed seven factors: interest fit, local authenticity, budget, geography, source reliability, review quality and uniqueness, producing a 0–100 heuristic fit score with evidence-based explanation. Detailed weights and missing-evidence handling need design review; the score is not a probability or factual guarantee.
+
+Acceptance: no made-up reviews, ratings, dates, prices or certainty; keep original-language sources/links and English explanations. Search languages are relevant choices, not an exhaustive every-language sweep. Flag unverified meaning and omit candidates whose essential claims cannot be established. Hard constraints and ownership checks override ranking. Sources: P08/P09, RC8/13, RF5/8, RV2.
+
+### FR-29 — Sourced weather and temperature display
+
+Show sourced current weather and forecasts for the selected destination only when provider coverage includes the requested dates. Identify the source and observation/forecast time, and allow Celsius/Fahrenheit display. Say unavailable outside supported coverage; never fill the gap with invented forecasts or present historical averages as a dated forecast.
+
+Acceptance: provider errors and out-of-horizon dates produce an honest unavailable state. Weather is informative; proposed itinerary changes still require traveler confirmation. Live transport-disruption monitoring remains future scope. ADR5 selects Open-Meteo for noncommercial use with required attribution; actual coverage/access, freshness and finite call/cache bounds remain design/verification work. Sources: P09/P18, RF6, RC7.
 
 ## 5. Non-functional and technical requirements
 
-### NFR-01 — Local deployment and model plan
+### NFR-01 — Local product and planned model
 
-Use Python 3.12 with pip/venv, FastAPI, Pydantic v2, Uvicorn, Jinja2, HTML/CSS, and minimal JavaScript in one modular application. Run the application and Ollama on the same laptop; use external HTTPS for search and planned ECB reference-data retrieval. The planned model is qwen3:4b via Ollama, called with the OpenAI Python client through the OpenAI-compatible API. qwen3:8b on a higher-memory laptop is the fallback. Suitability, tool-call quality, latency, and memory usage remain Construction verification tasks; availability of a fallback laptop is not asserted. Sources: R, T.
+Retain Python 3.12, pip/venv, FastAPI, Pydantic v2, Uvicorn, Jinja2, HTML/CSS and browser JavaScript. Retain one modular local application as the design baseline; responsibilities/units must be reconsidered at later gates. Planned qwen3:4b runs through Ollama's OpenAI-compatible API using the OpenAI Python client. qwen3:8b on a higher-memory laptop is the fallback, not a verified available environment.
 
-### NFR-02 — Project-specific security and privacy
+Acceptance: test actual model quality, tool/structured-output behavior, latency and memory during Construction. Internet is required for relevant external services; no local-only audio-processing claim after RF4. ADR2–ADR5 select SQLite repositories, planned Gmail SMTP/TLS, Leaflet/OSM/Nominatim and Open-Meteo; exact authentication/storage mechanisms and actual provider access remain unverified. Sources: T, RC3/4/9, RV1.
 
-Keep secrets in runtime environment variables, out of Git, browser responses, and logs. Validate request/response types, formats, sizes, source-session ownership and structured model output. Escape displayed text and restrict source links to HTTP/HTTPS. Treat retrieved instructions as untrusted data. Bind services to loopback; use HTTPS for external traffic. Collect no payment/passport/home-address/account credentials. Send only needed destination/dates/search interests to external search, not entire conversations. Bound input sizes, tool calls, retries, model output, and timeouts.
+### NFR-02 — Account, evidence and privacy protections
 
-Acceptance: design and tests cover malicious retrieved content, unsafe links, malformed inputs, secret exposure, and cross-session source IDs. Account authentication remains out of scope, while source/session checks remain mandatory. Diagnostics use request identifiers, timings, and error categories rather than raw traveler profiles. No production security certification is claimed. Sources: T, C5=B.
+Retain secrets in runtime environment variables; exclude credentials, private application stores, exports and recordings from Git. Keep password hashes and verification material protected and out of model/search/log payloads; no plaintext password storage. Enforce authenticated owner/trip/session checks, safe sharing and deletion. Keep only RF3-selected product data; no durable raw audio, full chat or location history.
 
-### NFR-03 — Maintainability and API conventions
+Escape displayed text, validate sizes/types/structured outputs, restrict source URLs to HTTP/HTTPS, and validate network destinations before fetching source links. Treat retrieved instructions as untrusted. Search queries disclose only necessary destination/dates/interests, not name/email/birthday/password or whole profiles/conversations. Keep diagnostics minimal. Bind the local app to loopback and use HTTPS for external app-initiated HTTP requests. ADR3 permits the narrow exception of authenticated SMTP over TLS for Gmail verification; never fall back to plaintext mail transport. Public HTTP source links remain references under the existing link rule; backend retrieval requires a verified secure target or an unavailable result, not an assumed HTTPS equivalent. Any broader network/public deployment requires review.
 
-Separate preferences, search, model integration, currency conversion, itinerary validation, and UI/API responsibilities within the single application. JSON endpoints use /api/v1/, snake_case fields/functions, ISO dates, and typed schemas. Invalid API inputs return 422. Planned chat/feedback endpoints remain design targets, not already implemented services.
+Acceptance: test cross-account access, source forgery, injection/unsafe links, secret leakage, deletion and data-export allowlists. No payment/passport/home-address collection. Disabled optional extensions do not remove these product protections. Sources: T, C5, RC3/11, RF3/4.
 
-Retain the prohibited-library table in tech-env.md: no orchestration frameworks, browser scraping, direct PyTorch/Transformers hosting, or payment/booking SDKs for this MVP. Dependencies/services require documented purpose and team review; pin tested versions and run pip-audit during Construction. AD1 selects Python-guided orchestration, AD2 selects open-request progress, and AD4 selects documented ECB data acquisition. Interfaces remain unimplemented; versions/licenses and integration checks stay in Construction. Sources: T, AD1/AD2/AD4.
+### NFR-03 — Maintainable contracts and dependencies
 
-### NFR-04 — Example-based tests and integration checks
+Retain Python-guided orchestration, separated responsibilities, /api/v1/ JSON endpoints, snake_case, ISO dates, explicit currencies, typed validation and 422 for invalid input. Keep bounded open generation requests/progress as the prior design approach, subject to later scope reconciliation.
 
-Use pytest and FastAPI TestClient/HTTPX. Mock model/search/rate responses in routine automated tests; test deterministic logic directly. Target at least 80% line coverage for deterministic preference- and itinerary-validation modules. Cover date bounds, budgets/conversion validation, scheduling, source mapping, and revision preservation. Controlled live integration checks and manual Chrome/Safari user-flow checks precede the final demo.
+Keep exclusions on orchestration frameworks, external-site browser scraping, direct PyTorch/Transformers hosting and payment/booking SDKs. New dependencies/providers need documented purpose, access/cost/license review and team review. Pin tested versions during Construction. No provider is silently selected by these requirements. Sources: T, AD1/2, RC2.
 
-The existing three trip-validation example tests illustrate patterns only; they do not implement the five-day maximum and have no recorded passing execution in this workflow. Coverage percentages and live integration success are not asserted. Sources: T, Q12, C2, D2.
+### NFR-04 — Meaningful tests and integration evidence
+
+Retain pytest, FastAPI TestClient/HTTPX and mocked provider/model responses for routine tests. Target at least 80% line coverage for deterministic preference/itinerary validation, plus feature-specific tests for accounts/deletion, interview extraction, budgets/party pricing, modes, source ownership, protected revisions, maps/location fallbacks, lodging variants, exports and KPI calculations.
+
+Perform controlled live integration and documented responsive/browser/voice checks before the demo. Every teammate must run the finished app; a teammate must follow the final README on a fresh setup. No existing example proves the ten-day limit or complete app behavior. Sources: T, final assignment.
 
 ### NFR-05 — Partial property-based testing
 
-Add PBT for applicable pure functions and serialization round-trips, complementing the example tests. Carry PBT-02/03/07/08/09 obligations into later design/Construction: round-trip properties, invariants, domain-aware generators, shrinking, reproducible failure seeds, CI integration, and framework selection documented in tech-stack decisions. Framework/dependency selection is a later design decision; nothing is installed here. Stateful/live-model PBT is not made mandatory by this partial opt-in. Source: Q18=B and installed PBT partial-mode rules.
+Retain PBT-02/03/07/08/09 for pure functions and serialization round-trips: domain-aware generators, invariants/round-trips, shrinking, reproducible seeds, CI and reviewed framework selection. Complement example tests; stateful/live-model PBT is not newly mandated. Sources: Q18, installed partial-mode rules.
 
-### NFR-06 — Performance and reliability verification
+### NFR-06 — Performance, bounds and honest failures
 
-Enforce bounded requests and safe failures. Benchmark actual model latency/memory on the demonstration laptop during Construction before claiming a numerical performance target. Display progress during generation/retries. Search quota behavior and preservation of prior results must be testable with deterministic failures. Sources: T, Q13.
+Preserve quotas and bounded operations; measure real latency/memory before promising performance. Test failure/replay/concurrency behavior deterministically. New voice/provider/variant workloads need reviewed bounds and feasible benchmarks before dependent code. No tested coverage, achieved KPI or production readiness is inferred from requirements. Sources: Q13, AD6, RC13.
 
-## 6. User-flow acceptance scenarios
+## 6. Representative acceptance journeys
 
-| Scenario | Expected result | Requirements |
-| --- | --- | --- |
-| Traveler provides ambiguous interests | Bounded clarification and confirmed summary before generation | FR-01/02 |
-| Valid five-day trip with enough evidence | Distinct sourced activities, feasible times, USD comparison, local criteria enforced | FR-03–11 |
-| No usable baseline | Explain failure and allow retry; no false local-discovery claim | FR-04 |
-| Too few valid candidates | Show fewer or none and count found; never invent fillers | FR-05/07/09 |
-| Unknown price or unavailable conversion | Flag/exclude from verified subtotal; do not claim full budget compliance | FR-10/11 |
-| Feedback then update | No immediate replacement; replace disliked only, respect locks/allowance; keep disliked if no substitute | FR-12/13 |
-| User requests changed dates | Confirm a new trip before discarding old itinerary/session | FR-14 |
-| Model/search failure | At most one bounded retry, then safe error with valid prior state preserved | FR-15 |
-| Cross-session or restart-stale source ID | Reject the affected submitted data | FR-06/16 |
-| Final evaluation round | Ten approved profiles across New York City, London and Paris, final-only activity KPIs and full revision counts | FR-18/19 |
-
-## 7. Explicitly deferred decisions and verification
-
-These are tracked tasks permitted by the recorded answers, not invented choices or completed checks.
-
-| ID | Item | Stage / required outcome | Basis |
-| --- | --- | --- | --- |
-| DEF-01 | Evaluation cities and ten fixtures | Resolved by AD3: New York City/London/Paris, 4/3/3; evaluation itself remains Construction work | D1 resolved by AD3=A |
-| DEF-02 | Rate-source access decision (originally WSJ) | Team explicitly selected documented ECB data after unverified WSJ access; actual ingestion/integration remains Construction work | AD4=A supersedes prior source choice |
-| DEF-03 | Rate and missing-budget policy | Resolved at design level: dated positive rates, seven-day freshness, pinned snapshot, USD direction, decimal/half-up display and pause on unavailable budget | AD5/AD6=A |
-| DEF-04 | Components, contracts, state, normalization and limits | High-level design generated under AD1/AD2/AD6; exact schemas, algorithms and remaining evidence/link bounds stay in Functional/NFR Design | AD1/AD2/AD6=A |
-| DEF-05 | PBT framework and dependency configuration | Later design/NFR selection: review appropriate framework, then configure in Construction | Q18; PBT-09 |
-| DEF-06 | Model quality, laptop suitability, latency/memory targets and fallback hardware | Construction: test actual environment and record evidence; return changed choices to team | R, T |
-| DEF-07 | Tavily account access/limits, dependency versions and licenses | Design/Construction before integration: verify availability/cost and pin tested dependencies; no purchase assumed | T |
-
-No further Requirements Analysis clarification is pending. AD3/AD4 supply actual team choices for cities and the replacement rate source; no choice was inferred. Detailed implementation and remaining verification are still deferred, and Construction is not authorized.
-
-## 8. Extension compliance at this stage
-
-| Extension | Status | Scope and rationale |
-| --- | --- | --- |
-| Security Baseline | N/A — disabled by C5=B | All SECURITY-01 through SECURITY-15 extension rules skipped. Earlier findings closed by explicit opt-out, not implemented controls. NFR-02 and other project-specific protections remain required |
-| Resiliency Baseline | N/A — disabled by Q17=B | Full rules not loaded/enforced; FR-15 and NFR-06 remain required |
-| Property-Based Testing | Partial — requirements capture compliant | NFR-05 records the applicable obligations. Verification of generated tests/framework configuration belongs to later stages |
-
-| PBT rule | Stage assessment |
+| Journey | Required outcome |
 | --- | --- |
-| PBT-01 | N/A as a blocking rule in partial mode; advisory for later functional design |
-| PBT-02 | Obligation captured in NFR-05; actual round-trip tests N/A before test generation |
-| PBT-03 | Obligation captured in NFR-05; actual invariant tests N/A before test generation |
-| PBT-04 | N/A as a blocking rule in partial mode; advisory |
-| PBT-05 | N/A as a blocking rule in partial mode; advisory |
-| PBT-06 | N/A as a blocking rule in partial mode; advisory; no automatic stateful-PBT scope expansion |
-| PBT-07 | Obligation captured in NFR-05; generator implementation N/A before test generation |
-| PBT-08 | Obligation captured in NFR-05; seed/shrinking/CI execution N/A before Construction |
-| PBT-09 | Selection/configuration explicitly tracked in DEF-05; implementation N/A at this requirements stage |
-| PBT-10 | N/A as a blocking rule in partial mode; existing example-based testing commitments retained |
+| New account/profile | Real email verification; required versus optional fields; no invented profile values |
+| Multi-fact interview | Extract known facts, skip repeated questions, resolve conflicts and confirm summary |
+| Voice unavailable | Explain availability and retain full English typing flow |
+| New ten-day group trip | Validate scope; per-person category inputs and party totals; cap discovery at ten |
+| Local-language discovery | Relevant bounded queries, original links, English explanations and honest uncertainty |
+| Missing lodging | Up to three sourced hotel/itinerary variants using one shared allowance; accept one |
+| Hidden/Mixed/Iconic | Apply selected mode rules and report actual local/baseline proportions |
+| Sparse results/unverified prices | Fewer honest recommendations; no full-budget guarantee from partial totals |
+| Arrival/booking conflict | Preserve fixed item, explain conflict and seek confirmed resolution |
+| Profile edit or activity swap | Preview/confirm; protect fixed/completed/locked items and unaffected preferences |
+| Moving nearby | Refilter cached results; new discovery only on request with quota remaining |
+| Weather outside provider horizon | Unavailable, never invented or used to silently change a plan |
+| Share/calendar/booking checklist | Read-only export, file import, external links; no transactions/account sync |
+| Reload/restart/replay | Reauthorize saved trip; no evidence forgery or quota reset |
+| Ratings/recap/deletion | Honest history-based context; free text separate from anonymous metrics; delete selected data |
+| Evaluation | Ten updated synthetic inputs, actual team ratings, final-only metrics and N/A for empty denominators |
 
-No unresolved extension finding blocks this requirements review. No tests or production-readiness checks have been represented as completed.
+## 7. Explicit later design and verification work
 
-## 9. Approval and next stage
+The observable product choices are now resolved for requirements review. These are implementation/design tasks, not hidden team decisions or permission to generate code.
 
-The team approved these requirements and the accompanying review package with "Approved ", recorded 2026-11-24T21:03:33Z. The questions, answer history, updated inputs, audit, and state accompany this approved document. User Stories Part 1 planning is the next stage; its plan and generated artifacts require their own approvals. Later stages remain User Stories, Workflow Planning, Application Design, and Units Generation. Stop after Units Generation approval, before Construction.
+| ID | Item and required outcome | Gate |
+| --- | --- | --- |
+| DEF-01 | Revise ten fixtures for parties, modes, voice/fallback, lodging, weather and failures; preserve NYC/London/Paris 4/3/3 | Application Design; actual evaluation in Construction |
+| DEF-02 | Verify ECB structured access and parser; no silent replacement | Design/Construction |
+| DEF-03 | Carry ECB policy into party/room/night/category arithmetic and snapshot-change handling | Functional Design |
+| DEF-04 | Reconcile components/contracts, auth/session/trip ownership, durable provenance/quotas, concurrency, normalization and changed-preference invalidation | Application/Functional/NFR Design |
+| DEF-05 | Select/configure PBT framework and dependencies | NFR Requirements/Code Generation |
+| DEF-06 | Test Qwen suitability, laptop performance and fallback availability | Construction |
+| DEF-07 | Verify Tavily access/limits and provider/dependency versions/licenses/costs before integration | Design/Construction |
+| DEF-08 | SQLite and planned Gmail SMTP/TLS selected by ADR2/3; complete auth/schema, verification expiry/retry controls, deletion/cleanup and safe HTML sharing design | Application/NFR Design |
+| DEF-09 | Specify speech/browser/device coverage, microphone lifecycle and text fallback; test English support | Application/NFR Design then Construction |
+| DEF-10 | Leaflet/OSM/Nominatim and Open-Meteo selected by ADR4/5; verify access and complete freshness/coordinate/radius/request/cache rules and unavailable outcomes | Application/Functional/NFR Design |
+| DEF-11 | Define scoring weights, missing-evidence policy, verification fetch/link-check limits and multilingual evidence handling | Application/Functional Design |
+| DEF-12 | Define hotel variants, party/room/meal-price units, arrival/booking conflicts, protected revisions and category totals | Functional Design |
+| DEF-13 | Static HTML/.ics selected by ADR6/7; complete safe assets/projection, time zones/import behavior, recap windows and truthful synthetic demo data | Application/Functional Design |
+| DEF-14 | Define revised evaluation schema/mode counts and revision event accounting; retain privacy and denominators | Application/Functional Design |
+| DEF-15 | Reassess old 300-second/twelve-call limits for all retained features; propose any changes for review before code | Workflow/NFR Design |
+
+If an integration proves infeasible, return the affected choice to the team; do not silently drop a selected feature, invent results, buy access or substitute a service.
+
+## 8. Extension compliance
+
+| Extension | Assessment |
+| --- | --- |
+| Security Baseline | N/A, disabled by C5=B; skip full enforcement; NFR-02 remains required |
+| Resiliency Baseline | N/A, disabled by Q17=B; skip full enforcement; agreed failures/bounds remain required |
+| Property-Based Testing | Partial; obligations captured in NFR-05 and DEF-05 |
+
+| PBT rule | Current assessment |
+| --- | --- |
+| PBT-01 | N/A as blocking in partial mode; advisory later design |
+| PBT-02 | Compliant requirements capture; generated round-trip tests N/A before Construction |
+| PBT-03 | Compliant requirements capture; invariant implementation N/A before Construction |
+| PBT-04 | N/A as blocking in partial mode; advisory |
+| PBT-05 | N/A as blocking in partial mode; advisory |
+| PBT-06 | N/A as blocking in partial mode; no automatic scope expansion |
+| PBT-07 | Compliant requirements capture; generator implementation N/A |
+| PBT-08 | Compliant requirements capture; shrinking/seed/CI execution N/A |
+| PBT-09 | Selection tracked in DEF-05; configuration N/A before its stage |
+| PBT-10 | N/A as blocking in partial mode; example-based commitments retained |
+
+No applicable extension blocker at this document stage; no implemented/tested protection is claimed.
+
+## 9. Approval boundary
+
+The team selected RA1=A and explicitly approved the reviewed requirements/input package. Approval was recorded at 2026-12-09T21:58:03Z; the complete original response, received question file and approved-content fingerprints are in audit.md.
+
+This approval covers requirements.md, README.md, vision.md, tech-env.md and the accompanying itemized review, including the derived lock/rating and anonymous mode/local-count treatment. It authorizes User Stories revision planning. It does not approve the new story plan, unseen story/design/unit artifacts, Construction, commit or push.
+
+SA1 and WA1 subsequently approved revised stories/workflow. [DA1](../plans/inception-revision-application-design-approval-questions.md)=A now explicitly approves the generated design and the specific ADR reconciliations above. The [design change review](../plans/inception-revision-application-design-review.md) itemizes them. UGR1 explicitly approves [the unit plan](../plans/unit-of-work-plan.md). [UA1 generated-unit approval](../plans/inception-revision-units-approval-questions.md)=A was explicitly recorded at 2026-12-10T19:08:08Z; final consistency completes revised Inception. Preserve historical approvals. See the [completion review](../plans/inception-revision-completion-review.md); no Construction approval is inferred.

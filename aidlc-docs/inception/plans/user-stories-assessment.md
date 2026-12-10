@@ -1,6 +1,6 @@
 # User Stories Assessment
 
-Status: User Stories complete and generated artifacts approved; approval recorded 2026-11-25T01:09:54Z. Earlier stage analysis remains historical.
+Status: User Stories revision is required; current assessment added December 9 after RA1 approval. The November assessment and approval remain historical; current story-plan approval is pending.
 
 ## Request and evidence
 
@@ -69,3 +69,47 @@ The team selected journey organization and Given / When / Then criteria. Its cus
 ## Final persona grouping — 2026-11-25T00:56:16Z
 
 SC1 removes Fiancees. Use three traveler personas (Recent Graduate, Abroad Student, Cultural Explorer) and the separate Team Evaluator role. Prior evidence remains historical; the need for user stories and approved product scope are unchanged.
+
+## Revision assessment: December 9, 2026
+
+Recorded at: 2026-12-09T21:58:03Z. RA1 explicitly approves the December revised requirements and input package. The old assessment above is historical; it does not limit the revised product to the earlier five-day/solo/session-only scope.
+
+### Request and decision
+
+**Execute User Stories revision: Yes, Comprehensive depth.** The change affects accounts and personal data, adaptive voice/text conversations, ten-day party planning, category prices, hotel alternatives, discovery modes, map/weather/nearby behavior, confirmation, exports and history. These are user-facing changes with interacting rules and several failure/access scenarios, not a documentation-only implementation change.
+
+High-priority criteria met: new user features, changed user workflows, multiple audience motivations and interaction roles, complex business rules, and six-person team alignment. Integration and persistence also have direct user consequences. Stories will make acceptance outcomes understandable and testable before design/code, while preserving the approved scope.
+
+### Eight question categories
+
+| Category | Assessment and action |
+| --- | --- |
+| Personas | Actual S1/SC1 retain three traveler archetypes and R01 Team Evaluator; revise their constraints. Propose organizer/read-only recipient roles for FR-25 without adding demographics or permissions. |
+| Granularity | Keep small independently useful outcomes with related boundary/failure criteria; no fixed count or sprint plan. |
+| Format | Retain stable IDs, user-value narrative, source references and explicit dependencies/lineage. |
+| Breakdown | Retain actual S2=A journey organization; plan still explains feature/persona/domain/epic alternatives. |
+| Acceptance criteria | Retain actual S3=A Given / When / Then; cover exact approved limits and failures. |
+| User journeys | Approved before/during/after-trip flow plus account/deletion/evaluation; map all 29 FRs, six NFRs and fifteen DEF tasks. |
+| Business context | Preserve local cultural discovery, class-demo scope, exclusions and genuine team evaluation; no reprioritization or timeline invented. |
+| Technical constraints | Trace model/search/rate/ownership/quota/retention/accessibility constraints; keep unresolved provider/schema/algorithm choices for design. |
+
+There is enough approved product context to propose the story plan without repeating settled questions. SP1 asks for explicit approval of the expanded story approach, including role representation and coverage. If a response requests a substantive requirement change, handle that through the requirements workflow before dependent generation.
+
+### Per-rule extension applicability at revision planning
+
+| Extension/rule | Assessment | Rationale |
+| --- | --- | --- |
+| Security Baseline | N/A — disabled | C5=B retained; no enforcement; project NFR-02 stays required |
+| Resiliency Baseline | N/A — disabled | Q17=B retained; agreed failure/boundary behavior stays required |
+| PBT-01 | N/A | Advisory in partial mode; no functional property design performed |
+| PBT-02 | N/A | No serialization code/tests; retain round-trip obligation |
+| PBT-03 | N/A | No pure-function code/tests; retain invariant obligation |
+| PBT-04 | N/A | Advisory; no idempotency implementation |
+| PBT-05 | N/A | Advisory; no oracle tests produced |
+| PBT-06 | N/A | Advisory; no mandatory stateful-PBT expansion |
+| PBT-07 | N/A | No test generators; retain domain-generator obligation |
+| PBT-08 | N/A | No tests/CI execution; retain shrinking/seed/CI obligation |
+| PBT-09 | N/A | Framework remains DEF-05 for later NFR/design |
+| PBT-10 | N/A | Advisory; retain meaningful example-based acceptance coverage |
+
+No applicable extension blocker at this document stage; no implementation/test compliance is claimed. Expected outputs after SP1 approval are revised stories.md and personas.md, complete mappings and a separate generated-artifact review. Construction remains on hold.
