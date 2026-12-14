@@ -1,0 +1,98 @@
+"""Only sourced, owner-authorized public stops cross the lookup boundary."""
+from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
+import math
+import re
+
+from ..application.research import section
+from ..application.trip_views import public_link
+from .locations import distance_miles
+
+
+def geography(plan, details, places, forecasts, page=0, routing=None):
+    city = details["destination"]
+    rows = plan.get("activities", [plan])
+    eligible = [(i, a) for i, a in enumerate(rows, 1) if public_link(a.get("source_url"))]
+    cache = getattr(places, "cached_exact", lambda *_: None)
+    located, pending, addresses = {}, [], {}
+    for i, a in eligible:
+        source = details.get("evidence", {}).get(a.get("source_id"))
+        text = section(a["title"], source)[0] if source else ""
+        address = re.search(r"(?im)^\s*address:\s*([^\n|@]{4,90})", text)
+        addresses[i] = a.get("venue_address") or (address[1] if address else "")
+        hit = (cache(a["title"], city, address=addresses[i]) if addresses[i] and hasattr(places,"cached_exact")
+               else cache(a["title"], city))
+        if hit:
+            located[i] = hit
+        else:
+            pending.append((i, a))
+    # A page is an explicit operation. Skip cache hits without skipping the next batch.
+    # Advance through stable itinerary numbers. A successful earlier lookup
+    # must not cause the next operation to skip over unqueried names.
+    pages = max(1,math.ceil(len(eligible)/5))
+    indices = {i for i,_ in eligible[(page%pages)*5:(page%pages+1)*5]}
+    batch = [(i,a) for i,a in pending if i in indices]
+    for i, a in batch:
+        kw = {}
+        if hasattr(places, "cached_exact"):
+            kw = dict(address=addresses[i], alternate=page >= pages)
+        hit = places.lookup(a["title"], city, **kw)
+        if hit:
+            located[i] = hit
+    points = [dict(hit, number=i, day=rows[i-1]["starts_at"][:10]) for i, hit in sorted(located.items())]
+    # Only consult website tags for the requested page, following map consent.
+    from time import monotonic
+    from ..application.venue_quality import verify
+    deadline = monotonic()+8
+    for point in points:
+        url = point.pop("_website", None)
+        row = rows[point["number"]-1]
+        cached = located[point["number"]].get("_checked_page")
+        point.pop("_checked_page", None)
+        if cached and monotonic()-cached[0] < 3600 and not row.get("venue_url"):
+            point["checked_website"] = cached[1]
+            continue
+        if not url or point["number"] not in indices or row.get("venue_url"):
+            continue
+        candidate = {"title":row["title"]}
+        verify([candidate],{},city,deadline,fetch=True,targets=[url])
+        if candidate.get("venue_url"):
+            point["checked_website"] = candidate["venue_url"]
+            located[point["number"]]["_checked_page"] = (monotonic(), candidate["venue_url"])
+    first, last = (date.fromisoformat(details[k]) for k in ("start","end"))
+    today = datetime.now(ZoneInfo(details["zone"])).date()
+    anchor = points[0] if points else cache(city,city)
+    if not anchor and len(batch)<5 and hasattr(places, "cached_exact"):
+        anchor = places.lookup(city,city)
+    weather = forecasts.get(anchor, details["zone"], first, last) if anchor else []
+    for day in weather:
+        if (day.get("rain") or 0) >= 50 or day.get("condition") in ("Rain or drizzle","Thunderstorms","Snow"):
+            outdoor = [a["title"] for a in rows if a["starts_at"][:10] == str(day["day"])
+                       and a.get("characteristics", {}).get("setting") == "outside"]
+            if outdoor:
+                day["advice"] = "Consider moving " + ", ".join(outdoor) + " indoors or to a drier day."
+    legs = []
+    for i, (a,b) in enumerate(zip(rows, rows[1:]),1):
+        if a["starts_at"][:10] != b["starts_at"][:10]:
+            continue
+        gap = int((datetime.fromisoformat(b["starts_at"])-datetime.fromisoformat(a["ends_at"])).total_seconds()/60)
+        leg = dict(start=i, end=i+1, gap=gap)
+        if i in located and i+1 in located:
+            miles = distance_miles(*[(located[n]["latitude"],located[n]["longitude"]) for n in (i,i+1)])
+            leg.update(miles=round(miles,2), walk=math.ceil(miles*25))
+            if routing is not None:
+                # Optional local route engine. No network provider is enabled by default.
+                try:
+                    origin, destination = [(located[n]["latitude"], located[n]["longitude"]) for n in (i,i+1)]
+                    times = routing.minutes(origin, destination, datetime.fromisoformat(a["ends_at"]))
+                    routes = {k: math.ceil(v) for k, v in times.items()
+                              if k in ("walking", "driving", "transit")
+                              and type(v) in (float, int) and 0 < v <= 1440}
+                    if routes:
+                        leg["routes"] = routes
+                except (OSError, ValueError, TypeError, AttributeError):
+                    pass
+        legs.append(leg)
+    return dict(places=points, total=len(rows), checked=len(batch), weather=weather, legs=legs,
+                unknown=[f'{i}. {a["title"]}' for i,a in enumerate(rows,1) if i not in located],
+                outside_forecast=first > today+timedelta(days=15) or last < today)

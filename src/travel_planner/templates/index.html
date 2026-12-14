@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cultural Travel Planner</title>
+<link rel="stylesheet" href="/static/app.css?v=19">
+<script type="module" src="/static/app.js?module=23"></script>
+</head>
+<body>
+<main>
+<h1>Cultural Travel Planner</h1>
+<section id="trip-conversation" aria-labelledby="conversation-heading">
+  <h2 id="conversation-heading">Plan a trip</h2>
+  <p>Where are you thinking of going? Share as much as you know. We can figure out the rest together.</p>
+  <!-- source-status -->
+  <ol id="conversation" role="log" aria-label="Trip conversation"></ol>
+  <button type="button" id="confirm-interview" hidden>Confirm and build itinerary</button>
+  <div id="advisor-actions" aria-label="Suggested replies"></div>
+  <p id="thinking" role="status" hidden>Thinking about your trip…</p>
+  <form id="interview" method="post">
+    <label>Your message <textarea name="message" rows="3" placeholder="A city, a few dates, or a trip you’ve been dreaming about…" required></textarea></label>
+    <button type="submit">Send</button>
+    <button type="button" id="dictate" hidden>Use microphone</button>
+    <meter id="voice-level" aria-label="Microphone level" min="0" max="1" value="0" hidden></meter>
+    <label id="voice-file-label" hidden>Or transcribe an audio clip <input type="file" id="voice-file" accept="audio/*"></label>
+    <p id="voice-notice" hidden>Browser speech recognition may process your audio externally. Edit the transcript before sending.</p>
+    <p id="voice-status" role="status"></p>
+  </form>
+  <button type="button" id="new-conversation" hidden>Start a new conversation</button>
+</section>
+<details id="manual-trip">
+<summary>Enter trip details manually</summary>
+<p>Sample walkthrough. The sample itinerary uses fictional activity data. The live preview uses Tavily and local Qwen.</p>
+<form id="trip" method="post">
+  <label>Destination <input name="destination" value="Paris" required maxlength="120"></label>
+  <label>Time zone <input name="zone" value="Europe/Paris" required></label>
+  <label>Start date <input name="start" type="date" required></label>
+  <label>End date <input name="end" type="date" required></label>
+  <label>Travelers <input name="party_size" type="number" min="1" max="12" value="2" required></label>
+  <label>Interests, separated by commas <input name="interests" placeholder="Optional"></label>
+  <label>Specific activities or places (optional, up to five, separated by commas) <input name="requests" placeholder="Pastry class, river cruise"></label>
+  <label>Attraction mode
+    <select name="mode">
+      <option value="mixed">Mixed</option>
+      <option value="hidden_gems">Hidden gems</option>
+      <option value="iconic">Iconic</option>
+    </select>
+  </label>
+  <fieldset>
+    <legend>Spending preferences</legend>
+    <label>Spending style
+      <select name="budget_style">
+        <option value="flexible">Flexible</option>
+        <option value="budget-conscious">Budget-conscious</option>
+        <option value="moderate">Moderate</option>
+        <option value="high">High budget</option>
+      </select>
+    </label>
+    <p>Optional limits per person for the entire trip. Leave any amount open.</p>
+    <label>Overall limit <input name="total" type="number" min="0" step=".01"></label>
+    <label>Currency
+      <input name="currency" value="USD" list="budget-currencies" pattern="[A-Za-z]{3}" maxlength="3" required>
+    </label>
+    <datalist id="budget-currencies">
+      <option value="USD"></option>
+      <option value="EUR"></option>
+      <option value="GBP"></option>
+    </datalist>
+    <label>Activities <input name="activities" type="number" min="0" step=".01"></label>
+    <label>Food <input name="food" type="number" min="0" step=".01"></label>
+    <label>Lodging <input name="lodging" type="number" min="0" step=".01"></label>
+  </fieldset>
+  <label class="check"><input name="lodging_booked" type="checkbox"> Lodging already booked</label>
+  <button type="submit">Confirm details and preview</button>
+  <button type="submit" value="qwen">Preview with Qwen</button>
+  <button type="submit" value="live">Preview with live sources</button>
+</form>
+</details>
+<p id="status" role="status"></p>
+<button type="button" hidden id="restore">Return to saved plan</button>
+<section id="preview" hidden>
+  <h2>Trip preview</h2>
+  <div id="cost-summary" hidden></div>
+  <div id="saved-map"></div>
+  <button id="return-chat" type="button">Adjust this itinerary in chat</button>
+  <ul id="activities"></ul>
+  <p id="plan-note" hidden></p>
+  <div id="lodgings"></div>
+  <button id="save" type="button">Accept and save plan</button>
+</section>
+  <section id="saved-trips">
+    <h2>Saved trips</h2>
+    <button id="load-trips" type="button">Load saved trips</button>
+    <p id="history-status" role="status"></p>
+    <div id="history"></div>
+  </section>
+</main>
+</body>
+</html>

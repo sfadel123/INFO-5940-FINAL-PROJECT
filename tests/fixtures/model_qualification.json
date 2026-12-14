@@ -1,0 +1,6 @@
+[
+  {"name":"multi_fact_intake","instruction":"Extract destination, integer days and interests from: We want three days in Paris with modern art and cafes.","expected":{"destination":"Paris","days":3,"interests":["modern art","cafes"]}},
+  {"name":"typed_query","instruction":"Return one search query for official modern art gallery listings in Paris, as a queries list.","list_key":"queries","count":1},
+  {"name":"sourced_draft","instruction":"Return a JSON object with an activities array containing exactly one object. That object must have an evidence_id field set to E1 or E2. Available evidence: E1 museum, E2 gallery.","list_key":"activities","count":1,"evidence_ids":["E1","E2"]},
+  {"name":"ten_day_variants","instruction":"Return variants with three distinct lodging_id values H1, H2, H3. Every variant has a days list for days 1 through 10, each entry with day and evidence_id. Use only E1 through E10, matching the numbered days. This synthetic probe tests structured response capacity, not factual itinerary quality.","list_key":"variants","count":3,"lodging_ids":["H1","H2","H3"]}
+]

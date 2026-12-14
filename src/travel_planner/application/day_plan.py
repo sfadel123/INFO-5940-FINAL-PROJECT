@@ -1,0 +1,577 @@
+"""Build a local-time schedule from cited activities and restaurants."""
+import re
+import unicodedata
+from datetime import datetime, time, timedelta
+from decimal import Decimal
+from uuid import uuid4
+from zoneinfo import ZoneInfo
+
+from ..adapters.sources import source_excerpt
+from ..contracts import AttractionMode, Category, Evidence, ScheduledItem
+from ..currency.costs import Basis, display_cents, party_price, standard_admission, usd_per_unit
+from ..validation.schedule import closed_on, visit_slot
+from .venue_quality import bullets, clean, specific, enrich as assess_venue
+from .research import admissible, lesson_key, listing_hours, listing_names, normalized, section, theme
+from .availability import mark
+from .experience import coverage
+from .timing import day_bounds, enrich, options, typical_minutes
+from .estimates import rank_candidates, price_band
+from .admission import baseline_match, independent_venue_evidence, venue_key
+
+
+def words(text):
+    plain = unicodedata.normalize("NFKD", text.casefold()).encode("ascii", "ignore").decode()
+    return {word[:-2] if word.endswith("sses") else word[:-1] if word.endswith("s") and not word.endswith("ss") else word
+            for word in re.findall(r"[a-z0-9]+", plain)
+            if word not in {"a", "an", "the", "and", "to", "take", "do", "go", "on", "visit", "see", "in"}}
+
+
+def matches(request, text):
+    terms = words(request)
+    return bool(terms) and terms <= words(text)
+
+
+def price_for(quote, food):
+    if not quote:
+        return None
+    if not food and (standard := standard_admission(quote)):
+        return standard
+    if re.fullmatch(r"free (?:entry|admission)\.?", quote, re.I) and not food:
+        return Decimal(0), "USD", Basis.PERSON
+    label = r"(?:set menu|lunch|dinner|meal|menu|prix fixe)" if food else r"(?:ticket|entry|tour|class|workshop|admission|adult ticket)"
+    found = re.fullmatch(
+        rf"(?:{label}(?: price)?(?: costs?| is|:)?\s+)?"
+        r"(?:(EUR|GBP|USD|CAD|AUD|€|£)\s*(\d{1,8}(?:[.,]\d{1,2})?)|"
+        r"(\d{1,8}(?:[.,]\d{1,2})?)\s*(EUR|GBP|USD|CAD|AUD|€|£))"
+        r"\s*(?:per\s+|/\s*)(person|adult|guest|party)\.?", quote, re.I,
+    )
+    if not found:
+        return None
+    unit = (found[1] or found[4]).upper()
+    return (Decimal((found[2] or found[3]).replace(",", ".")), {"€": "EUR", "£": "GBP"}.get(unit, unit),
+            Basis.PARTY if found[5].lower() == "party" else Basis.PERSON)
+
+
+_CLOSED = re.compile(
+    r"\b(?:(?:permanently|temporarily|now|indefinitely) closed|closed (?:permanently|indefinitely|for good|for renovation[s]?)|"
+    r"has closed|no longer (?:open|operating)|ferm[ée]e? (?:définitivement|temporairement))\b", re.I)
+
+
+def unavailable(name, sources):
+    """Check the named listing, without rejecting other venues in the same guide."""
+    if _CLOSED.search(name):
+        return True
+    for source in sources.values():
+        for line in (source["title"] + "\n" + source["snippet"]).splitlines():
+            if not _CLOSED.search(line):
+                continue
+            for part in re.split(r";|(?<=[.!?])\s+", line):
+                if _CLOSED.search(part) and re.search(rf"(?<!\w){re.escape(name)}(?!\w)", part, re.I):
+                    return True
+        if name.casefold() == source["title"].casefold() and _CLOSED.search(source["snippet"]):
+            return True
+        for section in re.split(r"(?m)^#{1,4} +", source["snippet"])[1:]:
+            heading, _, body = section.partition("\n")
+            if name.casefold() in heading.casefold() and _CLOSED.search(body[:180]):
+                return True
+    return False
+
+
+def table_listings(key, snippet):
+    columns = []
+    for line in snippet.splitlines():
+        line = line.removesuffix("[...]").strip()
+        if not line.startswith("|") or not line.endswith("|"):
+            continue
+        cells = [v.strip() for v in line[1:-1].split("|")]
+        if cells[0].lower() in {"site", "sight", "museum", "attraction", "name", "venue", "restaurant"}:
+            columns = [v.lower() for v in cells]
+            continue
+        if len(cells) != len(columns) or not re.search(r"[^\W\d_]", cells[0]):
+            continue
+        row = dict(zip(columns, cells))
+        if key.startswith("meal-"):
+            lunch = row.get("average price per person (lunch)")
+            dinner = row.get("average price per person (dinner)")
+            if lunch and dinner and all(re.fullmatch(r"€\d{1,4}", price) for price in (lunch, dinner)):
+                yield dict(source_id=key, venue=cells[0], meal_prices={13: lunch, 19: dinner})
+                continue
+            if not re.search(r"restaurant|bistro|brasserie|pizzeria", row.get("type", ""), re.I):
+                continue
+        elif "closed" not in row and "adult ticket" not in row:
+            continue
+        closed = row.get("closed", "")
+        if not re.fullmatch(r"(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*", closed, re.I):
+            closed = None
+        price = row.get("adult ticket") or row.get("price") or row.get("full-price ticket")
+        if row.get("price (eea)") == row.get("price (non-eea)"):
+            price = price or row.get("price (eea)")
+        venue = re.sub(r"\s*\(combined ticket\)$", "", cells[0], flags=re.I)
+        yield dict(source_id=key, venue=venue, closed=closed, table=True,
+                   hours_quote=row.get("opening hours") or row.get("hours"), price_quote=price)
+
+
+def direct_listings(sources, requests):
+    """Prefer primary listings over incidental mentions in recommendations."""
+    for key, source in sources.items():
+        title, snippet = source["title"], source["snippet"]
+        yield from table_listings(key, snippet)
+        yield from bullets(key, source)
+        yield from listing_names(key, source)
+        if key.startswith("culture-"):
+            if "Adult price" in snippet and "Closed" in snippet:
+                for row in snippet.splitlines():
+                    fields = [f.strip() for f in row.split("|")]
+                    if len(fields) >= 6 and re.fullmatch(r"(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)days?", fields[3]):
+                        yield dict(source_id=key, venue=fields[1], price_quote=fields[4], table=True, closed=fields[3])
+        if key.startswith("meal-"):
+            for section in re.split(r"(?m)^#{2,3} +(?:\d+\. +)?", snippet)[1:]:
+                name, _, body = section.partition("\n")
+                if not re.search(r"\b(?:bistro|restaurant|brasserie|café|cuisine|menu)\b", body, re.I):
+                    continue
+                if re.search(r"\b(?:arrondissement|favorites|best|top|where|guide|map|tips|classic paris)\b|[:?]", name, re.I):
+                    continue
+                hours = re.search(r"(?im)^([^\n]*\d\d:\d\d[^\n]*\d\d:\d\d[^\n]*)$", body)
+                price = re.search(r"(?i)€\d+[-–]€?\d+(?: (?:a|per) person)?|€\d+ (?:a|per) person", body)
+                yield dict(source_id=key, venue=name.strip(), hours_quote=hours[1] if hours else None,
+                           price_quote=price[0] if price else None)
+            continue
+        for request in requests:
+            if not matches(request, title):
+                continue
+            # A class page can list several sessions. Keep the price, time and weekday together.
+            session = re.search(
+                r"(?im)^## ([^\n]+)\n(€\d+ per person)\s+"
+                r"(\d{1,2}(?::\d\d)? [ap]m to \d{1,2}(?::\d\d)? [ap]m\s+"
+                r"(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)[^\n]*)", snippet)
+            if session and matches(request, title.split(" - ")[0]) and "class" in request.lower():
+                yield dict(source_id=key, venue=session[1], hours_quote=session[3], price_quote=session[2])
+            elif re.search(r"\b(?:classes|class|workshop|tour)\b", title, re.I):
+                heading = re.search(r"(?m)^### ([^\n]+)\s+Price: ([^\n]+)", snippet)
+                if heading and matches(request, heading[1]):
+                    availability = re.search(r"(?im)^Availability: [^\n]+", snippet)
+                    yield dict(source_id=key, venue=heading[1], price_quote=heading[2],
+                               hours_quote=availability[0] if availability else None)
+            elif re.search(r"\b(?:museum|gallery|musée|cathedral|palace|monument)\b", title, re.I):
+                literal = re.search(rf"(?<!\w){re.escape(request)}(?: Museum)?(?!\w)", title, re.I)
+                if literal and literal[0].casefold() in snippet.casefold():
+                    yield dict(source_id=key, venue=literal[0])
+
+
+def candidates_from(entries, sources, baseline, preferences, requests):
+    candidates = []
+    fields = ("source_id", "venue", "price_quote", "hours_quote")
+    entries = [*direct_listings(sources, requests),
+               *({k: e.get(k) for k in fields} for e in entries if isinstance(e, dict))]
+    for entry in entries:
+        if not isinstance(entry, dict):
+            continue
+        key, name = entry.get("source_id"), entry.get("venue")
+        if not isinstance(key, str) or key not in sources or not isinstance(name, str):
+            continue
+        source = sources[key]
+        name = re.sub(r"\s*\(combined ticket\)$", "", " ".join(name.split()), flags=re.I)
+        if re.match(r"^(?:near|around|close to|go to|eat at|dine at|try)\s", name, re.I):
+            continue
+        if not key.startswith("meal-") and re.search(
+                r"\b(?:restaurants|cafés|where to eat|cheap eats)\b", source["title"], re.I) and not any(
+                matches(request, name) for request in requests):
+            continue
+        if not 2 <= len(name) <= 120 or not venue_key(name):
+            continue
+        if re.search(r"\b(?:planning your visit|at a glance|attractions|key takeaways|frequently asked|contents|tips|best|overview|itinerary|introduction|recommendations|options|opening days|local favorites|quick answer|our picks|where to|what to|how to|costs?|pricing|prices?|travel guide|visitor guide|price list|admission fees|things to|price range|neighborhoods|reservations)\b|^#|https?:", name, re.I):
+            continue
+        if re.search(r"^(?:total|subtotal)\b", name, re.I) or unavailable(name, sources) or re.search(r"^\d+[.)]\s|\b(?:table of contents|book now|opening hours)\b", name, re.I):
+            continue
+        if re.match(r"^(?:\d+\s+\D|(?:rue|boulevard|avenue|place|street|road|best|top)\s+)", name, re.I):
+            continue
+        snippet = " ".join(source["snippet"].split())
+        if re.search(r"\b(?:for kids|for families and kids|for children)\b", name, re.I) and not re.search(
+                r"\b(?:kids|children|family|families)\b", " ".join(preferences.interests + tuple(requests)), re.I):
+            continue
+        if re.search(r"-t\d+(?:[/?]|$)", source["url"]) and name.casefold() not in source["title"].casefold():
+            continue
+        if not re.search(rf"(?<!\w){re.escape(name)}(?!\w)", source["title"] + "\n" + snippet, re.I):
+            continue
+        food = key.startswith("meal-")
+        if not food and re.match(r"^(?:caf[eé]|restaurant|bistrot?|brasserie)\s", name, re.I) and not any(
+                matches(request, name) for request in requests):
+            continue
+        if food and re.search(r"\b(?:guide|restaurants|bistros|cafés|brasseries|where to eat|top \d+|menus|cost of|tips|tripadvisor)\b|^the \d+$", name, re.I):
+            continue
+        if food and name.casefold() not in source["title"].casefold() and re.search(
+            rf"\b(?:in|around|near|along|on)\s+{re.escape(name)}(?:\s*\(|[.,]|$)", snippet, re.I
+        ):
+            continue
+        if food and not re.search(r"\b(?:takeaway|pinsa|forno|bakery|trattoria|osteria|ristorante|restaurants?|caf[eé]s?|bistros?|bistrots?|brasseries?|dining|lunch|dinner|menus?|eatery|kitchen|pizzeria)\b",
+                                  source["title"] + " " + snippet, re.I):
+            continue
+        local_text, kind = section(name, source)
+        if food and kind == "heading" and re.search(r"neighbou?rhood|by area|districts?",source["title"],re.I):
+            # Area guides often put the restaurant on its own line below a district.
+            lines = [line.strip() for line in local_text.splitlines() if line.strip()]
+            if len(lines)>2 and re.fullmatch(r"[\w’'& -]{3,60}",lines[1]) and re.search(r"(?im)^address:",local_text):
+                continue
+        if " & " in name and "class" not in name.lower() and not entry.get("table") and kind=="mention":
+            continue
+        if re.search(r"\bpass\b.*\bincluded\b",name,re.I):
+            continue
+        if (entry.get("table") and kind != "row") or (kind == "row" and not (entry.get("table") or entry.get("meal_prices"))):
+            continue
+        if not specific(name, getattr(preferences,"destination",""), local_text, food):
+            continue
+        if not admissible(name, local_text, kind, food, getattr(preferences, "destination", "")):
+            continue
+        snippet = " ".join(local_text.split())
+        overlap = baseline_match(name, source, baseline)
+        local = None if overlap else independent_venue_evidence(name, snippet)
+        if not food and preferences.mode is AttractionMode.HIDDEN_GEMS and not overlap and not local:
+            continue
+        own_page = kind in ("title", "heading")
+        hours = source_excerpt(entry.get("hours_quote"), snippet)
+        quote = source_excerpt(entry.get("price_quote"), snippet)
+        short = entry.get("price_quote")
+        if food and isinstance(short, str) and re.fullmatch(r"€\d+[-–]€?\d+", short) and short in snippet:
+            quote = short
+        # Recover missing quotes only within the same listing.
+        if own_page:
+            # A weekly closure and the service windows often occupy adjacent sentences.
+            service = re.search(
+                r"(?i)(?:\b(?:it is )?closed [^.]{2,48}\.\s+)?"
+                r"\b(?:service runs|opening hours(?: are)?|open)\s*:?\s+[^.]{0,100}?"
+                r"\d{1,2}:\d\d\s*(?:to|[-–])\s*\d{1,2}:\d\d"
+                r"(?:,\s*(?:dinner\s+)?\d{1,2}:\d\d\s*(?:to|[-–])\s*\d{1,2}:\d\d)?"
+                r"(?:\s+from\s+[^.]{2,36})?", snippet)
+            if service and (not hours or hours in service[0] or not re.search(r"\d", hours)):
+                hours = source_excerpt(service[0], snippet) or hours
+            for sentence in re.split(r"(?<=[.!?])\s+|\s+\|\s+", snippet):
+                if not quote and price_for(sentence, food):
+                    quote = source_excerpt(sentence, snippet)
+                if not hours and re.search(r"\b(?:daily|open|closed|hours)\b", sentence, re.I):
+                    hours = source_excerpt(sentence, snippet)
+        hours = listing_hours(local_text, hours)
+        if (not quote or kind == "session") and kind != "mention":
+            explicit = re.search(r"(?i)(?:price:\s*)?((?:[€£]|USD\s*)?\d+(?:[.,]\d+)?(?:\s*[€£])?\s*(?:/|per )\s*(?:person|adult|guest|party))\b", snippet)
+            if (explicit and price_for(explicit[1], food)
+                    and not re.search(r"(?:from|starting at|[-–])\s*$", snippet[:explicit.start()], re.I)):
+                quote = explicit[1]
+            elif food:
+                band = re.search(r"€\d+[–-]€?\d+\s*(?:pp|per person)\b", snippet, re.I)
+                if band:
+                    quote = band[0]
+        if quote and not price_for(quote, food) and not re.search(r"(?:[€£$]\s*\d|\d\s*(?:€|£|euros?|USD|EUR|GBP)|free (?:entry|admission))", quote, re.I):
+            quote = None
+        if entry.get("table") and entry.get("price_quote"):
+            # Short price cells come directly from this venue's own row.
+            cell = entry["price_quote"]
+            quote = cell if len(cell) <= 100 and re.search(r"[€£$]\d|^free\b", cell, re.I) else None
+        elif quote and re.search(r"\b(?:eea|resident|non-eu|members only|under-?\d+)\b", snippet, re.I):
+            quote = None
+        lesson = None if food else lesson_key(name)
+        matched = [r for r in requests if matches(r, name) or (
+            lesson and lesson == lesson_key(r) and normalized(r) in
+            {"cooking class", "cooking workshop", "culinary class", "cookery class", "cooking lesson"})]
+        if not food and kind == "heading" and re.search(r"\bclasses?\b", name, re.I):
+            matched += [r for r in requests if r not in matched and matches(r, source["title"])
+                        and lesson_key(r) == lesson and hours and quote]
+        duration = re.search(r"\bDuration:\s*(\d(?:\.5)?)\s*hours?\b", snippet, re.I) if own_page else None
+        sessions = []
+        if kind == "session":
+            quote = None if not explicit else explicit[1]
+            duration = re.search(r"(\d+(?:\.5)?) hours?\b", snippet, re.I)
+            capacity = re.search(r"Max\s+(\d+)\s+guests", snippet, re.I)
+            if capacity and preferences.party_size > int(capacity[1]):
+                continue
+            for clock in re.findall(r"\b(?:0?[1-9]|1[0-2]):[0-5]\d\s*[AP]M\b", re.split(r"Times:", snippet, flags=re.I)[-1], re.I):
+                sessions.append(datetime.strptime(clock.replace(" ", ""), "%I:%M%p").strftime("%H:%M"))
+            if not sessions or not duration or not quote:
+                continue
+        closed_day = None
+        if isinstance(entry.get("closed"), str):
+            closed_day = entry["closed"]
+        candidates.append(dict(closed=closed_day, session_times=sessions, meal_prices=entry.get("meal_prices"), table_price=bool(entry.get("table") and quote),
+                               stated_minutes=int(float(duration[1])*60) if duration else None, title=name, source_url=source["url"], source_id=key,
+                               category="food" if food else "activities", hours_quote=hours,
+                               evidence_kind=kind, lesson=lesson, topic=theme(name),
+                               student_offer=bool(re.search(r"students? (?:rates?|discounts?|tickets?)", snippet, re.I)),
+                               schedule_evidence=" ".join(line[:280] for line in local_text.splitlines()
+                                      if re.search(r"last (?:entry|admission)|until|from|lunch|dinner",line,re.I))[:700],
+                               authoritative_hours=kind == "title" and bool(re.search(r"\bofficial (?:site|website)\b",source["title"],re.I)),
+                               dated_closures=[line for line in local_text.splitlines() if "closed" in line.lower()][:8],
+                               price_quote=quote, hours_verified=False, locality_quote=local,
+                               locality=bool(local), baseline_overlap=overlap, matched_requests=matched))
+        row = candidates[-1]
+        if not assess_venue(row,sources,preferences):
+            candidates.pop()
+            continue
+        row["title"] = clean(name)
+    def priority(item):
+        matches_request = item["matched_requests"]
+        return (not matches_request, not item.get("duration_quote"), not item["hours_quote"], not item["table_price"] if matches_request else False,
+                not item["source_id"].startswith("request-"), not item["meal_prices"], not item["price_quote"], not item["closed"])
+
+    # A duplicate without hours or price must not bypass an earlier rejection.
+    unique = {}
+    for candidate in sorted(candidates, key=priority):
+        key = identity(candidate["title"])
+        # On an explicit joint visit, a separately listed anchor is the same stop.
+        prefix = re.split(r" and (?:the )?", candidate["title"], flags=re.I)[0]
+        if prefix != candidate["title"] and any(
+                other["title"].casefold() == prefix.casefold() for other in candidates):
+            key = identity(prefix)
+        if key not in unique:
+            unique[key] = candidate
+        elif candidate["closed"]:
+            unique[key]["closed"] = candidate["closed"]
+    return list(unique.values())
+
+
+def identity(title):
+    if re.search(r"\b(?:market|mercato)\b", title, re.I):
+        label = re.split(r"\s+[–—]\s+", title)[0]
+        label = re.sub(r"\b(?:market|mercato|di|rionale)\b", " ", label, flags=re.I)
+        if normalized(label):
+            return normalized(label)
+    key = re.sub(r"^(?:musée|museum|gallery|galerie) (?:de |d |de l |du )?", "", venue_key(title))
+    key = re.sub(r"^(?:le|la|les|l|the) ", "", key)
+    key = re.sub(r"^(?:bistrot?|restaurant|brasserie) (?=.{5,}$)", "", key)
+    return normalized(re.sub(r" (museum|gallery)$", "", key))
+
+
+def candidate_price(candidate):
+    quote = candidate["price_quote"]
+    if candidate.get("meal_prices"):
+        return price_for(candidate["meal_prices"][candidate.get("service", 13)] + " per person", True)
+    if candidate.get("table_price") and candidate["category"] == "activities":
+        if re.fullmatch(r"[€£]\d{1,6}(?:[.,]\d{1,2})?", quote):
+            return price_for(quote + " per person", False)
+        if re.fullmatch(r"Free(?: \(temporary exhibitions extra\))?", quote, re.I):
+            return Decimal(0), "USD", Basis.PERSON
+    return price_for(quote, candidate["category"] == "food")
+
+
+def layout(preferences, candidates, sources, owner, trip_id, retrieved, rates, rate_date, budget_rate, cached_place=None, *, fixed=(), on_day=None, service=None, earliest=0, latest=1320):
+    zone = ZoneInfo(preferences.zone)
+    days = [preferences.start + timedelta(days=i)
+            for i in range((preferences.end - preferences.start).days + 1)]
+    pace = (preferences.pace or "").lower()
+    target = 3 if re.search(r"fast|busy|packed", pace) else 2
+    relaxed = bool(re.search(r"relax|slow|leisure|easygoing|unhurried|laid.back", pace))
+    target = preferences.activities_per_day or target
+    enrich(preferences, candidates, sources, cached_place)
+    bounds = {day: day_bounds(day, preferences.start, preferences.end, preferences.arrival_time,
+                              preferences.departure_time) for day in days}
+    items, itinerary, flags, evidence, names = [], [], [], {}, set()
+    costs = {category: [] for category in Category}
+    fulfilled = set()
+    lessons = set()
+    reserved = {category: Decimal(0) for category in Category}
+    per_day = {day: {category: Decimal(0) for category in Category} for day in days}
+
+    # Targeted edits anchor all unaffected stops, including their full budget reserves.
+    for old in fixed:
+        a = dict(old)
+        start, finish = (datetime.fromisoformat(a[k]) for k in ("starts_at", "ends_at"))
+        cat = Category(a["category"])
+        if a.get("coordinates"):
+            a["_point"] = a["coordinates"]
+        item = ScheduledItem(f"venue-{len(items)+1}", start, finish, cat)
+        items.append(item)
+        itinerary.append(a)
+        names.add(venue_key(a["title"]))
+        fulfilled.update(a["matched_requests"])
+        if a.get("lesson"):
+            lessons.add(a["lesson"])
+        if cat is Category.ACTIVITIES:
+            flags.append((a["baseline_overlap"], a["locality"]))
+        evidence[item.item_id] = Evidence(owner, trip_id, a["source_url"], datetime.fromisoformat(a["retrieved_at"]))
+        amount = Decimal(a.get("reserved_per_person", "0")) * budget_rate * preferences.party_size
+        per_day[start.date()][cat] += amount
+        reserved[cat] += amount
+        costs[cat].append(Decimal(a["unrounded_cost_usd"]) if a.get("unrounded_cost_usd") is not None else None)
+    if on_day:
+        days = [on_day]
+        lo, hi = bounds[on_day]
+        bounds[on_day] = max(lo, earliest), min(hi, latest)
+
+    def fits(category, amount):
+        cap = preferences.budgets.get(category)
+        overall = preferences.total_budget_per_person
+        if amount is None:
+            if preferences.hard_limit and (cap is not None or overall is not None):
+                return False
+            return cap != 0 and overall != 0
+        scale = preferences.party_size * budget_rate
+        return ((cap is None or reserved[category] + amount <= cap * scale) and
+                (overall is None or sum(reserved.values()) + amount <= overall * scale))
+
+    ranked = rank_candidates(preferences, candidates, rates, candidate_price)
+    # Anchor visits before choosing nearby meals. Keep explicit requests first.
+    # Resolve multi-purpose experiences before committing restaurant costs.
+    ranked.sort(key=lambda a: (a["category"] == "food", not a["matched_requests"],
+                               not a.get("session_times") and a["characteristics"]["meal"] not in ("listed", "likely"),
+                               not a["characteristics"]["interested"]))
+    # Keep high-interest anchors, then mix in other subtypes before repeats.
+    seen_types = {}
+    def variety(row):
+        kind = row["characteristics"]["subtype"]
+        seen_types[kind] = seen_types.get(kind, 0) + 1
+        quota = (len(days)+1)//2 if row["characteristics"]["interested"] else 1
+        return (row["category"] == "food", not row["matched_requests"],
+                kind not in ("restaurant", "visit") and seen_types[kind] > quota)
+    ranked.sort(key=variety)
+    for candidate in ranked:
+        if any(matches(term, candidate["title"]) for term in preferences.avoid):
+            continue
+        if candidate["matched_requests"] and set(candidate["matched_requests"]) <= fulfilled:
+            continue
+        if candidate.get("lesson") in lessons and not candidate["matched_requests"]:
+            continue
+        category = Category(candidate["category"])
+        food = category is Category.FOOD
+        name = candidate["title"]
+        if venue_key(name) in names:
+            continue
+        if (not food and preferences.mode is AttractionMode.HIDDEN_GEMS
+                and candidate["baseline_overlap"] and any(o for o, _ in flags)):
+            continue
+        price = candidate_price(candidate)
+        cost = None
+        if price and not candidate.get("meal_prices"):
+            amount, unit, basis = price
+            rate = usd_per_unit(unit, rates)
+            if rate is not None:
+                cost = party_price(amount, basis, party_size=preferences.party_size) * rate
+        band = price_band(candidate, rates)
+        reserve = band[1] * preferences.party_size if band else cost
+        if not candidate.get("meal_prices") and not fits(category, reserve):
+            continue
+        duration = typical_minutes(candidate, None, relaxed)
+        source = sources[candidate["source_id"]]
+        if not candidate.get("stated_minutes") and "class" in name.lower() and candidate["hours_quote"]:
+            session = re.match(r"(\d{1,2}(?::\d\d)? [ap]m) to (\d{1,2}(?::\d\d)? [ap]m)", candidate["hours_quote"], re.I)
+            if session:
+                def parse_time(value):
+                    return datetime.strptime(value, "%I:%M %p" if ":" in value else "%I %p")
+                duration = int((parse_time(session[2]) - parse_time(session[1])).total_seconds() / 60)
+        if not 10 <= duration <= 780:
+            continue
+
+        best = None
+        for hour in ([13, 19] if food else [None]):
+            if service and hour != service:
+                continue
+            if food:
+                duration = typical_minutes(candidate, hour, relaxed)
+            if candidate.get("service") and candidate["service"] != hour:
+                continue
+            if candidate.get("meal_prices"):
+                quote = candidate["meal_prices"][hour]
+                price = price_for(quote + " per person", True)
+                amount, unit, basis = price
+                rate = usd_per_unit(unit, rates)
+                cost = reserve = amount * rate * preferences.party_size if rate is not None else None
+                if not fits(category, cost):
+                    continue
+                candidate = {**candidate, "price_quote": quote}
+            if food and hour == 19 and re.search(r"\blunch\b", source["title"], re.I) and not re.search(
+                    r"\bdinner\b", source["title"], re.I):
+                continue
+            service_text = section(name, source)[0] if food else ""
+            if food and candidate.get("evidence_kind")=="listing":
+                if hour==19 and re.search(r"\b(?:lunch|daytime|breakfast|brunch)\b",service_text,re.I) and not re.search(r"\b(?:dinner|evening)\b",service_text,re.I):
+                    continue
+            if food and re.search(r"\b(?:dinner only|lunch only)\b", service_text, re.I):
+                if ("dinner only" in service_text.lower()) != (hour == 19):
+                    continue
+            for day in days:
+                if preferences.daily_limits:
+                    limits = preferences.daily_limits
+                    scale = preferences.party_size * budget_rate
+                    if reserve is None and ("overall" in limits or category.value in limits):
+                        continue
+                    if "overall" in limits and sum(per_day[day].values()) + reserve > limits["overall"] * scale:
+                        continue
+                    if category.value in limits and per_day[day][category] + reserve > limits[category.value] * scale:
+                        continue
+                if candidate["closed"] and candidate["closed"][:3].lower() == day.strftime("%a").lower():
+                    continue
+                if any(closed_on(day, line) for line in candidate.get("dated_closures", [source["snippet"]])):
+                    continue
+                for score, start, end in options(day, zone, candidate, hour, duration, items,
+                                                 itinerary, relaxed, target, bounds[day]):
+                    if best is None or score < best[0]:
+                        best = score, start, end, day, hour, duration, candidate, cost, reserve, price
+        if best is None:
+            continue
+        _, start, end, day, hour, duration, candidate, cost, reserve, price = best
+        if price:
+            amount, unit, basis = price
+        names.add(venue_key(name))
+        fulfilled.update(candidate["matched_requests"])
+        if candidate.get("lesson"):
+            lessons.add(candidate["lesson"])
+        item = ScheduledItem(f"venue-{len(items)+1}", start, end, category)
+        items.append(item)
+        evidence[item.item_id] = Evidence(owner, trip_id, source["url"], retrieved)
+        if not food:
+            flags.append((candidate["baseline_overlap"], candidate["locality"]))
+        reserved[category] += reserve or Decimal(0)
+        per_day[day][category] += reserve or Decimal(0)
+        costs[category].append(cost)
+        activity = {**candidate, "event_uid": uuid4().hex, "event_sequence": 0,
+                    "starts_at": start.isoformat(), "ends_at": end.isoformat(),
+                    "retrieved_at": retrieved.isoformat(), "duration_minutes": duration,
+                    "slot": ("Lunch" if hour == 13 else "Dinner") if food else "Experience",
+                    "activity_cost_usd": None}
+        if food and not candidate.get("stated_minutes") and candidate["characteristics"]["subtype"] == "restaurant":
+            activity["characteristics"] = dict(activity["characteristics"], minimum=45 if hour == 13 else 60,
+                                               maximum=90 if hour == 13 else 120)
+        if candidate.get("session_times"):
+            activity["listed_by"] = source["title"].rsplit(" | ", 1)[-1]
+            activity["on_request"] = bool(re.search(r"on request", section(name, source)[0], re.I))
+        if reserve is not None:
+            activity["reserved_per_person"] = str(reserve / budget_rate / preferences.party_size)
+        if activity["characteristics"]["subtype"] == "brunch":
+            activity["slot"] = "Brunch"
+        if activity.pop("meal_prices", None):
+            activity["price_basis"] = "Average " + activity["slot"].lower() + " per person"
+        if candidate["price_quote"] and not price:
+            # Show published ranges without treating the low end as a verified cost.
+            quote = candidate["price_quote"]
+            band = re.search(r"€(\d{1,5})[–-]€?(\d{1,5})", quote)
+            if band and int(band[1]) <= int(band[2]):
+                activity["price_range"] = f"€{band[1]}–€{band[2]} estimated per person"
+                rate = usd_per_unit("EUR", rates)
+                if rate is not None:
+                    low, high = (Decimal(band[i]) * rate / budget_rate for i in (1, 2))
+                    activity["price_range"] = (
+                        f"{preferences.currency} {display_cents(low)}–{display_cents(high)} per person · "
+                        f"{display_cents(low * preferences.party_size)}–{display_cents(high * preferences.party_size)} "
+                        f"for the party (estimated range)"
+                    )
+                    activity["range_lower_per_person"] = str(low)
+                    activity["range_upper_per_person"] = str(high)
+            elif re.fullmatch(r"\$\d{1,6}(?:\.\d\d)? per person", quote, re.I):
+                activity["price_range"] = quote + " (dollar currency unconfirmed)"
+                if preferences.currency == "USD":
+                    activity["assumed_usd_per_person"] = quote[1:].split()[0]
+            elif candidate.get("table_price"):
+                activity["price_range"] = quote + " (check eligibility)"
+        if price is not None and cost is None:
+            activity["original_estimate"] = f"{unit} {display_cents(amount)} per {basis.value}"
+        if cost is not None:
+            activity.update(activity_cost_usd=str(display_cents(cost)), unrounded_cost_usd=str(cost),
+                            per_person_estimate=str(display_cents(cost / budget_rate / preferences.party_size)))
+            if unit != "USD":
+                activity["rate_date"] = rate_date.isoformat()
+        activity.pop("_suggestion", None)
+        activity["covers"] = coverage(activity, start, end)
+        activity["replaces"] = [m for m in activity["covers"] if m not in activity["characteristics"]["separate"]]
+        mark(activity)
+        itinerary.append(activity)
+    for activity in itinerary:
+        if candidate_point := activity.pop("_point", None):
+            activity["mapped"] = True
+            activity["coordinates"] = candidate_point
+    return items, itinerary, flags, evidence, costs, target

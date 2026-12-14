@@ -1,0 +1,71 @@
+* { box-sizing: border-box; }
+body { margin: 0; background: #f5f4ed; color: #1d2c28; font: 1rem/1.5 system-ui, sans-serif; }
+main { width: min(100% - 2rem, 43rem); margin: 2rem auto; }
+h1, h2 { font-family: Georgia, serif; line-height: 1.15; }
+form, section { background: white; padding: 1.25rem; border: 1px solid #c4cdc6; border-radius: .5rem; }
+label { display: grid; gap: .25rem; margin: .55rem 0; }
+.check { display: flex; align-items: center; }
+fieldset { margin: 1rem 0; border: 1px solid #c4cdc6; }
+input, select, textarea, button { font: inherit; }
+input, select, textarea { min-width: 0; padding: .4rem; border: 1px solid #72877b; border-radius: .25rem; }
+button { padding: .55rem .85rem; margin-top: .5rem; background: #165137; color: white; border: 0; border-radius: .25rem; }
+button:disabled { opacity: .65; }
+:focus-visible { outline: 3px solid #995d18; outline-offset: 2px; }
+
+.venue-map { height: 18rem; margin-block: 1rem; }
+#manual-trip, #saved-trips, #preview { margin-block: 1rem; }
+#interview { padding: 0; border: 0; }
+#conversation { list-style: none; padding: 0; position: relative; max-height: clamp(20rem, 56vh, 34rem); overflow: auto; }
+#conversation li { margin: .5rem 0; padding: .65rem .8rem; border-radius: .4rem; background: #eef2ee; overflow-wrap: anywhere; }
+#conversation li[data-speaker="You"] { margin-inline-start: 1.5rem; background: #e0ede5; }
+#conversation .trip-review { padding: 1rem 1.2rem; background: #f0f6f1; border-inline-start: .22rem solid #327253; }
+.trip-review > strong { color: #266043; font-size: .85rem; }
+.trip-review h3 { margin: .25rem 0 .8rem; font: bold 1.35rem/1.25 Georgia, serif; }
+.trip-review dl { display: grid; grid-template-columns: minmax(7rem, 30%) 1fr; gap: .45rem 1rem; margin: 0; }
+.trip-review dt { font-weight: 650; }
+.trip-review dd { margin: 0; min-width: 0; }
+.trip-review p { border-top: 1px solid #ccded0; margin: .9rem 0 0; padding-top: .8rem; }
+@media (max-width: 32rem) {
+    .trip-review dl { grid-template-columns: 1fr; gap: .1rem; }
+    .trip-review dd + dt { margin-top: .4rem; }
+    #conversation .trip-review { padding: .85rem; }
+}
+
+#activities { list-style: none; padding: 0; }
+#activities li { border-bottom: 1px solid #dde5df; padding: .85rem 0; overflow-wrap: anywhere; }
+#activities h3 { margin: .65rem 0 .9rem; color: #165137; font: bold 1.35rem Georgia, serif; }
+#activities strong { display: block; margin-bottom: .25rem; }
+#activities [data-category="food"] strong { color: #884616; }
+#activities a { color: #165137; }
+#activities div { font-size: .94rem; }
+
+#advisor-actions { display: flex; flex-wrap: wrap; gap: .45rem; }
+#advisor-actions button { background: #f1f6f2; color: #165137; border: 1px solid #9eb9ac; border-radius: 2rem; }
+#thinking { font-style: italic; color: #365744; }
+#voice-file-label[hidden] { display: none; }
+#cost-summary { background: #eff6f1; border-radius: .6rem; padding: .9rem; overflow-x: auto; }
+#cost-summary h3 { margin-top: 0; }
+#cost-summary table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+#cost-summary th, #cost-summary td { text-align: right; padding: .4rem; border-bottom: 1px solid #cadcd0; }
+#cost-summary th:first-child { text-align: left; }
+#cost-summary p { font-size: .9rem; margin-bottom: 0; }
+#conversation:empty, #advisor-actions:empty { display: none; }
+#interview textarea { resize: vertical; }
+#trip-conversation button:not(:disabled) { cursor: pointer; }
+
+.stop-intro { display: grid; grid-template-columns: minmax(8rem, 32%) minmax(0, 1fr); gap: 1rem; align-items: start; margin: .75rem 0; }
+.stop-intro img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: .55rem; background: #eff6f1; }
+.stop-intro p { margin: 0 0 .35rem; font-size: 1rem; line-height: 1.5; }
+.stop-intro a, .stop-intro details { font-size: .82rem; color: #38564b; overflow-wrap: anywhere; }
+.stop-intro summary { cursor: pointer; padding-block: .25rem; }
+.stop-intro.text-only { display: block; }
+@media (max-width: 32rem) {
+    .stop-intro { grid-template-columns: minmax(0, 1fr); gap: .65rem; }
+    .stop-intro img { aspect-ratio: 16 / 9; }
+}
+.trip-pin span { display:grid; place-items:center; width:30px; height:30px; border:2px solid white; border-radius:50%; color:white; font:700 15px system-ui; box-shadow:0 1px 5px #0006; }
+#saved-map { background:#f2f8f5; padding:1rem; border-radius:.65rem; margin-block:1rem; }
+#saved-map:empty { display:none; }
+#activities li:focus { outline:3px solid #34765a; }
+#activities li > button { display:block; font-size:.84rem; margin-bottom:.5rem; }
+.transfer { padding:.7rem; border-left:3px solid #46836e; background:#eef6f3; }

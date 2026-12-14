@@ -1,0 +1,1 @@
+"""Local cultural trip planner."""
