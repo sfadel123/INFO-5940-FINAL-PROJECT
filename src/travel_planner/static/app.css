@@ -150,3 +150,64 @@ main{width:calc(100% - 32px);padding-top:42px}.eyebrow{font-size:9px}.hero-copy 
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .chatting :is(.hero-copy,#ideas){display:none}
+
+/* The interview stays mounted throughout intake, generation and edits. */
+.chatting main{padding-top:0}
+.chatting #trip-conversation{max-width:720px;margin:auto;height:calc(100dvh - 82px);min-height:375px;display:flex;flex-direction:column;padding:0 0 18px}
+.chatting #conversation{flex:1;min-height:0;max-height:none;margin:0;padding:24px 6% 12px;scrollbar-width:thin;scrollbar-color:#d8d2dc transparent}
+#conversation li{margin:0 0 20px;padding:0 0 0 40px;background:transparent;border:none;position:relative;line-height:1.55;font-size:15px}
+#conversation li>span{display:block;white-space:pre-wrap}
+#conversation li[data-speaker="You"]{width:fit-content;max-width:84%;margin-left:auto;background:var(--lavender);padding:13px 16px;border-radius:18px 18px 5px 18px}
+#conversation li[data-speaker="You"] strong{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#conversation li[data-speaker="Planner"]:before,#thinking:before{content:"✧";display:grid;place-items:center;position:absolute;top:0;left:0;width:30px;height:30px;background:var(--yellow);color:#735d19;border-radius:50%;box-shadow:0 0 0 4px white;font-size:22px}
+#conversation li>strong{color:var(--purple);font:bold 14px Manrope,sans-serif}
+#conversation li.trip-review{padding:0 19px 16px;margin-left:40px;border:1px solid var(--border);background:white;border-radius:19px;box-shadow:var(--soft-shadow)}
+#conversation li.trip-review:before{left:-40px;top:6px}
+#conversation li.trip-review>img{display:block;width:calc(100% + 38px);height:clamp(80px,15dvh,148px);margin:0 -19px;object-fit:cover;border-radius:18px 18px 0 0}
+#conversation .trip-review>strong{display:block;margin:16px 0 4px;font:700 11px "DM Sans",sans-serif;letter-spacing:.12em;text-transform:uppercase}
+#conversation h3{font:800 23px/1.25 Manrope,sans-serif;letter-spacing:-.04em}
+.trip-review dl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px}
+.trip-review p{border-color:var(--border);font-size:14px}
+#build-actions,#advisor-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+#advisor-actions{padding:10px 0;justify-content:flex-start}
+#thinking,#progress{margin:6px 5% 12px;position:relative;color:var(--purple);font-size:14px}
+#thinking{padding:5px 0 5px 44px}
+#thinking:before{animation:pulse 1s ease-in-out alternate infinite}
+#progress{background:white;border:1px solid var(--border);border-radius:20px;padding:16px;display:flex;align-items:center;gap:16px;box-shadow:var(--soft-shadow)}
+#phase{color:var(--muted);font-size:13px}
+#progress button{margin-left:auto}
+.orbit{border:2px dashed var(--purple);border-radius:50%;width:42px;height:42px;flex:none;animation:fly 5s linear infinite}
+.orbit:after{content:"✈";background:var(--yellow);border-radius:50%;padding:3px}
+@keyframes fly{to{transform:rotate(360deg)}}
+@keyframes pulse{to{transform:scale(.84);opacity:.65}}
+.chatting #interview{position:relative;flex:none;margin:0 5%;padding:13px 12px 10px 16px;border-radius:20px}
+.chatting #interview textarea{min-height:34px;height:42px;font-size:15px}
+.chatting #interview .primary{width:43px;padding:0}
+.chatting #interview .primary span{display:none}
+#activities li .stop-title{display:inline;text-align:left;font-size:1rem;color:var(--purple);background:transparent;padding:0;font-weight:700}
+.stop-title:hover{text-decoration:underline}
+#trip-conversation button:disabled{cursor:wait}
+#manual-trip summary{cursor:pointer}
+#saved-trips,#manual-trip,#preview{scroll-margin-top:18px;overflow-wrap:anywhere}
+@media(max-width:600px){
+.chatting #trip-conversation{height:calc(100dvh - 66px);padding-bottom:10px}
+.chatting #conversation{padding:18px 3px 8px}
+.chatting #interview{margin-inline:0}
+.chatting #interview textarea{font-size:16px}
+#conversation li.trip-review{margin-left:0}
+#conversation li.trip-review:before{display:none}
+#conversation h3{font-size:20px}
+#build-actions .button{font-size:13px;padding:0 12px}
+#progress{gap:8px;margin-inline:0;padding:10px}
+#progress button{padding:0 6px}
+.nav-links button{padding:0 5px}
+}
+@media(max-width:365px){.brand svg{display:none}.nav-links button{font-size:12px}.avatar{width:36px;height:36px}}
+.trip-review dl>div{min-width:0;background:var(--blue);padding:6px 11px;border-radius:13px}
+.trip-review dl>div:nth-child(3n){background:var(--sage)}
+.trip-review dl>div:nth-child(4n){background:var(--peach)}
+.trip-review dl>div:nth-child(5n){background:var(--lavender)}
+.trip-review dl dt{display:block;font-size:11px;font-weight:700;letter-spacing:.03em}
+.trip-review dl dd{background:none;padding:0;margin:0}
+.chatting #trip-conversation{max-height:1080px}
+@media(max-height:520px){.chatting #trip-conversation{min-height:320px}.chatting #interview{padding:5px 9px}.chatting #interview textarea{height:34px}#progress{padding:6px}}

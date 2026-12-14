@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>trotters · Plan a trip</title>
-<link rel="stylesheet" href="/static/app.css?v=24">
-<script type="module" src="/static/app.js?module=24"></script>
+<link rel="stylesheet" href="/static/app.css?v=25">
+<script type="module" src="/static/app.js?module=25"></script>
 </head>
 <body>
 <nav class="topnav" aria-label="Planner">
@@ -24,6 +24,11 @@
 
   <!-- source-status -->
   <ol id="conversation" role="log" aria-label="Trip conversation"></ol>
+  <div id="progress" hidden>
+    <div class="orbit" aria-hidden="true"></div>
+    <div><strong>Building your itinerary</strong><div id="phase" role="status"></div></div>
+    <button type="button" class="button ghost" id="stop-preview">Stop</button>
+  </div>
   <p id="thinking" role="status" hidden>Thinking about your trip…</p>
   <div id="build-actions" hidden>
     <button type="button" class="button primary" id="confirm-interview" hidden>Build my itinerary <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 1.5 5.5L19 9l-5.5 1.5L12 16l-1.5-5.5L5 9l5.5-1.5zM19 16l.7 2.3L22 19l-2.3.7L19 22l-.7-2.3L16 19l2.3-.7z" /></svg></button>
@@ -96,7 +101,7 @@
   <h2>Trip preview</h2>
   <div id="cost-summary" hidden></div>
   <div id="saved-map"></div>
-  <button id="return-chat" type="button">Adjust this itinerary in chat</button>
+
   <ul id="activities"></ul>
   <p id="plan-note" hidden></p>
   <div id="lodgings"></div>

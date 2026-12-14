@@ -14,6 +14,16 @@ form.elements.start.value = initialDate;
 form.elements.end.value = initialDate;
 
 let activePreview;
+const progress = document.querySelector("#progress");
+const phase = document.querySelector("#phase");
+const stopPreview = document.querySelector("#stop-preview");
+function announce(text) {
+    (progress.hidden ? status : phase).textContent = text;
+}
+stopPreview.onclick = () => {
+    stopPreview.disabled = true;
+    activePreview?.abort();
+};
 
 async function readPreview(response) {
     const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
@@ -30,7 +40,7 @@ async function readPreview(response) {
                 const event = JSON.parse(line);
                 if (!requestId && event.type === "ack" && typeof event.request_id === "string") {
                     requestId = event.request_id;
-                    status.textContent = "Building your itinerary. This can take a few minutes.";
+                    announce("Building your itinerary. This can take a few minutes.");
                     continue;
                 }
                 if (!requestId || event.request_id !== requestId) throw new Error("Unexpected preview response.");
@@ -38,7 +48,7 @@ async function readPreview(response) {
                 if (typeof event.message !== "string") throw new Error("Invalid preview message.");
                 if (event.type === "error") throw new Error(event.message);
                 if (event.type !== "phase") throw new Error("Unexpected preview update.");
-                status.textContent = event.message + " · Planning can take a few minutes.";
+                announce(event.message + " · Planning can take a few minutes.");
             }
         }
     } finally {
@@ -90,7 +100,10 @@ function showPreview(result, data) {
 
 form.addEventListener("submit", async (event) => {
     event.preventDefault();
+    if (sendMessage.disabled || form.querySelector("button:disabled")) return;
     const submit = event.submitter;
+    sendMessage.disabled = confirmInterview.disabled = newConversation.disabled = true;
+    const before = {selected, editing, pendingEdit, hidden:preview.hidden};
     const buttons = form.querySelectorAll("button[type=submit]");
     for (const button of buttons) button.disabled = true;
     preview.hidden = true;
@@ -123,9 +136,14 @@ form.addEventListener("submit", async (event) => {
         if (revision !== tripRevision) return;
         showPreview(result, data);
     } catch (error) {
-        if (revision === tripRevision) status.textContent = error.message;
+        if (revision === tripRevision) {
+            ({selected, editing, pendingEdit} = before);
+            preview.hidden = before.hidden;
+            status.textContent = error.message;
+        }
     } finally {
         for (const button of buttons) button.disabled = false;
+        sendMessage.disabled = confirmInterview.disabled = newConversation.disabled = false;
     }
 });
 
@@ -138,6 +156,7 @@ const sendMessage = interviewForm.querySelector("button[type=submit]");
 const manual = document.querySelector("#manual-trip");
 const savedSection = document.querySelector("#saved-trips");
 function toggleSection(panel) {
+    if (!progress.hidden) return;
     panel.hidden = !panel.hidden;
     if (panel === manual) manual.open = !panel.hidden;
     if (!panel.hidden) {
@@ -183,6 +202,7 @@ function suggestReplies(topic) {
     };
     for (const text of options[topic] ?? []) {
         const choice = historyElement("button", text, suggestions);
+        choice.className = "chip lavender";
         choice.type = "button";
         choice.onclick = () => {
             messageInput.value = [messageInput.value.trim(), text].filter(Boolean).join(". ");
@@ -195,8 +215,8 @@ function chatLine(speaker, text) {
     showChat(true);
     const line = historyElement("li", "", conversation);
     line.dataset.speaker = speaker;
-    historyElement("strong", speaker + ": ", line);
-    line.append(text);
+    historyElement("strong", speaker === "You" ? "You" : "trotters", line);
+    historyElement("span", text, line);
     conversation.scrollTop = conversation.scrollHeight;
 }
 
@@ -205,30 +225,42 @@ function showTripSummary(summary) {
     const line = document.createElement("li");
     line.dataset.speaker = "Planner";
     line.className = "trip-review";
-    historyElement("strong", "Planner", line);
+    const city = interviewDraft.facts?.destination || "";
+    if (/^(rome|roma)(, (italy|italia))?$/i.test(city.trim())) {
+        const image = historyElement("img", "", line);
+        image.alt = "";
+        image.src = "/static/brand/rome-hero.png";
+    }
+    historyElement("strong", "Your trip", line);
     historyElement("h3", summary.title, line);
     const facts = document.createElement("dl");
     for (const [label, value] of summary.rows) {
-        historyElement("dt", label, facts);
-        historyElement("dd", value, facts);
+        const group = historyElement("div", "", facts);
+        historyElement("dt", label, group);
+        historyElement("dd", value, group);
     }
     line.append(facts);
     historyElement("p", summary.question, line);
+    line.append(buildActions);
     conversation.append(line);
     // Start at the heading even when the review exceeds the chat viewport.
-    conversation.scrollTop = line.offsetTop;
+    requestAnimationFrame(() => { conversation.scrollTop = line.offsetTop; });
 }
 
 interviewForm.addEventListener("submit", async event => {
     event.preventDefault();
     const message = messageInput.value.trim();
-    if (!message || sendMessage.disabled) return;
+    if (!message || sendMessage.disabled || !progress.hidden) return;
     const limit = editing ? 2000 : 2500;
     if (message.length>limit) {
         voiceStatus.textContent = "All text retained. Send up to "+limit+" characters at a time.";
         return;
     }
     sendMessage.disabled = confirmInterview.disabled = newConversation.disabled = true;
+    if (!conversation.childElementCount) {
+        manual.hidden = savedSection.hidden = true;
+        window.scrollTo(0,0);
+    }
     chatLine("You", message);
     suggestReplies();
     thinking.hidden = false;
@@ -273,18 +305,20 @@ document.querySelector("#make-changes").onclick = () => messageInput.focus();
 confirmInterview.addEventListener("click", buildInterview);
 
 async function buildInterview() {
-    if (!interviewDraft?.ready || form.querySelector("button:disabled")) return;
+    if (!interviewDraft?.ready || !progress.hidden || form.querySelector("button:disabled")) return;
     suggestReplies();
     const manualButtons = form.querySelectorAll("button[type=submit]");
     for (const button of manualButtons) button.disabled = true;
     sendMessage.disabled = confirmInterview.disabled = newConversation.disabled = true;
     activePreview?.abort();
     const revision = ++tripRevision;
-    selected = undefined;
-    editing = pendingEdit = undefined;
-    preview.hidden = true;
-    restore.hidden = !lastSaved;
-    status.textContent = "Preparing your itinerary…";
+    const previous = {selected, editing, pendingEdit, hidden:preview.hidden};
+    progress.hidden = false;
+    stopPreview.disabled = false;
+    phase.textContent = "Preparing your itinerary…";
+    status.textContent = "";
+    savedSection.inert = manual.inert = restore.inert = preview.inert = true;
+    window.scrollTo(0,0);
     try {
         const result = await exchange("/sample/interview/preview", {draft_id: interviewDraft.draft_id});
         if (revision !== tripRevision) return;
@@ -294,9 +328,14 @@ async function buildInterview() {
         confirmInterview.hidden = true;
     } catch (error) {
         if (revision !== tripRevision) return;
-        chatLine("Planner", error.message);
-        status.textContent = error.message;
+        ({selected, editing, pendingEdit} = previous);
+        preview.hidden = previous.hidden;
+        chatLine("Planner", activePreview?.signal.aborted ?
+            "Planning stopped. Your preferences are here when you’re ready to try again." : error.message);
+        confirmInterview.hidden = false;
     } finally {
+        progress.hidden = true;
+        savedSection.inert = manual.inert = restore.inert = preview.inert = false;
         thinking.hidden = true;
         sendMessage.disabled = confirmInterview.disabled = newConversation.disabled = false;
         for (const button of manualButtons) button.disabled = false;
@@ -304,7 +343,7 @@ async function buildInterview() {
 }
 
 newConversation.addEventListener("click", () => {
-    if (editing) {
+    if (selected || editing) {
         preview.hidden = true;
         selected = editing = pendingEdit = undefined;
         restore.hidden = !lastSaved;
@@ -312,8 +351,12 @@ newConversation.addEventListener("click", () => {
     }
     interviewDraft = undefined;
     messageInput.value = "";
+    interviewForm.before(buildActions);
     conversation.replaceChildren();
+    window.scrollTo(0,0);
     showChat(false);
+    manual.hidden = savedSection.hidden = true;
+    status.textContent = "";
     suggestReplies();
     confirmInterview.hidden = newConversation.hidden = true;
     messageInput.focus();
@@ -343,7 +386,7 @@ async function enableLocalVoice() {
         current = undefined;
         release(s);
         setListening(false);
-        dictate.disabled = file.disabled = sendMessage.disabled = confirmInterview.disabled = false;
+        newConversation.disabled = dictate.disabled = file.disabled = sendMessage.disabled = confirmInterview.disabled = false;
         const limit = editing ? 2000 : 2500;
         voiceStatus.textContent = error || (!s.heard ? "No speech detected. Check the microphone and try again." :
             messageInput.value.length > limit ? "Transcript preserved. Send in sections of up to "+limit+" characters." :
@@ -351,7 +394,7 @@ async function enableLocalVoice() {
     }
     function begin() {
         if (current || sendMessage.disabled) return;
-        dictate.disabled = file.disabled = sendMessage.disabled = confirmInterview.disabled = true;
+        newConversation.disabled = dictate.disabled = file.disabled = sendMessage.disabled = confirmInterview.disabled = true;
         current = {chain:exchange("/sample/session"), queued:0, heard:false, draft:interviewDraft};
         const s = current;
         s.chain.catch(()=>finish(s,"Couldn’t start a local session. Check the planner."));
@@ -542,12 +585,8 @@ if (localVoice.ready && window.OfflineAudioContext) {
 }
 
 form.addEventListener("input", () => {
-    activePreview?.abort();
-    tripRevision += 1;
-    editing = pendingEdit = undefined;
-    selected = undefined;
-    preview.hidden = true;
-    restore.hidden = !lastSaved;
+    // Editing the optional form must not destroy an unsaved chat preview.
+    if (sendMessage.disabled) return;
     status.textContent = "Trip details changed. Confirm them again to preview.";
 });
 
@@ -599,11 +638,6 @@ function startEditing(trip) {
     messageInput.focus();
     messageInput.scrollIntoView({block: "center"});
 }
-
-document.querySelector("#return-chat").onclick = () => {
-    messageInput.focus();
-    messageInput.scrollIntoView({block:"center"});
-};
 
 async function editSaved(trip, message) {
     const path = "/sample/trips/" + encodeURIComponent(trip.trip_id) + "/";
@@ -760,15 +794,20 @@ function renderPlan() {
         const number = activities.children.length + 1;
         row.id = "stop-" + number;
         row.tabIndex = -1;
-        const discuss = historyElement("button", "Discuss stop " + number, row);
-        discuss.onclick = () => {
-            selected.focus = activity.event_uid;
-            messageInput.placeholder = "What would you like to change about " + activity.title + "?";
-            document.querySelector("#return-chat").click();
-        };
         row.dataset.category = activity.category || "activities";
         const range = localClock(activity.starts_at) + (activity.ends_at ? " – " + localClock(activity.ends_at) : "");
-        historyElement("strong", range + " · " + (activity.slot ? activity.slot + " · " : "") + activity.title, row);
+        const heading = historyElement("strong", range + " · " + (activity.slot ? activity.slot + " · " : "") + activity.title, row);
+        if (selected.plan.activities) {
+            const focus = historyElement("button", heading.textContent, row);
+            heading.replaceWith(focus);
+            focus.className = "stop-title";
+            focus.title = "Use this stop as context for your next message";
+            focus.onclick = () => {
+                selected.focus = activity.event_uid;
+                messageInput.placeholder = "Ask about " + activity.title + "…";
+                messageInput.focus();
+            };
+        }
         stopIntroduction(row, activity.intro);
         if (activity.context_note) historyElement("p", activity.context_note, row);
         if (activity.matched_requests?.length) {
@@ -938,7 +977,7 @@ function renderPlan() {
     }
     const mapArea = document.querySelector("#saved-map");
     mapArea.replaceChildren();
-    document.querySelector("#return-chat").hidden = !selected.plan.activities;
+
     if (selected.plan.activities) {
         addGeography(mapArea, selected, "/sample/trips/" + encodeURIComponent(selected.trip_id));
     }
@@ -1036,6 +1075,7 @@ async function loadSavedTrips() {
             edit.onclick = () => {
                 if (sendMessage.disabled) return;
                 card.open = false;
+                savedSection.hidden = true;
                 lastSaved = {...trip, data: new Map(Object.entries(trip))};
                 restore.click();
             };
