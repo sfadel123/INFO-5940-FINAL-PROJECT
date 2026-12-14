@@ -52,6 +52,12 @@ def create_demo(
         return FileResponse(directory / "static" / filename, media_type="image/jpeg",
                             headers={"Cache-Control": "public, max-age=86400"})
 
+    @app.get("/static/brand/{filename}", include_in_schema=False)
+    async def brand(filename: str):
+        if filename not in {"dm.ttf", "man.ttf", "rome-hero.png"}:
+            return Response(status_code=404)
+        return FileResponse(directory / "static" / filename)
+
     @app.get("/static/app.css", include_in_schema=False)
     async def styles():
         return Response(css, media_type="text/css")

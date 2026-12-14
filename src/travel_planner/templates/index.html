@@ -3,33 +3,46 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cultural Travel Planner</title>
-<link rel="stylesheet" href="/static/app.css?v=19">
-<script type="module" src="/static/app.js?module=23"></script>
+<title>trotters · Plan a trip</title>
+<link rel="stylesheet" href="/static/app.css?v=24">
+<script type="module" src="/static/app.js?module=24"></script>
 </head>
 <body>
+<nav class="topnav" aria-label="Planner">
+  <a class="brand" href="#trip-conversation" aria-label="trotters conversation"><span>trotters</span><svg viewBox="0 0 62 24"><path class="brand-dots" d="M2 17C14 5 27 7 39 14" /><path class="brand-plane" d="m42 14 15-8-6 15-3-5-6-2Z M48 16l9-10" /></svg></a>
+  <div class="nav-links"><button class="button ghost" id="new-conversation" hidden>New trip</button>
+  <button class="button ghost" id="my-trips" aria-controls="saved-trips">My trips</button></div>
+  <button class="avatar" id="manual-toggle" title="Enter trip details manually" aria-label="Enter trip details manually" aria-controls="manual-trip"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg></button>
+</nav>
 <main>
-<h1>Cultural Travel Planner</h1>
-<section id="trip-conversation" aria-labelledby="conversation-heading">
-  <h2 id="conversation-heading">Plan a trip</h2>
-  <p>Where are you thinking of going? Share as much as you know. We can figure out the rest together.</p>
+<section id="trip-conversation" aria-label="Plan a trip">
+  <div class="hero-copy">
+        <div class="eyebrow"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 1.5 5.5L19 9l-5.5 1.5L12 16l-1.5-5.5L5 9l5.5-1.5zM19 16l.7 2.3L22 19l-2.3.7L19 22l-.7-2.3L16 19l2.3-.7z" /></svg> Your next favorite memory starts here</div>
+        <div class="headline-flight"><h1>Where are we off to?</h1><svg viewBox="0 0 112 48" aria-hidden="true"><path class="headline-dots" d="M3 31C29 8 57 42 82 23" /><path class="headline-plane" d="m84 22 22-12-9 22-5-7-8-3Z M92 25l14-15" /></svg></div>
+        <p>Tell me what you&apos;re dreaming of, and we&apos;ll plan it together.</p>
+      </div>
+
   <!-- source-status -->
   <ol id="conversation" role="log" aria-label="Trip conversation"></ol>
-  <button type="button" id="confirm-interview" hidden>Confirm and build itinerary</button>
-  <div id="advisor-actions" aria-label="Suggested replies"></div>
   <p id="thinking" role="status" hidden>Thinking about your trip…</p>
-  <form id="interview" method="post">
-    <label>Your message <textarea name="message" rows="3" placeholder="A city, a few dates, or a trip you’ve been dreaming about…" required></textarea></label>
-    <button type="submit">Send</button>
-    <button type="button" id="dictate" hidden>Use microphone</button>
-    <meter id="voice-level" aria-label="Microphone level" min="0" max="1" value="0" hidden></meter>
-    <label id="voice-file-label" hidden>Or transcribe an audio clip <input type="file" id="voice-file" accept="audio/*"></label>
+  <div id="build-actions" hidden>
+    <button type="button" class="button primary" id="confirm-interview" hidden>Build my itinerary <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 1.5 5.5L19 9l-5.5 1.5L12 16l-1.5-5.5L5 9l5.5-1.5zM19 16l.7 2.3L22 19l-2.3.7L19 22l-.7-2.3L16 19l2.3-.7z" /></svg></button>
+    <button type="button" class="button ghost" id="make-changes">Make changes</button>
+  </div>
+  <div id="advisor-actions" class="suggestions" aria-label="Suggested replies"></div>
+  <form id="interview" class="prompt-box" method="post">
+    <textarea aria-label="Describe your dream trip" name="message" rows="2" placeholder="Plan a five-day trip to Rome with my friends..." required></textarea>
+    <div class="prompt-actions"><div>
+      <label class="button icon" id="voice-file-label" title="Transcribe audio" hidden><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m20 11-8.5 8.5a5 5 0 0 1-7-7L14 3a3.5 3.5 0 0 1 5 5l-9.5 9.5a2 2 0 0 1-3-3L15 6" /></svg><input class="sr" type="file" id="voice-file" aria-label="Transcribe an audio clip" accept="audio/*"></label>
+      <button type="button" class="button icon" id="dictate" hidden><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg><span class="sr">Use microphone</span></button>
+      <meter id="voice-level" aria-label="Microphone level" min="0" max="1" value="0" hidden></meter>
+    </div><button class="button primary" type="submit" aria-label="Send message"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg><span>Let's go</span></button></div>
     <p id="voice-notice" hidden>Browser speech recognition may process your audio externally. Edit the transcript before sending.</p>
     <p id="voice-status" role="status"></p>
   </form>
-  <button type="button" id="new-conversation" hidden>Start a new conversation</button>
+  <div id="ideas" class="suggestions"><button type="button" class="chip pink">Surprise me</button><button type="button" class="chip blue">A weekend getaway</button><button type="button" class="chip yellow">Travel on a budget</button><button type="button" class="chip peach">Somewhere sunny</button><button type="button" class="chip sage">Plan a trip with friends</button></div>
 </section>
-<details id="manual-trip">
+<details id="manual-trip" hidden>
 <summary>Enter trip details manually</summary>
 <p>Sample walkthrough. The sample itinerary uses fictional activity data. The live preview uses Tavily and local Qwen.</p>
 <form id="trip" method="post">
@@ -89,7 +102,7 @@
   <div id="lodgings"></div>
   <button id="save" type="button">Accept and save plan</button>
 </section>
-  <section id="saved-trips">
+  <section id="saved-trips" hidden>
     <h2>Saved trips</h2>
     <button id="load-trips" type="button">Load saved trips</button>
     <p id="history-status" role="status"></p>

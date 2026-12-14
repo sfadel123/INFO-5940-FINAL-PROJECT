@@ -30,7 +30,7 @@ async function readPreview(response) {
                 const event = JSON.parse(line);
                 if (!requestId && event.type === "ack" && typeof event.request_id === "string") {
                     requestId = event.request_id;
-                    status.textContent = "Preview started…";
+                    status.textContent = "Building your itinerary. This can take a few minutes.";
                     continue;
                 }
                 if (!requestId || event.request_id !== requestId) throw new Error("Unexpected preview response.");
@@ -38,7 +38,7 @@ async function readPreview(response) {
                 if (typeof event.message !== "string") throw new Error("Invalid preview message.");
                 if (event.type === "error") throw new Error(event.message);
                 if (event.type !== "phase") throw new Error("Unexpected preview update.");
-                status.textContent = event.message;
+                status.textContent = event.message + " · Planning can take a few minutes.";
             }
         }
     } finally {
@@ -135,6 +135,38 @@ const confirmInterview = document.querySelector("#confirm-interview");
 const newConversation = document.querySelector("#new-conversation");
 const messageInput = interviewForm.elements.message;
 const sendMessage = interviewForm.querySelector("button[type=submit]");
+const manual = document.querySelector("#manual-trip");
+const savedSection = document.querySelector("#saved-trips");
+function toggleSection(panel) {
+    panel.hidden = !panel.hidden;
+    if (panel === manual) manual.open = !panel.hidden;
+    if (!panel.hidden) {
+        if (panel === savedSection) document.querySelector("#load-trips").click();
+        panel.scrollIntoView({block:"start"});
+        panel.querySelector("summary,button").focus({preventScroll:true});
+    } else messageInput.focus();
+}
+document.querySelector("#manual-toggle").onclick = () => toggleSection(manual);
+document.querySelector("#my-trips").onclick = () => toggleSection(savedSection);
+document.querySelector(".brand").onclick = () => messageInput.focus({preventScroll:true});
+document.querySelector("#ideas").onclick = event => {
+    const chip = event.target.closest("button");
+    if (!chip) return;
+    messageInput.value = [messageInput.value.trim(), chip.textContent].filter(Boolean).join(". ");
+    messageInput.focus();
+};
+messageInput.onkeydown = event => {
+    if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
+        event.preventDefault();
+        if (!sendMessage.disabled) interviewForm.requestSubmit();
+    }
+};
+function showChat(active) {
+    document.body.classList.toggle("chatting", active);
+    messageInput.placeholder = active ? "Message trotters…" : "Plan a five-day trip to Rome with my friends...";
+    messageInput.setAttribute("aria-label",active ? "Message trotters" : "Describe your dream trip");
+}
+
 let interviewDraft;
 const thinking = document.querySelector("#thinking");
 const suggestions = document.querySelector("#advisor-actions");
@@ -160,6 +192,7 @@ function suggestReplies(topic) {
 }
 
 function chatLine(speaker, text) {
+    showChat(true);
     const line = historyElement("li", "", conversation);
     line.dataset.speaker = speaker;
     historyElement("strong", speaker + ": ", line);
@@ -233,6 +266,10 @@ interviewForm.addEventListener("submit", async event => {
     }
 });
 
+const buildActions = document.querySelector("#build-actions");
+new MutationObserver(() => { buildActions.hidden = confirmInterview.hidden; })
+    .observe(confirmInterview,{attributes:true,attributeFilter:["hidden"]});
+document.querySelector("#make-changes").onclick = () => messageInput.focus();
 confirmInterview.addEventListener("click", buildInterview);
 
 async function buildInterview() {
@@ -276,6 +313,7 @@ newConversation.addEventListener("click", () => {
     interviewDraft = undefined;
     messageInput.value = "";
     conversation.replaceChildren();
+    showChat(false);
     suggestReplies();
     confirmInterview.hidden = newConversation.hidden = true;
     messageInput.focus();
@@ -283,6 +321,11 @@ newConversation.addEventListener("click", () => {
 
 const SpeechRecognition = window.SpeechRecognition ?? window.webkitSpeechRecognition;
 const dictate = document.querySelector("#dictate");
+function setListening(active) {
+    dictate.classList.toggle("recording",active);
+    dictate.title = dictate.querySelector("span").textContent = active ? "Stop microphone" : "Use microphone";
+}
+setListening(false);
 const voiceStatus = document.querySelector("#voice-status");
 async function enableLocalVoice() {
     const notice = document.querySelector("#voice-notice");
@@ -299,7 +342,7 @@ async function enableLocalVoice() {
         if (current !== s) return;
         current = undefined;
         release(s);
-        dictate.textContent = "Use microphone";
+        setListening(false);
         dictate.disabled = file.disabled = sendMessage.disabled = confirmInterview.disabled = false;
         const limit = editing ? 2000 : 2500;
         voiceStatus.textContent = error || (!s.heard ? "No speech detected. Check the microphone and try again." :
@@ -438,7 +481,7 @@ async function enableLocalVoice() {
             ctx.createMediaStreamSource(s.stream).connect(node);
             node.connect(ctx.destination);
             meter.hidden = dictate.disabled = false;
-            dictate.textContent = "Stop microphone";
+            setListening(true);
             voiceStatus.textContent = "Listening… Pause whenever you like. Press Stop when finished.";
         } catch(error) {
             finish(s,error.name==="NotAllowedError" ? "Allow microphone access in your browser settings." :
@@ -460,12 +503,12 @@ if (localVoice.ready && window.OfflineAudioContext) {
     let listening = false;
     recognition.onstart = () => {
         listening = true;
-        dictate.textContent = "Stop microphone";
+        setListening(true);
         voiceStatus.textContent = "Listening…";
     };
     recognition.onend = () => {
         listening = false;
-        dictate.textContent = "Use microphone";
+        setListening(false);
         if (voiceStatus.textContent === "Listening…") voiceStatus.textContent = "You can type your message.";
     };
     recognition.onresult = event => {
