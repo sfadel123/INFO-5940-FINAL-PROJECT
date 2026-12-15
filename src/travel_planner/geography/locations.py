@@ -52,7 +52,7 @@ class PublicPlaces:
     def cached_exact(self, name, destination, address=""):
         return self.lookup(name, destination, cached_only=True, address=address)
 
-    def lookup(self, name, destination, *, cached_only=False, address="", alternate=False, diagnostic=None):
+    def lookup(self, name, destination, *, cached_only=False, address="", alternate=False, diagnostic=None, meeting=False, local_names=()):
         from time import monotonic, sleep
         from ..application.research import normalized
         import re
@@ -65,7 +65,7 @@ class PublicPlaces:
             return None
         center = name == destination
         original = name
-        key = normalized(name), normalized(destination), normalized(address)
+        key = normalized(name) if not meeting else "@meeting", normalized(destination), normalized(address)
         name = re.split(r"\s+[–—]\s+",name)[0]
         # Parentheses usually qualify the venue (street, branch or type).
         # They are never sufficient evidence of identity on their own.
@@ -76,8 +76,15 @@ class PublicPlaces:
         names = {normalized(name), normalized(base)}
         names.update(re.sub(r"\s+(?:di|de|of|in) "+re.escape(alias)+r"$","",n)
                      for n in list(names) for alias in aliases)
+        names.update(normalized(n) for n in local_names if n)
         short = base
-        if alternate:
+        if meeting:
+            if not address or not re.search(r"\d",address):
+                return None
+            short = address
+        elif alternate and local_names:
+            short = local_names[-1]
+        elif alternate:
             hint = address or qualifier
             if hint:
                 short += ", " + hint
@@ -128,13 +135,18 @@ class PublicPlaces:
                     brand = re.sub(r"^(?:cafe|restaurant|bistro) ","",normalized(base))
                     brand_match = (food and len(brand)>=5 and any(
                         re.sub(r"^(?:cafe|restaurant|bistro) ","",v)==brand for v in variants))
-                    if not (names.intersection(variants) or reordered or brand_match):
+                    if meeting:
+                        road = normalized(addr.get("road") or addr.get("pedestrian") or "")
+                        number = normalized(addr.get("house_number") or "")
+                        if not road or not number or normalized(address) not in (road+" "+number, number+" "+road):
+                            continue
+                    elif not (names.intersection(variants) or reordered or brand_match):
                         continue
                     location = normalized(candidate["display_name"]+" "+" ".join(variants))
-                    if qualifier and not re.search(r"\b"+re.escape(qualifier)+r"\b",location):
+                    if not meeting and qualifier and not re.search(r"\b"+re.escape(qualifier)+r"\b",location):
                         if not (kind=="museum" and qualifier.endswith(" museum")):
                             continue
-                    if address and addr.get("road"):
+                    if address and not meeting and addr.get("road"):
                         road = normalized(addr["road"])
                         if road and f" {road} " not in f" {normalized(address)} ":
                             continue
@@ -142,7 +154,7 @@ class PublicPlaces:
                             if normalized(addr["house_number"]) not in normalized(address).split():
                                 continue
                     tags = candidate.get("extratags") or {}
-                    website = validated_url(tags.get("website") or tags.get("contact:website"))
+                    website = None if meeting else validated_url(tags.get("website") or tags.get("contact:website"))
                     lat, lon = float(candidate["lat"]), float(candidate["lon"])
                     coordinates(lat, lon)
                     listing = None

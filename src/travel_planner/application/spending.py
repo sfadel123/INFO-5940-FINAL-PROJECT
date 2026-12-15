@@ -21,7 +21,9 @@ LIMIT = r"\b(?:max(?:imum)?|cap(?:ped)?|at most|under|up to|no more than|cannot 
 
 # Match an interval atomically so a year, party count or isolated endpoint
 # cannot become the limit. Scale is shared only for shorthand like 10–15k.
-UNIT = r"USD|EUR|GBP|CAD|AUD|NOK|JPY|CHF|SEK|DKK|INR|NZD|[$€£]"
+from ..currency.offers import CODES
+# Preserve the case of ISO codes that double as ordinary words.
+UNIT = "(?-i:"+"|".join(sorted(CODES))+")|[$€£]"
 NUMBER = r"(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,2})?"
 
 
@@ -131,6 +133,11 @@ def update_spending(facts, current, reply, model, state):
 
     specs = state.setdefault("limits", {})
     currency = facts.get("currency")
+    # Restore codes from the original message without turning words like "all" into money.
+    text = re.sub(r"\b[A-Za-z]{3}\b",lambda m: m[0].upper() if m[0].upper() in CODES and (
+        m[0].isupper() or (len(reply.strip(" .!"))==3 and state.get("topic")=="currency")) else m[0].lower(),
+        reply.replace("’","'"))
+    text = re.sub(r"\b[A-Za-z]+\b",lambda m:m[0] if m[0] in CODES else m[0].lower(),text)
     code = re.search(rf"\b({UNIT})\b",text,re.I)
     if code and code[1].isalpha() and (not specs or not currency or not MONEY.search(text)):
         currency = code[1].upper()

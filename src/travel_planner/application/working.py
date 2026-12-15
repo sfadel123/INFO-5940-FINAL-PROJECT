@@ -6,7 +6,7 @@ from zoneinfo import ZoneInfo
 import re
 
 from .admission import venue_key
-from .chat_edits import resolve
+from .chat_edits import move_request, semantic_edits
 from .day_plan import layout, candidates_from, candidate_price
 from .day_review import annotate
 from .estimates import breakdown
@@ -89,11 +89,14 @@ def revise(trips, owner, key, details, plan, report, message, focus=None):
         new["intro"] = describe(new,prefs.destination,sources)
         return new
 
-    def relocate(a, fixed, target, earliest=0):
+    def relocate(a, fixed, target, earliest=0, exact=None):
         candidate = {**a, "stated_minutes":a["duration_minutes"]}
         if a.get("price_basis") and a.get("price_quote"):
             candidate["price_quote"] += " per person"
-        new = place(fixed,candidate,target,a["slot"],earliest)
+        new = place(fixed,candidate,target,a["slot"],earliest if exact is None else exact,
+                    1320 if exact is None else exact+a["duration_minutes"])
+        if new and exact is not None and new["starts_at"][11:16] != f"{exact//60:02}:{exact%60:02}":
+            return None
         if not new:
             return None
         return {**a, "starts_at":new["starts_at"],"ends_at":new["ends_at"],
@@ -130,21 +133,88 @@ def revise(trips, owner, key, details, plan, report, message, focus=None):
             result["note"] += " No visits on "+", ".join(empty)+"."
         return dict(plan=result,message=summary+" This draft is unsaved.",focus=target and target["event_uid"])
 
-    if re.search(r"\b(move|shift|reschedule|push)\b",text) and "rain" not in text:
-        command = resolve(message,plan,details)
-        if command.get("kind")!="move":
-            return dict(message=command.get("message","Which stop and which day should I use?"))
+    if re.search(r"\b(?:never|don.t|do not|instead of)\s+(?:move|remove|drop|delete|skip|shift|cancel)",text):
+        return dict(message="I’ve kept the itinerary unchanged.")
+    if re.search(r"^(?:what|why|when|how|would it|is it)\b", text):
+        return dict(message="I’ve kept your plan unchanged. Which change would you like to try in a draft?")
+    repeat = re.fullmatch(r"(?:please )?(?:repeat|revisit|visit) stop (\d+)(?: again)? on day (\d+)[.!]?",text)
+    if repeat:
+        index, day = map(int, repeat.groups())
+        if not 1 <= index <= len(rows) or not 1 <= day <= (prefs.end-prefs.start).days+1:
+            return dict(message="Which existing stop and day should I use?")
+        original = rows[index-1]
+        target = prefs.start + timedelta(days=day-1)
+        if protected(original) or any(day_of(a)==target and a["title"]==original["title"] for a in rows):
+            return dict(message="That stop is protected or already scheduled for this day.")
+        new = place(rows, dict(original,_repeat=True),target,original["slot"])
+        if not new:
+            return dict(message="I couldn’t fit another visit within your constraints.")
+        return finish([*rows,new],"Added another visit to "+original["title"]+".",new)
+
+    def resolve_action(raw):
+        if re.search(r"\b(?:remove|delete|drop|skip|take out)\b",raw,re.I):
+            ref = re.search(r"(?:\bstop\s*#?|#)(\d+)\b",raw,re.I)
+            hits = [i for i,a in enumerate(rows) if (i+1==int(ref[1]) if ref else
+                    any(normalized(n) in normalized(raw) for n in [a["title"],*a.get("aliases",[])] if n))]
+            if not hits and focus and re.search(r"\b(?:this|it|that)\b",raw):
+                hits=[i for i,a in enumerate(rows) if a["event_uid"]==focus]
+            if len(hits)==1:
+                return dict(kind="remove",index=hits[0])
+            return dict(message="Which stop should I remove? Please use its number.")
+        return move_request(raw,plan,details)
+
+    actionable = re.search(r"\b(move|shift|reschedule|push|remove|delete|drop|skip|take out)\b",text)
+    if actionable and "rain" not in text:
+        parts = re.split(r"(?:,|;|\band\b)\s*(?=(?:then )?(?:move|shift|reschedule|push|remove|delete|drop|skip|take out)\b)",text)
+        if len(parts)>5:
+            return dict(message="Please give me up to five changes at once.")
+        if len(parts)==1 and len(re.findall(r"(?:\bstop\s*#?|#)\d+",text))>1:
+            parts = semantic_edits(trips,message,rows)
+            if len(parts)<2:
+                return dict(message="Which change goes with each stop? I’ve left the itinerary unchanged.")
+        commands = [resolve_action(part) for part in parts]
+        if len(parts)==1 and commands[0].get("kind") not in ("move","remove") and not re.search(r"\b(?:never|not|don.t|cancel)\b",text):
+            interpreted = semantic_edits(trips,message,rows)
+            if interpreted:
+                commands = [resolve_action(part) for part in interpreted]
+        for cmd in commands:
+            if cmd.get("kind") not in ("move","remove"):
+                return dict(message=cmd.get("message","Which stop and day should I use?"))
+            if protected(rows[cmd["index"]]):
+                raise ValueError("That stop is protected. I’ve kept the itinerary unchanged.")
+        if len(commands)>1 or commands[0]["kind"]=="remove":
+            indices={cmd["index"] for cmd in commands}
+            if len(indices)!=len(commands):
+                raise ValueError("Please give one change for each stop.")
+            fixed=[a for i,a in enumerate(rows) if i not in indices]
+            summary=[]
+            for cmd in sorted(commands,key=lambda x:x.get("minute") is None):
+                a=rows[cmd["index"]]
+                if cmd["kind"]=="remove":
+                    summary.append("Removed "+a["title"]+".")
+                    continue
+                moved=relocate(a,fixed,cmd["day"],exact=cmd.get("minute"))
+                if not moved:
+                    raise ValueError("Those changes conflict with the schedule or hours. Try a different time. No changes saved.")
+                fixed.append(moved)
+                summary.append(f"Moved {a['title']} to {cmd['day']:%A} at {moved['starts_at'][11:16]}.")
+            if not fixed:
+                raise ValueError("That would leave the trip empty. Please choose a replacement first.")
+            return finish(fixed," ".join(summary))
+        command = commands[0]
         a = rows[command["index"]]
         day = command["day"]
-        if protected(a) or day==day_of(a):
-            raise ValueError("That stop is protected or already on that date.")
+        if day==day_of(a) and command.get("minute") is None:
+            raise ValueError("That stop is already on that day. What time would you like?")
         replaced = [b for b in rows if day_of(b)==day and b["slot"].lower() in a.get("replaces",[])]
         if any(protected(b) for b in replaced):
             raise ValueError("That would displace a protected meal.")
         fixed = [b for b in rows if b is not a and b not in replaced]
-        moved = relocate(a,fixed,day)
+        moved = relocate(a,fixed,day,exact=command.get("minute"))
         if not moved:
-            raise ValueError("That move conflicts with the schedule, opening hours or budget. Try a different day.")
+            alternative = relocate(a,fixed,day)
+            hint = "Try another day." if not alternative else f"I could fit it at {alternative['starts_at'][11:16]} instead."
+            raise ValueError("That time conflicts with the schedule, opening hours or budget. "+hint)
         fixed.append(moved)
         summary = f"Moved {a['title']} to {day:%A} at {moved['starts_at'][11:16]}."
         for b in replaced:
@@ -170,7 +240,7 @@ def revise(trips, owner, key, details, plan, report, message, focus=None):
             return finish(fixed,"Delayed the morning start for "+", ".join(changes)+". Other stops stayed in place.")
         raise ValueError("No earlier stops can move later within the current schedule.")
 
-    add = bool(re.search(r"more activities|add .*activity|more authentic|more local|fill .*gap",text))
+    add = bool(re.search(r"more activities|\badd\b|more authentic|more local|fill .*gap",text))
     rain = "rain" in text or "indoor" in text
     cheap = bool(re.search(r"cheaper|less expensive|more affordable|lower cost",text))
     if cheap and add:
@@ -187,6 +257,11 @@ def revise(trips, owner, key, details, plan, report, message, focus=None):
     if not add and not re.search(r"replace|swap|instead|alternative|different|don.t like|too far|change|rain|indoor|cheaper|affordable|less expensive|lower cost",text):
         return dict(message="Tell me which stop to replace or move, or ask for alternatives by stop number.")
     old = None if add else choices[0]
+    if add and not re.search(r"activity|activities|gap|authentic|local",text):
+        terms = set(normalized(text).split())-set("add a an the to our itinerary on day please and experience".split())
+        candidates = [c for c in candidates if terms.intersection(normalized(c["title"]).split())]
+        if not candidates:
+            return dict(message="I couldn’t match that addition to the trip’s sources. Which named experience should I look for?")
     if old and protected(old):
         raise ValueError("This stop is protected. I’ve kept it in place.")
     fixed = [a for a in rows if a is not old]

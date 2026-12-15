@@ -4,6 +4,7 @@ from collections import defaultdict
 from decimal import Decimal
 
 from ..contracts import Category
+from ..currency.offers import applicable
 from ..currency.costs import display_cents, party_price, usd_per_unit
 from .research import normalized, section
 
@@ -196,7 +197,20 @@ def outlook(preferences, itinerary, sources, rates, rate, get_price):
         row.pop("comparison_sources", None)
         source = row.get("price_source") or row["source_url"]
         kind = "listed"
-        if row.get("unrounded_cost_usd") is not None:
+        offer = applicable(row)
+        if row.get("price_conflict") or row.get("eligibility_needed"):
+            continue
+        if offer and row.get("unrounded_cost_usd") is None:
+            unit = offer["currency"]
+            scale = size if offer["unit"]=="person" else 1
+            low, high = (Decimal(offer[k])*scale for k in ("low","high"))
+            source = offer["source"]
+            kind = {"from":"starting price","approximate":"approximate"}.get(offer["kind"],"listed")
+            factor = usd_per_unit(unit, rates)
+            if factor and rate:
+                unit = preferences.currency
+                low,high = low*factor/rate,high*factor/rate
+        elif row.get("unrounded_cost_usd") is not None:
             unit = preferences.currency
             low = high = Decimal(row["unrounded_cost_usd"]) / rate
         elif row.get("range_upper_per_person"):

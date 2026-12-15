@@ -2,6 +2,7 @@
 from datetime import date, timedelta
 import re
 import unicodedata
+from ..currency.offers import CODES
 
 
 def words(text):
@@ -22,7 +23,7 @@ def resolve(message, plan, details):
         return {"message": "Let’s make one change at a time. Which should we tackle first?"}
     if budget or (not move and re.search(r"\bactivit(?:y|ies)\b", text) and re.search(r"\d", text)):
         currency = details.get("currency", "USD")
-        units = {unit.upper() for unit in re.findall(r"\b(?:usd|eur|gbp|cad|aud|jpy|chf|inr)\b", text)}
+        units = {unit.upper() for unit in re.findall(r"\b[a-z]{3}\b", text) if unit.upper() in CODES and unit != "all"}
         units.update(unit for symbol, unit in {"$": "USD", "€": "EUR", "£": "GBP",
                      "euros": "EUR", "dollars": "USD", "pounds": "GBP"}.items() if symbol in text)
         numbers = re.findall(r"\d+(?:[.,]\d+)*", text)
@@ -68,3 +69,73 @@ def resolve(message, plan, details):
         return {"followup": "date", "title": title,
                 "message": f"Which day between {start} and {end} works for {title}?"}
     return {"kind": "move", "index": index, "day": matches[0]}
+
+
+def move_request(message, plan, details):
+    """Separate time from day before resolving an existing stop."""
+    text = message.lower().strip(" .!?")
+    clocks = list(re.finditer(r"(?<![\d:-])(?:(\d{1,2})(?::([0-5]\d))?\s*([ap])\.?m\.?|([01]?\d|2[0-3]):([0-5]\d))(?!\w)",text))
+    minute = None
+    if len(clocks)>1:
+        return {"message":"Which single start time should I use for that stop?"}
+    if clocks:
+        c = clocks[0]
+        if c[1] and not 1<=int(c[1])<=12:
+            return {"message":"Please give a valid local time."}
+        hour = int(c[4]) if c[4] else int(c[1])%12 + 12*(c[3]=="p")
+        minute = hour*60+int(c[2] or c[5] or 0)
+        text = (re.sub(r"\b(?:at|to|around|for)\s*$","",text[:c.start()])+text[c.end():]).strip()
+    ref = re.search(r"(?:\bstop\s*#?|#)(\d+)\b",text)
+    if ref:
+        n = int(ref[1])-1
+        if not 0<=n<len(plan["activities"]):
+            return {"message":"Which stop number on this itinerary did you mean?"}
+        text = text[:ref.start()]+plan["activities"][n]["title"].lower()+text[ref.end():]
+    result = resolve(text,plan,details)
+    if minute is not None and result.get("followup")=="date" and text.endswith(result["title"].lower()):
+        indices = [i for i,a in enumerate(plan["activities"]) if a["title"]==result["title"]]
+        if len(indices)==1:
+            idx=indices[0]
+            result=dict(kind="move",index=idx,day=date.fromisoformat(plan["activities"][idx]["starts_at"][:10]))
+    return dict(result, minute=minute)
+
+
+def semantic_edits(trips, message, rows):
+    """One bounded interpretation of a compound request. Execution stays in the scheduler."""
+    import json
+    from ..adapters.model import ModelResponseError
+    if not getattr(trips,"model",None) or not trips.model_slot.acquire(blocking=False):
+        return []
+    try:
+        props={"action":{"enum":["move","remove"]},"stop":{"type":"integer","minimum":1,"maximum":len(rows)},
+               "day":{"type":"string"},"time":{"type":"string"}}
+        schema={"type":"object","properties":{"edits":{"type":"array","maxItems":5,"items":{
+            "type":"object","properties":props,"required":list(props),"additionalProperties":False}}},
+            "required":["edits"],"additionalProperties":False}
+        response=trips.model.generate([{"role":"system","content":
+            "Parse explicit move or removal requests only. One-based stop numbers. Copy day and time verbatim from the user separately, or empty. Never guess. Return empty for ambiguity, questions about options, negation or unsupported actions."},
+            {"role":"user","content":json.dumps(dict(message=message,stops=[
+                [i,a["title"],a["starts_at"][:16]] for i,a in enumerate(rows,1)]),ensure_ascii=False)}],
+            schema_name="schedule_edits",schema=schema,remaining_seconds=18)
+        edits=response.get("edits")
+        if not isinstance(edits,list) or not 1<=len(edits)<=5:
+            return []
+        result=[]
+        for edit in edits:
+            if not isinstance(edit,dict) or type(edit.get("stop"))!=int or not 1<=edit["stop"]<=len(rows):
+                return []
+            n=edit["stop"]
+            day,clock=edit.get("day"),edit.get("time")
+            if not all(isinstance(x,str) and x.casefold() in message.casefold() for x in (day,clock)):
+                return []
+            if edit.get("action")=="move" and (day or clock):
+                result.append(f"move stop {n}"+(" to "+day if day else "")+(" at "+clock if clock else ""))
+            elif edit.get("action")=="remove" and not day and not clock:
+                result.append(f"remove stop {n}")
+            else:
+                return []
+        return result
+    except ModelResponseError:
+        return []
+    finally:
+        trips.model_slot.release()

@@ -8,6 +8,7 @@ from zoneinfo import ZoneInfo
 
 from ..adapters.sources import source_excerpt
 from ..contracts import AttractionMode, Category, Evidence, ScheduledItem
+from ..currency.offers import applicable, exact, offers, price_record
 from ..currency.costs import Basis, display_cents, party_price, standard_admission, usd_per_unit
 from ..validation.schedule import closed_on, visit_slot
 from .establishments import ADDRESS, associate, identify, listings
@@ -17,6 +18,7 @@ from .availability import mark
 from .experience import coverage
 from .timing import day_bounds, enrich, options, typical_minutes
 from .estimates import rank_candidates, price_band
+from . import venue_record
 from .admission import baseline_match, independent_venue_evidence, venue_key
 
 
@@ -45,18 +47,7 @@ def price_for(quote, food):
         return standard
     if re.fullmatch(r"free (?:entry|admission)\.?", quote, re.I) and not food:
         return Decimal(0), "USD", Basis.PERSON
-    label = r"(?:set menu|lunch|dinner|meal|menu|prix fixe)" if food else r"(?:ticket|entry|tour|class|workshop|admission|adult ticket)"
-    found = re.fullmatch(
-        rf"(?:{label}(?: price)?(?: costs?| is|:)?\s+)?"
-        r"(?:(EUR|GBP|USD|CAD|AUD|€|£)\s*(\d{1,8}(?:[.,]\d{1,2})?)|"
-        r"(\d{1,8}(?:[.,]\d{1,2})?)\s*(EUR|GBP|USD|CAD|AUD|€|£))"
-        r"\s*(?:per\s+|/\s*)(person|adult|guest|party)\.?", quote, re.I,
-    )
-    if not found:
-        return None
-    unit = (found[1] or found[4]).upper()
-    return (Decimal((found[2] or found[3]).replace(",", ".")), {"€": "EUR", "£": "GBP"}.get(unit, unit),
-            Basis.PARTY if found[5].lower() == "party" else Basis.PERSON)
+    return exact(quote,food)
 
 
 _CLOSED = re.compile(
@@ -185,6 +176,7 @@ def candidates_from(entries, sources, baseline, preferences, requests, *, discov
             continue
         source = sources[key]
         name = re.sub(r"\s*\(combined ticket\)$", "", " ".join(name.split()), flags=re.I)
+        name = re.sub(r"^For [^,]{3,55}, (?:the )?(?=[A-Z])", "", name)
         if re.match(r"^(?:near|around|close to|go to|eat at|dine at|try)\s", name, re.I):
             continue
         if not key.startswith("meal-") and re.search(
@@ -315,15 +307,17 @@ def candidates_from(entries, sources, baseline, preferences, requests, *, discov
             duration = re.search(r"\bDuration:\s*(?:approx\.?\s*)?(\d(?:\.5)?)\s*hours?\b", snippet,re.I)
             if not duration:
                 duration = re.search(r"(?im)^\s*\*\s+\d+\s*[-–](\d)\s+hours?\s*$",local_text)
+        scoped_offers = offers(local_text,source["url"],getattr(preferences,"zone",""),
+                               "food" if food else "activities") if kind in ("heading","title","session","listing","row") else []
         if kind == "session":
-            quote = None if not explicit else explicit[1]
+            quote = explicit[1] if explicit else None
             duration = re.search(r"(\d+(?:\.5)?) hours?\b", snippet, re.I)
             capacity = re.search(r"Max\s+(\d+)\s+guests", snippet, re.I)
             if capacity and preferences.party_size > int(capacity[1]):
                 continue
             for clock in re.findall(r"\b(?:0?[1-9]|1[0-2]):[0-5]\d\s*[AP]M\b", re.split(r"Times:", snippet, flags=re.I)[-1], re.I):
                 sessions.append(datetime.strptime(clock.replace(" ", ""), "%I:%M%p").strftime("%H:%M"))
-            if not sessions or not duration or not quote:
+            if not sessions or not duration or not (quote or scoped_offers):
                 continue
         closed_day = None
         if isinstance(entry.get("closed"), str):
@@ -340,6 +334,8 @@ def candidates_from(entries, sources, baseline, preferences, requests, *, discov
                                price_quote=quote, hours_verified=False, locality_quote=local,
                                locality=bool(local), baseline_overlap=overlap, matched_requests=matched))
         row = candidates[-1]
+        if scoped_offers:
+            row["offers"] = scoped_offers
         if food:
             # Restrict matching to evidence scoped to this particular restaurant.
             evidence_text = local_text if kind in ("title", "row", "heading", "listing", "session") else ""
@@ -354,17 +350,21 @@ def candidates_from(entries, sources, baseline, preferences, requests, *, discov
             candidates.pop()
             continue
         row["title"] = clean(name)
+        row["_scope"] = local_text
     def priority(item):
         matches_request = item["matched_requests"]
-        return (not matches_request, not item.get("duration_quote"), not item["hours_quote"], not item["table_price"] if matches_request else False,
-                not item["source_id"].startswith("request-"), not item["meal_prices"], not item["price_quote"], not item["closed"])
+        return (not matches_request, item["category"]=="food" and bool(re.search(r"\s+[–—|]\s+",item["title"])), not item.get("duration_quote"), not item["hours_quote"], not item["table_price"] if matches_request else False,
+                not item["source_id"].startswith("request-"), not item["meal_prices"], not (item["price_quote"] or item.get("offers")), not item["closed"])
 
     # A duplicate without hours or price must not bypass an earlier rejection.
-    unique = {}
+    unique = []
     locality = normalized(city.split(",")[0])
     labels = {normalized(item["title"]) for item in candidates}
+    base_labels = {venue_record.fold(item["title"]) for item in candidates}
     for candidate in sorted(candidates, key=priority):
-        name = candidate["title"]
+        body = candidate.pop("_scope", "")
+        venue_record.bind(candidate, city, body, base_labels)
+        name = candidate["canonical_name"]
         if candidate["category"] == "food":
             # Ignore a trailing locality only if it agrees with the known destination.
             brand, _, location = name.partition(",")
@@ -381,11 +381,22 @@ def candidates_from(entries, sources, baseline, preferences, requests, *, discov
         if prefix != candidate["title"] and any(
                 other["title"].casefold() == prefix.casefold() for other in candidates):
             key = identity(prefix)
-        if key not in unique:
-            unique[key] = candidate
-        elif candidate["closed"] and (candidate["category"]!="food" or candidate["source_id"]==unique[key]["source_id"]):
-            unique[key]["closed"] = candidate["closed"]
-    return list(unique.values())
+        candidate["venue_key"] = venue_record.fold(key)
+        prior = next((a for a in unique if venue_record.same(candidate,a)), None)
+        if prior is None:
+            unique.append(candidate)
+        else:
+            venue_record.merge(prior, candidate)
+            if candidate["closed"] and (candidate["category"]!="food" or candidate["source_id"]==prior["source_id"]):
+                prior["closed"] = candidate["closed"]
+    for item in unique:
+        offer = applicable(item)
+        if item.get("price_conflict") or (item.get("eligibility_needed") and not item.get("table_price")) or (offer and offer["kind"] in ("from","approximate")):
+            item["price_quote"] = None
+        elif offer and not item["price_quote"] and offer["kind"]=="published" and len(item["offers"])==1:
+            item["price_quote"] = f'{offer["currency"]} {offer["low"]} per {offer["unit"]}'
+            item["price_source"] = offer["source"]
+    return unique
 
 
 def anchors(title):
@@ -401,6 +412,10 @@ def anchors(title):
 
 
 def overlaps(candidate, previous):
+    if venue_record.incompatible(candidate, previous):
+        return False
+    if venue_record.same(candidate, previous):
+        return not candidate.get("_repeat")
     if candidate["category"] != previous["category"] or candidate["category"] == "food":
         return False
     if candidate.get("matched_requests") and previous.get("matched_requests") and (
@@ -422,7 +437,7 @@ def identity(title):
 
 
 def candidate_price(candidate):
-    quote = candidate["price_quote"]
+    quote = candidate.get("price_quote")
     if candidate.get("meal_prices"):
         return price_for(candidate["meal_prices"][candidate.get("service", 13)] + " per person", True)
     if candidate.get("table_price") and candidate["category"] == "activities":
@@ -430,7 +445,7 @@ def candidate_price(candidate):
             return price_for(quote + " per person", False)
         if re.fullmatch(r"Free(?: \(temporary exhibitions extra\))?", quote, re.I):
             return Decimal(0), "USD", Basis.PERSON
-    return price_for(quote, candidate["category"] == "food")
+    return price_for(quote, candidate.get("category") == "food")
 
 
 def layout(preferences, candidates, sources, owner, trip_id, retrieved, rates, rate_date, budget_rate, cached_place=None, *, fixed=(), on_day=None, service=None, earliest=0, latest=1320):
@@ -506,18 +521,19 @@ def layout(preferences, candidates, sources, owner, trip_id, retrieved, rates, r
     for candidate in ranked:
         if any(matches(term, candidate["title"]) for term in preferences.avoid):
             continue
-        if candidate["matched_requests"] and set(candidate["matched_requests"]) <= fulfilled:
+        if not candidate.get("_repeat") and candidate["matched_requests"] and set(candidate["matched_requests"]) <= fulfilled:
             continue
-        if candidate.get("lesson") in lessons and not candidate["matched_requests"]:
+        if not candidate.get("_repeat") and candidate.get("lesson") in lessons and not candidate["matched_requests"]:
             continue
         category = Category(candidate["category"])
         food = category is Category.FOOD
         name = candidate["title"]
-        if venue_key(name) in names or any(overlaps(candidate, a) for a in itinerary):
+        if any(overlaps(candidate, a) for a in itinerary):
             continue
         if (not food and preferences.mode is AttractionMode.HIDDEN_GEMS
                 and candidate["baseline_overlap"] and any(o for o, _ in flags)):
             continue
+        price_record(candidate,rates,rate_date,preferences.currency,budget_rate)
         price = candidate_price(candidate)
         cost = None
         if price and not candidate.get("meal_prices"):
@@ -621,7 +637,7 @@ def layout(preferences, candidates, sources, owner, trip_id, retrieved, rates, r
             activity["price_basis"] = "Average " + activity["slot"].lower() + " per person"
         if candidate["price_quote"] and not price:
             # Show published ranges without treating the low end as a verified cost.
-            quote = candidate["price_quote"]
+            quote = candidate.get("price_quote")
             band = re.search(r"€(\d{1,5})[–-]€?(\d{1,5})", quote)
             if band and int(band[1]) <= int(band[2]):
                 activity["price_range"] = f"€{band[1]}–€{band[2]} estimated per person"

@@ -29,7 +29,25 @@ def parse_snapshot(body: bytes, today: date) -> tuple[date, dict[str, Decimal]] 
         return None
 
 
+_latest = None
+
+
 def fetch_snapshot(today: date, timeout: float):
+    """Reuse a validated daily feed in this process, never beyond its freshness window."""
+    global _latest
+    prior = _latest
+    if prior and prior[0] == today:
+        return prior[0], prior[1].copy()
+    fresh = _download(today, timeout)
+    if fresh:
+        _latest = fresh[0], fresh[1].copy()
+        return fresh
+    if prior and 0 <= (today-prior[0]).days <= 7:
+        return prior[0], prior[1].copy()
+    return None
+
+
+def _download(today: date, timeout: float):
     if timeout <= 0:
         return None
     try:

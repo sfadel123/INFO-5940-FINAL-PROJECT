@@ -12,7 +12,9 @@ from .locations import distance_miles
 def geography(plan, details, places, forecasts, page=0, routing=None):
     city = details["destination"]
     rows = plan.get("activities", [plan])
-    eligible = [(i, a) for i, a in enumerate(rows, 1) if public_link(a.get("source_url"))]
+    from .locations import PublicPlaces
+    eligible = [(i, a) for i, a in enumerate(rows, 1) if public_link(a.get("source_url")) and not a.get("pickup_only")]
+    names, common, duplicates = {}, {}, {}
     cache = getattr(places, "cached_exact", lambda *_: None)
     located, pending, addresses = {}, [], {}
     for i, a in eligible:
@@ -20,8 +22,21 @@ def geography(plan, details, places, forecasts, page=0, routing=None):
         text = section(a["title"], source)[0] if source else ""
         address = re.search(r"(?im)^\s*address:\s*([^\n|@]{4,90})", text)
         addresses[i] = a.get("venue_address") or (address[1] if address else "")
-        hit = (cache(a["title"], city, address=addresses[i]) if addresses[i] and hasattr(places,"cached_exact")
-               else cache(a["title"], city))
+        names[i] = a.get("canonical_name") or a["title"]
+        meeting = a.get("meeting_address")
+        if meeting:
+            addresses[i] = meeting
+        from ..application.venue_record import fold
+        key = ("meeting" if meeting else fold(names[i]),fold(addresses[i]))
+        if key in common:
+            duplicates[i] = common[key]
+            continue
+        common[key] = i
+        if isinstance(places,PublicPlaces):
+            hit = places.lookup(names[i],city,cached_only=True,address=addresses[i],meeting=bool(meeting))
+        else:
+            hit = (cache(names[i], city, address=addresses[i]) if addresses[i] and hasattr(places,"cached_exact")
+                   else cache(names[i], city))
         if hit:
             located[i] = hit
         else:
@@ -31,7 +46,7 @@ def geography(plan, details, places, forecasts, page=0, routing=None):
     # must not cause the next operation to skip over unqueried names.
     # Reserve one of the five permitted requests on the first page for a
     # destination fallback if no venue resolves. Keep paging stable across cache hits.
-    from .locations import PublicPlaces
+    eligible = [(i,a) for i,a in eligible if i not in duplicates]
     reserve = int(isinstance(places, PublicPlaces))
     pages = max(1, math.ceil((len(eligible) + reserve) / 5))
     offset = (page % pages) * 5 - reserve
@@ -44,12 +59,21 @@ def geography(plan, details, places, forecasts, page=0, routing=None):
         if hasattr(places, "cached_exact"):
             kw = dict(address=addresses[i], alternate=page >= pages)
         if isinstance(places, PublicPlaces):
-            kw["diagnostic"] = diagnostics[i]
-        hit = places.lookup(a["title"], city, **kw)
+            kw.update(diagnostic=diagnostics[i],meeting=bool(a.get("meeting_address")),
+                      local_names=[n for n in a.get("aliases",[]) if n not in (names[i],a["title"])])
+        hit = places.lookup(names[i], city, **kw)
         if hit:
             diagnostics[i]["status"] = "located"
             located[i] = hit
-    points = [dict(hit, number=i, day=rows[i-1]["starts_at"][:10]) for i, hit in sorted(located.items())]
+    resolved = len(located)
+    for i,original in duplicates.items():
+        if original in located:
+            located[i] = located[original]
+    for i,a in enumerate(rows,1):
+        if a.get("pickup_only"):
+            diagnostics[i] = dict(number=i, attempted=False, status="hotel pickup · confirm with operator")
+    points = [dict(hit, number=i, name=rows[i-1]["title"], meeting_address=rows[i-1].get("meeting_address"),
+                   day=rows[i-1]["starts_at"][:10]) for i, hit in sorted(located.items())]
     # Only consult website tags for the requested page, following map consent.
     from time import monotonic
     from ..application.venue_quality import verify
@@ -107,6 +131,6 @@ def geography(plan, details, places, forecasts, page=0, routing=None):
                     pass
         legs.append(leg)
     center = {k: anchor[k] for k in ("latitude", "longitude")} if anchor else None
-    return dict(places=points, center=center, diagnostics=list(diagnostics.values()), pages=pages, total=len(rows), checked=len(batch), weather=weather, legs=legs,
+    return dict(places=points, center=center, diagnostics=list(diagnostics.values()), pages=pages, total=len(rows), eligible=len(eligible), resolved=resolved, checked=len(batch), weather=weather, legs=legs,
                 unknown=[f'{i}. {a["title"]}' for i,a in enumerate(rows,1) if i not in located],
                 outside_forecast=first > today+timedelta(days=15) or last < today)

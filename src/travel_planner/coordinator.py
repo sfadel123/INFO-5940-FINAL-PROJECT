@@ -297,7 +297,7 @@ class SampleTrips:
                     query = (f"{destination} {stay} official website {rooms} accommodation {stay} "
                              f"city centre direct {stay} reception for {preferences.party_size} travelers "
                              f"{preferences.start} to {preferences.end}")
-                    lodging = lodging_options(search_sources(query))
+                    lodging = lodging_options(search_sources(query),preferences.zone)
                 except AccessDenied:
                     raise
                 except ProviderUnavailable as exc:
@@ -484,12 +484,15 @@ class SampleTrips:
             if isinstance(self.search, TavilySearch) or cached:
                 choices = [c for c in choices if not c.get("provider_unconfirmed")]
             if not cached and snapshot is None and any(
-                "€" in (c["price_quote"] or "") or ((price := candidate_price(c)) and price[1] != "USD")
-                for c in choices
+                any(q["currency"]!="USD" for q in c.get("offers",[])) or "€" in (c.get("price_quote") or "") or ((price := candidate_price(c)) and price[1] != "USD")
+                for c in choices + lodging
             ):
                 phase("Checking ECB exchange rates…")
                 snapshot = self.rates(retrieved_at.date(), deadline - monotonic())
             rate_day, rates = snapshot or (None, {})
+            from .currency.offers import price_record
+            for hotel in lodging:
+                price_record(hotel,rates,rate_day,preferences.currency,budget_rate)
             items, itinerary, flags, evidence, costs, target = layout(
                 preferences, choices, by_id, owner, trip_id, retrieved_at, rates, rate_day, budget_rate, self.cached_place,
             )

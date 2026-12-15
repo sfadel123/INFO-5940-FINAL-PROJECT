@@ -15,7 +15,8 @@ def independent_venue_evidence(name, snippet):
     return match.group() if match else None
 
 
-def lodging_options(sources):
+def lodging_options(sources, zone=""):
+    from ..currency.offers import offers
     options = []
     seen = set()
     for source in sources:
@@ -28,6 +29,8 @@ def lodging_options(sources):
             continue
         seen.add(title.casefold())
         options.append({"title": title, "source_url": source["url"], "cost_usd": None})
+        if not re.search(r"(?m)^#{1,3} ",source["snippet"]) and (prices:=offers(source["snippet"],source["url"],zone,"lodging")):
+            options[-1]["offers"] = prices
         if len(options) == 3:
             break
     return options

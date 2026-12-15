@@ -45,12 +45,33 @@ def lesson_key(value):
     return theme(value) if re.search(LESSON, normalized(value)) else None
 
 
+def excerpt(text, limit=500):
+    """Rank intact passages from the original evidence within the existing budget."""
+    if len(text) <= limit:
+        return text
+    parts = [s.strip() for s in re.split(r"\n+|(?<=[.!?])\s+", text) if s.strip()]
+    signal = re.compile(r"\d\s*[A-Z]{3}\b|\b[A-Z]{3}\s*\d|[€£$¥₩]|\d[:.]\d\d|(?i:address|hours|ticket|price|meeting|departure|duration|booking|adult|child|per person|admission)")
+    if len(parts)<2:
+        hits = list(signal.finditer(text))
+        if hits and hits[0].start()>limit:
+            start=max(150,hits[0].start()-90)
+            return text[:145]+" […] "+text[start:start+limit-150]
+        return text[:limit]
+    keep = {0:parts[0][:150]}
+    for i in sorted(range(1,len(parts)), key=lambda i: -len(signal.findall(parts[i]))):
+        space=limit-sum(len(x)+1 for x in keep.values())
+        if space < 12:
+            break
+        keep[i]=parts[i][:space]
+    return "\n".join(keep[i] for i in sorted(keep))
+
+
 def batches(group, max_sources=5):
     """Bound serialized source text as well as count for multilingual snippets."""
     batch = {}
     size = 0
     for key, source in group.items():
-        compact = {"title": source["title"], "snippet": source["snippet"][:500]}
+        compact = {"title": source["title"], "snippet": excerpt(source["snippet"])}
         length = sum(len(s.encode()) for s in compact.values())
         if batch and (len(batch) >= max_sources or size + length > 2900):
             yield batch

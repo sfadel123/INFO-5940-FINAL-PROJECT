@@ -737,7 +737,7 @@ async function editSaved(trip, message) {
     if (!pending && !trip.token && (trip.version || interviewDraft?.draft_id)
         && !/\b(stop|replace|swap|move|cheaper|alternative|shift|reschedule|budget|save|discard|cancel|choose)\b/.test(answer)
         && /\b(?:we|i) (?:also |now )?(?:love|like|prefer|want to eat|want to try|would like to eat|don.t want)|\b(?:food preferences?|dietary preferences?)\b/.test(answer)) return true;
-    if (!pending && (working || /replace|move|shift|reschedule|cheaper|affordable|alternative|choose|rain|indoor|authentic|later|more activities|too far|don.t like|different|swap|add .*activity|change (?:stop|the restaurant)/.test(answer))) {
+    if (!pending && (working || /repeat|revisit|visit stop|remove|delete|drop|skip|take out|\badd\b|replace|move|shift|reschedule|cheaper|affordable|alternative|choose|rain|indoor|authentic|later|more activities|too far|don.t like|different|swap|add .*activity|change (?:stop|the restaurant)/.test(answer))) {
         if (trip.options && /^choose /.test(answer)) {
             const pick = trip.options.find(name => answer.includes(name.toLowerCase()));
             if (!pick) return chatLine("Planner","Which of the listed places would you like?");
@@ -1347,7 +1347,7 @@ function addGeography(card, trip, endpoint) {
                 }
             }
             button.textContent = page < result.pages ? "Check next venues" : "Refresh locations & forecast";
-            historyElement("p", "Located " + result.places.length + " of " + result.total + " stops · Up to five new public lookups per request.", output);
+            historyElement("p", "Located " + (result.resolved ?? result.places.length) + " of " + (result.eligible ?? result.total) + " distinct public locations · Up to five new lookups per request.", output);
             const fallback = historyElement("details","",output);
             historyElement("summary", "Venue links · unlocated or unchecked stops", fallback);
             for (const name of result.unknown) {
@@ -1370,7 +1370,7 @@ function addGeography(card, trip, endpoint) {
                     historyLink(" · Get directions","https://www.openstreetmap.org/directions?to="+
                         encodeURIComponent(place.latitude+","+place.longitude),holder);
                 }
-                historyLink(place.number + ". " + place.name + " · approximate location on OpenStreetMap",
+                historyLink(place.number + ". " + place.name + (place.meeting_address ? " · Meeting point at "+place.meeting_address : " · approximate location on OpenStreetMap"),
                     "https://www.openstreetmap.org/?mlat=" + place.latitude +
                     "&mlon=" + place.longitude + "#map=15/" + place.latitude + "/" + place.longitude,
                     historyElement("p", "", fallback));
@@ -1494,6 +1494,7 @@ function addGeography(card, trip, endpoint) {
                         const kind=kindOf(a);
                         const label=document.createElement("div");
                         el("strong",place.name,label);
+                        if(place.meeting_address) el("p","Meeting point · "+place.meeting_address,label);
                         el("p",pretty(place.day)+" · "+a.starts_at.slice(11,16)+" · "+kind+" · "+stopPrice(a,trip.plan),label);
                         el("small","Approximate location · ",label);
                         historyLink("Directions","https://www.openstreetmap.org/directions?to="+encodeURIComponent(point.join(",")),label);
@@ -1580,7 +1581,15 @@ function action(parent,label,fn) {
     return b;
 }
 const band=(unit,values)=> values?.length ? unit+" "+[...new Set(values)].join("–") : "Price unknown";
+function offerLabel(q) {
+    const original=band(q.currency,[q.low,q.high]);
+    const exchange=q.converted ? " ≈ "+band(q.target,q.converted)+" · ECB "+q.rate_date : q.target && q.target!==q.currency ? " · Conversion unavailable" : "";
+    const basis=q.unit==="room/night"?"per room per night":"per "+q.unit;
+    return (q.kind==="from"?"From ":q.kind==="approximate"?"About ":"")+original+" "+basis+exchange;
+}
 function stopPrice(a,plan) {
+    if (a.price_conflict) return "Conflicting prices · check source";
+    if (!a.planning_price && a.offers?.length) return offerLabel(a.offers[0]);
     const p=a.planning_price;
     if (p?.kind==="listed" && p.per_person?.length && p.per_person.every(n=>Number(n)===0)) return "Free admission";
     return p ? band(p.currency,p.per_person)+" · "+p.kind :
@@ -1751,6 +1760,9 @@ function drawBudget(b,root,source,plan,people) {
         const key=b.group?"party":"per_person";
         const groups=Object.entries(plan.planning_ranges||{});
         const count=groups.reduce((s,[,v])=>s+v.total.count,0);
+        const qualified=b.rows.some(a=>a.offers?.some(q=>q.kind==="from" || q.season || ["child","student","infant","family"].includes(q.unit)));
+        if(qualified) el("p","Starting rates and ticket options vary. Check ages, dates and eligibility before booking.",top);
+        if(count<b.rows.length || qualified || groups.length>1) el("p","Partial estimate · We can’t confirm the full trip fits your budget.",top);
         if(groups.length) el("p",count+" of "+b.rows.length+" stops priced · Excludes unknown expenses",top);
         for(const [unit,g] of groups) {
             const grid=el("div","",root);
@@ -1758,6 +1770,10 @@ function drawBudget(b,root,source,plan,people) {
             const total=el("div","",grid);
             el("small",count<b.rows.length?"PARTIAL ESTIMATE":"PRICED STOPS",total);
             el("strong",band(unit,g.total[key]),total);
+            if (unit===plan.currency && plan.overall_limit!=null) {
+                const over=Number(g.total.per_person[0])>Number(plan.overall_limit);
+                el("p",over?"Even the low estimate exceeds your limit.":"Compared with "+unit+" "+plan.overall_limit+" per person · Priced stops only",total);
+            }
             const dial=el("div","",total);
             dial.className="donut";
             const maximum=Number(g.total[key].at(-1));
@@ -1795,7 +1811,7 @@ function drawBudget(b,root,source,plan,people) {
         if(!count) {
             const empty=el("div","",root);
             empty.className="budget-empty";
-            el("h3","No confirmed prices yet",empty);
+            el("h3",b.rows.some(a=>a.offers?.length)?"Ticket options available":"No confirmed prices yet",empty);
             el("p","These sources don’t establish admission or full meal costs. Unknown expenses are excluded, never counted as free.",empty);
             for (const btn of top.querySelectorAll("button")) btn.hidden=true;
             const pending=el("div","",root);
@@ -1810,6 +1826,22 @@ function drawBudget(b,root,source,plan,people) {
             const missing=el("details","",root);
             el("summary",(b.rows.length-count)+" expenses still unknown",missing);
             for(const a of b.rows.filter(a=>!a.planning_price)) el("p",a.title+" · "+(a.slot||"Admission"),missing);
+        }
+        const evidence=[...b.rows,...(plan.lodging?[plan.lodging]:(plan.lodging_options||[]))].filter(a=>a.offers?.length);
+        if (evidence.length) {
+            const box=el("div","",root);
+            box.className="daily-spend";
+            el("h3","Published prices & ticket options",box);
+            for (const item of evidence) {
+                el("strong",item.title,box);
+                if(item.price_conflict) el("p","Sources disagree. Excluded from totals.",box);
+                for (const q of item.offers) {
+                    const line=el("p",offerLabel(q),box);
+                    historyLink(" · Source",q.source,line);
+                    if(q.season || !["group","person"].includes(q.unit)) el("small"," · "+q.evidence,line);
+                }
+            }
+            el("p","Ticket categories and room rates are shown separately until eligibility and room count are known.",box);
         }
         if(plan.cost_summary) el("p","Lodging · "+plan.cost_summary.lodging+". "+plan.cost_summary.transportation+".",root);
         const detail=el("details","",root);

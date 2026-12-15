@@ -28,7 +28,7 @@ def review(model, prefs, itinerary, sources, seconds):
         c = a["characteristics"]
         data["stops"].append([i, a["starts_at"][:16], a["ends_at"][11:16], a["title"], a["slot"],
                               a.get("area"), a.get("coordinates"), c["subtype"], c["intensity"], c["meal"],
-                              a["replaces"], a["matched_requests"], a["price_quote"],
+                              a["replaces"], a["matched_requests"], a["price_quote"] or [o["evidence"][:95] for o in a.get("offers",[])[:2]],
                               section(a["title"], sources[a["source_id"]])[0][:155]])
     content = json.dumps(data, default=str, ensure_ascii=False)
     if seconds < 4 or len(content.encode()) > 15500:
