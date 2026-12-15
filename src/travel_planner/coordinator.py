@@ -15,6 +15,7 @@ from .adapters.model import ModelResponseError
 from .adapters.search import TavilySearch, ProviderUnavailable, SearchError, SearchRateLimited
 from .adapters.sources import collect_sources
 from .application.advisor import PROMPT
+from .application.spending import budget_text
 from .application.day_review import review, annotate
 from .application.establishments import selection_sources, menu_terms, meal_gaps
 from .application.research import batches, topics, theme
@@ -284,7 +285,12 @@ class SampleTrips:
             if preferences.lodging_booked is False and remaining_searches:
                 phase("Checking lodging alternatives…")
                 try:
-                    lodging = lodging_options(search_sources(f"{styles['lodging']} individual hotel official sites in {destination} {preferences.start} to {preferences.end} for {preferences.party_size} travelers"))
+                    stay = details.get("stay_type") or "hotel"
+                    rooms = "family rooms" if details.get("family_trip") else styles["lodging"]
+                    query = (f"{destination} {stay} official website {rooms} accommodation {stay} "
+                             f"city centre direct {stay} reception for {preferences.party_size} travelers "
+                             f"{preferences.start} to {preferences.end}")
+                    lodging = lodging_options(search_sources(query))
                 except ProviderUnavailable as exc:
                     search_warning = str(exc)
                     remaining_searches = 0
@@ -410,6 +416,8 @@ class SampleTrips:
                             "foods_to_try": preferences.food_preferences,
                             "dietary_preferences": preferences.dietary, "avoid": preferences.avoid,
                             "category_limits": {k.value: str(v) for k, v in preferences.budgets.items()},
+                            "budget_specs": details.get("budget_specs", {}),
+                            "lodging_status": details.get("lodging_status"),
                             "overall_per_person": str(preferences.total_budget_per_person) if preferences.total_budget_per_person is not None else None,
                             "currency": preferences.currency,
                             "requests": requests, "days": days, "sources": group, "max_venues": limit,
@@ -568,6 +576,9 @@ class SampleTrips:
                 **itinerary[0], "activities": itinerary,
                 "mode": preferences.mode.value, "currency": preferences.currency,
                 "budget_style": preferences.budget_style, "spending": styles,
+                "budget_description": budget_text(details["budget_specs"]["overall"], preferences.currency,
+                    preferences.party_size) if details.get("budget_specs", {}).get("overall") else None,
+                "lodging_status": details.get("lodging_status"),
                 "overall_limit": str(preferences.total_budget_per_person) if preferences.total_budget_per_person is not None else None,
                 "daily_limits": {k: str(v) for k, v in preferences.daily_limits.items()},
                 "cost_summary": breakdown(preferences, itinerary, budget_rate),

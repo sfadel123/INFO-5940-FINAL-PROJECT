@@ -144,3 +144,18 @@ def test_named_course_sessions_keep_own_duration_and_price():
                          datetime.now(timezone.utc), {}, None, Decimal(1))
     assert plan[0]["starts_at"][11:16] == "10:30" and plan[0]["ends_at"][11:16] == "12:00"
     assert plan[0]["listed_by"] == "Coastal Studio" and plan[0]["on_request"]
+
+
+def test_single_operator_tour_and_nested_departures():
+    page = source("Northern Lights Tour | Visitor office",
+                  "# Northern Lights Tour\n## General information\nThis tour is operated by Sky Guides.\n"
+                  "Departure time: 6 PM (18:00)\nDuration: Approx. 3 hours\n"
+                  "# Other offer\nDeparture time: 1 PM (13:00)\nDuration: 1 hour")
+    row, = candidates_from([], {"request-1": page}, [], SampleTrips._preferences(details()), ["aurora"])
+    assert row["matched_requests"] == ["aurora"]
+    assert row["session_times"] == ["18:00"] and row["stated_minutes"] == 180
+
+
+def test_schedule_sentences_are_not_venue_names():
+    name = "The museum is open Monday to Friday"
+    assert not candidates({"culture-1": source(name, name)}, [{"source_id": "culture-1", "venue": name}])

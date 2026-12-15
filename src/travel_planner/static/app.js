@@ -357,7 +357,10 @@ interviewForm.addEventListener("submit", async event => {
 const buildActions = document.querySelector("#build-actions");
 new MutationObserver(() => { buildActions.hidden = confirmInterview.hidden; })
     .observe(confirmInterview,{attributes:true,attributeFilter:["hidden"]});
-document.querySelector("#make-changes").onclick = () => messageInput.focus();
+document.querySelector("#make-changes").onclick = () => {
+    chatLine("Planner", "Of course! What would you like to change?");
+    messageInput.focus();
+};
 confirmInterview.addEventListener("click", buildInterview);
 
 async function buildInterview() {
@@ -727,6 +730,9 @@ async function editSaved(trip, message) {
         } else chatLine("Planner", "The original draft is still here.");
         return;
     }
+    if (!pending && !question && !trip.token && (trip.version || interviewDraft?.draft_id)
+        && !/\b(stop|swap|move|reschedule|activity budget|activities budget|choose|save|discard)\b/.test(answer)
+        && /\b(budget|ac+om+odations?|lodging|hotels?|apartments?|hostels?|staying|people|travell?ers|party|dietary|accessibility|interests|make changes)\b|[$€£]/.test(answer)) return true;
     // Standalone preference changes reuse the active interview. Keep targeted edits on the stop API.
     if (!pending && !trip.token && (trip.version || interviewDraft?.draft_id)
         && !/\b(stop|replace|swap|move|cheaper|alternative|shift|reschedule|budget|save|discard|cancel|choose)\b/.test(answer)
@@ -1026,10 +1032,11 @@ function renderPlan() {
     const options = selected.plan.lodging_options ?? [];
     if (selected.plan.lodging_booked === false) {
         stays.textContent = selected.version ? "Lodging: " + (selected.plan.lodging?.title ?? "Undecided") :
-            options.length + " of 3 possible stays found. Choose a stay for this schedule or leave undecided.";
+            options.length ? "Choose a possible stay or leave it undecided." :
+            "I couldn’t verify a named stay for these dates. Accommodation is still needed.";
         stays.append(" Prices and availability unverified.");
         for (const [index, option] of options.entries()) {
-            if (selected.version && selected.plan.lodging?.source_url !== option.source_url) continue;
+            if (selected.version && selected.plan.lodging && selected.plan.lodging.source_url !== option.source_url) continue;
             const label = document.createElement("label");
             if (!selected.version) {
                 const radio = document.createElement("input");
@@ -1064,7 +1071,8 @@ function budgetSummary(plan) {
     for (const [category, cap] of Object.entries(plan.daily_limits ?? {})) {
         intro += " Daily " + category + " limit · " + plan.currency + " " + Number(cap).toFixed(2) + " per person.";
     }
-    if (plan.overall_limit != null) intro += " Overall limit · " + plan.currency + " " + plan.overall_limit + " per person.";
+    if (plan.budget_description) intro += " " + plan.budget_description + ".";
+    else if (plan.overall_limit != null) intro += " Overall limit · " + plan.currency + " " + plan.overall_limit + " per person.";
     if (!Object.keys(plan.budget_totals ?? {}).length) return intro;
     return intro + " Your limits in " + plan.currency + ". " +
         Object.entries(plan.budget_totals).map(([category, totals]) =>

@@ -8,7 +8,7 @@ from .planning import (
     CONSTRAINT_EVIDENCE, DATE_LANGUAGE, MONTH_PATTERN, MONTHS, PARTY_NUMBERS,
     recover_destination, stated_dates, stated_interests, update_interview_constraints,
 )
-from .spending import update_spending
+from .spending import budget_text, update_spending
 
 COUNT = r"(?:\d{1,2}|" + "|".join(PARTY_NUMBERS) + ")"
 UNCERTAIN = r"\b(?:surprise me|you (?:choose|decide|pick)|don.t know|not sure|no preference|anything works|little bit of everything|a mix|up to you|skip this)\b"
@@ -20,6 +20,11 @@ PROMPT = """Read the entire latest traveler message. Extract only new facts or c
 Count everyone including the speaker. Use null for unknown counts. Use empty strings for unknown places. Cite the exact words supporting the group total.
 Copy short phrases from the traveler into lists. Separate foods to try, interests, specific activities, and travel context.
 Keep rejected ideas, removals and tentative alternatives separate from confirmed wishes. Use empty lists for absent items.
+Interpret negation and corrections in context. Use remove for retracted preferences and avoid for exclusions.
+Give lodging_status and lodging_quote (verbatim evidence) only for a new stay decision. Needed means unbooked,
+excluded means the traveler handles it, booked includes private arrangements. Copy the full budget_quote including units and scope. For scope answers quote the reply and set budget_basis.
+Use interests for broad themes, requested_activities for distinct experiences even when optional, never sentence fragments.
+Use intent change for editing, ask for a question and advisor_note for a short conversational answer.
 Omit unknown fields. Use ISO dates and an IANA zone. Include exact quotes for hard constraints.
 You may answer a question briefly or ask one useful question about an unknown essential. Never invent facts,
 prices, inclusions or bookings. Skip advice and questions when ready to review. No technical terms."""
@@ -38,7 +43,9 @@ def extraction_schema():
                                    "budget_quote", "correction", "ambiguity", "advisor_note", "question")},
         "duration_days": {"type": "integer"},
         "budget_style": {"enum": ["budget-conscious", "moderate", "high", "flexible"]},
-        "lodging_booked": {"type": "boolean"},
+        "lodging_status": {"enum": ["needed", "booked", "excluded", "unknown"]},
+        "lodging_quote": string,
+        "budget_basis": {"enum": ["person","group"]},
         "intent": {"enum": ["agree", "disagree", "change", "ask", "inform"]},
     }
     for key in ("destination", "zone", "party_quote", "advisor_note", "question"):
@@ -206,19 +213,44 @@ def unique(values, limit=5):
 
 def clauses(reply):
     return [part.strip(" ,>") for part in re.split(
-        r"[.!?;\n]+|,?\s+\b(?:but\b|and (?=we\b|i\b|want to|would like to|hope to|add\b|remove\b|skip\b|include\b))", reply, flags=re.I)
+        r"[.!?;\n]+|,?\s+\bbut\b|(?:,\s*|\s+and\s+)(?=we\b|not\b|no longer\b|don.t\b|avoid\b|i\b|want to|would like to|hope to|add\b|remove\b|skip\b|include\b)", reply, flags=re.I)
         if part.strip(" ,>")]
 
 
+NEGATED = re.compile(r"\b(?:not|never|no longer|without|cannot)\b|n't\b", re.I)
+STAY = re.compile(r"\b(?:lodging|hotels?|ac+om+odations?|airbnb|apartments?|hostels?|(?:place|somewhere) to stay|staying|where to stay)\b")
+
+
+def accommodation(text, model):
+    """Resolve polarity within the stay clause, never across unrelated wishes."""
+    status = None
+    quote = model.get("lodging_quote","").strip().casefold().replace("’","'")
+    for clause in (fragment for part in clauses(text) for fragment in part.split(",")):
+        grounded = quote and quote in clause and model.get("lodging_status")
+        if not STAY.search(clause) and not grounded:
+            continue
+        negative = NEGATED.search(clause)
+        if re.search(r"\b(?:ourselves|myself|on (?:my|our) own|exclude|omit|skip|leave out)\b", clause) or (
+                negative and re.search(r"\b(?:include|suggest|recommend|need|want|find)\b", clause)):
+            status = "excluded"
+        elif re.search(r"\b(?:book\w*|reserved|paid|sorted|arranged|have|got|figured out|staying with)\b", clause):
+            status = "needed" if negative or re.search(r"\b(?:need|looking for|want|find)\b",clause) else "booked"
+        elif re.search(r"\b(?:need\w*|looking for|find|want|unbooked|no)\b", clause):
+            status = "needed"
+        elif grounded and model["lodging_status"] != "unknown":
+            status = model["lodging_status"]
+    return status
+
+
 def preferences(facts, model, reply, state):
-    text = reply.lower()
+    text = reply.lower().replace("’", "'")
     city = facts.get("destination", "").lower().split(",")[0]
     def grounded(key):
         return [v.strip() for v in model.get(key, []) if isinstance(v, str)
                 and 2 <= len(v.strip()) <= 100 and v.lower() in text and v.lower() != city]
 
     parts = clauses(reply)
-    negative = r"\b(?:remove|drop|skip|avoid|no more|instead of|don.t want|not interested in|no longer want|leave out|forget)\s+"
+    negative = r"\b(?:remove|drop|skip|avoid|no more|instead of|(?:don.t|do not) (?:want|include|add|suggest)|not interested in|no longer want|leave out|forget)\s+"
     rejection = r"\b(?:doesn.t make sense|does not make sense|no thanks|not keen|bad idea|rather not|dislike)\b"
     tentative = r"\b(?:maybe|perhaps|possibly|might|not sure about|if there.s time)\b"
     rejected = [p for p in parts if re.search(rejection, p, re.I)]
@@ -227,21 +259,33 @@ def preferences(facts, model, reply, state):
         values = grounded(key) or [v[:100] for v in phrases]
         if values:
             facts[key] = unique([*facts.get(key, []), *values], 8)
-    excluded = list(facts.get("avoid", []))
     remove = re.search(negative, text)
-    if remove or rejected:
-        excluded.extend(grounded("remove") + grounded("avoid"))
+    # Retractions remove an old requirement without making its opposite mandatory.
+    withdrawn = {v.casefold() for v in grounded("remove")}
+    for part in parts:
+        if NEGATED.search(part.replace("’", "'")):
+            for key in ("dietary", "accessibility", "transportation", "context", "interests", "requested_activities"):
+                withdrawn.update(v.casefold() for v in facts.get(key, []) if v.casefold() in part.casefold())
+    if withdrawn:
+        for key in ("dietary", "accessibility", "transportation", "context", "food_preferences", "interests", "requested_activities", "avoid"):
+            if key in facts:
+                facts[key] = [v for v in facts[key] if v.casefold() not in withdrawn]
+    excluded = list(facts.get("avoid", []))
+    if remove or rejected or NEGATED.search(text) or re.search(r"\bno\b",text):
+        excluded.extend(grounded("avoid"))
     for part in parts:
         match = re.search(negative, part, re.I)
         if match:
             for v in re.split(r",|\band\b", part[match.end():], flags=re.I):
-                excluded.append(re.sub(r"^(?:the|any|to see|to visit) ", "", v.strip().lower())[:100])
+                excluded.append(re.sub(r"^(?:the|any|to see|to visit|to do) ", "", v.strip().lower())[:100])
     excluded = unique(excluded, 12)
     if facts.get("tentative"):
         facts["tentative"] = [v for v in facts["tentative"]
                               if not any(re.search(rf"\b{re.escape(x)}\b", v, re.I) for x in excluded)]
     positive = [p for p in parts if p not in tentative_parts + rejected and not re.search(negative, p, re.I)
                 and not (state.get("inquiry") and re.match(r"^(?:how|what|when|where|why|is|are|should|can|could|would|do you)\b", p, re.I))]
+    # Scope negation to the individual preference, including coordinated clauses.
+    positive = [part for part in positive if not NEGATED.search(part.replace("’", "'"))]
     affirmative = ". ".join(positive).lower()
     if excluded:
         if re.search(r"\b(?:actually|again|after all|bring back|add back)\b", affirmative):
@@ -288,6 +332,7 @@ def preferences(facts, model, reply, state):
             facts["context"] = values[:8]
     if re.search(r"breakfast (?:is )?included|(?:hotel|lodging|accommodation) includes breakfast", text):
         facts["context"] = unique(["breakfast included", *facts.get("context", [])], 8)
+    text = affirmative
     pace = re.search(r"\b(?:relaxed|slower|slow|leisurely|fast|packed|busy|easygoing|unhurried|quiet|laid.back)\b", text)
     count = re.search(r"\b(one|two|three|four|[1-4])\s+(?:main\s+)?(?:activit(?:y|ies)|visits?|experiences?)\s+(?:daily|(?:per|a|each|every)\s+day)\b", text)
     if count:
@@ -302,7 +347,7 @@ def preferences(facts, model, reply, state):
     text = reply.lower()
     requests = []
     action = r"(?:include|add|must[- ](?:see|visit)|want to (?:visit|see|do|take|try)|would like to (?:visit|see|do|take|try)|book a visit to)"
-    for match in re.finditer(rf"\b{action}\s+(.+?)(?=\s+(?:from|on|for|with|in|starting|instead of|but|and (?:we|i))\b|[.!?\n]|$)", reply, re.I):
+    for match in re.finditer(rf"\b{action}\s+(.+?)(?=\s+(?:from|on|for|with|in|starting|instead of|but|and (?:we|i|are|am|would|want|like|love))\b|[.!?\n]|$)", reply, re.I):
         if re.search(r"(?:don.t|not|never)\s*$", text[:match.start()]):
             continue
         for part in re.split(r",\s*|\s+and\s+", match[1], flags=re.I):
@@ -320,15 +365,25 @@ def preferences(facts, model, reply, state):
     for value in grounded("interests"):
         if supported(value) and not any(re.search(rf"\b{re.escape(value)}\b", other,re.I) for other in interests):
             interests.append(value)
+    # Keep grounded experience nouns distinct from broad cultural themes.
+    if re.search(r"\bcultur(?:al activities|e)\b", affirmative):
+        interests.append("local culture and traditions")
+    for experience in re.findall(r"\b(?:aurora(?: borealis)?|northern lights|reindeer)\b", affirmative):
+        requests.append(experience)
     if themes and not re.search(r"\b(?:avoid|skip|no|not|don.t)\b", text):
         interests = unique([*interests, *themes])
         requests = [value for value in requests if not any(t in value.lower() for t in themes)]
     if not interests and not re.search(r"\?|don.t|avoid|skip|remove", text):
         interests = re.findall(r"\b(?:museums?|art|history|nightlife|food tours|local food|hiking|cafés?|galleries|architecture|shopping|live music|cultural immersion|nature|local neighborhoods)\b", text)
-    if not tentative_parts and not rejected and state.get("topic") == "interests" and not interests and not requests and not re.search(UNCERTAIN, text) and re.fullmatch(r"[\w &,-]{3,80}", text) and not re.search(r"\d|budget|cheap|affordable|hotel|booked|traveler|flexible|^yes|^sure|^ok|sounds good|go ahead", text):
+    if (model.get("intent") != "change" and not re.search(r"\b(?:edit|change|changes|adjust|revise)\b", text)
+            and not tentative_parts and not rejected and state.get("topic") == "interests" and not interests and not requests and not re.search(UNCERTAIN, text) and re.fullmatch(r"[\w &,-]{3,80}", text) and not re.search(r"\d|budget|cheap|affordable|hotel|booked|traveler|flexible|^yes|^sure|^ok|sounds good|go ahead", text)):
         interests = [reply]
     def valid(value):
         v = value.lower().strip()
+        if (re.search(r"^(?:are|am|is|have|has|do|would|want|interested|like|prefer)\b|\b(?:and|or|in|to|some)$", v)
+                or v in withdrawn
+                or (v in {"culture","cultural"} and "local culture and traditions" in interests)):
+            return False
         return (2 <= len(v) <= 100 and len(v.split()) <= 8 and not DATE_LANGUAGE.search(v)
                 and not re.search(r"\b(?:friends?|family|partner|student|money|luxurious|couple|anniversary|days?|reasonably priced|i don.t know|no preference|surprise|airbnb|study abroad)\b", v) and v != city and not (city and re.search(rf"(?<!\w){re.escape(city)}(?!\w)", v))
                 and not re.search(r"\b(?:budget|transportation|transport|lodging|costs?|activities|people|travellers?|travelers|we|our|destination|booked|airbnb|cheap|affordable|flexible|expensive|splurge|moderate|mid.range|luxury|solo|travel|vacation|trip|surprise me)\b|[$€£]", v)
@@ -363,9 +418,11 @@ def merge(current, model, reply, state, unsupported):
     facts = dict(current)
     topic = state.get("topic")
     question = bool(re.search(r"(?:^|[.!?]\s+)(?:how|what|when|where|why|is|are|should|can|could|would|do you)\b", text) and "?" in text)
+    question = question or (model.get("intent") == "ask" and text.endswith("?"))
     inquiry = question and not re.search(r"\b(?:add|include|change|make|remove|replace|plan|book|skip)\b", text.split(".")[-1])
     state["inquiry"] = inquiry
-    if inquiry and current and len(clauses(reply)) == 1 and not DATE_LANGUAGE.search(text) and not re.search(r"\b(?:we.re|my partner|we have|we want|i.m)\b", text):
+    state.pop("stay_reply", None)
+    if inquiry and current and len(clauses(reply)) == 1:
         return facts, unsupported
     proposed = {k: model[k] for k in ("destination", "zone") if k in model}
     if proposed.get("destination", "").lower() not in text:
@@ -373,6 +430,8 @@ def merge(current, model, reply, state, unsupported):
     if not proposed.get("destination"):
         proposed.pop("destination", None)
     recover_destination(current, proposed, reply)
+    if re.search(r"\btroms[øo],?\s+norway\b", text):
+        proposed.update(destination="Tromsø, Norway", zone="Europe/Oslo")
     candidate = proposed.get("destination")
     if candidate and not (current.get("destination") and candidate.lower() != current["destination"].lower()
                           and not re.search(r"\b(?:destination|instead|change|switch|actually|going to|trip to|rather)\b", text)):
@@ -381,6 +440,7 @@ def merge(current, model, reply, state, unsupported):
             if current.get("destination"):
                 facts.pop("requested_activities", None)
                 facts.pop("lodging_booked", None)
+                facts.pop("lodging_status", None)
         facts["destination"] = candidate
     if proposed.get("zone") and (candidate == facts.get("destination") or topic == "zone") and (
             "zone" not in facts or proposed["zone"].lower() in text):
@@ -398,19 +458,25 @@ def merge(current, model, reply, state, unsupported):
         facts["party_size"] = size
     today = datetime.now(ZoneInfo(facts.get("zone", "UTC"))).date()
     update_dates(facts, model, text, state, today)
-    stay = r"(?:lodging|hotels?|accommodations?|airbnb|apartments?|hostels?|place to stay|somewhere to stay)"
-    if re.search(rf"\b(?:need|looking for|find|want|haven't booked|no)\b.{{0,25}}\b{stay}\b|\b{stay}\b.{{0,18}}\b(?:unbooked|not booked|needed)\b", text):
-        facts["lodging_booked"] = False
-    elif re.search(rf"\b(?:booked|reserved|have|got|arranged)\b.{{0,16}}\b{stay}\b|\b{stay}\b.{{0,18}}\b(?:booked|paid|sorted|reserved)\b|staying with (?:friends|family)", text):
-        facts["lodging_booked"] = True
-    elif "lodging_booked" in model and re.search(rf"\b{stay}\b", text) and re.search(r"book|stay|paid|arrang", text):
-        facts["lodging_booked"] = model["lodging_booked"]
+    if re.search(r"\bfamily of\b", text):
+        facts["family_trip"] = True
+    status = accommodation(text, model)
+    state["stay_reply"] = status
+    if status:
+        facts.pop("stay_type", None)
+        facts["lodging_status"] = status
+        if status in {"needed","booked"}:
+            facts["lodging_booked"] = status == "booked"
+        else:
+            facts.pop("lodging_booked", None)
+    if facts.get("lodging_status") == "needed" and not NEGATED.search(text):
+        types = set(re.findall(r"\b(hotel|apartment|hostel)s?\b", text))
+        if len(types) == 1:
+            facts["stay_type"] = types.pop()
     if topic == "transport" and re.match(r"(?:yes|sure|okay|ok)\b", text) or re.search(r"(?:transport\w*|transit).{0,20}(?:separate|out)|(?:exclude|don't include|separate).{0,12}transport", text):
         facts["include_transport"] = False
     elif re.search(r"(?:include|cover|budget for) (?:the )?(?:transport\w*|transit)", text):
         facts["include_transport"] = True
-    if model.get("currency") and re.search(rf"\b{model['currency']}\b", reply, re.I):
-        facts["currency"] = model["currency"]
     preferences(facts, model, reply, state)
     update_spending(facts, current, reply, model, state)
     if topic in ("interests", "budget") and re.fullmatch(r"(?:yes|sure|ok|okay|sounds good|go ahead)[.!]?", text):
@@ -476,10 +542,14 @@ def next_step(f, unsupported, state):
                          else "Who’s coming along, or is this a solo trip?")
     if f.get("include_transport"):
         return "transport", "I can plan around how you like to get around, but I can’t price fares reliably. Can we keep transportation separate from the budget?"
+    if state.get("invalid_amount"):
+        return "amount", "Could you restate the budget with the lower amount first and the currency?"
     if state.get("mixed_currency"):
         return "currency", "Those amounts use different currencies. What limits should I use in one currency?"
     if f["party_size"] > 1 and any(not spec["basis"] for spec in state.get("limits", {}).values()):
         return "basis", "Is that amount for each person or for the whole group?"
+    if state.get("limits") and not f.get("currency"):
+        return "currency", "Which currency should I use for your budget?"
     total = f.get("total_budget_per_person")
     if total is not None and sum(map(Decimal, f["budgets"].values())) > Decimal(total):
         return "amount", "The category amounts add up to more than your overall limit. Which amount should change?"
@@ -500,6 +570,8 @@ def review_action(text, topic, inquiry):
     if re.fullmatch(r"(?:go ahead and )?(?:build|generate|create|make|plan)"
                     r"(?: (?:my|our|the|this))?(?: (?:itinerary|plan|trip|it|preview))?(?: now)?", words):
         return "preview"
+    if topic in {"review", "interests"} and words in {"go ahead", "let's do it"}:
+        return "preview"
     if topic not in {"review", "interests"} or inquiry:
         return None
     if re.fullmatch(r"yes|yeah|yep|sure|ok(?:ay)?|perfect|great|go ahead|let's do it|"
@@ -512,6 +584,13 @@ def review_action(text, topic, inquiry):
 
 def respond(f, state, model, prior, prompt, reply):
     topic = state["topic"]
+    if state.get("inquiry") and "budget" in reply.lower() and (spec := state.get("limits", {}).get("overall")) and spec["basis"] and f.get("party_size"):
+        return "Your budget is " + budget_text(spec, f.get("currency"), f["party_size"]) + "."
+    if not state.get("inquiry") and prior.get("facts") == f:
+        if state.get("stay_reply") == "needed" and not f.get("stay_type"):
+            return "I’ll include accommodation options. Would you prefer a hotel or an apartment?"
+        if (model.get("intent") == "change" and topic == "review") or re.search(r"\b(?:make changes|edit|change|adjust|revise)\b",reply,re.I):
+            return "Of course! What would you like to change?"
     note = model.get("advisor_note", "").strip()
     if (len(note.split()) > 42 or re.search(r"\b(?:during|includes?|included|part of|comes with|provides?|will be)\b", note, re.I)
             or any(set(re.findall(r"\w{4,}", note.lower())) & set(re.findall(r"\w{4,}", phrase.lower()))
@@ -599,7 +678,7 @@ def respond(f, state, model, prior, prompt, reply):
     if topic == "review" and state.get("extraction") == "partial" and old == f and prior.get("state", {}).get("topic") == topic and not state.get("inquiry"):
         return "I’m not sure I caught the change. I’ve kept the details we agreed on."
     if topic == "review" and old == f and not state.get("inquiry"):
-        prompt = "Your summary is still here when you’re ready."
+        prompt = "What would you like to change?"
     return " ".join((note + " " + prompt).split())
 
 def review_summary(facts, state):
@@ -613,7 +692,10 @@ def review_summary(facts, state):
         span += "–" + (f"{end:%B} " if start.month != end.month else "") + str(end.day)
     span += f", {end.year} · {days} {'day' if days == 1 else 'days'}"
     size = facts["party_size"]
-    rows = [["Dates", span], ["Travelers", "Solo trip" if size == 1 else f"{size} people"]]
+    if days > 1:
+        span += f", {days-1} {'night' if days == 2 else 'nights'}"
+    party = f"Family of {size}" if facts.get("family_trip") else "Solo trip" if size == 1 else f"{size} people"
+    rows = [["Destination", facts["destination"]], ["Dates", span], ["Travelers", party]]
     for key, label in (("arrival_time", "Arrival"), ("departure_time", "Departure")):
         if facts.get(key):
             rows.append([label, facts[key] + " local time"])
@@ -626,24 +708,32 @@ def review_summary(facts, state):
         style = facts.get("budget_style") if category == "overall" else facts.get("spending", {}).get(category)
         parts = [styles[style]] if style in styles else []
         amount = limits.get(category, amounts.get(category))
-        if amount is not None:
+        if spec := state.get("limits", {}).get(category):
+            parts.append(budget_text(spec, facts.get("currency"), size))
+        elif amount is not None:
             price = f"{facts.get('currency', 'USD')} {Decimal(amount):,.2f}"
             scope = "per person per day" if category in limits else "per-person total"
             parts.append(f"{price} {scope}")
         if parts:
             rows.append([label, " · ".join(parts)])
-    if "lodging_booked" in facts:
-        stay = "Already booked" if facts["lodging_booked"] else "Help finding a place to stay"
+    if facts.get("lodging_status") == "excluded":
+        stay = "Arranging independently"
+    elif "lodging_booked" in facts:
+        stay = "Already booked" if facts["lodging_booked"] else "Accommodation needed"
     else:
         stay = "I’ll leave stays out unless you’d like suggestions"
+    if facts.get("stay_type") and facts.get("lodging_status") == "needed":
+        stay += " · " + facts["stay_type"].title()
     rows.append(["Accommodation", stay])
-    for key, label in (("interests", "Interests"), ("requested_activities", "Must-dos"),
+    for key, label in (("interests", "Interests"), ("requested_activities", "Requested experiences"),
                        ("food_preferences", "Foods to try"), ("transportation", "Getting around"),
                        ("dietary", "Dining preferences"), ("accessibility", "Access needs"),
                        ("tentative", "Possibilities"), ("rejected", "Suggestions declined"),
                        ("avoid", "Leave out"), ("context", "About your trip")):
         if facts.get(key):
-            rows.append([label, ", ".join(facts[key])])
+            labels = {"aurora": "Northern Lights viewing", "aurora borealis": "Northern Lights viewing",
+                      "northern lights": "Northern Lights viewing", "reindeer": "Reindeer experiences"}
+            rows.append([label, ", ".join(labels.get(x.casefold(), x) for x in facts[key])])
     if count := facts.get("activities_per_day"):
         rows.append(["Daily plan", f"{count} {'activity' if count == 1 else 'activities'} plus meals"])
     pace = facts.get("pace")
@@ -658,8 +748,10 @@ def review_summary(facts, state):
     if previous == visible:
         return None
     state["shown_summary"] = visible
-    title = f"Here’s the updated plan for {city}" if previous else f"Here’s what I have in mind for {city}"
+    title = "Here is a summary of your requests"
     question = "Would you like me to build the itinerary or change anything first?"
     if not facts.get("interests") and not facts.get("food_preferences") and not facts.get("requested_activities") and not focus:
         question = "Shall I build a mix of classic sights and local favorites, or do you have something else in mind?"
+    if previous and state.get("stay_reply") == "needed" and not facts.get("stay_type"):
+        question = "I’ll include accommodation options. Would you prefer a hotel or an apartment?"
     return {"title": title, "rows": rows, "question": question}

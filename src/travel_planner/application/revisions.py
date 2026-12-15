@@ -77,6 +77,7 @@ class BudgetRevisions:
             if details.get("hard_limit") and assessment["limit"] == "exceeds":
                 raise ValueError("The current activities exceed that limit. Adjust the itinerary first.")
             details["budgets"]["activities"] = str(amount)
+            details.get("budget_specs", {}).pop("activities", None)
             plan["activity_budget"] = assessment
             if "budget_totals" in plan:
                 plan["budget_totals"]["activities"] = {

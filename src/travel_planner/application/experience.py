@@ -69,7 +69,9 @@ def characterize(row, body, prefs):
             low, high = 40, 80
         elif not re.search(r"\b(?:(?:national|major|vast|largest|large) (?:\w+ ){0,2}museum|(?:vast|extensive|large) (?:permanent )?collection)\b", scope):
             low, high = 60, 105
-    if "sunset" in title:
+    if re.search(r"\b(?:aurora|northern lights)\b",title) or re.search(r"(?im)^\s*\*\s+evening \(\d\d:\d\d",body):
+        period = "evening"
+    elif "sunset" in title:
         period = "sunset"
     elif re.search(r"\b(night|evening|nighttime)\b", title):
         period = "evening"

@@ -26,6 +26,11 @@ def clean(name):
 def specific(name, city, text, food):
     label = normalized(name)
     unique = set(label.split()) - GENERIC - set(normalized(city).split())
+    if re.search(r"\b(?:is|are|will be) (?:open|closed|available)\b",label):
+        return False
+    if food and (re.match(r"^(?:a|an) .+ (?:on|for) (?:the|a) ",label)
+                 or (" in " in label and not unique - {"restaurant","cocktail","bar","bistro","cafe","pub"})):
+        return False
     # Headings about a class of places do not establish one named venue.
     if re.search(r"\b(?:faqs?|frequently asked questions|questions and answers|visitor tips|planning tips|further reading)\b",label):
         return False

@@ -28,8 +28,10 @@ def words(text):
 
 
 def matches(request, text):
-    terms = words(request)
-    return bool(terms) and terms <= words(text)
+    def canonical(value):
+        return re.sub(r"\b(?:northern lights|aurora borealis)\b", "aurora", value, flags=re.I)
+    terms = words(canonical(request))
+    return bool(terms) and terms <= words(canonical(text))
 
 
 def price_for(quote, food):
@@ -75,8 +77,8 @@ def unavailable(name, sources):
                     return True
         if name.casefold() == source["title"].casefold() and _CLOSED.search(source["snippet"]):
             return True
-        for section in re.split(r"(?m)^#{1,4} +", source["snippet"])[1:]:
-            heading, _, body = section.partition("\n")
+        for block in re.split(r"(?m)^#{1,4} +", source["snippet"])[1:]:
+            heading, _, body = block.partition("\n")
             if name.casefold() in heading.casefold() and _CLOSED.search(body[:180]):
                 return True
     return False
@@ -130,8 +132,8 @@ def direct_listings(sources, requests):
                     if len(fields) >= 6 and re.fullmatch(r"(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)days?", fields[3]):
                         yield dict(source_id=key, venue=fields[1], price_quote=fields[4], table=True, closed=fields[3])
         if key.startswith("meal-"):
-            for section in re.split(r"(?m)^#{2,3} +(?:\d+\. +)?", snippet)[1:]:
-                name, _, body = section.partition("\n")
+            for block in re.split(r"(?m)^#{2,3} +(?:\d+\. +)?", snippet)[1:]:
+                name, _, body = block.partition("\n")
                 if not re.search(r"\b(?:bistro|restaurant|brasserie|café|cuisine|menu)\b", body, re.I):
                     continue
                 if re.search(r"\b(?:arrondissement|favorites|best|top|where|guide|map|tips|classic paris)\b|[:?]", name, re.I):
@@ -144,6 +146,11 @@ def direct_listings(sources, requests):
         for request in requests:
             if not matches(request, title):
                 continue
+            title_name = title.split(" |")[0].strip()
+            if key.startswith("request-") and matches(request,title_name):
+                body, kind = section(title_name, source)
+                if kind == "heading" and re.search(r"this tour is operated by",body,re.I):
+                    yield dict(source_id=key,venue=title_name)
             # A class page can list several sessions. Keep the price, time and weekday together.
             session = re.search(
                 r"(?im)^## ([^\n]+)\n(€\d+ per person)\s+"
@@ -301,6 +308,13 @@ def candidates_from(entries, sources, baseline, preferences, requests, *, discov
                         and lesson_key(r) == lesson and hours and quote]
         duration = re.search(r"\bDuration:\s*(\d(?:\.5)?)\s*hours?\b", snippet, re.I) if own_page else None
         sessions = []
+        if matched and own_page and re.search("this tour is operated by",snippet,re.I):
+            departure = re.search(r"(?im)^ *departure time[^:\n]*:([^\n]+)", local_text)
+            if departure:
+                sessions = re.findall(r"\(([01]\d:[0-5]\d|2[0-3]:[0-5]\d)\)", departure[1])
+            duration = re.search(r"\bDuration:\s*(?:approx\.?\s*)?(\d(?:\.5)?)\s*hours?\b", snippet,re.I)
+            if not duration:
+                duration = re.search(r"(?im)^\s*\*\s+\d+\s*[-–](\d)\s+hours?\s*$",local_text)
         if kind == "session":
             quote = None if not explicit else explicit[1]
             duration = re.search(r"(\d+(?:\.5)?) hours?\b", snippet, re.I)
@@ -347,8 +361,21 @@ def candidates_from(entries, sources, baseline, preferences, requests, *, discov
 
     # A duplicate without hours or price must not bypass an earlier rejection.
     unique = {}
+    locality = normalized(city.split(",")[0])
+    labels = {normalized(item["title"]) for item in candidates}
     for candidate in sorted(candidates, key=priority):
-        key = identity(candidate["title"])
+        name = candidate["title"]
+        if candidate["category"] == "food":
+            # Ignore a trailing locality only if it agrees with the known destination.
+            brand, _, location = name.partition(",")
+            if location and normalized(location).replace("ø","o") == normalized(city).replace("ø","o"):
+                name = brand
+            name = re.sub(r"(?i)(bistro|restaurant|café)\s*&\s*bar$",r"\1",name)
+        name = re.sub(r"(?i) entry ticket(?: with .+)?$", "", name)
+        short = normalized(name).removeprefix(locality + " ")
+        if len(short.split()) >= 2 and short in labels and short != normalized(name):
+            name = short
+        key = identity(name)
         # On an explicit joint visit, a separately listed anchor is the same stop.
         prefix = re.split(r" and (?:the )?", candidate["title"], flags=re.I)[0]
         if prefix != candidate["title"] and any(

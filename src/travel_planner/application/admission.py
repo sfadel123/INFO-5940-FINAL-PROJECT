@@ -20,7 +20,7 @@ def lodging_options(sources):
     seen = set()
     for source in sources:
         title = re.split(r"\s+[|–—-]\s+", source["title"])[0].strip()
-        if not re.search(r"\b(?:h[oô]tel|inn|hostel|resort)\b", title, re.I):
+        if not re.search(r"\b(?:h[oô]tel|inn|hostel|resort|apartments?)\b", title, re.I):
             continue
         if len(title.split()) < 2 or re.search(r"\b(best|top|near|reviews|deals|guide)\b", title, re.I):
             continue

@@ -61,6 +61,9 @@ class TripInput(BaseModel):
     dietary: list[ActivityRequest] = Field(default_factory=list, max_length=8)
     transportation: list[ActivityRequest] = Field(default_factory=list, max_length=8)
     avoid: list[ActivityRequest] = Field(default_factory=list, max_length=12)
+    lodging_status: Literal["needed", "booked", "excluded", "unknown"] | None = None
+    family_trip: bool = False
+    stay_type: Literal["hotel","apartment","hostel"] | None = None
     lodging_booked: bool | None = None
     mode: AttractionMode = AttractionMode.MIXED
     currency: str = Field(default="USD", pattern=r"^[A-Z]{3}$")
@@ -96,6 +99,9 @@ class InterviewConstraint(BaseModel):
 
 class InterviewFacts(BaseModel):
     party_quote: str | None = Field(default=None, max_length=160)
+    lodging_status: Literal["needed", "booked", "excluded", "unknown"] | None = None
+    lodging_quote: str | None = Field(default=None, max_length=240)
+    budget_basis: Literal["group", "person"] | None = None
     budget_quote: str | None = Field(default=None, max_length=200)
     intent: str | None = None
     question: str | None = Field(default=None, max_length=160)
@@ -369,7 +375,7 @@ def sample_routes(trips, *, places=None, forecasts=None, routing=None):
                     prior["expires"] = monotonic() + 1800
                     return {"draft_id": prior["id"], "message": message, "action": action,
                             "topic": state["topic"], "ready": action != "existing",
-                            "facts": {"mode": "mixed", "currency": "USD", **facts}}
+                            "facts": {"mode": "mixed", "currency": None if state.get("limits") else "USD", **facts}}
         if turn.saved_trip_id:
             if prior or not turn.saved_version:
                 raise HTTPException(422, "Choose one saved itinerary to update.")
@@ -389,6 +395,7 @@ def sample_routes(trips, *, places=None, forecasts=None, routing=None):
             specs = {key: dict(amount=str(daily.get(key, value)), basis="person",
                                daily=key in daily, strict=preferences.get("hard_limit", False))
                      for key, value in limits.items()}
+            specs.update(preferences.get("budget_specs", {}))
             prior = {"facts": {k: preferences[k] for k in fields if preferences.get(k) is not None},
                      "history": [], "unsupported": [], "state": {"topic": "review", "limits": specs}}
         current = prior["facts"] if prior else {}
@@ -399,7 +406,7 @@ def sample_routes(trips, *, places=None, forecasts=None, routing=None):
         try:
             schema = extraction_schema()
             result = {} if budget_split_only(turn.message) else trips.interview(
-                turn.message, current, unsupported, schema,
+                turn.message, {**current, **({"budget_specs": state["limits"]} if state.get("limits") else {})}, unsupported, schema,
                 previous_reply=previous.get("last_reply"), history=history,
             )
             proposed = usable_interview_facts(result)
@@ -425,6 +432,7 @@ def sample_routes(trips, *, places=None, forecasts=None, routing=None):
                 confirmed = {key: value for key, value in facts.items() if key in TripInput.model_fields}
                 valid_trip = TripInput.model_validate({**confirmed, "use_live_sources": True}).model_dump()
                 trips.check_details(valid_trip)
+                valid_trip["budget_specs"] = deepcopy(state.get("limits", {}))
             except (ValueError, KeyError) as exc:
                 valid_trip = None
                 topic = "clarify"
@@ -432,9 +440,12 @@ def sample_routes(trips, *, places=None, forecasts=None, routing=None):
                           else "Something in the trip summary looks unusual. Which detail should we adjust?")
         state["topic"] = topic
         state["extraction"] = extraction
-        summary = review_summary(facts, state) if valid_trip and not state.get("inquiry") else None
+        pending_currency = topic == "currency" and not state.get("mixed_currency") and not facts.get("currency")
+        summary = review_summary(facts, state) if (valid_trip or pending_currency) and not state.get("inquiry") else None
+        if summary and pending_currency:
+            summary["question"] = prompt
         if summary:
-            if extraction == "unavailable":
+            if extraction == "unavailable" and not pending_currency:
                 summary["question"] = "I could only process part of that message. Does this look right, or would you like to change anything?"
             message = "\n".join([summary["title"], *(f"{k}: {v}" for k, v in summary["rows"]), summary["question"]])
         else:
@@ -454,7 +465,7 @@ def sample_routes(trips, *, places=None, forecasts=None, routing=None):
                 "last_reply": turn.message, "state": state, "expires": monotonic() + 1800,
             }
         return {"draft_id": draft_id, "extraction": extraction, "topic": topic, "summary": summary, "message": message, "ready": valid_trip is not None,
-                "facts": {"mode": "mixed", "currency": "USD", **facts}}
+                "facts": {"mode": "mixed", "currency": None if state.get("limits") else "USD", **facts}}
 
     @routes.post("/interview/preview")
     async def confirmed_interview(confirmation: InterviewConfirmation, request: Request):

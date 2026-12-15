@@ -181,10 +181,10 @@ def test_review_snapshots_change_only_with_visible_details(chat):
     ready = send("Budget-conscious. We love art. Please include a cooking class.")
     summary = ready["summary"]
     rows = dict(summary["rows"])
-    assert "Rome" in summary["title"] and summary["question"].endswith("?")
+    assert summary["title"] == "Here is a summary of your requests" and rows["Destination"] == "Rome" and summary["question"].endswith("?")
     assert "4 days" in rows["Dates"] and rows["Travelers"] == "4 people"
     assert rows["Accommodation"] == "Already booked" and rows["Budget"] == "Budget-conscious"
-    assert "Art" in rows["Interests"] and "Cooking class" in rows["Must-dos"]
+    assert "Art" in rows["Interests"] and "Cooking class" in rows["Requested experiences"]
     assert "Europe/Rome" not in ready["message"] and ready["facts"]["zone"] == "Europe/Rome"
     assert "Mixed" not in ready["message"] and "USD" not in ready["message"]
     assert not send("What would you recommend?").get("summary")
@@ -192,7 +192,7 @@ def test_review_snapshots_change_only_with_visible_details(chat):
     revised = send("Actually make it five days. We'd prefer a relaxed pace.")
     updated = dict(revised["summary"]["rows"])
     assert "5 days" in updated["Dates"] and "Relaxed" in updated["Travel style"]
-    assert "4 days" in rows["Dates"] and "updated" in revised["summary"]["title"]
+    assert "4 days" in rows["Dates"] and revised["summary"]["title"] == summary["title"]
     assert send("That looks good")["action"] == "preview"
 
 

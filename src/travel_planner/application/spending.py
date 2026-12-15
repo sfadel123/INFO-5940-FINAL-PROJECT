@@ -3,7 +3,6 @@ from decimal import Decimal, ROUND_DOWN
 from datetime import date
 import re
 
-from .planning import stated_budget
 
 STYLES = {
     "flexible": r"flexible|no (?:fixed |exact |set )?budget|not sure (?:about|on) (?:the )?budget|(?:don.t have|without) (?:an? )?(?:exact |fixed |specific )?budget|money (?:isn.t|is not) (?:really )?(?:a |an )?(?:concern|issue|object)|money.s no object|open to anything",
@@ -17,8 +16,96 @@ CATEGORIES = {"lodging": r"accommodations?|lodging|stay|hotels?|hostels?|airbnb"
 PERSON = r"\b(?:per (?:person|traveler)|a person|each|pp|p\.p\.)\b"
 GROUP = r"\b(?:total|combined|altogether|together|between us|both of us|all of us|(?:whole |entire |for (?:the |our )?)(?:group|party|family)|group total|for (?:us|both))\b"
 DAILY = r"\b(?:per day|a day|daily|each day)\b"
-MONEY = re.compile(r"(?<!\w)(?:(USD|EUR|GBP|CAD|AUD|[$€£])\s*)?(\d{1,9}(?:,\d{3})*(?:\.\d{1,2})?)(?:\s*(USD|EUR|GBP|CAD|AUD)\b)?", re.I)
 LIMIT = r"\b(?:max(?:imum)?|cap(?:ped)?|at most|under|up to|no more than|cannot exceed|can.t exceed|limit|strict|don.t go over)\b"
+
+
+# Match an interval atomically so a year, party count or isolated endpoint
+# cannot become the limit. Scale is shared only for shorthand like 10–15k.
+UNIT = r"USD|EUR|GBP|CAD|AUD|NOK|JPY|CHF|SEK|DKK|INR|NZD|[$€£]"
+NUMBER = r"(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,2})?"
+
+
+def endpoint(prefix):
+    return (rf"(?:(?P<{prefix}unit>{UNIT})\s*)?(?P<{prefix}value>{NUMBER})"
+            rf"(?:\s*(?P<{prefix}scale>k|grand|thousand)\b)?(?:\s*(?P<{prefix}post>{UNIT})\b)?")
+
+MONEY = re.compile(r"(?<![\w:])(?P<between>between\s+)?" + endpoint("a")
+                   + r"(?:\s*(?(between)and|(?:[-–—]|to))\s*" + endpoint("b")
+                   + r")?(?!\w|[.,]\d)", re.I)
+SYMBOLS = {"€": "EUR", "£": "GBP", "$": "USD"}
+
+
+def budget_text(spec, currency, size):
+    def show(divisor):
+        numbers = [spec[k] for k in ("minimum", "amount") if spec.get(k) is not None]
+        values = "–".join(f"{Decimal(n)/divisor:,.2f}" for n in numbers)
+        return f"{currency} {values}" if currency else values
+    scope = "per person per day" if spec["daily"] else "per-person total"
+    label = "Limit of " if spec["strict"] else "Around " if spec.get("approximate") else ""
+    if spec["basis"] == "group":
+        period = " per day" if spec["daily"] else ""
+        label += f"{show(1)} for the entire group{period} · {show(size)} {scope}"
+    else:
+        label += f"{show(1)} {scope}"
+    return label if currency else label + " · Currency to be confirmed"
+
+
+def parse_limits(text, specs, state, model, currency):
+    basis = "person" if re.search(PERSON, text.replace("each day", "daily")) else "group" if re.search(GROUP, text) else None
+    daily = bool(re.search(DAILY, text))
+    strict = bool(re.search(LIMIT, text))
+    updates, units = {}, set()
+    quote = (model.get("budget_quote") or "").casefold()
+    if not basis and state.get("topic") == "basis" and quote and quote in text:
+        basis = model.get("budget_basis")
+    for m in MONEY.finditer(text):
+        left, right = text[:m.start()], text[m.end():]
+        explicit = [u.upper() for k,u in m.groupdict().items() if u and k.endswith(("unit","post"))]
+        category = next((k for k,p in CATEGORIES.items() if
+                         re.search(rf"\b(?:{p})\s*(?:budget\s*)?(?:is|of|:|=|to)?\s*$", left)
+                         or re.match(rf"\s*(?:each|pp|per person)?\s*(?:for|on)\s+(?:{p})\b", right)), "overall")
+        cue = re.search(r"\b(?:budget|limit|total|max(?:imum)?|spend|cap|under|around|approximately|about|up to)\s*(?:is|of|:|=|to)?\s*$", left)
+        if not explicit and not m["ascale"] and not m["bscale"] and (
+                re.match(r"\s*(?:people|travell?ers|friends|adults|children|kids|days?|nights?|hours?|am|pm)\b|:\d", right)
+                or re.search(r"\b(?:family of|group of|party of|at|from)\s*$", left) and not cue):
+            continue
+        if not (explicit or cue or m['ascale'] or m['bscale'] or m['between'] or category != "overall"
+                or re.match(r"\s*(?:pp|each|per person|per day|total|for all of us)\b", right)
+                or (state.get("topic") in {"budget","amount"} and not left.strip() and not right.strip(" .!"))
+                or (quote and quote in text and m[0] in quote and re.search("budget|spend",quote))):
+            continue
+        if re.search(r"\b(?:tickets?|costs?|price)\s*(?:is|are)?\s*$", left) and "?" in text:
+            continue
+        if (re.search(r"[-−]$|\d[.,]$|\d\s*[-–—]\s*$", left) or re.match(r"\s*[-–—]\s*\d",right)
+                or (m["between"] and not m["bvalue"]) or category in updates):
+            return None, set()
+        for unit in explicit:
+            units.add(currency if unit == "$" and currency in {"CAD","AUD"} else SYMBOLS.get(unit,unit))
+        low = Decimal(m["avalue"].replace(",", ""))
+        high = Decimal(m["bvalue"].replace(",", "")) if m["bvalue"] else None
+        if m["ascale"] or (m["bscale"] and low < 1000):
+            low *= 1000
+        if m["bscale"]:
+            high *= 1000
+        if (high is not None and high < low) or max(low,high or low)>1_000_000_000 or (category=="overall" and low==0 and high is None):
+            return None, set()
+        prior = specs.get(category, {})
+        spec = dict(amount=format(high if high is not None else low,"f"),
+                    basis=basis or prior.get("basis") or ("person" if category!="overall" else None),
+                    daily=daily, strict=strict)
+        if high is not None:
+            spec["minimum"] = format(low,"f")
+        if re.search(r"\b(?:about|around|approximately)\s*$",left):
+            spec["approximate"] = True
+        updates[category] = spec
+    if basis and not updates and (state.get("topic") == "basis" or
+                                  re.search(r"budget|amount|meant|whole group|per person", text)):
+        for spec in specs.values():
+            if not spec["basis"] or state.get("topic")!="basis":
+                spec.update(basis=basis,daily=daily or spec["daily"])
+    if not updates and "overall" in specs and (daily or re.search(r"(?:whole|entire) trip",text)) and not re.search(r"\b(?:activities|meals|stops|tours)\b", text):
+        specs["overall"]["daily"] = daily
+    return updates, units
 
 
 def update_spending(facts, current, reply, model, state):
@@ -42,56 +129,38 @@ def update_spending(facts, current, reply, model, state):
     if styles:
         facts["spending"] = styles
 
-    currency = facts.get("currency", "USD")
-    amounts = stated_budget(reply, currency)
-    # Preserve the original scope so changing the party or duration recalculates the cap.
     specs = state.setdefault("limits", {})
-    basis = "person" if re.search(PERSON, text.replace("each day", "daily")) else "group" if re.search(GROUP, text) else None
-    daily = bool(re.search(DAILY, text))
-    strict = bool(re.search(LIMIT, text))
-    if basis and (state.get("topic") == "basis" or
-                  (not MONEY.search(reply) and re.search(r"\b(?:budget|amount|meant|actually|that.s|that was)\b", text))):
-        for spec in specs.values():
-            if not spec["basis"] or state.get("topic") != "basis":
-                spec.update(basis=basis, daily=daily or spec["daily"])
+    currency = facts.get("currency")
+    code = re.search(rf"\b({UNIT})\b",text,re.I)
+    if code and code[1].isalpha() and (not specs or not currency or not MONEY.search(text)):
+        currency = code[1].upper()
+        facts["currency"] = currency
+    if model.get("currency") and re.search(rf"\b{model['currency']}\b", text, re.I) and not specs:
+        currency = facts["currency"] = model["currency"]
+    if state.get("topic") == "currency":
+        for name, code in {"us dollars":"USD","euros":"EUR","british pounds":"GBP","norwegian kroner":"NOK",
+                           "canadian dollars":"CAD","australian dollars":"AUD"}.items():
+            if re.search(rf"\b{name}\b",text):
+                currency = facts["currency"] = code
+    updates, units = parse_limits(text, specs, state, model, currency)
+    if updates is None or (not updates and re.search(r"\b(?:budget|limit)\s*(?:is|of|to)?\s*[$€£]?\d|[$€£]\d",text)):
+        state["invalid_amount"] = True
+        return
+    if updates:
+        state.pop("invalid_amount",None)
     if re.search(r"\b(?:remove|drop|forget|ignore) (?:the |my |our )?(?:spending |budget )?(?:cap|limit|budget)\b", text):
         specs.clear()
+        state.pop("invalid_amount",None)
+        state.pop("mixed_currency",None)
         facts["budget_style"] = "flexible"
-    units = {unit for _, unit in amounts.values()}
-    updates = {}
-    for cat, (value, unit) in amounts.items():
-        updates[cat] = dict(amount=value, basis=basis or "person", daily=daily, strict=strict)
-    for match in MONEY.finditer(reply):
-        left, right = text[:match.start()], text[match.end():]
-        value = match[2].replace(",", "")
-        if re.search(r"(?:activities|food|lodging)\s*(?:budget\s*)?(?:is|of|:|=)?\s*$", left):
-            continue
-        if re.match(r"\s*(?:per person|pp|each)?\s*(?:for|on)\s+(?:food|lodging|activities)\b", right):
-            continue
-        explicit = match[1] or match[3]
-        if not explicit and not (re.search(r"(?:budget|limit|total|max|spend|cap)\s*(?:is|of|:|=|to)?\s*$", left)
-                                 or re.match(r"\s*(?:pp|each|per person|per day|total)\b", right)
-                                 or state.get("topic") == "budget" and text.strip() == value):
-            continue
-        if re.search(r"\b(?:tickets?|costs?|price)\s*(?:is|are)?\s*$", left) and "?" in text:
-            continue
-        unit = (explicit or currency).upper()
-        unit = {"€": "EUR", "£": "GBP", "$": currency if currency in {"CAD","AUD"} else "USD"}.get(unit, unit)
-        units.add(unit)
-        category = next((key for key, pattern in CATEGORIES.items()
-                         if re.match(rf"\s*(?:each|pp|per person)?\s*(?:for|on)\s+(?:{pattern})\b", right)), "overall")
-        updates[category] = dict(amount=value, basis=basis or (specs.get(category) or {}).get("basis"),
-                                 daily=daily, strict=strict)
-    if re.search(r"\b(?:per day|a day|daily|whole trip|entire trip)\b", text) and not updates and "overall" in specs:
-        specs["overall"]["daily"] = daily
-    if len(units) > 1 or specs and units and current.get("currency", "USD") not in units and not set(specs) <= set(updates):
+    if len(units)>1 or (currency and units and currency not in units and not set(specs)<=set(updates)):
         state["mixed_currency"] = True
-    elif updates:
-        state.pop("mixed_currency", None)
-        facts["currency"] = next(iter(units))
+        return
+    if updates:
+        state.pop("mixed_currency",None)
+        if units:
+            facts["currency"] = next(iter(units))
         specs.update(updates)
-    elif specs:
-        facts["currency"] = current.get("currency", "USD")
 
     facts.pop("daily_limits", None)
     facts["budgets"] = {}
@@ -107,8 +176,10 @@ def update_spending(facts, current, reply, model, state):
     for cat, spec in specs.items():
         if spec["daily"] and not days or not size and spec["basis"] == "group":
             continue
-        if not spec["basis"] and size != 1:
-            continue
+        if not spec["basis"]:
+            if size != 1:
+                continue
+            spec["basis"] = "person"
         amount = Decimal(spec["amount"]) * (days if spec["daily"] else 1)
         if spec["basis"] == "group":
             amount = (amount / size).quantize(Decimal("0.000001"), rounding=ROUND_DOWN)
@@ -118,4 +189,5 @@ def update_spending(facts, current, reply, model, state):
         target = facts if cat == "overall" else facts["budgets"]
         target["total_budget_per_person" if cat == "overall" else cat] = format(amount.normalize(), "f")
     if "lodging" in facts["budgets"] and not Decimal(facts["budgets"]["lodging"]):
-        facts.setdefault("lodging_booked", True)
+        if "lodging_status" not in facts:
+            facts.setdefault("lodging_booked", True)

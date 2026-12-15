@@ -96,7 +96,7 @@ CONSTRAINT_EVIDENCE = {
     ),
 }
 REQUIRED_LANGUAGE = r"\b(?:must|required|require|need(?:s)?|strict(?:ly)?|only|cannot|can't|no longer|allerg\w*|celiac)\b"
-WITHDRAWAL_LANGUAGE = r"\b(?:no longer|no need|not required|optional|drop|remove)\b"
+WITHDRAWAL_LANGUAGE = r"\b(?:no longer|no need|(?:not|n't) (?:need|require|want)|not required|optional|drop|remove)\b"
 
 
 def update_interview_constraints(active, proposed, withdrawn, reply):

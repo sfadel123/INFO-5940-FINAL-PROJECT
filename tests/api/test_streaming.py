@@ -92,6 +92,8 @@ def test_interview_requires_current_owner_confirmation_and_saves_live_preview(tm
             "message": "Budgets and lodging. 100 for activities, 100 for food, and 500 for lodging. "
                        "Lodging is booked. Choose Iconic.", "draft_id": first["draft_id"],
         }).json()
+        assert corrected["topic"] == "currency" and not corrected["ready"]
+        corrected = browser.post("/sample/interview", json={"message": "USD", "draft_id": corrected["draft_id"]}).json()
         assert corrected["ready"] and corrected["facts"]["destination"] == "Paris"
         assert corrected["facts"]["pace"] == "quiet"
         assert not search.queries

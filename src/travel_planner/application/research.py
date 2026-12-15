@@ -117,6 +117,15 @@ def section(name, source):
     for i, h in enumerate(headings):
         if normalized(h[1]) == normalized(name):
             end = headings[i+1].start() if i+1 < len(headings) else len(snippet)
+            # A single tour's subordinate details may follow the introduction.
+            # Never cross a sibling offer or borrow a directory's claims.
+            if (source.get("title","").split(" |")[0].strip().casefold() == name.casefold()
+                    and snippet[h.start():].startswith("# ") and h.start() == snippet.find("# ")):
+                body = snippet[h.start():].split("\n# ", 1)[0]
+                if (len(re.findall(r"(?i)this tour is operated by", body)) == 1
+                        and all(re.fullmatch(r"general information|prices? from|facilities|duration|departure", x, re.I)
+                                for x in re.findall(r"(?m)^##+ (.+)$", body))):
+                    return body, "heading"
             return snippet[h.start():end], "heading"
     title = re.split(r"\s+[|–—-]\s+", source["title"])[0].strip()
     if not headings and normalized(title) in {normalized(name), normalized(name + " Restaurant")}:
