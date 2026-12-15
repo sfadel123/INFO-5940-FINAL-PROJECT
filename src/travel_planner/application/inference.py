@@ -1,5 +1,7 @@
 """Admission for isolated synthetic replays. No web request supplies this scope."""
 import json
+from pathlib import Path
+from ..adapters.openai_responses import LiveAttempt
 import time
 from threading import Lock
 from uuid import uuid4
@@ -25,7 +27,13 @@ class Pilot:
 
     def __init__(self, ledger, project, run, city, itinerary, approved, transport):
         import httpx
-        if type(transport) is not httpx.MockTransport:
+        self.live = transport is None
+        if self.live:
+            from ..config import ProviderSettings
+            if (ledger.root != Path.home()/".trotters-inference"
+                    or ProviderSettings.load().provider != "openai"):
+                raise ModelResponseError("Live pilot denied")
+        elif type(transport) is not httpx.MockTransport:
             raise ModelResponseError("Live pilot disabled")
         self.ledger = ledger
         self.scope = (project,run,city,itinerary)
@@ -41,6 +49,7 @@ class Pilot:
     def generate(self, messages, *, schema_name, schema, remaining_seconds):
         if self.stopped or not _SLOT.acquire(False):
             raise ModelResponseError("Pilot stopped or pending")
+        result = None
         try:
             started = time.monotonic()
             request = prepare(messages,schema_name=schema_name,schema=schema)
@@ -52,13 +61,18 @@ class Pilot:
             attempt = uuid4().hex
             reserve(self.ledger,*self.scope,step,attempt,request)
             self.steps[group] += 1
+            transport = self.transport
+            if self.live:
+                with self.ledger.transaction() as db:
+                    expires = db.execute("SELECT expires FROM policy").fetchone()[0]
+                transport = LiveAttempt(request.digest,expires)
             remaining = end-time.monotonic()
             if remaining <= 0:
                 settle(self.ledger,attempt,None,proven_unsent=True)
                 raise ModelResponseError("Deadline reached")
             self.hashes[step] = request.digest
             try:
-                result = dispatch(request,remaining,self.transport)
+                result = dispatch(request,remaining,transport)
             finally:
                 self.elapsed += time.monotonic()-started
             settle(self.ledger,attempt,result.usage)
@@ -67,7 +81,10 @@ class Pilot:
                 raise ModelResponseError("No usable pilot result")
             return json.loads(result.content)
         except (Denied,ModelResponseError):
-            self.stopped = True
+            # A settled unusable dialogue output ends the interview. It need not
+            # suppress the independent generation benchmark on approved fixtures.
+            self.stopped = not (schema_name=="interview_facts" and result is not None
+                and result.usage is not None and result.status in {"invalid_schema","invalid_message","invalid_json","incomplete"})
             raise ModelResponseError("Pilot unavailable. Prior plan preserved.") from None
         finally:
             _SLOT.release()

@@ -1,5 +1,10 @@
-"""One Responses attempt. The offline build accepts only an in-memory SDK transport."""
+"""One Responses attempt. Network access requires a one-use admission from the evaluation runner."""
 import logging
+import sys
+import os
+import time
+from openai import AuthenticationError, PermissionDeniedError, APIConnectionError, APIStatusError
+from ..config import load_pilot_key, ProviderSettings
 import hashlib
 import json
 import re
@@ -32,8 +37,24 @@ def prepare(messages, *, schema_name, schema):
     return PreparedRequest(schema_name, raw, hashlib.sha256(raw).hexdigest(),limit)
 
 
+class LiveAttempt:
+    """Bound to a single durable reservation and its reviewed payload."""
+    def __init__(self, digest, expires):
+        self.digest = digest
+        self.expires = expires
+
+    def consume(self, request):
+        digest, self.digest = self.digest, None
+        if (digest != request.digest or time.time() >= self.expires or "pytest" in sys.modules
+                or os.getenv("CI") or os.getenv("PYTEST_CURRENT_TEST")
+                or ProviderSettings.load().provider != "openai"):
+            raise ModelResponseError("Live admission denied")
+        return load_pilot_key()
+
+
 def dispatch(request, timeout, transport):
-    if type(transport) is not httpx.MockTransport or not 0 < timeout <= 120:
+    live = type(transport) is LiveAttempt
+    if (not live and type(transport) is not httpx.MockTransport) or not 0 < timeout <= 120:
         raise ModelResponseError("Network dispatch disabled")
     if any(logging.getLogger(name).isEnabledFor(logging.DEBUG)
            for name in ("openai","openai._base_client","httpx","httpcore")):
@@ -43,10 +64,21 @@ def dispatch(request, timeout, transport):
     usage = None
     try:
         body = json.loads(request.body)
-        with httpx.Client(transport=transport,follow_redirects=False,trust_env=False) as client:
-            sdk = OpenAI(base_url="https://api.openai.com/v1",api_key="offline",
+        key = transport.consume(request) if live else "offline"
+        endpoint = httpx.HTTPTransport(retries=0,trust_env=False) if live else transport
+        end = time.monotonic()+timeout
+        with httpx.Client(transport=endpoint,follow_redirects=False,trust_env=False) as client:
+            sdk = OpenAI(base_url="https://api.openai.com/v1",api_key=key,
                          max_retries=0,timeout=timeout,http_client=client,organization="",project="")
-            response = sdk.responses.create(**body)
+            if live:
+                counted = sdk.responses.input_tokens.count(**{
+                    k:body[k] for k in ("input","model","text","tools","truncation","reasoning")})
+                if type(counted.input_tokens) is not int or not 0 < counted.input_tokens <= 16000:
+                    return InferenceResult("input_bound",None)
+                timeout = min(end-time.monotonic(),transport.expires-time.time())
+                if timeout <= 0:
+                    return InferenceResult("expired",None)
+            response = sdk.responses.create(**body,timeout=timeout)
         u = response.usage
         if u is not None:
             counts = (u.input_tokens,u.input_tokens_details.cached_tokens,u.output_tokens)
@@ -57,18 +89,34 @@ def dispatch(request, timeout, transport):
             return InferenceResult("unknown_usage",None)
         if response.status != "completed" or response.model != HOSTED_MODEL:
             return InferenceResult("incomplete",usage)
-        if len(response.output)!=1 or response.output[0].type!="message":
-            return InferenceResult("invalid",usage)
-        parts = response.output[0].content
+        messages = [item for item in response.output if item.type!="reasoning"]
+        if len(messages)!=1 or messages[0].type!="message":
+            return InferenceResult("invalid_message",usage)
+        parts = messages[0].content
         if any(part.type=="refusal" for part in parts):
             return InferenceResult("refused",usage)
         if len(parts)!=1 or parts[0].type!="output_text" or len(parts[0].text.encode())>65536:
-            return InferenceResult("invalid",usage)
+            return InferenceResult("invalid_parts",usage)
         value = decode(body["text"]["format"]["schema"],parts[0].text)
         return InferenceResult("ok",usage,json.dumps(value).encode())
-    except RateLimitError:
-        return InferenceResult("rate_limit",None)
+    except FileNotFoundError:
+        return InferenceResult("missing_key",None)
+    except AuthenticationError:
+        return InferenceResult("invalid_key",None)
+    except PermissionDeniedError:
+        return InferenceResult("access_denied",None)
+    except RateLimitError as exc:
+        quota = exc.code in {"insufficient_quota","billing_hard_limit_reached"}
+        return InferenceResult("insufficient_quota" if quota else "rate_limit",None)
     except APITimeoutError:
         return InferenceResult("timeout",None)
+    except APIConnectionError:
+        return InferenceResult("network",None)
+    except APIStatusError:
+        return InferenceResult("provider_error",None)
+    except json.JSONDecodeError:
+        return InferenceResult("invalid_json",usage)
+    except ValueError:
+        return InferenceResult("invalid_schema",usage)
     except Exception:
-        return InferenceResult("invalid",usage)
+        return InferenceResult("invalid_envelope",usage)

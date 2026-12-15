@@ -361,3 +361,7 @@ SA1 and WA1 subsequently approved revised stories/workflow. [DA1](../plans/incep
 Option A permits designing a narrowly scoped exception to PRE10 for existing subscription API credits. NFR-01 retains the local default and permits the isolated synthetic pilot only. NFR-02 restricts outbound content and permits anonymous usage records. NFR-03 requires pinned SDK, model, license, access and price checks. NFR-04 requires offline CI and paired evidence replay. NFR-06 retains all deadlines and adds pre-dispatch spending controls. Enforce USD 12 lifetime within USD 15 total and prohibit paid overage. DEF-06 requires matched measurements, DEF-07 remains open for actual access verification and DEF-15 retains existing bounds. Preserve FR-02, FR-23 and FR-28 and existing confirmation and evidence standards.
 
 [Amended design](../../construction/U01/nfr-design/hosted-inference.md) · [U01 implementation approval pending](../../construction/plans/U01-code-generation-plan.md#step-8-amendment)
+
+### December 15 Step 8.7 revision
+
+Team authorization permits a controlled, synthetic comparison of local Qwen and optional GPT-5.4 mini. Preserve the free default, authenticated Tavily, application validation and existing data. Use promotional credits only. [Revised spending limits](../../construction/U01/nfr-design/hosted-inference.md#step-87-authorization--december-15-2026) supersede the earlier exception. No release approval or automatic provider switch.

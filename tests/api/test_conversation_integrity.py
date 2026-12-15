@@ -166,3 +166,18 @@ def test_browser_cannot_opt_in(tmp_path,monkeypatch):
     monkeypatch.setenv("TRAVEL_HOSTED_LIVE_TEST","0")
     with TestClient(create_demo(tmp_path/"local.db")) as client:
         assert client.get("/?provider=openai").status_code == 200
+
+
+def test_operator_browser_blocks_arbitrary_text(tmp_path):
+    from scripts.browser_comparison import guarded_app, PROMPTS
+    class Fake:
+        def generate(self,*args,**kwargs):
+            return {}
+    app=guarded_app(tmp_path/"trial.sqlite",Fake(),object())
+    origin="http://localhost:8079"
+    with TestClient(app,base_url=origin,headers={"origin":origin}) as client:
+        assert client.get("/sample/session").status_code==200
+        assert client.post("/sample/interview",json={"message":"private"}).status_code==403
+        assert client.post("/sample/trips/stream",json={}).status_code==403
+        assert client.post("/sample/interview",json={"message":PROMPTS[0]}).status_code==200
+        assert client.post("/sample/interview",json={"message":PROMPTS[0]}).status_code==403

@@ -1,4 +1,4 @@
-"""Offline matched replay. Never opens an application database or a network client."""
+"""Matched replay. Default is offline. Live runs use only isolated fixtures."""
 import time
 import httpx
 from uuid import uuid4
@@ -98,7 +98,14 @@ def replay(case, raw, provider):
             facts, state, unknown = {}, {}, []
             for index,(text, expected) in enumerate(case["turns"]):
                 before = dict(facts)
-                parsed = trips.interview(text,facts,unknown,extraction_schema())
+                try:
+                    parsed = trips.interview(text,facts,unknown,extraction_schema())
+                except (ValueError,RuntimeError):
+                    result["dialogue_failed_at"] = index+1
+                    if getattr(trace,"stopped",False):
+                        raise
+                    # The fixed-input generation benchmark remains independent of dialogue.
+                    break
                 facts, unknown = merge(facts,parsed,text,state,unknown)
                 result["fields"][0] += sum(facts.get(k)==v for k,v in expected.items())
                 result["fields"][1] += len(expected)
@@ -114,8 +121,16 @@ def replay(case, raw, provider):
                 if index == 3:
                     result["confirmed"] = review_action(text,"review",False) == "preview"
             stage = "generation"
+            generation_start = monotonic()
+            model_start = trace.elapsed
+            before_calls = len(trace.hashes)
             plan, key = trips.preview("synthetic",dict(case["preferences"]))
+            result.update(generation_seconds=monotonic()-generation_start,
+                          generation_inference=trace.elapsed-model_start,
+                          generation_calls=len(trace.hashes)-before_calls,
+                          review=plan.get("day_review",{}).get("status"))
             stops = plan["activities"]
+            result["examples"] = [[s["title"],s["starts_at"][11:16]] for s in stops[:5]]
             titles = [identity(s["title"]) for s in stops]
             grounded = sum(s["title"].casefold() in
                            (str(evidence.get(s.get("source_id"),{}))).casefold() for s in stops)
@@ -135,6 +150,10 @@ def replay(case, raw, provider):
             result["reopened"] = json.loads(store.load("synthetic",key)["accepted_json"]) == plan
         except Exception as exc:
             result.update(failure=stage,error=type(exc).__name__)
+            if stage=="generation":
+                result.update(generation_seconds=monotonic()-generation_start,
+                              generation_inference=trace.elapsed-model_start,
+                              generation_calls=len(trace.hashes)-before_calls)
         result.update(calls=len(trace.hashes),wall=monotonic()-started,inference=trace.elapsed)
         return result,trace.hashes
 
@@ -154,7 +173,7 @@ def synthetic_response(request):
     else:
         fields = body["text"]["format"]["schema"]["properties"]
     def blank(field):
-        if field["type"] == "object":
+        if "anyOf" in field or field["type"] == "object":
             return {"state":"unchanged","value":None}
         if field["type"] == "array":
             return []
@@ -212,5 +231,17 @@ def main(directory):
 
 
 if __name__ == "__main__":
-    with TemporaryDirectory() as directory:
-        main(directory)
+    import sys
+    if sys.argv[1:] in (["--live"],["--continue-settled"]):
+        import logging
+        logging.disable(logging.CRITICAL)
+        from scripts.live_comparison import run
+        try:
+            run(continuation=sys.argv[1]=="--continue-settled")
+        except Exception as exc:
+            sys.exit("Comparison stopped. Check ledger before retry. Category: "+type(exc).__name__)
+    elif not sys.argv[1:]:
+        with TemporaryDirectory() as directory:
+            main(directory)
+    else:
+        raise SystemExit("Use no arguments for simulation or --live for isolated comparison")

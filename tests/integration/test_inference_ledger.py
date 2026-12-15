@@ -39,7 +39,7 @@ def test_recovery(tmp_path):
 
 
 def test_integrity(tmp_path):
-    ledger = ready(tmp_path/"ledger",8*USD)
+    ledger = ready(tmp_path/"ledger",15*USD)
     with pytest.raises(Denied):
         hold(ledger)
     ledger.path.rename(tmp_path/"old")
@@ -111,3 +111,27 @@ def test_all_city_slots(tmp_path):
         with pytest.raises(Denied):
             reserve(ledger,"project","a"*32,city,str(index)*32,17,"f"*32,request)
     assert report(ledger)["settled"] == 887_400_000
+
+
+def test_revised_caps_apply_across_independent_runs(tmp_path, monkeypatch):
+    import travel_planner.application.inference_budget as policy
+    assert (policy.PROJECT,policy.DEVELOPMENT,policy.EVALUATION,policy.DEMONSTRATIONS,
+            policy.SAFETY,policy.PILOT,policy.CITY)==tuple(x*USD for x in (30,15,5,5,5,3,1))
+    ledger = ready(tmp_path/"ledger")
+    request = PreparedRequest("live_venues",b"{}",hashlib.sha256(b"{}").hexdigest(),1200)
+    def attempt(index,city):
+        return reserve(ledger,"project",str(index)*32,city,str(index)*32,0,
+                       str(index)*32,request)
+    for i in range(3):
+        attempt(i,"busan")
+        settle(ledger,str(i)*32,Usage(100,50,10))
+    with pytest.raises(Denied):
+        attempt(3,"busan")
+    assert len(report(ledger)["itineraries"])==3
+    monkeypatch.setattr(policy,"PILOT",17_400_000)
+    with pytest.raises(Denied):
+        attempt(4,"tromso")
+    monkeypatch.setattr(policy,"PILOT",3*USD)
+    monkeypatch.setattr(policy,"CITY",17_399_999)
+    with pytest.raises(Denied):
+        attempt(4,"tromso")

@@ -28,6 +28,11 @@ def create_demo(
 ) -> FastAPI:
     if ProviderSettings.load().provider != "local" or getattr(model, "hosted", False) is True:
         raise ValueError("Browser planning requires a local model")
+    return _assemble(database,model,search,places,forecasts,routing)
+
+
+def _assemble(database,model,search,places,forecasts,routing):
+    """Shared UI and routes. Only the isolated operator entry point injects a pilot."""
     directory = Path(__file__).parent
     repository = TripRepository(database or Path(".runtime/demo/sample-trips.sqlite3"))
     repository.initialize()

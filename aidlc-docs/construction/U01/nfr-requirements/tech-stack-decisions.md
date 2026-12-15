@@ -22,3 +22,7 @@ PBT-09 selection is addressed; configuration and evidence are pending DEF-05. PB
 Retain Python, SQLite, Hypothesis, Qwen and Tavily. Verify the existing OpenAI Python SDK dependency against Responses and pin a tested version after checking license and access. Proposed snapshot gpt-5.4-mini-2026-03-17. No agent framework or new search tool.
 
 [Amended design](../nfr-design/hosted-inference.md) · [U01 implementation approval pending](../../plans/U01-code-generation-plan.md#step-8-amendment)
+
+### Step 8.7 decision
+
+Use the pinned OpenAI SDK, official Responses and input token counting, one backend-only project credential and the external ledger under the [revised limits](../nfr-design/hosted-inference.md). Qwen remains the default. Search, map, currency, microphone, authentication, trip data and UI dependencies are unchanged. Separate comparison runs from ordinary regression tests.

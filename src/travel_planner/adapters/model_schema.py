@@ -13,11 +13,13 @@ def closed(schema):
         for name, child in result["properties"].items():
             value = closed(child)
             if name not in result.get("required", []):
-                states = ["unchanged", "remove" if name in ("remove","withdrawn_requirements") else "set"]
-                value = {"type":"object", "properties":{
-                    "state":{"type":"string","enum":states},
-                    "value":{"anyOf":[value,{"type":"null"}]}},
-                    "required":["state","value"],"additionalProperties":False}
+                action = "remove" if name in ("remove","withdrawn_requirements") else "set"
+                # Distinct first keys let constrained decoding select the union branch.
+                unchanged = {"state":{"type":"string","enum":["unchanged"]},"value":{"type":"null"}}
+                changed = {"value":value,"state":{"type":"string","enum":[action]}}
+                value = {"anyOf":[{"type":"object","properties":fields,
+                          "required":list(fields),"additionalProperties":False}
+                          for fields in (unchanged,changed)]}
             fields[name] = value
         result.update(properties=fields, required=list(fields), additionalProperties=False)
     return result
@@ -25,9 +27,12 @@ def closed(schema):
 
 def validate(node, value):
     if "anyOf" in node:
-        if value is None:
-            return
-        return validate(node["anyOf"][0], value)
+        for branch in node["anyOf"]:
+            try:
+                return validate(branch,value)
+            except ValueError:
+                continue
+        raise ValueError("No matching state")
     kind = {dict:"object", list:"array", str:"string", int:"integer", type(None):"null"}.get(type(value))
     types = node["type"]
     if kind not in (types if isinstance(types,list) else [types]) or value not in node.get("enum",[value]):

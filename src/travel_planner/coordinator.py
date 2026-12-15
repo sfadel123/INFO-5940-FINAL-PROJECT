@@ -69,7 +69,7 @@ class SampleTrips:
         if self.model is None or not self.model_slot.acquire(blocking=False):
             raise ModelResponseError("The local model is unavailable or busy. Try again.")
         try:
-            prompt = pilot_prompt() if self.replay_selection else PROMPT
+            prompt = pilot_prompt() if self.replay_selection or getattr(self.model,"hosted",False) is True else PROMPT
             return invoke(self.model,
                 [
                     {"role": "system", "content": prompt},

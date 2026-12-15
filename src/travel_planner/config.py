@@ -57,8 +57,46 @@ class ProviderSettings:
             return cls()
         if (provider == "openai" and flags == ("1", "1")
                 and os.getenv("TRAVEL_PROFILE") == "evaluation"
-                and os.getenv("OPENAI_API_KEY", "").strip()
+                and (os.getenv("OPENAI_API_KEY", "").strip() or pilot_key_path().is_file())
                 and not any(os.getenv("OPENAI_" + key) for key in
                             ("BASE_URL", "LOG", "WEBHOOK_SECRET"))):
             return cls(provider)
         raise ValueError("Invalid or incomplete inference configuration")
+
+
+def pilot_key_path():
+    return Path.home() / ".config" / "trotters" / "openai.key"
+
+
+def _project_key(value):
+    import re
+    if not re.fullmatch(r"sk-proj-[a-zA-Z0-9_-]{20,500}", value):
+        raise ValueError("Invalid dedicated project credential")
+    return value
+
+
+def save_pilot_key(value):
+    import tempfile
+    from .tavily_config import private
+    value = _project_key(value)
+    path = pilot_key_path()
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    private(path.parent, directory=True)
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as stream:
+        tmp = Path(stream.name)
+        try:
+            stream.write(value.encode("ascii"))
+            stream.flush()
+            os.fsync(stream.fileno())
+            os.replace(tmp, path)
+        finally:
+            tmp.unlink(missing_ok=True)
+
+
+def load_pilot_key():
+    from .tavily_config import private
+    path = pilot_key_path()
+    private(path.parent, directory=True)
+    private(path)
+    with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW), "rb") as stream:
+        return _project_key(stream.read(512).decode("ascii"))

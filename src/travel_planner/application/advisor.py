@@ -31,7 +31,7 @@ prices, inclusions or bookings. Skip advice and questions when ready to review. 
 
 
 def pilot_prompt():
-    return PROMPT.replace("Omit unknown fields.",
+    return PROMPT.replace("Use empty lists for absent items.", "Only required arrays take empty lists.").replace("Omit unknown fields.",
         "For state fields, use unchanged with null when unknown. Use set with a value "
         "for additions and remove with exact retractions only.")
 
