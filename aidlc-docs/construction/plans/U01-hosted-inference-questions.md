@@ -1,6 +1,6 @@
 # U01 hosted inference approval
 
-December 15, 2026 · Pending. Option A approved preparation only.
+Approved · 2026-12-15T22:16:15Z (UTC recording time). The earlier design-preparation decision is preserved in the audit.
 
 Review the [design](../U01/nfr-design/hosted-inference.md) and [complete plan](U01-code-generation-plan.md#step-8-amendment). The original nine-step sequence remains in place.
 
@@ -16,4 +16,4 @@ C) Retain the current local-only implementation and defer this pilot.
 
 X) Other (please describe after the answer tag below)
 
-[Answer]:
+[Answer]: A — Revised design and complete sequence approved. Execute only Steps 8.1–8.6 after context reset. Separate approval required for Step 8.7. See [verbatim team response](../../audit.md#interaction--u01-step-8--amended-code-generation-plan-approved).

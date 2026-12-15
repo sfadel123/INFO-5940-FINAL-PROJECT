@@ -42308,3 +42308,50 @@ Yes, we approve Option A. Keep the $15 project maximum and use my existing API c
 <!-- audit-event u01-option-a-design -->
 
 ---
+
+
+## Interaction | U01 Step 8 | Amended Code Generation plan approved
+
+**Timestamp**: 2026-12-15T22:16:15Z (UTC recording time)
+
+**User Input**:
+```text
+We approve Option A — the revised design and complete
+amended implementation sequence.
+
+We authorize Steps 8.1–8.6, retaining separate approval
+for live performance testing under Step 8.7.
+
+We approve the proposed $15 maximum project expenditure,
+including the $1 initial comparison limit, using our
+existing API credits.
+
+We want to preserve Qwen as an available local alternative
+while evaluating GPT-5.4 mini.
+
+The objective is to improve generation speed, conversational
+intelligence, research interpretation and itinerary quality
+while preserving existing application functionality.
+
+Please record our approval in audit.md and aidlc-state.md,
+commit and push the updated approval records to our existing
+public development branch, and verify remote synchronization.
+
+Do not merge pull request #1.
+
+Before beginning implementation, prepare a concise handoff
+for our next conversation, including the current working
+repository, Git branch, latest commit, approved implementation
+plan, outstanding requirements and next authorized action.
+
+We will reset context in accordance with our course's
+AI-DLC instructions before beginning implementation.
+```
+
+**AI Response**: Recorded the team's explicit answer A to U01-hosted-inference-questions.md Question 1. The revised design and complete ordered amendment in aidlc-docs/construction/plans/U01-code-generation-plan.md are approved. Only offline Steps 8.1–8.6 are authorized after context reset. Step 8.7 requires separate approval. Retain Qwen as local default, existing credits only, USD 15 project maximum and USD 1 initial comparison ceiling. This checkpoint records authorization only. No implementation, API usage, acceptance or merge. Verify the public branch and PR head after publication and hand off Step 8.1.
+
+**Context**: U01 Step 8 | Amended Code Generation plan approved
+
+<!-- audit-event u01-hosted-offline-approval -->
+
+---

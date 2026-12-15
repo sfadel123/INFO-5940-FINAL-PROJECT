@@ -732,3 +732,9 @@ Construction → U01 → Code Generation → Step 8 remains open. Team requested
 ### December 15, 2026 · Option A authorized design revisions
 
 Construction → U01 → Code Generation → Step 8 remains open. The team authorized design revisions using existing credits within USD 15 total. [Design](construction/U01/nfr-design/hosted-inference.md) and [amended plan](construction/plans/U01-code-generation-plan.md#step-8-amendment) prepared. [Implementation decision](construction/plans/U01-hosted-inference-questions.md) pending. No code changes, grant verification, paid pilot, default switch, acceptance or Build and Test approval. Preserve earlier decisions and partial PBT enforcement.
+
+### 2026-12-15T22:16:15Z · U01 Step 8 amended plan approved
+
+Construction → U01 → Code Generation → Step 8 remains open. Part 1 (Planning) for the amendment is complete. [Answer A](construction/plans/U01-hosted-inference-questions.md) approves the [design](construction/U01/nfr-design/hosted-inference.md) and [complete ordered plan and file paths](construction/plans/U01-code-generation-plan.md#step-8-amendment). Offline implementation and verification through 8.6 are authorized and unstarted. Reset context before starting 8.1 with offline test isolation. Preserve the Qwen/Ollama default and authenticated Tavily.
+
+Use existing credits only. USD 15 maximum, USD 12 application ceiling including USD 8 development and testing (USD 1 initial comparison) and USD 4 reserved for demonstrations, USD 3 untouched. Credit availability and controls remain unverified. Stop after 8.6 for separate Step 8.7 approval. No live trial, default switch, code acceptance, Build and Test or PR merge authorized.

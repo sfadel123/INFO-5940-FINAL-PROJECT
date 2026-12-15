@@ -236,7 +236,7 @@ See [Rome navigation review](../U01/code/increment-5-review.md). Step 4 and Step
 
 ## Step 8 amendment
 
-December 15, 2026 · Design revisions authorized by Option A. **Implementation pending explicit approval.** The December 12 approval remains historical and covers only the original scope. The [pilot design](../U01/nfr-design/hosted-inference.md) and the steps below define the sole proposed exception to the paid-provider exclusion. All earlier unaffected steps, tests and outstanding gates remain in force. No new frontend, production data use, live activation, provider switch by default or unrelated work.
+December 15, 2026 · Design revisions authorized by Option A. **Approved 2026-12-15T22:16:15Z (UTC recording time).** The team approved the full amendment and paths. Offline execution of 8.1–8.6 starts after context reset. Step 8.7 remains separately gated. The December 12 approval remains historical and covers only the original scope. The [pilot design](../U01/nfr-design/hosted-inference.md) and the steps below define the sole proposed exception to the paid-provider exclusion. All earlier unaffected steps, tests and outstanding gates remain in force. No new frontend, production data use, live activation, provider switch by default or unrelated work.
 
 All paths relative to repository root. Follow the [U01 mapping](../../inception/application-design/unit-of-work-story-map.md). One unit, existing C03/C04/C07/C14 boundaries. Execute in order and record actual evidence before checking each box.
 

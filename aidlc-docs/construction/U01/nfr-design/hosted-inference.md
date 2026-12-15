@@ -1,6 +1,6 @@
 # U01 optional hosted inference
 
-December 15, 2026 · Option A authorized design revisions only. [Implementation sequence](../../plans/U01-code-generation-plan.md#step-8-amendment) awaiting approval. No code, paid trial, production use, default change or formal acceptance authorized.
+December 15, 2026 · After the earlier design-only authorization, the team approved this design and the [implementation sequence](../../plans/U01-code-generation-plan.md#step-8-amendment) at 2026-12-15T22:16:15Z (UTC recording time). Only offline Steps 8.1–8.6 may proceed after context reset. Live testing, production use, default changes and formal acceptance remain outside this authorization.
 
 ## Scope and precedence
 
