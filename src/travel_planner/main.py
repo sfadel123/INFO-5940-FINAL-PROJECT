@@ -1,6 +1,8 @@
 """Explicit, local-only synthetic browser walkthrough."""
 
 import os
+import logging
+from .tavily_config import ConfigurationError, resolve
 from pathlib import Path
 
 from fastapi import FastAPI
@@ -35,12 +37,32 @@ def create_demo(
         return await request_validation_exception_handler(request, error)
 
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver"])
-    key = os.getenv("TAVILY_API_KEY", "").strip()
-    if search is None and (key or os.getenv("TRAVEL_TAVILY_KEYLESS") == "1"):
-        search = TavilySearch(key or None)
-    local_model = model if model is not None else OllamaModel(Settings.load(), direct_local=True)
     cached_only = os.getenv("TRAVEL_CACHED_ONLY") == "1"
-    trips = SampleTrips(repository, local_model, search, cached_only=cached_only)
+    strict = os.getenv("TRAVEL_REQUIRE_AUTHENTICATED") == "1"
+    if search is None:
+        key, source = resolve()
+        if key or source == "keyless":
+            search = TavilySearch(key, keyless=source == "keyless")
+    mode = ("cached-only" if cached_only else search.mode if isinstance(search, TavilySearch)
+            else "injected" if search is not None else "missing")
+    if strict and mode != "authenticated":
+        raise ConfigurationError("Authenticated Tavily required. Check credentials and disable offline mode.")
+    logger = logging.getLogger("uvicorn.error")
+    if mode == "missing":
+        logger.warning("Tavily credentials missing. Live search disabled. Run scripts/configure_tavily.py.")
+    elif mode == "keyless":
+        logger.warning("Explicit KEYLESS Tavily mode. Unsuitable for authenticated verification.")
+    else:
+        logger.info("Tavily mode: %s", mode)
+
+    @app.get("/sample/search-status", include_in_schema=False)
+    def search_status():
+        result = search.last_result if isinstance(search, TavilySearch) and not cached_only else "untested"
+        return JSONResponse({"mode": mode, "last_result": result, "strict": strict},
+                            headers={"Cache-Control": "no-store"})
+
+    local_model = model if model is not None else OllamaModel(Settings.load(), direct_local=True)
+    trips = SampleTrips(repository, local_model, search, cached_only=cached_only, require_live=strict)
     app.include_router(sample_routes(trips, places=places, forecasts=forecasts, routing=routing))
     html = (directory / "templates/index.html").read_bytes()
     if cached_only:

@@ -13,7 +13,7 @@ Coding Agent: OpenAI Codex | AI-DLC Version: v1.0.1
 
 ## Current demo and setup
 
-Construction is in progress. The demo supports typed and spoken trip planning, live source searches, itinerary previews and saved trips in a browser session. Verified accounts and reusable profiles are still planned. Prices and hours can be incomplete. Formal testing remains open.
+Construction is in progress. The demo supports typed and spoken trip planning, live source searches, itinerary previews and saved trips in a browser session. Verified accounts and reusable profiles are still planned. Review the [implementation evidence](aidlc-docs/construction/U01/code/implementation-verification.md) for limits on prices, opening hours and testing.
 
 From the repository root on macOS, use Python 3.12 and a running local Ollama installation. These are the development setup steps. A teammate still needs to verify a fresh installation.
 
@@ -27,15 +27,28 @@ python -m pytest -q --hypothesis-seed=5940
 
 For optional local English transcription, run `python scripts/setup_voice.py` with the environment activated. This downloads a speech model and installs its local dependencies. Typing works without it.
 
-For live searches, configure TAVILY_API_KEY privately in the shell or enable rate-limited keyless access as shown below. Never commit credentials. Ollama defaults to http://127.0.0.1:11434. The app reads environment variables from its launching shell.
+### Private Tavily setup and local verification
+
+Use the active checkout with Python 3.12. Each teammate should run the following once in a private Terminal with their own existing free-access credential. The installer imports an already exported `TAVILY_API_KEY` or prompts without echo. Never paste secrets into commands, chat, screenshots, tracked files or test output.
 
 ```sh
-export TRAVEL_TAVILY_KEYLESS=1
-export TRAVEL_APP_PORT=8023
-python -m uvicorn travel_planner.main:create_demo --factory --app-dir src --host 127.0.0.1 --port "$TRAVEL_APP_PORT"
+python3.12 scripts/configure_tavily.py
+unset TAVILY_API_KEY TRAVEL_TAVILY_KEYLESS TRAVEL_CACHED_ONLY
+python3.12 scripts/configure_tavily.py --check
+./scripts/start-planner.command
 ```
 
-Open [the local planner](http://127.0.0.1:8023/). When the advisor asks whether to build, reply “That looks good” or select **Confirm and build itinerary**. Say “Build it” to start directly from a ready summary. A separate action saves it. The demo database lives under .runtime/demo. To use another port, change TRAVEL_APP_PORT and the browser URL together.
+Open [the planner](http://127.0.0.1:8040/). Ollama defaults to http://127.0.0.1:11434. The launcher uses the project environment and local demo database. Keep its Terminal running. The setup command stores plaintext in the current user's private `~/.config/trotters/tavily.key` file (0600, parent 0700), outside the checkout. Processes running as the same OS user can read it. Use a separate OS account on shared machines. Run the installer with `--replace` to rotate the stored credential. Restart existing servers after setup or rotation. To revoke access remove the local file, clear any environment override, restart processes and revoke the credential at the provider as needed.
+
+The launching process's exported `TAVILY_API_KEY` takes priority over the file. A blank override or unsafe file fails validation. The sample .env file is documentation only. No shell profile or repository .env is automatically sourced. Changing directories, port or checkout leaves the per-user file available to updated code. A different OS user, home directory, container or CI job needs independent secure configuration.
+
+### Live verification protocol
+
+- Start authorized verification servers with `TRAVEL_REQUIRE_AUTHENTICATED=1 ./scripts/start-planner.command`. For isolated data, use an empty temporary working directory and the active environment's Python with `TRAVEL_REQUIRE_AUTHENTICATED=1 python -m uvicorn travel_planner.main:create_demo --factory --app-dir "$PROJECT/src" --host 127.0.0.1 --port 8067`, where PROJECT is the absolute checkout path. Use the same OS user. Changing only the port does not isolate the database.
+- Inspect [search status](http://127.0.0.1:8040/sample/search-status) on the intended port. Require `authenticated` and `strict: true`. The initial `untested` result indicates local configuration only. The endpoint reports the last adapter outcome for that process. It never sends a search.
+- For an authorized live credential check, run `python3.12 scripts/configure_tavily.py --verify-auth`. It checks account access via the [Tavily usage endpoint](https://docs.tavily.com/documentation/api-reference/endpoint/usage) and discards the account details. This does not establish search availability. Only when a search is specifically needed and authorized, run `python3.12 scripts/configure_tavily.py --verify` once. This sends one basic one-result query and can use allowance. The check runs in its own process. Never retry automatically or enable billing. For a live itinerary record the port, mode, attempt count, retrieval time, provider outcome and any cache use. Check `research_stats.search_mode` on that proposal. Keep secrets, request headers and raw credentials out of evidence.
+- Strict verification rejects missing, keyless, simulated and cache-only clients and prevents replay during outages. A denied credential stops the search. In ordinary usage, temporary outages can reuse labeled recent sources. `TRAVEL_CACHED_ONLY=1` explicitly requests offline operation. `TRAVEL_TAVILY_KEYLESS=1` is a separate rate-limited diagnostic opt-in when no credential is present. Neither qualifies as authenticated verification. Unset both flags for normal use.
+- Test suites use synthetic credentials and local transports. Never pass real credentials into tests. Use the shared application factory or the default TavilySearch constructor for live checks. Supplying a custom client overrides factory selection.
 
 ## Original vision and planned scope
 
@@ -76,7 +89,7 @@ Trips saved on the updated server can be reopened in the same browser after rest
 
 For the team’s local test evaluation, run `PYTHONPATH=src .venv/bin/python -m travel_planner.evaluation.service DATABASE OUTPUT` and pass the reviewed JSON through standard input. Provide `owner`, `trip`, `version`, `report`, `revision_count` and `link_results` in the accepted activity order. Each link result is `true` for observed load, `false` for an observed failure, or `null` when unavailable. Keep the input and output in private runtime storage. Use `--publish-pending` to retry the detached queue, `--summary` for counts and denominators, or `--clear-anonymous` to deliberately delete the detached queue and output. Cleanup preserves the saved itineraries.
 
-For the formal team round, use the team evaluation run sheet. Add `--check-links` to the evaluation command to check the saved itinerary's reviewed HTTPS sources automatically. In this mode the input omits `link_results`. Sites that block automated HEAD requests are reported as unavailable. The check measures link availability.
+For the formal team round, use the [ten-case evaluation run sheet](aidlc-docs/construction/U01/code/team-evaluation-run-sheet.md). Add `--check-links` to the evaluation command to check the saved itinerary's reviewed HTTPS sources automatically. In this mode the input omits `link_results`. Sites that block automated HEAD requests are reported as unavailable. The check measures link availability.
 
 
 ## Conversational planning in the demo
@@ -101,7 +114,7 @@ When the draft is ready, the planner summarizes it in the conversation. Ask for 
 
 Set `TRAVEL_CACHED_ONLY=1` before starting the demo to disable new venue searches during preview generation. Only destinations with a matching live preview from the same browser session in the last 24 hours can be rebuilt. The planner checks the schedule against previously collected evidence. Check hours and prices before booking. Unset the flag and restart to resume live searches.
 
-For a private live demo, start with `TRAVEL_CACHED_ONLY=0` and an authenticated Tavily key supplied at runtime. An API key takes precedence over keyless mode. If Tavily returns HTTP 429 with a delay in seconds, the running planner pauses requests to that provider until the delay expires. When no usable delay is supplied, it waits one minute. During a provider outage the planner can reuse the same browser’s matching sources less than a day old, labeled with their retrieval date. Retry the preview after the displayed cooldown. Keep credentials out of chat, shell history and Git.
+For a private live demo, start with `TRAVEL_CACHED_ONLY=0` and the authenticated Tavily configuration above. An API key takes precedence over keyless mode. If Tavily returns HTTP 429 with a delay in seconds, the running planner pauses requests to that provider until the delay expires. When no usable delay is supplied, it waits one minute. During a provider outage the planner can reuse the same browser’s matching sources less than a day old, labeled with their retrieval date. Retry the preview after the displayed cooldown. Keep credentials out of chat, shell history and Git.
 
 ### How the planner chooses stops
 
@@ -121,4 +134,4 @@ Previews and saved trips share the same introduction under each stop title. Exac
 
 To expand coverage, add a licensed JPEG under `src/travel_planner/static`, record its creator, license and Commons source in `photos.json`, and register the city, aliases and description. Check that unrelated venues with similar names still show examples. No external photo requests are needed during planning.
 
-For a local Mac demo, run `scripts/start-planner.command` from the project. Keep that Terminal window open. It defaults to port 8040 and uses the project virtual environment. It uses an exported TAVILY_API_KEY or prompts privately for the session. Keyless access requires explicit opt-in. An optional local file at `.runtime/preview-directory` can specify the existing preview working directory containing the saved demo database. This path stays local.
+For a local Mac demo, run `scripts/start-planner.command` from the project. Keep that Terminal window open. It defaults to port 8040 and uses the project virtual environment. It checks the shared per-user configuration before starting live discovery. Keyless access requires explicit opt-in. An optional local file at `.runtime/preview-directory` can specify the existing preview working directory containing the saved demo database. This path stays local.

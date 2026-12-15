@@ -191,7 +191,7 @@ def test_tavily_respects_cooldown_and_recovers(monkeypatch):
 
     now = 100
     monkeypatch.setattr(search, "monotonic", lambda: now)
-    provider = search.TavilySearch()
+    provider = search.TavilySearch(keyless=True)
     response = MagicMock()
     response.__enter__.return_value.read.return_value = b'{"results":[{"title":"Gallery Indigo"}]}'
     request = MagicMock(side_effect=[

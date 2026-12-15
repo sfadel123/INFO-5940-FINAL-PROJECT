@@ -12,7 +12,7 @@ from uuid import uuid4
 from zoneinfo import ZoneInfo
 
 from .adapters.model import ModelResponseError
-from .adapters.search import TavilySearch, ProviderUnavailable, SearchError, SearchRateLimited
+from .adapters.search import AccessDenied, TavilySearch, ProviderUnavailable, SearchError, SearchRateLimited
 from .adapters.sources import collect_sources
 from .application.advisor import PROMPT
 from .application.spending import budget_text
@@ -48,12 +48,13 @@ SAMPLE_SELECTION_SCHEMA = {
 
 
 class SampleTrips:
-    def __init__(self, repository, model=None, search=None, *, rates=fetch_snapshot, cached_only=False):
+    def __init__(self, repository, model=None, search=None, *, rates=fetch_snapshot, cached_only=False, require_live=False):
         self.repository = repository
         self.model = model
         self.search = search
         self.rates = rates
         self.cached_only = cached_only
+        self.require_live = require_live
         self.cached_place = None
         self.model_slot = Lock()
 
@@ -82,7 +83,7 @@ class SampleTrips:
             try:
                 return self._live_preview(owner, trip_id, details, preferences, progress)
             except ProviderUnavailable as failure:
-                if self.cached_only:
+                if self.cached_only or self.require_live:
                     raise
                 if progress:
                     progress("Live search is unavailable. Checking for recent sources for this destination…")
@@ -120,7 +121,7 @@ class SampleTrips:
 
     def _live_preview(self, owner, trip_id, details, preferences, progress, *, fallback=None):
         if self.search is None and not self.cached_only:
-            raise SearchError("Configure Tavily credentials or enable keyless search for this local server.")
+            raise SearchError("Live search is disabled. Configure Tavily credentials and restart the planner.")
         if self.model is None or not self.model_slot.acquire(blocking=False):
             raise ModelResponseError("The local model is unavailable or busy. Try again.")
         started = monotonic()
@@ -160,10 +161,10 @@ class SampleTrips:
                     sources = collect_sources(results[:limit])
                     if sources or attempt:
                         return sources
-                except SearchRateLimited:
+                except (AccessDenied, SearchRateLimited):
                     raise
                 except SearchError:
-                    if attempt:
+                    if self.require_live or attempt:
                         raise
 
         # Bound retries across every batch and reserve time for validation and rates.
@@ -270,11 +271,17 @@ class SampleTrips:
                 phase("Finding restaurants and menu prices…" if prefix == "meal" else "Checking requested experiences…")
                 try:
                     results = search_sources(query)
+                except AccessDenied:
+                    raise
                 except ProviderUnavailable as exc:
+                    if self.require_live:
+                        raise
                     search_warning = str(exc)
                     remaining_searches = 0
                     return
                 except SearchError:
+                    if self.require_live:
+                        raise
                     return
                 for source in results:
                     if source["url"] not in urls:
@@ -291,11 +298,16 @@ class SampleTrips:
                              f"city centre direct {stay} reception for {preferences.party_size} travelers "
                              f"{preferences.start} to {preferences.end}")
                     lodging = lodging_options(search_sources(query))
+                except AccessDenied:
+                    raise
                 except ProviderUnavailable as exc:
+                    if self.require_live:
+                        raise
                     search_warning = str(exc)
                     remaining_searches = 0
                 except SearchError:
-                    pass
+                    if self.require_live:
+                        raise
             dining = preferences.budgets.get(Category.FOOD) != 0
             pending_requests = requests[1:] if days == 1 else requests
             for request in pending_requests:
@@ -571,6 +583,8 @@ class SampleTrips:
             proposal = {
                 "meal_gaps": meal_gaps(preferences,itinerary),
                 "research_stats": dict(tavily_attempts=attempts,model_selections=calls,web_checks=checks,
+                                       search_mode="cached" if cached else (
+                                           self.search.mode if isinstance(self.search, TavilySearch) else "injected"),
                                        seconds=round(monotonic()-started,2)),
                 "planning_ranges": planning_ranges, "day_review": report,
                 **itinerary[0], "activities": itinerary,
