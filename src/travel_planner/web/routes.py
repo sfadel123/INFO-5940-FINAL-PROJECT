@@ -22,7 +22,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints, Validation
 
 from ..adapters.model import ModelResponseError
 from ..adapters.search import SearchError
-from ..application.advisor import merge, next_step, respond, review_action, review_summary
+from ..application.advisor import extraction_schema, merge, next_step, respond, review_action, review_summary
 from ..application.planning import InterviewConstraintKind, budget_split_only
 from ..application.revisions import BudgetRevisions
 from ..contracts import AttractionMode, Category, SpendingStyle
@@ -31,6 +31,7 @@ from ..exports import calendar, html
 from ..geography.locations import PublicPlaces
 from ..geography.weather import PublicForecasts
 from ..repositories.sqlite import VersionConflict
+from ..identity.accounts import COOKIE, account_routes, require
 
 
 ActivityRequest = Annotated[str, StringConstraints(min_length=2, max_length=100, strip_whitespace=True)]
@@ -53,6 +54,10 @@ class TripInput(BaseModel):
     daily_limits: dict[Literal['overall', 'activities', 'food', 'lodging'], Decimal] = Field(default_factory=dict)
     hard_limit: bool = False
     context: list[ActivityRequest] = Field(default_factory=list, max_length=8)
+    food_preferences: list[ActivityRequest] = Field(default_factory=list, max_length=8)
+    tentative: list[ActivityRequest] = Field(default_factory=list, max_length=8)
+    rejected: list[ActivityRequest] = Field(default_factory=list, max_length=8)
+    accessibility: list[ActivityRequest] = Field(default_factory=list, max_length=8)
     dietary: list[ActivityRequest] = Field(default_factory=list, max_length=8)
     transportation: list[ActivityRequest] = Field(default_factory=list, max_length=8)
     avoid: list[ActivityRequest] = Field(default_factory=list, max_length=12)
@@ -90,6 +95,17 @@ class InterviewConstraint(BaseModel):
 
 
 class InterviewFacts(BaseModel):
+    party_quote: str | None = Field(default=None, max_length=160)
+    budget_quote: str | None = Field(default=None, max_length=200)
+    intent: str | None = None
+    question: str | None = Field(default=None, max_length=160)
+    correction: str | None = None
+    ambiguity: str | None = None
+    remove: list[ActivityRequest] | None = None
+    rejected: list[ActivityRequest] | None = None
+    tentative: list[ActivityRequest] | None = None
+    accessibility: list[ActivityRequest] | None = None
+    food_preferences: list[ActivityRequest] | None = None
     advisor_note: str | None = Field(default=None, max_length=320)
     budget_style: SpendingStyle | None = None
     spending: dict[Category, SpendingStyle] | None = None
@@ -188,10 +204,24 @@ def sample_routes(trips, *, places=None, forecasts=None, routing=None):
     interview_drafts = {}
     interview_lock = Lock()
 
+    def clear_draft(identity):
+        with interview_lock:
+            interview_drafts.pop(identity, None)
+        with draft_lock:
+            for key in list(drafts):
+                if key[0] == identity:
+                    del drafts[key]
+
+    routes.include_router(account_routes(repo, clear_draft))
+
     def owner(request):
         session = request.cookies.get("sample_session")
         if request.headers.get("origin") not in {None, str(request.base_url).rstrip("/")}:
             raise HTTPException(403, "Open the preview on this local site")
+        if request.cookies.get(COOKIE):
+            if request.method != "GET" and request.headers.get("origin") != str(request.base_url).rstrip("/"):
+                raise HTTPException(403, "Open the planner on this site.")
+            return require(repo, request)["owner"]
         identity = repo.session_owner(digest(session)) if session else None
         if identity is None:
             raise HTTPException(401, "Open the sample page again")
@@ -276,6 +306,7 @@ def sample_routes(trips, *, places=None, forecasts=None, routing=None):
                 loop.call_soon_threadsafe(events.put_nowait, event)
 
         async def frames():
+            next_update = monotonic() + 15
             worker = asyncio.create_task(asyncio.to_thread(run))
             generated = False
             try:
@@ -286,7 +317,10 @@ def sample_routes(trips, *, places=None, forecasts=None, routing=None):
                     try:
                         event = await asyncio.wait_for(events.get(), timeout=0.5)
                     except asyncio.TimeoutError:
-                        continue
+                        if monotonic() < next_update:
+                            continue
+                        event = {"type": "phase", "message": "Still waiting for the planner…"}
+                    next_update = monotonic() + 15
                     generated = event["type"] == "result"
                     yield json.dumps({"request_id": request_id, **event}) + "\n"
                     if event["type"] in {"result", "error"}:
@@ -363,17 +397,27 @@ def sample_routes(trips, *, places=None, forecasts=None, routing=None):
         previous = prior or {}
         state = deepcopy(previous.get("state", {}))
         try:
-            schema = InterviewFacts.model_json_schema()
-            schema["properties"]["advisor_note"] = {"type": "string", "maxLength": 320}
-            schema["required"] = ["advisor_note"]
+            schema = extraction_schema()
             result = {} if budget_split_only(turn.message) else trips.interview(
                 turn.message, current, unsupported, schema,
                 previous_reply=previous.get("last_reply"), history=history,
             )
             proposed = usable_interview_facts(result)
+            extraction = ("rules" if budget_split_only(turn.message) else
+                          "model" if all(k in result for k in schema["required"]) else "partial")
         except ModelResponseError:
             proposed = {}
+            extraction = "unavailable"
         facts, unsupported = merge(current, proposed, turn.message, state, unsupported)
+        if prior is None and request.cookies.get(COOKIE):
+            defaults = json.loads(require(repo, request)["profile"])
+            for key in ("interests", "pace", "budget_style", "currency"):
+                if defaults.get(key) and not facts.get(key):
+                    facts[key] = defaults[key]
+            for key in ("dietary", "accessibility"):
+                value = defaults[key]
+                if key not in facts and value.lower() not in {"none", "prefer not to share"}:
+                    facts[key] = [value]
         topic, prompt = next_step(facts, unsupported, state)
         valid_trip = None
         if topic in {"review", "interests"}:
@@ -387,8 +431,11 @@ def sample_routes(trips, *, places=None, forecasts=None, routing=None):
                 prompt = ("That start date has passed. When would you like to go?" if "past" in str(exc)
                           else "Something in the trip summary looks unusual. Which detail should we adjust?")
         state["topic"] = topic
+        state["extraction"] = extraction
         summary = review_summary(facts, state) if valid_trip and not state.get("inquiry") else None
         if summary:
+            if extraction == "unavailable":
+                summary["question"] = "I could only process part of that message. Does this look right, or would you like to change anything?"
             message = "\n".join([summary["title"], *(f"{k}: {v}" for k, v in summary["rows"]), summary["question"]])
         else:
             message = respond(facts, state, proposed, previous, prompt, turn.message)
@@ -406,7 +453,7 @@ def sample_routes(trips, *, places=None, forecasts=None, routing=None):
                 "history": [*history[-7:], {"traveler": turn.message, "planner": message}],
                 "last_reply": turn.message, "state": state, "expires": monotonic() + 1800,
             }
-        return {"draft_id": draft_id, "topic": topic, "summary": summary, "message": message, "ready": valid_trip is not None,
+        return {"draft_id": draft_id, "extraction": extraction, "topic": topic, "summary": summary, "message": message, "ready": valid_trip is not None,
                 "facts": {"mode": "mixed", "currency": "USD", **facts}}
 
     @routes.post("/interview/preview")
@@ -519,7 +566,10 @@ def sample_routes(trips, *, places=None, forecasts=None, routing=None):
 
     @routes.get("/saved")
     def saved(request: Request):
-        views = [saved_view(row) for row in repo.saved_trips(owner(request))]
+        views = []
+        for row in repo.saved_trips(owner(request)):
+            details = json.loads(row["preferences_json"])
+            views.append({**saved_view(row), "party_size": details.get("party_size")})
         for view in views:
             plan = view["plan"]
             view["activity_ids"] = [activity_id(item) for item in plan.get("activities", [plan])]

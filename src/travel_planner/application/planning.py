@@ -195,7 +195,7 @@ def city_zones():
 def recover_destination(current, proposed, reply):
     # Match complete place phrases only. Never take "Paris" from "Paris, Texas".
     match = re.search(
-        r"\b(?:going to|go to|trip to|travel(?:ing|ling)? to|visiting|visit|change (?:it|the destination) to)\s+"
+        r"\b(?:going (?:solo )?to|go to|heading to|trip to|travel(?:ing|ling)? to|visiting|visit|change (?:it|the destination) to)\s+"
         r"([\w'’ -]{1,80}?)(?=\s+(?:from|on|for|with|solo|alone|in|this|next|instead|and we|starting|as a)\b|[.!?\n]|$)",
         reply.strip(), re.I,
     )
@@ -206,6 +206,12 @@ def recover_destination(current, proposed, reply):
     if zone and (match or not current.get("destination")):
         proposed.update(destination=zone.split("/")[-1].replace("_", " "), zone=zone)
         return
+    # An explicit destination remains useful even if the local zone database lacks that city.
+    if (match and not current.get("destination") and not proposed.get("destination")
+            and re.match(r"(?:going|go |heading|trip |travel)", match[0], re.I)
+            and re.fullmatch(r"[^\W\d_][\w’' -]{1,55}", city)
+            and not re.match(r"(?:a |the |see |visit |do |eat |stay |take |try |be )", city, re.I)):
+        proposed["destination"] = city
     destination = proposed.get("destination") or current.get("destination")
     if destination and (destination != current.get("destination") or not current.get("zone")):
         zone = city_zones().get(destination.strip().casefold())

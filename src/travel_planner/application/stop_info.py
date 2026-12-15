@@ -74,6 +74,33 @@ def describe(stop, destination, sources):
                     reference="https://en.wikipedia.org/wiki/" + quote(article.replace(" ", "_")))
     source = sources.get(stop.get("source_id"))
     body = section(title, source)[0] if source and source.get("snippet") else ""
+    if body:
+        # Only surface a bounded excerpt from the matching record.
+        _, binding = section(title, source)
+        detail = stop.get("venue_detail")
+        if not detail or detail not in body:
+            detail = ""
+            for line in body.splitlines():
+                clean = re.sub(r"^[-*•#\s]+|^What:\s*", "", line).strip()
+                if binding in ("heading", "title") or normalized(title) in normalized(clean):
+                    sentence = re.split(r"(?<=[.!?])\s+", clean)[0]
+                    if (32 <= len(sentence) <= 180 and len(sentence.split()) <= 25
+                            and not re.search(r"(?i)(?:https?://|opening hours|ticket prices|[€£$]|\||\[\.\.\.\])", sentence)
+                            and sentence.endswith((".", "!", "?"))):
+                        detail = sentence
+                        break
+        if not detail and binding in ("heading", "listing"):
+            # Limit guide claims to the named listing. Never turn a dish into a meal total.
+            if food:
+                line = next((line for line in body.splitlines() if normalized(title) in normalized(line)), "")
+                detail = re.split(r"(?i), (?:most |with )?mains| (?:in the |at |around |for )?[£€]", line.lstrip("- *"))[0].strip(" ,.")
+                if len(detail) <= len(title) + 12:
+                    detail = ""
+            elif re.search(r"(?i)free permanent collection", body):
+                detail = f"{title} has a permanent collection. Check separate exhibition fees before visiting."
+        if detail and len(detail.split()) <= 25 and not re.search(r"(?i)https?://|[€£$]|ignore previous", detail):
+            return dict(description=detail, photo=PHOTOS["Restaurant" if food else "Town square"],
+                        example=True, reference=source.get("url"))
     if stop.get("lesson") == "cooking" or re.search(r"\bcooking class\b", name):
         if "fettuccine" in name:
             return dict(description="A cooking class centered on fettuccine. Check the listing for the full menu and meeting point.",
@@ -93,4 +120,7 @@ def describe(stop, destination, sources):
         special = re.search(r"(?i)specialty at " + re.escape(title) + r":\s*([^\n.!?]{3,55})(?=[\n.!?]|$)", body)
         if special:
             summary = f"The travel guide highlights {special[1].strip()} as a house specialty."
+    if source and not (food and special):
+        category = stop.get("venue_type") or stop.get("characteristics", {}).get("subtype", "visit")
+        summary = f"{title} · {category.capitalize()}. See the linked listing for visit details."
     return dict(description=summary, photo=PHOTOS[photo], example=True)

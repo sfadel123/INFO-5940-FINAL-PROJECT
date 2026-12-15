@@ -16,6 +16,7 @@ from .adapters.search import TavilySearch, ProviderUnavailable, SearchError, Sea
 from .adapters.sources import collect_sources
 from .application.advisor import PROMPT
 from .application.day_review import review, annotate
+from .application.establishments import selection_sources, menu_terms, meal_gaps
 from .application.research import batches, topics, theme
 from .application.stop_info import describe
 from .application.outlook import outlook
@@ -251,7 +252,7 @@ class SampleTrips:
             primary = requests[0] if requests and days == 1 else "landmarks museums historic sites"
             activity_style = STYLE_HINTS[styles["activities"]].split(",")[0]
             discovery_query = f"{destination} {primary} {focus} official opening hours admission {activity_style}"
-            food_focus = " ".join([food_focus, *dining_topics]).strip()[:220]
+            food_focus = " ".join([*preferences.food_preferences, food_focus, *dining_topics]).strip()[:220]
             if cached:
                 by_id = cached["evidence"]
             else:
@@ -313,9 +314,11 @@ class SampleTrips:
                     supplement(f"{destination} {topic} {focus} named places official hours admission "
                                f"{' '.join(ideas)} {transport}".strip(), "culture")
                 if dining:
-                    if 2 <= days <= 3:
+                    if remaining_searches > reserve and len(candidates_from([], {k:s for k,s in by_id.items() if k.startswith("meal-")},baseline,preferences,[])) < days*2:
+                        supplement(f"{destination} {food_focus.strip()} restaurants {menu_terms(preferences.zone)}", "meal")
+                    elif 2 <= days <= 3 and remaining_searches > reserve:
                         supplement(f"{destination} {styles['food']} dining cost guide typical lunch and dinner price ranges per person inexpensive restaurants local currency", "meal")
-                    else:
+                    elif remaining_searches > reserve:
                         supplement(f"{destination} {food_focus} neighborhood restaurants dinner names addresses menus", "meal")
             if days > 3 and remaining_searches > reserve+1:
                 supplement(f"{destination} {', '.join(dining_topics) or 'neighborhood'} "
@@ -327,21 +330,38 @@ class SampleTrips:
             # Spend only unused discovery permits. Reuse by_id across selection and edits.
             from .application.venue_quality import direct, verify
             if reserve and remaining_searches:
-                pool = candidates_from([],by_id,baseline,preferences,requests)
+                target = preferences.activities_per_day or (3 if re.search(
+                    r"fast|busy|packed",preferences.pace or "") else 2)
+                goals = {"activities":days*target}
+                if dining:
+                    goals["food"] = days*2
                 seen = set()
-                for food in (True,False):
-                    shortlist = [c for c in pool if (c["category"]=="food")==food and
-                                 not any(direct(c["title"],destination,s) for s in by_id.values())]
-                    shortlist.sort(key=lambda c:(not c["matched_requests"],
-                        not any(theme(x) == c.get("topic") and theme(x) for x in interests),
-                        not c.get("value_signal"),not c.get("price_quote")))
-                    for c in shortlist:
-                        name = c["title"]
-                        if name in seen or not remaining_searches or len(seen)>=reserve:
+                used = set()
+                for _ in range(min(reserve,remaining_searches)):
+                    pool = candidates_from([],by_id,baseline,preferences,requests)
+                    gaps = {k:(n-sum(c["category"]==k for c in pool))/n for k,n in goals.items()}
+                    leads = candidates_from([],by_id,baseline,preferences,requests,discovery=True)
+                    categories = sorted(goals,key=lambda k:(gaps[k]<=0,k in used,-gaps[k],k!="food"))
+                    for category in categories:
+                        food = category=="food"
+                        shortlist = [c for c in leads if c["category"]==category and c["title"] not in seen
+                                     and not any(direct(c["title"],destination,s) for s in by_id.values())]
+                        shortlist.sort(key=lambda c:(not c["matched_requests"],
+                            not c.get("venue_address"),not c.get("value_signal"),not c.get("price_quote")))
+                        if shortlist:
+                            name = shortlist[0]["title"]
+                            seen.add(name)
+                            terms = menu_terms(preferences.zone) if food else "official website opening hours admission address"
+                            query = f'"{name}" {destination} {terms}'
+                        elif gaps[category]>0 and category not in used and any(k.startswith(("meal-","culture-","request-")) for k in by_id):
+                            terms = "restaurants cafes lunch menus address" if food else "cultural attractions official visiting hours"
+                            query = f"{destination} {food_focus if food else ' '.join(interests)} {terms}"
+                        else:
                             continue
-                        seen.add(name)
-                        terms = "official restaurant menu set lunch dinner price per person address" if food else "official website visitor information opening hours admission address"
-                        supplement(f'"{name}" {destination} {terms}',"meal" if food else "culture")
+                        used.add(category)
+                        supplement(query,"meal" if food else "culture")
+                        break
+                    else:
                         break
             if not by_id:
                 raise SearchError("No usable cultural activity sources were found.")
@@ -363,7 +383,10 @@ class SampleTrips:
                             "Each recommendation must be a distinct visit. Check whether the source is a list or a single venue. "
                             "For students on a budget avoid expensive tasting menus and counterexamples. Evaluate the actual offer, not a guide headline. "
                             "Reject articles, addresses, directories, section headings and closed venues. "
-                            "Do not repeat one requested lesson under different names. "
+                            "Avoid overlapping experiences across the entire trip. Prefer a distinct standalone venue "
+                            "over a combination that repeats a market, tour stop or requested lesson. "
+                            "When possible include a verbatim short factual description from that venue's own listing in detail_quote. "
+                            "Prefer official general admission and full meal prices with payer basis. "
                             "Never invent sessions or availability. "
                             "If a pace is provided, favor activities that fit it. "
                             "Honor stated preferences before profile suggestions. Exclude avoided venues. "
@@ -384,6 +407,7 @@ class SampleTrips:
                             "mode": preferences.mode.value, "pace": preferences.pace,
                             "dates": [str(preferences.start), str(preferences.end)], "people": preferences.party_size,
                             "styles": styles, "contextual_ideas": ideas, "transportation": transport,
+                            "foods_to_try": preferences.food_preferences,
                             "dietary_preferences": preferences.dietary, "avoid": preferences.avoid,
                             "category_limits": {k.value: str(v) for k, v in preferences.budgets.items()},
                             "overall_per_person": str(preferences.total_budget_per_person) if preferences.total_budget_per_person is not None else None,
@@ -398,6 +422,7 @@ class SampleTrips:
                                 "type": "object", "properties": {
                                     "source_id": {"type": "string", "enum": list(group)},
                                     "venue": {"type": "string", "minLength": 2, "maxLength": 120},
+                                    "detail_quote": {"type": "string", "maxLength": 180},
                                     "hours_quote": {"type": "string", "maxLength": 160},
                                     "price_quote": {"type": "string", "maxLength": 160},
                                 },
@@ -414,7 +439,9 @@ class SampleTrips:
                         and e["source_id"] in group]
 
             activities = {k: v for k, v in by_id.items() if not k.startswith("meal-")}
-            restaurants = {k: v for k, v in by_id.items() if k.startswith("meal-")}
+            restaurants = {k:v for k,v in by_id.items() if k.startswith("meal-")}
+            if not cached:
+                restaurants = dict(selection_sources(restaurants))
             # Alternate categories so an exhausted budget cannot starve dining.
             tasks = ("Include varied culture and requested experiences.",
                      "Select named restaurants and cafes only. " + dining_target)
@@ -496,6 +523,11 @@ class SampleTrips:
                     notes.append(f"I aimed for {target} {'visit' if target == 1 else 'visits'} a day. Some days have fewer because of available sources, timing or budget.")
                 if dining and len(costs[Category.FOOD]) + covered < days * 2:
                     notes.append("Some meal slots are open.")
+            unmatched_food = [food for food in preferences.food_preferences
+                              if not any(food in a.get("food_matches", []) for a in itinerary)]
+            if unmatched_food:
+                notes.append("I couldn’t verify these foods at the selected restaurants: " +
+                             ", ".join(unmatched_food) + ".")
             if preferences.dietary:
                 notes.append("Check dietary requirements directly with each restaurant before visiting.")
             if ideas:
@@ -529,6 +561,7 @@ class SampleTrips:
                 notes.append(f"{missing_links} stops lack a checked venue page. Expand research sources for background.")
             planning_ranges = outlook(preferences, itinerary, by_id, rates, budget_rate, candidate_price)
             proposal = {
+                "meal_gaps": meal_gaps(preferences,itinerary),
                 "research_stats": dict(tavily_attempts=attempts,model_selections=calls,web_checks=checks,
                                        seconds=round(monotonic()-started,2)),
                 "planning_ranges": planning_ranges, "day_review": report,
@@ -554,6 +587,7 @@ class SampleTrips:
                 "known_food_total_usd": str(display_cents(sum(
                     cost for cost in costs[Category.FOOD] if cost is not None
                 ))) if any(cost is not None for cost in costs[Category.FOOD]) else None,
+                "food_preferences": list(preferences.food_preferences), "unmatched_food": unmatched_food,
                 "unmatched_requests": missing, "note": " ".join(notes),
             }
             if cached:
@@ -598,6 +632,10 @@ class SampleTrips:
                                      if details.get("total_budget_per_person") is not None else None),
             daily_limits={k: Decimal(v) for k, v in details.get("daily_limits", {}).items()},
             hard_limit=details.get("hard_limit", False),
+            food_preferences=tuple(details.get("food_preferences", ())),
+            tentative=tuple(details.get("tentative", ())),
+            rejected=tuple(details.get("rejected", ())),
+            accessibility=tuple(details.get("accessibility", ())),
             context=tuple(details.get("context", ())), dietary=tuple(details.get("dietary", ())),
             transportation=tuple(details.get("transportation", ())), avoid=tuple(details.get("avoid", ())),
             pace=details.get("pace"), activities_per_day=details.get("activities_per_day"),

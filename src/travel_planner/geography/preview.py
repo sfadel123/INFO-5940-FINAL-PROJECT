@@ -29,15 +29,25 @@ def geography(plan, details, places, forecasts, page=0, routing=None):
     # A page is an explicit operation. Skip cache hits without skipping the next batch.
     # Advance through stable itinerary numbers. A successful earlier lookup
     # must not cause the next operation to skip over unqueried names.
-    pages = max(1,math.ceil(len(eligible)/5))
-    indices = {i for i,_ in eligible[(page%pages)*5:(page%pages+1)*5]}
+    # Reserve one of the five permitted requests on the first page for a
+    # destination fallback if no venue resolves. Keep paging stable across cache hits.
+    from .locations import PublicPlaces
+    reserve = int(isinstance(places, PublicPlaces))
+    pages = max(1, math.ceil((len(eligible) + reserve) / 5))
+    offset = (page % pages) * 5 - reserve
+    indices = {i for i, _ in eligible[max(0, offset):offset + 5]}
     batch = [(i,a) for i,a in pending if i in indices]
+    diagnostics = {i: dict(number=i, attempted=False, status="cached" if i in located else "pending")
+                   for i, _ in eligible}
     for i, a in batch:
         kw = {}
         if hasattr(places, "cached_exact"):
             kw = dict(address=addresses[i], alternate=page >= pages)
+        if isinstance(places, PublicPlaces):
+            kw["diagnostic"] = diagnostics[i]
         hit = places.lookup(a["title"], city, **kw)
         if hit:
+            diagnostics[i]["status"] = "located"
             located[i] = hit
     points = [dict(hit, number=i, day=rows[i-1]["starts_at"][:10]) for i, hit in sorted(located.items())]
     # Only consult website tags for the requested page, following map consent.
@@ -64,7 +74,10 @@ def geography(plan, details, places, forecasts, page=0, routing=None):
     anchor = points[0] if points else cache(city,city)
     if not anchor and len(batch)<5 and hasattr(places, "cached_exact"):
         anchor = places.lookup(city,city)
-    weather = forecasts.get(anchor, details["zone"], first, last) if anchor else []
+    try:
+        weather = (forecasts.get(anchor, details["zone"], first, last) or []) if anchor else []
+    except (OSError, ValueError, TimeoutError):
+        weather = []
     for day in weather:
         if (day.get("rain") or 0) >= 50 or day.get("condition") in ("Rain or drizzle","Thunderstorms","Snow"):
             outdoor = [a["title"] for a in rows if a["starts_at"][:10] == str(day["day"])
@@ -93,6 +106,7 @@ def geography(plan, details, places, forecasts, page=0, routing=None):
                 except (OSError, ValueError, TypeError, AttributeError):
                     pass
         legs.append(leg)
-    return dict(places=points, total=len(rows), checked=len(batch), weather=weather, legs=legs,
+    center = {k: anchor[k] for k in ("latitude", "longitude")} if anchor else None
+    return dict(places=points, center=center, diagnostics=list(diagnostics.values()), pages=pages, total=len(rows), checked=len(batch), weather=weather, legs=legs,
                 unknown=[f'{i}. {a["title"]}' for i,a in enumerate(rows,1) if i not in located],
                 outside_forecast=first > today+timedelta(days=15) or last < today)

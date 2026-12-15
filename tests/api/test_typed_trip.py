@@ -16,7 +16,7 @@ def test_local_sample_preview_and_accept(tmp_path):
         "budgets": {"activities": "50", "food": "75", "lodging": "100"},
     }
     with TestClient(app) as browser, TestClient(app) as other_browser:
-        assert "Sample walkthrough" in browser.get("/").text
+        assert "Sample walkthrough" not in browser.get("/").text
         assert browser.get("/static/app.js").status_code == 200
         assert browser.post("/sample/trips", json=payload).status_code == 401
         assert browser.get("/sample/session").status_code == 200

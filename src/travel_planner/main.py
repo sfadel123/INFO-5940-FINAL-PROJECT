@@ -4,6 +4,9 @@ import os
 from pathlib import Path
 
 from fastapi import FastAPI
+from fastapi.exceptions import RequestValidationError
+from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.responses import JSONResponse
 from fastapi.responses import FileResponse, Response
 
 from .application.stop_info import PHOTOS
@@ -25,6 +28,12 @@ def create_demo(
     repository = TripRepository(database or Path(".runtime/demo/sample-trips.sqlite3"))
     repository.initialize()
     app = FastAPI(title="Cultural Travel Planner Sample")
+    @app.exception_handler(RequestValidationError)
+    async def validation(request, error):
+        if request.url.path.startswith("/sample/account"):
+            return JSONResponse({"detail": "Check your account fields and try again."}, status_code=422)
+        return await request_validation_exception_handler(request, error)
+
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver"])
     key = os.getenv("TAVILY_API_KEY", "").strip()
     if search is None and (key or os.getenv("TRAVEL_TAVILY_KEYLESS") == "1"):

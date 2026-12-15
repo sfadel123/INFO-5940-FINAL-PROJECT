@@ -109,7 +109,9 @@ def revise(trips, owner, key, details, plan, report, message, focus=None):
             if name!="rate_date":
                 result.pop(name,None)
         result.update(updated[0])
+        from .establishments import meal_gaps
         result["activities"] = updated
+        result["meal_gaps"] = meal_gaps(prefs,updated)
         result.pop("day_review",None)
         result["planning_ranges"] = outlook(prefs,updated,sources,rates,rate,candidate_price)
         result["cost_summary"] = breakdown(prefs,updated,rate)
@@ -118,6 +120,10 @@ def revise(trips, owner, key, details, plan, report, message, focus=None):
             result[field] = str(display_cents(sum(values))) if values else None
         result["unmatched_requests"] = [r for r in requested if not any(r in a["matched_requests"] for a in updated)]
         result["note"] = "Revised using the trip’s original sources. Check availability, hours and travel times."
+        result["unmatched_food"] = [v for v in prefs.food_preferences
+                                    if not any(v in a.get("food_matches", []) for a in updated)]
+        if result["unmatched_food"]:
+            result["note"] += " Foods still unverified: " + ", ".join(result["unmatched_food"]) + "."
         if result["unmatched_requests"]:
             result["note"] += " Still open: "+", ".join(result["unmatched_requests"])+"."
         if empty:

@@ -10,6 +10,7 @@ from ..adapters.sources import source_excerpt
 from ..contracts import AttractionMode, Category, Evidence, ScheduledItem
 from ..currency.costs import Basis, display_cents, party_price, standard_admission, usd_per_unit
 from ..validation.schedule import closed_on, visit_slot
+from .establishments import ADDRESS, associate, identify, listings
 from .venue_quality import bullets, clean, specific, enrich as assess_venue
 from .research import admissible, lesson_key, listing_hours, listing_names, normalized, section, theme
 from .availability import mark
@@ -34,6 +35,10 @@ def matches(request, text):
 def price_for(quote, food):
     if not quote:
         return None
+    if not food and (adult := re.fullmatch(
+        r"Adults?(?: tickets?)?[: ]+\s*([£€])(\d{1,5}(?:[.,]\d{1,2})?)(?:;\s*(?:Children|Family)\b[^;]*)*", quote, re.I
+    )):
+        return Decimal(adult[2].replace(",", ".")), {"£":"GBP", "€":"EUR"}[adult[1]], Basis.PERSON
     if not food and (standard := standard_admission(quote)):
         return standard
     if re.fullmatch(r"free (?:entry|admission)\.?", quote, re.I) and not food:
@@ -158,12 +163,14 @@ def direct_listings(sources, requests):
                     yield dict(source_id=key, venue=literal[0])
 
 
-def candidates_from(entries, sources, baseline, preferences, requests):
+def candidates_from(entries, sources, baseline, preferences, requests, *, discovery=False):
     candidates = []
-    fields = ("source_id", "venue", "price_quote", "hours_quote")
+    fields = ("source_id", "venue", "price_quote", "hours_quote", "detail_quote")
     entries = [*direct_listings(sources, requests),
                *({k: e.get(k) for k in fields} for e in entries if isinstance(e, dict))]
-    for entry in entries:
+    city = getattr(preferences, "destination", "")
+    entries.extend(e for k, src in sources.items() for e in listings(k, src, city))
+    for entry in associate(entries, sources):
         if not isinstance(entry, dict):
             continue
         key, name = entry.get("source_id"), entry.get("venue")
@@ -194,6 +201,8 @@ def candidates_from(entries, sources, baseline, preferences, requests):
         if not re.search(rf"(?<!\w){re.escape(name)}(?!\w)", source["title"] + "\n" + snippet, re.I):
             continue
         food = key.startswith("meal-")
+        if not food and re.search(r"\b(?:museums|galleries|tours|parks) (?:in|and|included|near|around)\b", name, re.I):
+            continue
         if not food and re.match(r"^(?:caf[eé]|restaurant|bistrot?|brasserie)\s", name, re.I) and not any(
                 matches(request, name) for request in requests):
             continue
@@ -203,10 +212,16 @@ def candidates_from(entries, sources, baseline, preferences, requests):
             rf"\b(?:in|around|near|along|on)\s+{re.escape(name)}(?:\s*\(|[.,]|$)", snippet, re.I
         ):
             continue
-        if food and not re.search(r"\b(?:takeaway|pinsa|forno|bakery|trattoria|osteria|ristorante|restaurants?|caf[eé]s?|bistros?|bistrots?|brasseries?|dining|lunch|dinner|menus?|eatery|kitchen|pizzeria)\b",
-                                  source["title"] + " " + snippet, re.I):
-            continue
         local_text, kind = section(name, source)
+        if food:
+            evidence = identify(name, source, city, local_text, kind, entry, sources)
+            if not evidence:
+                continue
+            local_text, kind = evidence
+            # Dense directory bullets are leads. Require a separately supported
+            # listing to schedule, using only that listing's own facts.
+            if not discovery and kind == "listing" and len(ADDRESS.findall(source["snippet"])) > 1:
+                continue
         if food and kind == "heading" and re.search(r"neighbou?rhood|by area|districts?",source["title"],re.I):
             # Area guides often put the restaurant on its own line below a district.
             lines = [line.strip() for line in local_text.splitlines() if line.strip()]
@@ -216,11 +231,11 @@ def candidates_from(entries, sources, baseline, preferences, requests):
             continue
         if re.search(r"\bpass\b.*\bincluded\b",name,re.I):
             continue
-        if (entry.get("table") and kind != "row") or (kind == "row" and not (entry.get("table") or entry.get("meal_prices"))):
+        if (entry.get("table") and kind != "row") or (not food and kind == "row" and not (entry.get("table") or entry.get("meal_prices"))):
             continue
         if not specific(name, getattr(preferences,"destination",""), local_text, food):
             continue
-        if not admissible(name, local_text, kind, food, getattr(preferences, "destination", "")):
+        if not food and not admissible(name, local_text, kind, food, getattr(preferences, "destination", "")):
             continue
         snippet = " ".join(local_text.split())
         overlap = baseline_match(name, source, baseline)
@@ -249,6 +264,16 @@ def candidates_from(entries, sources, baseline, preferences, requests):
                     quote = source_excerpt(sentence, snippet)
                 if not hours and re.search(r"\b(?:daily|open|closed|hours)\b", sentence, re.I):
                     hours = source_excerpt(sentence, snippet)
+        if own_page and not food:
+            adults = re.search(r"(?i)\bAdults?(?: tickets?)?[: ]+\s*[£€]\d{1,5}(?:[.,]\d{1,2})?(?=;|\s*$)", snippet)
+            if not quote and adults and not re.search(r"(?i)discount|from |residents|members|concession", snippet):
+                quote = adults[0]
+            from .venue_quality import direct
+            if (not quote and direct(name, city, source)
+                    and re.search(r"(?i)\bofficial (?:site|website)\b", source["title"])
+                    and re.search(r"(?im)^\s*(?:standard|general) admission(?: is|:)? free\.?\s*$", snippet)
+                    and not re.search(r"(?i)tour|special exhibition|workshop|ticketed", name)):
+                quote = "Free admission"
         hours = listing_hours(local_text, hours)
         if (not quote or kind == "session") and kind != "mention":
             explicit = re.search(r"(?i)(?:price:\s*)?((?:[€£]|USD\s*)?\d+(?:[.,]\d+)?(?:\s*[€£])?\s*(?:/|per )\s*(?:person|adult|guest|party))\b", snippet)
@@ -289,7 +314,7 @@ def candidates_from(entries, sources, baseline, preferences, requests):
         closed_day = None
         if isinstance(entry.get("closed"), str):
             closed_day = entry["closed"]
-        candidates.append(dict(closed=closed_day, session_times=sessions, meal_prices=entry.get("meal_prices"), table_price=bool(entry.get("table") and quote),
+        candidates.append(dict(detail_quote=entry.get("detail_quote"), closed=closed_day, session_times=sessions, meal_prices=entry.get("meal_prices"), table_price=bool(entry.get("table") and quote),
                                stated_minutes=int(float(duration[1])*60) if duration else None, title=name, source_url=source["url"], source_id=key,
                                category="food" if food else "activities", hours_quote=hours,
                                evidence_kind=kind, lesson=lesson, topic=theme(name),
@@ -301,6 +326,16 @@ def candidates_from(entries, sources, baseline, preferences, requests):
                                price_quote=quote, hours_verified=False, locality_quote=local,
                                locality=bool(local), baseline_overlap=overlap, matched_requests=matched))
         row = candidates[-1]
+        if food:
+            # Restrict matching to evidence scoped to this particular restaurant.
+            evidence_text = local_text if kind in ("title", "row", "heading", "listing", "session") else ""
+            row["food_matches"] = [value for value in getattr(preferences, "food_preferences", ())
+                                   if re.search(rf"(?<!\w){re.escape(value)}(?!\w)", evidence_text, re.I)
+                                   and not re.search(rf"\b(?:no|without|no longer serves)\s+{re.escape(value)}\b",
+                                                     evidence_text, re.I)]
+        if food and kind == "mention":
+            # A sentence can support identity without establishing who owns a price.
+            row.update(price_quote=None,hours_quote=None)
         if not assess_venue(row,sources,preferences):
             candidates.pop()
             continue
@@ -321,9 +356,30 @@ def candidates_from(entries, sources, baseline, preferences, requests):
             key = identity(prefix)
         if key not in unique:
             unique[key] = candidate
-        elif candidate["closed"]:
+        elif candidate["closed"] and (candidate["category"]!="food" or candidate["source_id"]==unique[key]["source_id"]):
             unique[key]["closed"] = candidate["closed"]
     return list(unique.values())
+
+
+def anchors(title):
+    """Compare a tour and each named component, without merging by neighborhood alone."""
+    parts = re.split(r"\s+(?:and|&|plus|with|including|at|visiting)\s+|[,+:]", title, flags=re.I)
+    result = set()
+    for part in parts:
+        name = re.sub(r"^(?:the |(?:guided |walking |food )?tour of )", "", normalized(part))
+        name = re.sub(r" (?:guided |walking |food |tasting |street food )?(?:tour|walk|visit|experience)$", "", name)
+        if len(name.split()) >= 2 and name not in {"old town", "city centre", "food market", "guided tour"}:
+            result.add(name)
+    return result
+
+
+def overlaps(candidate, previous):
+    if candidate["category"] != previous["category"] or candidate["category"] == "food":
+        return False
+    if candidate.get("matched_requests") and previous.get("matched_requests") and (
+            set(candidate["matched_requests"]) - set(previous["matched_requests"])):
+        return False
+    return bool(anchors(candidate["title"]) & anchors(previous["title"]))
 
 
 def identity(title):
@@ -430,7 +486,7 @@ def layout(preferences, candidates, sources, owner, trip_id, retrieved, rates, r
         category = Category(candidate["category"])
         food = category is Category.FOOD
         name = candidate["title"]
-        if venue_key(name) in names:
+        if venue_key(name) in names or any(overlaps(candidate, a) for a in itinerary):
             continue
         if (not food and preferences.mode is AttractionMode.HIDDEN_GEMS
                 and candidate["baseline_overlap"] and any(o for o, _ in flags)):
@@ -570,6 +626,10 @@ def layout(preferences, candidates, sources, owner, trip_id, retrieved, rates, r
         activity["replaces"] = [m for m in activity["covers"] if m not in activity["characteristics"]["separate"]]
         mark(activity)
         itinerary.append(activity)
+    # Check the final set as well as each insertion. Do not rewrite locked pairs.
+    for index, item in enumerate(itinerary):
+        if index >= len(fixed) and any(overlaps(item, prior) for prior in itinerary[:index]):
+            raise ValueError("Overlapping itinerary components")
     for activity in itinerary:
         if candidate_point := activity.pop("_point", None):
             activity["mapped"] = True

@@ -16,6 +16,30 @@ def enrich(preferences, candidates, sources, cached_place=None):
         name = row["title"]
         body = section(name, sources[row["source_id"]])[0]
         row["characteristics"] = characterize(row, body, preferences)
+        if (row["characteristics"]["subtype"] == "tour" and not row.get("session_times")
+                and row.get("evidence_kind") == "heading"):
+            session = re.search(r"(?im)^\s*[£€]\d+(?:\.\d+)?\s*\|\s*(\d{1,2})[.:]([0-5]\d)\s*(am|pm)\s*\|\s*Mon\s*[-–]\s*Fri\b", body)
+            if session and 1 <= int(session[1]) <= 12:
+                hour = int(session[1]) % 12 + 12 * (session[3].lower() == "pm")
+                row["session_times"] = [f"{hour:02}:{session[2]}"]
+                row["excluded_days"] = sorted(set(row.get("excluded_days", [])) | {"sat", "sun"})
+        if row["category"] == "food":
+            if name.casefold() in body.casefold():
+                # A listing can contain adjacent businesses in the same paragraph.
+                category_text = next((line for line in body.splitlines() if name.casefold() in line.casefold()), body) if row.get("evidence_kind")=="mention" else body
+            else:
+                category_text = body
+            # An included meal or mains outweigh a coffee-related name.
+            if re.search(r"\b(?:mains?|restaurant|dinner|rice dishes|full.service)\b", category_text, re.I):
+                row["venue_type"] = "Restaurant"
+            elif re.search(r"\b(?:caf[eé]|coffee shop|espresso bar)\b", category_text, re.I):
+                row["venue_type"] = "Café"
+        elif row["characteristics"]["subtype"] == "museum" and re.search(
+                r"\b(?:art museum|art collection|paintings?|exhibitions?.{0,30}art)\b", body, re.I):
+            row["venue_type"] = "Art museum"
+        detail = row.pop("detail_quote", None)
+        if isinstance(detail, str) and 30 <= len(detail) <= 180 and detail in body and name.casefold() in detail.casefold():
+            row["venue_detail"] = detail
         matches = tables.get(identity(name), [])
         areas = {v[4] for v in matches if v[4]}
         if len(areas) == 1:
@@ -58,7 +82,7 @@ def typical_minutes(row, service, relaxed):
     if row["characteristics"]["subtype"] == "brunch":
         return 90 if relaxed else 75
     if service:
-        if re.search(r"\b(cafe|bakery|forno|sandwich|deli)\b", name):
+        if row.get("venue_type") == "Café" or (not row.get("venue_type") and re.search(r"\b(cafe|bakery|forno|sandwich|deli)\b", name)):
             return 60 if relaxed or service == 19 else 45
         return (90 if relaxed else 75) if service == 19 else (75 if relaxed else 60)
     c = row["characteristics"]
@@ -212,4 +236,8 @@ def options(day, zone, row, service, duration, items, placed, relaxed, target, b
                     penalty += 240
         load = len(same) - visits if service else sum(
             .45 if a["duration_minutes"] <= 35 else 1 for _, a in same if a["category"] == "activities")
+        if not service:
+            # Treat accumulated sightseeing time as part of the workload.
+            minutes = sum(a["duration_minutes"] for _, a in same if a["category"] == "activities")
+            load = .6 * load + .4 * minutes / 100
         yield (load, penalty, day, start), start, end

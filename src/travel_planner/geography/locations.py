@@ -52,7 +52,7 @@ class PublicPlaces:
     def cached_exact(self, name, destination, address=""):
         return self.lookup(name, destination, cached_only=True, address=address)
 
-    def lookup(self, name, destination, *, cached_only=False, address="", alternate=False):
+    def lookup(self, name, destination, *, cached_only=False, address="", alternate=False, diagnostic=None):
         from time import monotonic, sleep
         from ..application.research import normalized
         import re
@@ -63,12 +63,13 @@ class PublicPlaces:
             aliases.add("roma")
         if not normalized(city):
             return None
+        center = name == destination
         original = name
         key = normalized(name), normalized(destination), normalized(address)
         name = re.split(r"\s+[–—]\s+",name)[0]
         # Parentheses usually qualify the venue (street, branch or type).
         # They are never sufficient evidence of identity on their own.
-        base = name.partition("(")[0].strip()
+        base = city.strip() if center else name.partition("(")[0].strip()
         if not normalized(base):
             return None
         qualifier = normalized(name.partition("(")[2].partition(")")[0])
@@ -88,19 +89,28 @@ class PublicPlaces:
                 return match
             if cached_only:
                 return None
+            if diagnostic is not None:
+                diagnostic.update(attempted=True, status="provider unavailable")
             sleep(max(0, 1-(monotonic()-self.last_request)))
             self.last_request = monotonic()
             results = self.fetch("https://nominatim.openstreetmap.org/search", {
-                "q": short + ", " + destination, "format": "jsonv2", "limit": 5,
+                "q": destination if center else short + ", " + destination, "format": "jsonv2", "limit": 5,
                 "accept-language": "en", "namedetails": 1, "extratags": 1, "addressdetails": 1,
             })
+            if diagnostic is not None and isinstance(results, list):
+                diagnostic.update(results=len(results), status="no results" if not results else "ambiguous or rejected")
             found = {}
             for candidate in results if isinstance(results, list) else []:
                 try:
                     labels = candidate["display_name"].split(",")
                     addr = candidate.get("address") or {}
                     cities = {normalized(addr[k]) for k in ("city","town","village","municipality") if addr.get(k)}
-                    if not aliases.intersection(cities or {normalized(x) for x in labels[1:]}):
+                    if center:
+                        if candidate.get("addresstype", candidate.get("type")) not in ("city","town","municipality"):
+                            continue
+                        if normalized(candidate.get("name") or labels[0]) not in aliases:
+                            continue
+                    elif not aliases.intersection(cities or {normalized(x) for x in labels[1:]}):
                         continue
                     if country and normalized(country) not in {normalized(x) for x in labels[1:] + list(addr.values())}:
                         continue
@@ -111,7 +121,7 @@ class PublicPlaces:
                     reordered = any(len(words(a))>=2 and words(a)==words(b) for a in names for b in variants)
                     kind = candidate.get("type","")
                     category = candidate.get("category") or candidate.get("class")
-                    if category in ("highway","railway","public_transport","boundary") or kind in (
+                    if category in ("highway","railway","public_transport") or (category=="boundary" and not center) or kind in (
                             "bus_stop","tram_stop","station","platform","parking","pedestrian","subway_entrance","road","residential"):
                         continue
                     food = kind in ("cafe","restaurant","pub","bar","fast_food","biergarten")

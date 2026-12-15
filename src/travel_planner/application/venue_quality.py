@@ -69,6 +69,10 @@ def direct(name, city, source):
     url = validated_url(source["url"])
     if not url or not normalized(name):
         return False
+    # A subtitle can describe a nearby landmark instead of the page subject.
+    main, sep, subtitle = source["title"].partition(": ")
+    if sep and normalized(name) in normalized(subtitle) and normalized(name) not in normalized(main) and len(main.split()) >= 3:
+        return False
     label = normalized(source["title"])
     base, _, branch = name.partition("(")
     if branch and normalized(branch) not in normalized(source["snippet"]+" "+label):
@@ -101,6 +105,8 @@ def enrich(row, sources, prefs):
     if direct(name,city,original) and normalized(original["title"])==normalized(name):
         body = original["snippet"]
     food = row["category"] == "food"
+    if food and kind=="unbound" and row.get("evidence_kind")=="title" and direct(name,city,original):
+        body,kind=original["snippet"],"title"
     if not food and kind=="heading" and not row.get("price_quote") and re.search(r"(?im)^tickets?\s*:",body):
         adults = re.findall(r"(?im)^\s*([€£])\s*(\d+(?:[.,]\d{1,2})?)\s*[-–]\s*adults?\s*$",body)
         if len(adults)==1 and not re.search(r"\b(?:resident|members only|reduced price)\b",body,re.I):
@@ -120,9 +126,10 @@ def enrich(row, sources, prefs):
                 if re.match(r"\s*(?:for )?(?:mains?|main courses?|entrées?)\b",line[m.end():],re.I):
                     row["main_course_band"] = m[0]
     scoped = [(original,body)]
-    address = re.search(r"(?im)^\s*(?:address|location)\s*[:|]\s*([^|\n@]{5,100})",body)
+    from .establishments import address as listing_address
+    address = listing_address(body)
     if address:
-        row["venue_address"] = address[1].strip()
+        row["venue_address"] = address
     if not food and re.search(r"\b(?:classes|class|workshop|masterclass|guided tour|walking tour)\b",name,re.I):
         provider = re.split(r"\s+[|–—-]\s+",original["title"])
         by = re.search(r"(?i)(?:hosted|operated|provided) by ([^.,|\n]{3,60})",body)
@@ -141,7 +148,7 @@ def enrich(row, sources, prefs):
         if source is original or not direct(name,city,source):
             continue
         # No cross-branch merges without matching branch evidence.
-        if address and normalized(address[1]) not in normalized(source["snippet"]):
+        if (address and normalized(address) not in normalized(source["snippet"])) or (food and not address):
             continue
         if food and not (normalized(source["title"].split(" | ")[0])==normalized(name)
                          and not re.search(r"\b(branches|locations|chain|branches)\b",source["snippet"],re.I)):

@@ -28,6 +28,7 @@ TYPES = [
     ("park", "park|garden|zoo|bioparco|gardens", 45, 120, "medium", "outside", "daylight"),
     ("break", "coffee|gelato|ice cream", 15, 30, "low", "mixed", "any"),
     ("shopping", "shopping|boutique|shops", 45, 90, "medium", "inside", "daytime"),
+    ("fortress", "fortress|castle|citadel", 90, 180, "medium", "mixed", "daytime"),
     ("visit", ".*", 60, 120, "medium", "unknown", "any"),
 ]
 KINDS = {r[0] for r in TYPES}
@@ -51,12 +52,19 @@ def characterize(row, body, prefs):
         kind = "market"
     if kind == "visit" and row.get("lesson") == "cooking":
         kind = "cooking"
+    if kind == "visit" and row.get("evidence_kind") in ("heading", "title", "listing"):
+        if re.search(r"\b(?:art museum|villa museum|permanent collection|museum of)\b", text):
+            kind = "museum"
+        elif re.search(r"\b(?:fortress|castle|citadel)\b", text):
+            kind = "fortress"
+        elif title.endswith(" tour"):
+            kind = "tour"
     if kind == "visit" and row.get("_suggestion") in KINDS:
         kind = row["_suggestion"]
     _, _, low, high, effort, setting, period = next(r for r in TYPES if r[0] == kind)
     if kind == "museum" and not row.get("stated_minutes"):
         # Size adjectives must describe the attraction, not a nearby object or amenity.
-        scope = title + " " + text
+        scope = title + " | " + text.split("view details", 1)[0]
         if re.search(r"\b(?:small|compact|intimate|single room|house|speciali[sz]ed|themed) (?:\w+ ){0,2}museum\b", scope):
             low, high = 40, 80
         elif not re.search(r"\b(?:(?:national|major|vast|largest|large) (?:\w+ ){0,2}museum|(?:vast|extensive|large) (?:permanent )?collection)\b", scope):

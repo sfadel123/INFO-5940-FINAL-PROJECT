@@ -31,7 +31,13 @@ async function readPreview(response) {
     let requestId;
     try {
         while (true) {
-            const {value, done} = await reader.read();
+            let value, done;
+            try {
+                ({value, done} = await reader.read());
+            } catch (error) {
+                if (error.name === "AbortError") throw error;
+                throw new Error("The connection dropped while building your trip. Keep the planner running and retry here without refreshing.");
+            }
             if (done) throw new Error("Preview interrupted. Try again.");
             buffer += value;
             const lines = buffer.split("\n");
@@ -65,13 +71,15 @@ async function exchange(path, payload) {
         response = await fetch(liveTrip ? "/sample/trips/stream" : path, payload === undefined ? undefined : {
             method: "POST",
             signal: stream ? activePreview.signal : undefined,
-            headers: {"Content-Type": "application/json"},
+            headers: {"Content-Type": "application/json", "X-Trotters":"1"},
             body: JSON.stringify(payload),
         });
     } catch {
         throw new Error("Could not reach the planner. Check that the local server is running, then try again.");
     }
     if (stream && response.ok) return readPreview(response);
+    if (response.status === 503 && !response.headers.get("content-type")?.includes("json"))
+        throw new Error("The planner is offline. Restart it and retry here without refreshing.");
     const result = await response.json().catch(() => {
         throw new Error("The planner returned an unexpected response. Try again.");
     });
@@ -94,14 +102,13 @@ function showPreview(result, data) {
     renderPlan();
     save.disabled = false;
     preview.hidden = false;
-    status.textContent = selected.plan.cached_sources ? "Preview from previously retrieved sources. Check details before booking." : selected.plan.source_url ? "Review your live itinerary below." :
-        "Trip details confirmed. Review the sample plan below.";
+    status.textContent = selected.plan.cached_sources ? "Preview from previously retrieved sources. Check details before booking." : "Your itinerary is ready.";
 }
 
 form.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (sendMessage.disabled || form.querySelector("button:disabled")) return;
-    const submit = event.submitter;
+
     sendMessage.disabled = confirmInterview.disabled = newConversation.disabled = true;
     const before = {selected, editing, pendingEdit, hidden:preview.hidden};
     const buttons = form.querySelectorAll("button[type=submit]");
@@ -110,8 +117,7 @@ form.addEventListener("submit", async (event) => {
     restore.hidden = !lastSaved;
     editing = pendingEdit = undefined;
     selected = undefined;
-    status.textContent = submit.value === "live" ? "Searching travel sources…" :
-        submit.value === "qwen" ? "Waiting for local Qwen…" : "Checking trip details…";
+    status.textContent = "Searching travel sources…";
     const revision = tripRevision;
     const data = new FormData(form);
     try {
@@ -130,10 +136,11 @@ form.addEventListener("submit", async (event) => {
             budgets: Object.fromEntries(["activities", "food", "lodging"].filter(k => data.get(k) !== "")
                 .map(k => [k, data.get(k)])),
             lodging_booked: data.has("lodging_booked"),
-            use_qwen: submit.value === "qwen",
-            use_live_sources: submit.value === "live",
+            use_live_sources: true,
         });
         if (revision !== tripRevision) return;
+        manualChanged = false;
+        panel("planner");
         showPreview(result, data);
     } catch (error) {
         if (revision === tripRevision) {
@@ -155,19 +162,64 @@ const messageInput = interviewForm.elements.message;
 const sendMessage = interviewForm.querySelector("button[type=submit]");
 const manual = document.querySelector("#manual-trip");
 const savedSection = document.querySelector("#saved-trips");
-function toggleSection(panel) {
-    if (!progress.hidden) return;
-    panel.hidden = !panel.hidden;
-    if (panel === manual) manual.open = !panel.hidden;
-    if (!panel.hidden) {
-        if (panel === savedSection) document.querySelector("#load-trips").click();
-        panel.scrollIntoView({block:"start"});
-        panel.querySelector("summary,button").focus({preventScroll:true});
-    } else messageInput.focus();
+const profilePage = document.querySelector("#profile");
+const accountForm = document.querySelector("#account-form");
+let saving = false, profileChanged = false, manualChanged = false, loadNumber = 0;
+let toastTimer;
+new MutationObserver(() => {
+    clearTimeout(toastTimer);
+    if (status.textContent) toastTimer = setTimeout(() => {status.textContent = "";}, 6500);
+}).observe(status, {childList:true});
+
+function dirty() {
+    return Boolean(profileChanged || manualChanged || pendingEdit || messageInput.value.trim() ||
+        selected?.token || (selected && !selected.version) || (interviewDraft && !editing));
 }
-document.querySelector("#manual-toggle").onclick = () => toggleSection(manual);
-document.querySelector("#my-trips").onclick = () => toggleSection(savedSection);
-document.querySelector(".brand").onclick = () => messageInput.focus({preventScroll:true});
+function canLeave() {
+    return !dirty() || window.confirm("Leave and discard unsaved changes?");
+}
+window.addEventListener("beforeunload", event => {
+    if (dirty() || saving) {event.preventDefault(); event.returnValue = "";}
+});
+function available() {
+    if (saving || sendMessage.disabled || !progress.hidden || dictate.classList.contains("recording")) {
+        status.textContent = "Finish the current request or recording first.";
+        return false;
+    }
+    return true;
+}
+function panel(name) {
+    if (profileChanged && name !== "profile" && !confirm("Discard unsaved profile changes?")) return false;
+    if (manualChanged && name !== "manual" && !confirm("Discard manual entry changes?")) return false;
+    if (name !== "manual" && manualChanged) { form.reset(); manualChanged=false; }
+    if (name !== "profile") {
+        profileChanged=false;
+        accountForm.reset();
+        document.querySelector("#delete-form").reset();
+    }
+    loadNumber++;
+    document.body.dataset.page = name;
+    manual.hidden = name !== "manual";
+    manual.open = !manual.hidden;
+    savedSection.hidden = name !== "trips";
+    profilePage.hidden = name !== "profile";
+    window.scrollTo(0,0);
+    if (name === "planner") {
+        messageInput.focus({preventScroll:true});
+        window.dispatchEvent(new Event("resize"));
+    } else (name === "manual" ? form.elements.destination : (name === "trips" ? savedSection : profilePage).querySelector("h1")).focus();
+    return true;
+}
+document.querySelectorAll(".return-trip").forEach(b => b.onclick = () => available() && panel("planner"));
+document.querySelector("#manual-toggle").onclick = () => available() && panel("manual");
+document.querySelector("#my-trips").onclick = () => {
+    if (available() && panel("trips")) refreshTrips();
+};
+document.querySelector("#profile-toggle").onclick = () => {
+    if (available() && profilePage.hidden && panel("profile")) loadProfile();
+};
+document.querySelector(".brand").onclick = e => {e.preventDefault(); newConversation.click();};
+document.querySelector("#plan-new").onclick = () => newConversation.click();
 document.querySelector("#ideas").onclick = event => {
     const chip = event.target.closest("button");
     if (!chip) return;
@@ -235,6 +287,8 @@ function showTripSummary(summary) {
     historyElement("h3", summary.title, line);
     const facts = document.createElement("dl");
     for (const [label, value] of summary.rows) {
+        if (label === "About your trip" && summary.rows.some(([key, text]) =>
+            key === "Travel style" && text === value)) continue;
         const group = historyElement("div", "", facts);
         historyElement("dt", label, group);
         historyElement("dd", value, group);
@@ -250,7 +304,7 @@ function showTripSummary(summary) {
 interviewForm.addEventListener("submit", async event => {
     event.preventDefault();
     const message = messageInput.value.trim();
-    if (!message || sendMessage.disabled || !progress.hidden) return;
+    if (saving || !message || sendMessage.disabled || !progress.hidden) return;
     const limit = editing ? 2000 : 2500;
     if (message.length>limit) {
         voiceStatus.textContent = "All text retained. Send up to "+limit+" characters at a time.";
@@ -271,12 +325,14 @@ interviewForm.addEventListener("submit", async event => {
         if (source && !(await editSaved(source, message))) return;
         if (source && source !== editing) return;
         interviewDraft = await exchange("/sample/interview", {
-            message, draft_id: interviewDraft?.draft_id ?? null,
-            ...(source ? {saved_trip_id: source.trip_id, saved_version: source.version} : {}),
+            message, draft_id: source?.version ? null : interviewDraft?.draft_id ?? null,
+            ...(source?.version ? {saved_trip_id: source.trip_id, saved_version: source.version} : {}),
         });
         if (source) {
             editing = undefined;
-            chatLine("Planner", "I’ll use your saved preferences for a revised draft. Your original itinerary stays saved. Rebuilding can change stops and times.");
+            chatLine("Planner", source.version
+                ? "Your original itinerary stays saved. Rebuilding can change stops and times."
+                : "Your current plan is still below. Rebuilding can change stops and times.");
         }
         if (interviewDraft.summary) showTripSummary(interviewDraft.summary);
         else chatLine("Planner", interviewDraft.message);
@@ -323,8 +379,8 @@ async function buildInterview() {
         const result = await exchange("/sample/interview/preview", {draft_id: interviewDraft.draft_id});
         if (revision !== tripRevision) return;
         const {start, end} = interviewDraft.facts;
-        showPreview(result, new Map([["start", start], ["end", end], ["destination", interviewDraft.facts.destination]]));
-        chatLine("Planner", "Your itinerary is below. Want a slower pace or a different activity? Tell me here and we can adjust it.");
+        showPreview(result, new Map([["start", start], ["end", end], ["destination", interviewDraft.facts.destination], ["party_size", interviewDraft.facts.party_size]]));
+        chatLine("Planner", "Your itinerary is ready. Want a slower pace or a different activity? Tell me here and we can adjust it.");
         confirmInterview.hidden = true;
     } catch (error) {
         if (revision !== tripRevision) return;
@@ -343,6 +399,17 @@ async function buildInterview() {
 }
 
 newConversation.addEventListener("click", () => {
+    if (available() && canLeave()) resetPlanner();
+});
+function resetPlanner() {
+    if (manualChanged) form.reset();
+    manualChanged = profileChanged = false;
+    panel("planner");
+    rememberTrip(null);
+    lastSaved = pendingEdit = followup = undefined;
+    restore.hidden = true;
+    board?.dispose?.();
+    board = null;
     if (selected || editing) {
         preview.hidden = true;
         selected = editing = pendingEdit = undefined;
@@ -360,7 +427,7 @@ newConversation.addEventListener("click", () => {
     suggestReplies();
     confirmInterview.hidden = newConversation.hidden = true;
     messageInput.focus();
-});
+}
 
 const SpeechRecognition = window.SpeechRecognition ?? window.webkitSpeechRecognition;
 const dictate = document.querySelector("#dictate");
@@ -587,11 +654,12 @@ if (localVoice.ready && window.OfflineAudioContext) {
 form.addEventListener("input", () => {
     // Editing the optional form must not destroy an unsaved chat preview.
     if (sendMessage.disabled) return;
-    status.textContent = "Trip details changed. Confirm them again to preview.";
+    manualChanged = true;
 });
 
 save.addEventListener("click", async () => {
-    if (!selected) return;
+    if (!selected || saving) return;
+    saving = true;
     save.disabled = true;
     const candidate = selected;
     try {
@@ -612,13 +680,13 @@ save.addEventListener("click", async () => {
         lastSaved = candidate;
         renderPlan();
         if (candidate.plan.activities) startEditing(candidate);
-        if (historyList.childElementCount) loadSavedTrips().catch(() => { historyStatus.textContent = "Reload saved trips for updated exports."; });
-        status.textContent = candidate.plan.cached_sources ? "Preview saved." : candidate.plan.source_url ? "Live preview saved." : "Sample plan saved.";
+        rememberTrip(candidate);
+        status.textContent = "Trip saved to My trips.";
     } catch (error) {
         if (selected !== candidate) return;
         status.textContent = error.message;
         save.disabled = false;
-    }
+    } finally { saving = false; }
 });
 
 const restore = document.querySelector("#restore");
@@ -659,6 +727,10 @@ async function editSaved(trip, message) {
         } else chatLine("Planner", "The original draft is still here.");
         return;
     }
+    // Standalone preference changes reuse the active interview. Keep targeted edits on the stop API.
+    if (!pending && !trip.token && (trip.version || interviewDraft?.draft_id)
+        && !/\b(stop|replace|swap|move|cheaper|alternative|shift|reschedule|budget|save|discard|cancel|choose)\b/.test(answer)
+        && /\b(?:we|i) (?:also |now )?(?:love|like|prefer|want to eat|want to try|would like to eat|don.t want)|\b(?:food preferences?|dietary preferences?)\b/.test(answer)) return true;
     if (!pending && (working || /replace|move|shift|reschedule|cheaper|affordable|alternative|choose|rain|indoor|authentic|later|more activities|too far|don.t like|different|swap|add .*activity|change (?:stop|the restaurant)/.test(answer))) {
         if (trip.options && /^choose /.test(answer)) {
             const pick = trip.options.find(name => answer.includes(name.toLowerCase()));
@@ -695,7 +767,6 @@ async function editSaved(trip, message) {
         renderPlan();
         chatLine("Planner", "Saved. " + pending.summary);
         status.textContent = "Saved itinerary updated.";
-        if (historyList.childElementCount) await loadSavedTrips().catch(() => { historyStatus.textContent = "Reload saved trips to refresh your links."; });
         return;
     }
     const command = {request_id: crypto.randomUUID(), expected_version: trip.version};
@@ -761,6 +832,7 @@ function stopIntroduction(parent, intro) {
 }
 
 function renderPlan() {
+    document.querySelector("#ws-scroll").append(document.querySelector("#cost-summary"));
     const data = selected.data;
     const formatBand = (currency, values) =>
         values?.length ? currency + " " + [...new Set(values)].join("–") : "Unknown";
@@ -977,6 +1049,7 @@ function renderPlan() {
     }
     const mapArea = document.querySelector("#saved-map");
     mapArea.replaceChildren();
+    workspace(selected);
 
     if (selected.plan.activities) {
         addGeography(mapArea, selected, "/sample/trips/" + encodeURIComponent(selected.trip_id));
@@ -1001,6 +1074,7 @@ function budgetSummary(plan) {
 }
 
 restore.onclick = () => {
+    if (!lastSaved || (selected && !canLeave())) return;
     activePreview?.abort();
     tripRevision++;
     selected = lastSaved;
@@ -1008,7 +1082,7 @@ restore.onclick = () => {
     preview.hidden = false;
     save.disabled = true;
     if (selected.plan.activities) startEditing(selected);
-    status.textContent = "Showing your saved plan. The trip form is a separate draft.";
+    status.textContent = "";
 };
 
 const historyList = document.querySelector("#history");
@@ -1028,9 +1102,10 @@ function historyLink(text, path, parent) {
     link.rel = "noopener noreferrer";
 }
 
-async function loadSavedTrips() {
+async function loadSavedTrips(ticket) {
     await exchange("/sample/session");
     const trips = await exchange("/sample/saved");
+    if (ticket !== loadNumber) return;
     historyList.replaceChildren();
     historyStatus.textContent = trips.length ? "" : "No saved trips yet.";
     const past = trip => {
@@ -1065,30 +1140,63 @@ async function loadSavedTrips() {
             recapStatus.textContent = error.message;
         }
     };
+    const filters = document.querySelector("#trip-filters");
+    filters.replaceChildren();
+    const groups = [["All trips", () => true], ["Upcoming", t => !past(t)], ["Past", past]];
+    for (const [name, include] of groups) {
+        const button = historyElement("button", name+"  "+trips.filter(include).length, filters);
+        button.setAttribute("aria-pressed", String(name === "All trips"));
+        button.onclick = () => {
+            for (const item of filters.children) item.setAttribute("aria-pressed", String(item === button));
+            const cards = historyList.querySelectorAll(".trip-card");
+            cards.forEach((card,i) => card.hidden = !include(trips[i]));
+            recaps.hidden = name === "Upcoming" || !trips.some(past);
+            historyStatus.textContent = trips.some(include) ? "" : "No trips in this view yet.";
+        };
+    }
     for (const trip of trips) {
-        const card = historyElement("details", "", historyList);
-        historyElement("summary", trip.destination + " · " + trip.start + " to " + trip.end, card);
-        const endpoint = "/sample/trips/" + encodeURIComponent(trip.trip_id);
-        if (trip.plan.activities?.length) {
-            const edit = historyElement("button", "Edit in chat", card);
-            edit.type = "button";
-            edit.onclick = () => {
-                if (sendMessage.disabled) return;
-                card.open = false;
-                savedSection.hidden = true;
-                lastSaved = {...trip, data: new Map(Object.entries(trip))};
-                restore.click();
-            };
+        const card = historyElement("article", "", historyList);
+        card.className = "trip-card";
+        const cover = historyElement("button", "", card);
+        cover.className = "trip-image";
+        cover.setAttribute("aria-label", "Open " + trip.destination);
+        if (/^(rome|roma)(,|$)/i.test(trip.destination.trim())) {
+            const image = historyElement("img", "", cover);
+            image.alt = "";
+            image.src = "/static/brand/rome-hero.png";
+        } else {
+            historyElement("span", trip.destination, cover).className="postcard";
         }
-        if (trip.plan.budget_totals) historyElement("p", budgetSummary(trip.plan).trim(), card);
-        const links = historyElement("p", "", card);
+        historyElement("span",past(trip) ? "Past" : "Upcoming",cover).className="trip-state";
+        const info=historyElement("div","",card);
+        info.className="trip-info";
+        historyElement("h2",trip.destination,info);
+        const days = 1 + Math.round((Date.parse(trip.end)-Date.parse(trip.start))/86400000);
+        const dateText = new Intl.DateTimeFormat(undefined,{dateStyle:"medium",timeZone:"UTC"});
+        const span = dateText.formatRange(new Date(trip.start),new Date(trip.end));
+        historyElement("p",span+" · "+days+(days===1?" day":" days")+
+            (trip.party_size ? " · "+trip.party_size+(trip.party_size===1?" traveler":" travelers") : ""),info);
+        const endpoint = "/sample/trips/" + encodeURIComponent(trip.trip_id);
+        const edit = historyElement("button", "Open trip", info);
+        edit.className = "button soft";
+        edit.onclick = cover.onclick = () => {
+            if (!available() || !canLeave()) return;
+            resetPlanner();
+            lastSaved = {...trip, data: new Map(Object.entries(trip))};
+            restore.click();
+            rememberTrip(trip);
+        };
+        const extra = historyElement("details","",info);
+        historyElement("summary","Downloads and details",extra);
+        if (trip.plan.budget_totals) historyElement("p", budgetSummary(trip.plan).trim(), extra);
+        const links = historyElement("p", "", extra);
         historyLink("Preview printable itinerary", endpoint + "/export/html?version=" + trip.version, links);
         links.append(" · ");
         historyLink("Download HTML", endpoint + "/export/html?download=true&version=" + trip.version, links);
         links.append(" · ");
         historyLink("Download calendar file", endpoint + "/export/ics?version=" + trip.version, links);
-        historyElement("p", "Import the calendar file manually. Repeat imports may create duplicates.", card);
-        addGeography(card, trip, endpoint);
+        historyElement("p", "Import the calendar file manually. Repeat imports may create duplicates.", extra);
+
         if (!past(trip)) continue;
         const reviews = historyElement("details", "", card);
         historyElement("summary", "Review this past trip", reviews);
@@ -1143,11 +1251,18 @@ async function loadSavedTrips() {
     }
 }
 
-document.querySelector("#load-trips").onclick = async () => {
+async function refreshTrips() {
+    historyList.replaceChildren();
+    document.querySelector("#trip-filters").replaceChildren();
+    historyStatus.textContent = "Finding your saved trips…";
+    const ticket = loadNumber;
+
     try {
-        await loadSavedTrips();
+        await loadSavedTrips(ticket);
     } catch (error) {
+        if (ticket !== loadNumber) return;
         historyStatus.textContent = error.message;
+        historyElement("button","Try again",historyStatus).onclick = refreshTrips;
     }
 };
 
@@ -1185,16 +1300,24 @@ function milesBetween(a, b) {
 const lookupPermissions = new Set();
 function addGeography(card, trip, endpoint) {
     const active = card.id === "saved-map";
+    const current = active ? board : null;
     historyElement("h3", "Map, transfers and weather", card);
     historyElement("p", "Look up public venues and addresses on OpenStreetMap, check listed venue websites and send public coordinates to Open-Meteo. Your own location stays private. Loading enables updates as you edit or reopen this trip in this tab.", card);
     const button = historyElement("button", "Load public venue map and weather", card);
     let page = 0;
+    const checks = new Map();
     const output = historyElement("div", "", card);
     output.setAttribute("aria-live", "polite");
     let map;
+    if (current) current.dispose=()=>map?.remove();
     button.onclick = async () => {
         button.disabled = true;
-        map?.remove();
+        if(current) {
+            current.draw=null;
+            for (const chip of current.weather.values()) chip.textContent="Checking weather…";
+        }
+        if(current) current.dispose?.();
+        else map?.remove();
         map = undefined;
         output.textContent = "Looking up public venues…";
         try {
@@ -1204,18 +1327,32 @@ function addGeography(card, trip, endpoint) {
                 expected_version: trip.version, request_id: crypto.randomUUID(),
             });
             output.replaceChildren();
-            if (!card.isConnected || (active && trip !== selected)) return;
+            if (!output.isConnected || (active && (trip !== selected || current!==board))) return;
             page++;
-            button.textContent = result.unknown.length ? "Check more venues and refresh weather" : "Refresh weather";
+            for (const entry of result.diagnostics || []) {
+                if (entry.status !== "pending" || !checks.has(entry.number)) checks.set(entry.number,entry.status);
+            }
+            if(current) {
+                for(const [day,chip] of current.weather) {
+                    chip.textContent=result.outside_forecast?"Outside forecast window":"Weather unavailable";
+                    chip.title="View map and weather";
+                }
+            }
+            button.textContent = page < result.pages ? "Check next venues" : "Refresh locations & forecast";
             historyElement("p", "Located " + result.places.length + " of " + result.total + " stops · Up to five new public lookups per request.", output);
             const fallback = historyElement("details","",output);
-            historyElement("summary", "Venue links and unresolved stops", fallback);
-            for (const name of result.unknown) historyElement("p", name + " · unlocated or unchecked", fallback);
+            historyElement("summary", "Venue links · unlocated or unchecked stops", fallback);
+            for (const name of result.unknown) {
+                const number=parseInt(name,10);
+                const line=historyElement("p",name+" · "+(checks.get(number)||"No public source"),fallback);
+                const a=trip.plan.activities[number-1];
+                if(a?.venue_url) historyLink(" · Venue page",a.venue_url,line);
+            }
             for (const place of result.places) {
                 if (active && (place.listing || place.checked_website)) {
                     const stop = document.getElementById("stop-"+place.number);
                     stop.querySelector(".map-listing")?.remove();
-                    const holder = historyElement("div","",stop);
+                    const holder = historyElement("div","",stop.querySelector("details")||stop);
                     holder.className="map-listing";
                     if (place.checked_website) {
                         historyLink("Venue website",place.checked_website,holder);
@@ -1236,14 +1373,15 @@ function addGeography(card, trip, endpoint) {
             for (const leg of result.legs) {
                 const routed = Object.entries(leg.routes || {}).map(([mode, minutes]) =>
                     mode + " " + minutes + " min" + (minutes + 10 > leg.gap ? " (tight connection)" : ""));
-                const text = leg.start + " → " + leg.end + " · " + leg.gap + " min between stops · " +
+                const text = "To the next stop · " +
                     (routed.length ? "Routed · " + routed.join(", ") : leg.walk == null ? "Travel time unknown" : "Approx. " + leg.walk + " min walking" +
                     (leg.walk + 10 > leg.gap ? " · Tight connection, check directions" : ""));
                 historyElement("p",text,transfers);
                 if (active) {
                     const row = document.getElementById("stop-"+leg.start);
                     row.querySelector(".transfer")?.remove();
-                    historyElement("p",text,row).className="transfer";
+                    historyElement("p",text+(leg.gap>=90?" · "+Math.floor(leg.gap/60)+"h "+leg.gap%60+"m available, including travel":""),
+                        row).className="transfer";
                 }
             }
             const temperatures = historyElement("div", "", output);
@@ -1259,6 +1397,13 @@ function addGeography(card, trip, endpoint) {
                     for (const day of result.weather) {
                         const high = units.value === "f" ? day.high * 1.8 + 32 : day.high;
                         const low = units.value === "f" ? day.low*1.8+32 : day.low;
+                        const chip=current?.weather.get(day.day);
+                        if(chip) {
+                            chip.textContent=(day.rain>=45?"☂ ":"☁ ")+(day.condition||"Forecast")+" · "+
+                                (day.low==null?"":Math.round(low)+"–")+Math.round(high)+(units.value==="f"?" °F":" °C")+
+                                (day.rain==null?"":" · "+day.rain+"% rain")+" · Open-Meteo";
+                            chip.title=day.advice||"View forecast details";
+                        }
                         historyElement("p", day.day + " · " + (day.condition || "") +
                             (day.rain == null ? "" : " · Precipitation " + day.rain + "%") +
                             (day.low == null ? "" : " · low " + low.toFixed(1)) + " · high " + high.toFixed(1) +
@@ -1276,7 +1421,10 @@ function addGeography(card, trip, endpoint) {
                 units.onchange = display;
                 display();
             }
-            if (!result.places.length) return;
+            if (!result.places.length && !result.center) {
+                historyElement("p","No verified map center yet. Check the lookup details or try another group of stops.",output);
+                return;
+            }
             const radius = historyElement("input", "", historyElement("label", "Nearby radius (miles)", output));
             Object.assign(radius, {type: "number", min: 1, max: 25, step: 1, value: 10, required: true});
             const nearbyButton = historyElement("button", "Filter by my current location", output);
@@ -1297,9 +1445,19 @@ function addGeography(card, trip, endpoint) {
             };
             try {
                 await loadLeaflet();
+                if(!output.isConnected || (active && current!==board)) return;
                 const surface = historyElement("div", "", output);
+                output.prepend(surface);
                 surface.className = "venue-map";
                 map = L.map(surface);
+                const center=result.center || result.places[0];
+                map.setView([center.latitude,center.longitude],12);
+                const observer=new ResizeObserver(()=>{
+                    if (surface.isConnected && surface.clientWidth && map) map.invalidateSize({pan:false});
+                    else if (!surface.isConnected) observer.disconnect();
+                });
+                observer.observe(surface);
+                if(current) current.dispose=()=>{observer.disconnect();map?.remove();};
                 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
                     maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
                 }).addTo(map);
@@ -1307,35 +1465,63 @@ function addGeography(card, trip, endpoint) {
                 const days = [...new Set(trip.plan.activities.map(a=>a.starts_at.slice(0,10)))];
                 filter.add(new Option("All days",""));
                 for (const day of days) filter.add(new Option(day,day));
+                if(active) filter.parentElement.hidden=true;
+                const legend=el("div","",output);
+                legend.className="tags";
+                surface.after(legend);
+                for(const kind of new Set(trip.plan.activities.map(kindOf))) {
+                    const tag=el("span",kind,legend);
+                    tag.dataset.kind=kind;
+                    tag.prepend(symbol(kind));
+                }
                 const markers = L.layerGroup().addTo(map);
-                const colors = ["#174b77","#943715","#126249","#732782","#a12251","#6b5500","#146074","#62443b","#434893","#384331"];
                 const draw = () => {
+                    let chosen;
+                    map.invalidateSize();
                     markers.clearLayers();
                     const points = [];
                     for (const place of result.places.filter(p => !filter.value || p.day === filter.value)) {
                         const point = [place.latitude,place.longitude];
-                        const color = colors[days.indexOf(place.day)];
-                        const label = document.createElement("span");
-                        label.textContent = place.day + " · " + place.name + " · approximate";
-                        if (active) {
-                            const link = historyElement("a"," View activity",label);
-                            link.href = "#stop-" + place.number;
-                        }
-                        const icon = L.divIcon({className:"trip-pin",iconSize:[30,30],
-                            html:'<span style="background:'+color+'">'+Number(place.number)+'</span>'});
-                        L.marker(point,{icon,title:place.name}).addTo(markers).bindPopup(label);
+                        const a=trip.plan.activities[place.number-1];
+                        const kind=kindOf(a);
+                        const label=document.createElement("div");
+                        el("strong",place.name,label);
+                        el("p",pretty(place.day)+" · "+a.starts_at.slice(11,16)+" · "+kind+" · "+stopPrice(a,trip.plan),label);
+                        el("small","Approximate location · ",label);
+                        historyLink("Directions","https://www.openstreetmap.org/directions?to="+encodeURIComponent(point.join(",")),label);
+                        if(current) action(label,"View activity",()=>{
+                            current.show("Itinerary",place.day);
+                            const card=current.cards[place.number-1];
+                            card.closest("ol").parentElement.hidden=false;
+                            card.closest(".day-block").querySelector(".day-heading").setAttribute("aria-expanded","true");
+                            card.focus();
+                        });
+                        const pin=document.createElement("span");
+                        pin.dataset.kind=kind;
+                        pin.append(symbol(kind));
+                        el("b",String(place.number),pin);
+                        const icon=L.divIcon({className:"ws-pin",iconSize:[36,36],html:pin});
+                        const marker=L.marker(point,{icon,title:place.name,alt:place.name}).addTo(markers).bindPopup(label);
+                        if(current?.selected===place.number) chosen=marker;
                         points.push(point);
                     }
                     if (points.length) map.fitBounds(points,{padding:[20,20],maxZoom:15});
-                    empty.hidden = Boolean(points.length);
+                    else map.setView([center.latitude,center.longitude],12);
+                    if(chosen) chosen.openPopup();
+                    empty.textContent=current?.selected && !chosen?"Selected stop has no map match yet.":"No map matches for this day.";
+                    empty.hidden=Boolean(points.length) && !(current?.selected && !chosen);
+                    if(current) current.selected=null;
                 };
                 const empty = historyElement("p","No confirmed matches for this day.",output);
                 filter.onchange = draw;
-                draw();
+                if(current) current.draw=day=>{filter.value=day;draw();};
+                if(!active) draw();
+                else if(current.view==="Map") current.draw(current.day);
             } catch {
                 historyElement("p", "Interactive map unavailable. The venue links above are still available.", output);
             }
         } catch (error) {
+            if (current) for(const chip of current.weather.values()) chip.textContent="Weather unavailable · Retry in Map";
             output.textContent = error.message;
         } finally {
             button.disabled = false;
@@ -1346,3 +1532,442 @@ function addGeography(card, trip, endpoint) {
         if (card.open && lookupPermissions.has(trip.trip_id) && !button.disabled) button.click();
     });
 }
+
+// One workspace per live preview. Retain the chosen view and date across edits.
+const el = historyElement;
+let board;
+function kindOf(a) {
+    const type = a.characteristics?.subtype || "";
+    if (a.category === "food") return a.venue_type==="Café" && !["Lunch","Dinner"].includes(a.slot) ? "Café" : "Food";
+    if (a.lesson || /tour|class|workshop/.test(type)) return "Experience";
+    if (/market|shopping/.test(type)) return "Market";
+    if (a.characteristics?.outdoor || /park|walk|viewpoint|square/.test(type)) return "Explore";
+    return "Culture";
+}
+const glyphs = {
+    Food:"M4 3v6q0 4 4 4t4-4V3M8 3v18M19 21V3q-4 4-4 10h4",
+    Café:"M3 8h14v5a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6ZM17 9h2a3 3 0 0 1 0 6h-2M7 3v2m5-2v2M3 22h16",
+    Culture:"M2 9h20L12 3 2 9ZM5 12v6m5-6v6m4-6v6m5-6v6M3 21h18",
+    Explore:"M12 2 5 11h3l-5 7h18l-5-7h3L12 2ZM12 18v4",
+    Experience:"M10 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2 2-7ZM19 2v5m-2-2h5",
+    Market:"M4 8h16l1 13H3ZM8 10V6a4 4 0 1 1 8 0v4",
+    Map:"M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3ZM9 2v17M15 5v17",
+    Budget:"M3 6h18v14H3V6l15-3v3M21 11h-6v5h6",
+    Itinerary:"M3 5h18v16H3ZM7 2v6m10-6v6M3 11h18M8 15h2m4 0h2"
+};
+function symbol(kind) {
+    const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+    svg.setAttribute("viewBox","0 0 24 24");
+    svg.setAttribute("class","ws-icon");
+    svg.setAttribute("aria-hidden","true");
+    const path=document.createElementNS(svg.namespaceURI,"path");
+    path.setAttribute("d",glyphs[kind]);
+    svg.append(path);
+    return svg;
+}
+function action(parent,label,fn) {
+    const b=el("button",label,parent);
+    b.type="button";
+    b.onclick=fn;
+    return b;
+}
+const band=(unit,values)=> values?.length ? unit+" "+[...new Set(values)].join("–") : "Price unknown";
+function stopPrice(a,plan) {
+    const p=a.planning_price;
+    if (p?.kind==="listed" && p.per_person?.length && p.per_person.every(n=>Number(n)===0)) return "Free admission";
+    return p ? band(p.currency,p.per_person)+" · "+p.kind :
+        a.per_person_estimate!=null ? plan.currency+" "+a.per_person_estimate+" est." : "Price unknown";
+}
+function pretty(day,options={month:"short",day:"numeric"}) {
+    return new Date(day+"T12:00:00").toLocaleDateString("en-US",options);
+}
+function dayCosts(rows,unit,multiplier=1) {
+    const prices=rows.map(a=>a.planning_price).filter(p=>p?.currency===unit && p.per_person?.length);
+    if (!prices.length) return null;
+    const values=[0,1].map(i=>prices.reduce((s,p)=>s+Math.round(100*(multiplier>1 && p.party ? Number(p.party[i]??p.party[0]) :
+        Number(p.per_person[i]??p.per_person[0])*multiplier)),0)/100);
+    return {values,text:band(unit,values.map(n=>n.toFixed(2))),count:prices.length};
+}
+function workspace(trip) {
+    const plan=trip.plan, data=trip.data, rows=plan.activities;
+    const old=board?.id===trip.trip_id ? board : null;
+    board?.dispose?.();
+    board=null;
+    const tabs=document.querySelector("#ws-tabs"), hero=document.querySelector("#ws-hero"),
+        filters=document.querySelector("#ws-days"), timeline=document.querySelector("#activities"),
+        mapPanel=document.querySelector("#saved-map"), cost=document.querySelector("#cost-summary"),
+        stages=document.querySelector("#ws-itinerary"), budget=document.querySelector("#ws-budget");
+    for (const area of [tabs,hero,filters,budget]) area.replaceChildren();
+    stages.hidden=false;
+    filters.hidden=tabs.hidden=hero.hidden=!rows;
+    budget.hidden=mapPanel.hidden=true;
+    if (!rows) return;
+    showChat(true);
+    manual.hidden=savedSection.hidden=true;
+    const city=data.get("destination") || trip.destination;
+    const start=data.get("start") || rows[0].starts_at.slice(0,10), end=data.get("end")||start;
+    const dates=[];
+    for(let t=Date.parse(start); t<=Date.parse(end) && dates.length<10;t+=86400000) dates.push(new Date(t).toISOString().slice(0,10));
+    const b=board={id:trip.trip_id,view:old?.view||"Itinerary",day:old?.day||"",dates,rows,
+        group:old?.group||false,weather:new Map(),cards:[...timeline.children]};
+    if (!dates.includes(b.day)) b.day="";
+    const panel=document.querySelector("#ws-scroll");
+    hero.className=/^rome(?:,|$)/i.test(city)?"rome":"";
+    el("small","YOUR TRIP",hero);
+    el("h1",city,hero);
+    const people=data.get("party_size") || trip.party_size;
+    el("span",pretty(start)+" – "+pretty(end,{month:"short",day:"numeric",year:"numeric"})+
+        " · "+dates.length+(dates.length===1?" day":" days")+(people?" · "+people+(+people===1?" traveler":" travelers"):""),hero);
+    const nodes={Itinerary:stages,Map:mapPanel,Budget:budget};
+    b.show=(name,day=b.day)=>{
+        b.view=name;
+        b.day=day;
+        for (const [v,node] of Object.entries(nodes)) node.hidden=v!==name;
+        for(const btn of tabs.children) btn.setAttribute("aria-pressed",String(btn.dataset.view===name));
+        for(const btn of filters.children) btn.setAttribute("aria-pressed",String(btn.dataset.date===day));
+        for(const node of timeline.children) node.hidden=!!day && node.dataset.day!==day;
+        filters.hidden=name==="Budget";
+        hero.hidden=name!=="Itinerary";
+        panel.scrollTop=0;
+        if(name==="Map") requestAnimationFrame(()=>b.draw?.(day));
+    };
+    for(const name of Object.keys(nodes)) {
+        const btn=action(tabs,name,()=>b.show(name));
+        btn.dataset.view=name;
+        btn.prepend(symbol(name));
+    }
+    ["",...dates].forEach((day,i)=>{
+        const btn=action(filters,i?"Day "+i:"All days",()=>b.show(b.view,day));
+        btn.dataset.date=day;
+        if(i) el("small",pretty(day),btn);
+    });
+    timeline.replaceChildren();
+    dates.forEach((day,i)=>{
+        const group=el("li","",timeline);
+        group.className="day-block";
+        group.dataset.day=day;
+        const stops=rows.filter(a=>a.starts_at.startsWith(day));
+        const inside=el("div","",group);
+        const heading=action(group,"",()=>{
+            inside.hidden=!inside.hidden;
+            heading.setAttribute("aria-expanded",String(!inside.hidden));
+        });
+        heading.className="day-heading";
+        heading.setAttribute("aria-expanded","true");
+        group.prepend(heading);
+        el("b",String(i+1),heading);
+        const meta=el("span","",heading);
+        el("small",pretty(day,{weekday:"long",month:"long",day:"numeric"}),meta);
+        const total=dayCosts(stops,plan.currency);
+        const themes=[...new Set(stops.filter(a=>a.category!=="food").map(a=>{
+            const type=a.characteristics?.subtype;
+            return type && type!=="visit" ? type[0].toUpperCase()+type.slice(1) : a.title;
+        }))].slice(0,2);
+        el("strong",(themes.join(" & ") || (stops.length?"Dining":"Free time"))+(total?" · "+total.text+" "+(total.count<stops.length?"partial ":"")+"est. per person":""),meta);
+        const weather=action(group,"Check map & weather",()=>b.show("Map",day));
+        weather.className="ws-weather";
+        b.weather.set(day,weather);
+        heading.after(weather);
+        if(!stops.some(a=>a.category!=="food")) el("p","Sightseeing is open. No suitable visit was scheduled.",inside).className="open-period";
+        const visitMinutes=stops.reduce((n,a)=>n+(Number(a.duration_minutes)||0),0);
+        if(stops.length) el("small",stops.length+" stops · "+Math.floor(visitMinutes/60)+"h "+visitMinutes%60+
+            "m scheduled, excluding travel and breaks",inside).className="day-duration";
+        const list=el("ol","",inside);
+        rows.forEach((a,j)=>{
+            if(!a.starts_at.startsWith(day)) return;
+            const card=b.cards[j],kind=kindOf(a);
+            list.append(card);
+            card.querySelector("h3")?.remove();
+            const title=card.querySelector(".stop-title"), intro=card.querySelector(".stop-intro");
+            const time=title.textContent.split(" · ")[0];
+            const more=document.createElement("details");
+            more.append(...card.childNodes);
+            card.append(more);
+            const details=el("summary","Details & sources",more);
+            more.prepend(details);
+            const head=el("div","",card);
+            card.prepend(head);
+            card.dataset.kind=kind;
+            head.className="ws-stop";
+            const visual=el("div","",head);
+            visual.className="ws-visual";
+            visual.append(symbol(kind));
+            const image=intro?.querySelector("img");
+            if (image && !a.intro.example) visual.append(image);
+            else image?.remove();
+            const copy=el("div","",head);
+            el("small",time+(a.duration_minutes?" · "+a.duration_minutes+" min":""),copy);
+            title.textContent=a.title;
+            title.setAttribute("aria-label","Discuss "+a.title+" in chat");
+            copy.append(title);
+            const desc=intro?.querySelector("p");
+            if(desc) copy.append(desc);
+            if(a.intro?.example) intro?.querySelector("details")?.remove();
+            const tags=el("div","",copy);
+            tags.className="tags";
+            const label=a.category==="food" ? [a.slot,a.venue_type].filter(Boolean).join(" · ") :
+                a.venue_type || (a.characteristics?.subtype!=="visit" && a.characteristics?.subtype);
+            el("span",label||kind,tags);
+            const next=stops[stops.indexOf(a)+1];
+            if (next) {
+                const gap=Math.round((Date.parse(next.starts_at)-Date.parse(a.ends_at))/60000);
+                if(gap>=90) el("small",Math.floor(gap/60)+"h "+gap%60+"m until the next stop · includes travel and free time",copy).className="gap-note";
+            }
+            el("span",stopPrice(a,plan),tags);
+            if(a.hours_verified===false && !a.hours_checked) el("span","Check hours",tags);
+            const locate=action(tags,"On map",()=>{b.selected=j+1;b.show("Map",day);});
+            locate.setAttribute("aria-label","Show "+a.title+" on map");
+        });
+        const gaps=(plan.meal_gaps || []).filter(g=>g.day===day);
+        if(gaps.length) el("p","Open for "+gaps.map(g=>g.period).join(" and ")+". No restaurant was confirmed for this time.",inside).className="open-period";
+    });
+    if(plan.unmatched_food?.length || plan.unmatched_requests?.length) {
+        el("p","Still unconfirmed · "+[...(plan.unmatched_requests||[]),...(plan.unmatched_food||[])].join(", "),hero);
+    }
+    drawBudget(b,budget,cost,plan,people);
+    b.show(b.view);
+    requestAnimationFrame(()=>conversation.scrollTop=conversation.scrollHeight);
+}
+function drawBudget(b,root,source,plan,people) {
+    // Keep original totals and currency groups. Only daily charts use rounded display values.
+    function paint() {
+        root.replaceChildren();
+        const top=el("div","",root);
+        top.className="budget-head";
+        el("small","ESTIMATED BUDGET",top);
+        el("h1","Trip spending",top);
+        for(const group of [false,true]) {
+            const btn=action(top,group?"Whole group":"Per person",()=>{b.group=group;paint();});
+            btn.setAttribute("aria-pressed",String(b.group===group));
+        }
+        const key=b.group?"party":"per_person";
+        const groups=Object.entries(plan.planning_ranges||{});
+        const count=groups.reduce((s,[,v])=>s+v.total.count,0);
+        if(groups.length) el("p",count+" of "+b.rows.length+" stops priced · Excludes unknown expenses",top);
+        for(const [unit,g] of groups) {
+            const grid=el("div","",root);
+            grid.className="budget-grid";
+            const total=el("div","",grid);
+            el("small",count<b.rows.length?"PARTIAL ESTIMATE":"PRICED STOPS",total);
+            el("strong",band(unit,g.total[key]),total);
+            const dial=el("div","",total);
+            dial.className="donut";
+            const maximum=Number(g.total[key].at(-1));
+            const portion=maximum?100*Number(g.food[key].at(-1))/maximum:0;
+            dial.style.setProperty("--ratio",portion+"%");
+            el("span",g.total.count+" stops",dial);
+            dial.hidden=!maximum;
+            const breakdown=el("div","",grid);
+            el("h3","By category",breakdown);
+            for(const [category,label] of [["food","Food & dining"],["activities","Experiences"]]) {
+                const line=el("p",label,breakdown);
+                line.className="category-row "+category;
+                el("b",g[category].count?band(unit,g[category][key]):"No pricing",line);
+            }
+            el("p",g.total.listed+" with listed prices or ranges · "+(g.total.count-g.total.listed)+" from estimates",breakdown);
+            if(maximum) el("small","Chart uses the upper end of each range.",breakdown);
+            if (!b.group || Number(people)>0) {
+                const daily=el("div","",root);
+                daily.className="daily-spend";
+                el("h3","Daily estimates · "+unit,daily);
+                const amounts=b.dates.map(d=>dayCosts(b.rows.filter(a=>a.starts_at.startsWith(d)),unit,b.group?Number(people):1));
+                const max=Math.max(1,...amounts.map(n=>n?.values[1]||0));
+                amounts.forEach((value,i)=>{
+                    const line=el("div","",daily);
+                    el("small",pretty(b.dates[i]),line);
+                    const track=el("div","",line);
+                    el("i","",track).style.width=(value?.values[1]||0)*100/max+"%";
+                    el("span",value?value.text+" · "+value.count+" priced":"No prices",line);
+                });
+                el("small","Rounded stop estimates only. Unpriced stops and other currencies are excluded.",daily);
+            }
+        }
+        const limits=budgetSummary(plan);
+        if(limits) el("p",limits,root);
+        if(!count) {
+            const empty=el("div","",root);
+            empty.className="budget-empty";
+            el("h3","No confirmed prices yet",empty);
+            el("p","These sources don’t establish admission or full meal costs. Unknown expenses are excluded, never counted as free.",empty);
+            for (const btn of top.querySelectorAll("button")) btn.hidden=true;
+            const pending=el("div","",root);
+            pending.className="daily-spend";
+            el("h3","Expenses to check",pending);
+            for (const day of b.dates) {
+                const stops=b.rows.filter(a=>a.starts_at.startsWith(day));
+                if(stops.length) el("p",pretty(day)+" · "+stops.map(a=>a.title).join(", "),pending);
+            }
+        }
+        if (count && count<b.rows.length) {
+            const missing=el("details","",root);
+            el("summary",(b.rows.length-count)+" expenses still unknown",missing);
+            for(const a of b.rows.filter(a=>!a.planning_price)) el("p",a.title+" · "+(a.slot||"Admission"),missing);
+        }
+        if(plan.cost_summary) el("p","Lodging · "+plan.cost_summary.lodging+". "+plan.cost_summary.transportation+".",root);
+        const detail=el("details","",root);
+        el("summary","Price evidence & exclusions",detail);
+        detail.append(source);
+        for (const a of b.rows) {
+            const row=el("p",a.title+" · "+stopPrice(a,plan)+(a.planning_price?" per person":""),detail);
+            if (a.planning_price?.source) historyLink(" · "+a.planning_price.kind,a.planning_price.source,row);
+        }
+    }
+    paint();
+}
+
+// Keep only the opaque selection in this tab. The server always authorizes the snapshot.
+function rememberTrip(trip) {
+    try {
+        if (trip) sessionStorage.setItem("trotters:last",trip.trip_id);
+        else sessionStorage.removeItem("trotters:last");
+    } catch { /* Storage may be disabled. My trips still loads from the server. */ }
+}
+async function resumeSelection() {
+    let id;
+    try { id=sessionStorage.getItem("trotters:last"); } catch { return; }
+    if (!id) return;
+    const ticket=loadNumber;
+    try {
+        const trip=(await exchange("/sample/saved")).find(t=>t.trip_id===id);
+        if (ticket!==loadNumber || selected || dirty() || sendMessage.disabled) return;
+        if (!trip) {rememberTrip(null); return;}
+        lastSaved={...trip,data:new Map(Object.entries(trip))};
+        restore.click();
+    } catch {status.textContent="Couldn’t reopen the trip. Try My trips.";}
+}
+
+const byId=id=>document.getElementById(id);
+let accountMode, accountData, delivery;
+const profileStatus=byId("profile-status");
+const field=name=>accountForm.elements.namedItem(name);
+const readInterests=()=>[...new Set(field("interests").value.split(",").map(x=>x.trim()).filter(Boolean))];
+function syncTags(){
+    const picked=readInterests();
+    for (const tag of byId("interest-tags").children)
+        tag.setAttribute("aria-pressed",String(picked.includes(tag.textContent)));
+}
+for (const interest of ["Art & culture","Local food","Nature","Slow mornings","Nightlife","Shopping","Architecture","Beaches"]) {
+    const tag=historyElement("button",interest,byId("interest-tags"));
+    tag.type="button";
+    tag.onclick=()=>{
+        const items=readInterests();
+        if (items.includes(interest)) items.splice(items.indexOf(interest),1);
+        else if (items.length < 5) items.push(interest);
+        else {profileStatus.textContent="Choose up to five interests.";return;}
+        field("interests").value=items.join(", ");
+        profileChanged=true;
+        syncTags();
+    };
+}
+accountForm.oninput=()=>{profileChanged=true;syncTags();};
+function setMode(mode) {
+    accountMode=mode;
+    const editingProfile=mode==="profile", joining=mode==="register";
+    accountForm.reset();
+    profileChanged=false;
+    accountForm.hidden=false;
+    byId("identity-fields").hidden=byId("identity-fields").disabled=editingProfile;
+    byId("challenge").hidden=field("code").disabled=!joining;
+    field("password").autocomplete=joining?"new-password":"current-password";
+    byId("preferences").hidden=mode==="login";
+    for(const box of byId("preferences").querySelectorAll("fieldset")) box.disabled=mode==="login";
+    byId("account-submit").textContent=editingProfile?"Save preferences":joining?"Verify and create account":"Sign in";
+    byId("account-submit").disabled=joining&&!delivery;
+    byId("send-code").disabled=!delivery;
+    byId("account-switch").hidden=editingProfile;
+    byId("account-switch").textContent=joining?"Sign in instead":"Create account";
+    byId("remove-account").open=false;
+    byId("sign-out").hidden=byId("remove-account").hidden=!editingProfile;
+    byId("verified-email").textContent=editingProfile?accountData.email+" · Verified":"";
+    profilePage.querySelector("h1").textContent=editingProfile?accountData.profile.name+"’s travel style":"Your travel style";
+    if (editingProfile) {
+        for(const [key,value] of Object.entries(accountData.profile))
+            if (field(key)) field(key).value=Array.isArray(value)?value.join(", "):value??"";
+    }
+    syncTags();
+    profileStatus.textContent=editingProfile?"Changes apply to future trips.":(delivery?
+        "Guest trips stay in this browser session, separate from account trips.":
+        "Email delivery is unavailable. New registrations are paused. Existing accounts can still sign in.");
+}
+async function loadProfile(){
+    const ticket=loadNumber;
+    accountForm.hidden=byId("sign-out").hidden=byId("remove-account").hidden=true;
+    profileStatus.textContent="Loading profile…";
+    try {
+        const result=await exchange("/sample/account");
+        if (ticket!==loadNumber) return;
+        accountData=result.account;
+        delivery=result.delivery;
+        setMode(accountData?"profile":"login");
+    } catch {
+        profileStatus.textContent="Accounts are unavailable on this server. Your current trip is unchanged.";
+        historyElement("button","Try again",profileStatus).onclick=loadProfile;
+    }
+}
+byId("account-switch").onclick=()=>{
+    if (profileChanged && !confirm("Clear the form and switch?")) return;
+    setMode(accountMode==="login"?"register":"login");
+};
+async function accountRequest(action,payload){
+    if (saving) return;
+    if (action!=="profile" && action!=="code" && (selected?.token || (selected&&!selected.version) ||
+        messageInput.value.trim() || pendingEdit || (interviewDraft&&!editing) || (action==="logout"&&profileChanged))
+        && !confirm("Changing accounts will close this session and discard unsaved changes. Continue?")) return;
+    saving=true;
+    profileStatus.textContent="Please wait…";
+    profileStatus.scrollIntoView({block:"nearest"});
+    accountForm.inert=true;
+    try {
+        const result=await exchange("/sample/account/"+action,payload);
+        if (action==="code") {profileStatus.textContent=result.message;return;}
+        if (action==="profile") {
+            accountData=result;
+            setMode("profile");
+            profileStatus.textContent="Preferences saved for future trips.";
+            profileStatus.scrollIntoView({block:"nearest"});
+            return;
+        }
+        profileChanged=false;
+        identityChanges?.postMessage("changed");
+        resetPlanner();
+        location.reload();
+    } catch(error) {
+        profileStatus.textContent=error.message;
+        if (action==="delete") byId("delete-form").reset();
+    } finally {saving=false;accountForm.inert=false;}
+}
+byId("send-code").onclick=()=>{
+    if (field("email").reportValidity()) accountRequest("code",{email:field("email").value});
+};
+byId("sign-out").onclick=()=>accountRequest("logout",{});
+byId("delete-form").onsubmit=e=>{
+    e.preventDefault();
+    accountRequest("delete",Object.fromEntries(new FormData(e.target)));
+};
+accountForm.onsubmit=e=>{
+    e.preventDefault();
+    const values=Object.fromEntries(new FormData(accountForm));
+    const {email,password,remember,code,...profile}=values;
+    const payload=accountMode==="profile"?{version:accountData.version}:{email,password,remember:Boolean(remember)};
+    if(accountMode!=="login") {
+        profile.interests=readInterests();
+        if (!profile.interests.length || profile.interests.length>5) {
+            profileStatus.textContent="Choose one to five interests.";return;
+        }
+        profile.currency=profile.currency.toUpperCase();
+        profile.budget_style ||= null;
+        profile.pace ||= null;
+        payload.profile=profile;
+        if(accountMode==="register") payload.code=code;
+    }
+    accountRequest(accountMode,payload);
+};
+const identityChanges = typeof BroadcastChannel === "function" ? new BroadcastChannel("trotters-account") : null;
+if (identityChanges) identityChanges.onmessage = () => {
+    // Never leave a former owner's itinerary displayed after an account change.
+    rememberTrip(null);
+    document.body.inert = true;
+    document.body.replaceChildren("Your account changed in another tab. Reload to continue.");
+    if (!dirty() && !saving) location.reload();
+};
+resumeSelection();

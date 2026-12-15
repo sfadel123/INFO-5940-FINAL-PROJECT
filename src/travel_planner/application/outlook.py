@@ -154,6 +154,8 @@ def venue_meal(row, sources, destination):
     candidate = sources.get(row.get("source_id"))
     # A second, venue-specific menu can be stronger than the discovery article.
     for src in sources.values():
+        if candidate is not None and src is not candidate and not row.get("venue_address"):
+            continue
         if not direct(row["title"], destination, src):
             continue
         if re.search(r"\b(?:branches|locations|other restaurants|multiple venues)\b", src["snippet"], re.I):
@@ -253,6 +255,7 @@ def outlook(preferences, itinerary, sources, rates, rate, get_price):
                 unit = preferences.currency
                 low, high = low * factor / rate, high * factor / rate
         row["planning_price"] = dict(kind=kind, currency=unit, source=source,
+                                    party=[str(display_cents(x)) for x in (low, high)],
                                     per_person=[str(display_cents(x / size)) for x in (low, high)])
         groups[unit].append((row["category"], kind, low, high))
 

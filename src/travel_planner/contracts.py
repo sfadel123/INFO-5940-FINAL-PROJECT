@@ -50,6 +50,10 @@ class TripPreferences:
     arrival_time: str | None = None
     departure_time: str | None = None
     context: tuple[str, ...] = ()
+    food_preferences: tuple[str, ...] = ()
+    tentative: tuple[str, ...] = ()
+    rejected: tuple[str, ...] = ()
+    accessibility: tuple[str, ...] = ()
     dietary: tuple[str, ...] = ()
     transportation: tuple[str, ...] = ()
     avoid: tuple[str, ...] = ()

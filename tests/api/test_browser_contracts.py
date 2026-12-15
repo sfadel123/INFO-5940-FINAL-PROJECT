@@ -37,3 +37,18 @@ def test_home_and_interview_share_live_controls(tmp_path):
         for path in ("/sample/interview", "/sample/interview/preview", "/sample/voice"):
             assert path in script
         assert "Discuss stop " not in script
+
+
+def test_dedicated_navigation_and_saved_selection(tmp_path):
+    with TestClient(create_demo(tmp_path / "navigation.sqlite3")) as client:
+        page = client.get("/").text
+        script = client.get("/static/app.js").text
+        for marker in ("profile-toggle", "my-trips", "manual-toggle", "trip-filters",
+                       "profile", "preferences", "account-form", "saved-trips", "save"):
+            assert page.count(f'id="{marker}"') == 1
+        for legacy in ("load-trips", "Sample walkthrough", "Preview with Qwen", "Load saved trips"):
+            assert legacy not in page and legacy not in script
+        resume = script.split("async function resumeSelection()", 1)[1].split("const byId", 1)[0]
+        assert 'exchange("/sample/saved")' in resume
+        assert "restore.click()" in resume and "/preview" not in resume
+        assert "sessionStorage.setItem" in script and "beforeunload" in script

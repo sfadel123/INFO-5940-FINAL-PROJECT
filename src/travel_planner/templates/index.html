@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>trotters · Plan a trip</title>
-<link rel="stylesheet" href="/static/app.css?v=25">
-<script type="module" src="/static/app.js?module=25"></script>
+<link rel="stylesheet" href="/static/app.css?v=38">
+<script type="module" src="/static/app.js?module=38"></script>
 </head>
 <body>
 <nav class="topnav" aria-label="Planner">
-  <a class="brand" href="#trip-conversation" aria-label="trotters conversation"><span>trotters</span><svg viewBox="0 0 62 24"><path class="brand-dots" d="M2 17C14 5 27 7 39 14" /><path class="brand-plane" d="m42 14 15-8-6 15-3-5-6-2Z M48 16l9-10" /></svg></a>
+  <a class="brand" href="#trip-conversation" aria-label="Trotters home"><span>trotters</span><svg viewBox="0 0 62 24"><path class="brand-dots" d="M2 17C14 5 27 7 39 14" /><path class="brand-plane" d="m42 14 15-8-6 15-3-5-6-2Z M48 16l9-10" /></svg></a>
   <div class="nav-links"><button class="button ghost" id="new-conversation" hidden>New trip</button>
   <button class="button ghost" id="my-trips" aria-controls="saved-trips">My trips</button></div>
-  <button class="avatar" id="manual-toggle" title="Enter trip details manually" aria-label="Enter trip details manually" aria-controls="manual-trip"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg></button>
+  <button class="avatar" id="profile-toggle" aria-label="Open travel profile" aria-controls="profile"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></button>
 </nav>
 <main>
 <section id="trip-conversation" aria-label="Plan a trip">
@@ -46,10 +46,11 @@
     <p id="voice-status" role="status"></p>
   </form>
   <div id="ideas" class="suggestions"><button type="button" class="chip pink">Surprise me</button><button type="button" class="chip blue">A weekend getaway</button><button type="button" class="chip yellow">Travel on a budget</button><button type="button" class="chip peach">Somewhere sunny</button><button type="button" class="chip sage">Plan a trip with friends</button></div>
+  <button class="button ghost" id="manual-toggle" aria-controls="manual-trip">Enter trip details manually</button>
 </section>
 <details id="manual-trip" hidden>
 <summary>Enter trip details manually</summary>
-<p>Sample walkthrough. The sample itinerary uses fictional activity data. The live preview uses Tavily and local Qwen.</p>
+<button class="button soft return-trip">← Back to planner</button>
 <form id="trip" method="post">
   <label>Destination <input name="destination" value="Paris" required maxlength="120"></label>
   <label>Time zone <input name="zone" value="Europe/Paris" required></label>
@@ -90,28 +91,90 @@
     <label>Lodging <input name="lodging" type="number" min="0" step=".01"></label>
   </fieldset>
   <label class="check"><input name="lodging_booked" type="checkbox"> Lodging already booked</label>
-  <button type="submit">Confirm details and preview</button>
-  <button type="submit" value="qwen">Preview with Qwen</button>
-  <button type="submit" value="live">Preview with live sources</button>
+
+  <button type="submit" class="button primary" value="live">Build my itinerary</button>
 </form>
 </details>
-<p id="status" role="status"></p>
+<p id="status" role="status" aria-atomic="true"></p>
 <button type="button" hidden id="restore">Return to saved plan</button>
 <section id="preview" hidden>
-  <h2>Trip preview</h2>
-  <div id="cost-summary" hidden></div>
-  <div id="saved-map"></div>
-
-  <ul id="activities"></ul>
-  <p id="plan-note" hidden></p>
-  <div id="lodgings"></div>
-  <button id="save" type="button">Accept and save plan</button>
+  <div class="ws-bar">
+    <div id="ws-tabs" role="group" aria-label="Trip views"></div>
+    <h2>Trip preview</h2>
+    <button id="save" type="button">Accept and save plan</button>
+  </div>
+  <div id="ws-scroll">
+    <div id="ws-hero" hidden></div>
+    <div id="ws-days" role="group" aria-label="Filter days"></div>
+    <div id="ws-itinerary">
+      <ul id="activities"></ul>
+      <div id="lodgings"></div>
+      <details id="ws-notes"><summary>Planning notes &amp; limitations</summary><p id="plan-note" hidden></p></details>
+    </div>
+    <div id="saved-map"></div>
+    <div id="ws-budget" hidden></div>
+    <div id="cost-summary" hidden></div>
+  </div>
 </section>
   <section id="saved-trips" hidden>
-    <h2>Saved trips</h2>
-    <button id="load-trips" type="button">Load saved trips</button>
+    <button class="button ghost return-trip">← Back to planner</button>
+    <div class="page-head"><div><span class="kicker">Your adventures</span><h1 tabindex="-1">My trips</h1>
+    <p>Every good story starts with somewhere to go.</p></div>
+    <button class="button primary" id="plan-new">＋ Plan a new trip</button></div>
+    <div id="trip-filters" aria-label="Filter trips" role="group"></div>
     <p id="history-status" role="status"></p>
     <div id="history"></div>
+  </section>
+  <section id="profile" hidden>
+    <button class="button ghost return-trip">← Back to planner</button>
+    <div class="page-head"><div><span class="kicker">Travel profile</span><h1 tabindex="-1">Your travel style</h1>
+    <p>Set defaults for new trips. Changes in chat apply only to that trip.</p></div>
+    <button id="sign-out" class="button soft" hidden>Sign out</button></div>
+    <p id="profile-status" role="status"></p>
+    <form id="account-form" method="post" hidden>
+      <fieldset id="identity-fields"><legend>Your account</legend>
+        <label>Email<input type="email" name="email" autocomplete="email" required maxlength="254"></label>
+        <label>Password · at least 12 characters<input type="password" name="password" autocomplete="current-password" minlength="12" maxlength="256" required></label>
+        <label class="check"><input type="checkbox" name="remember"> Stay signed in for 7 days</label>
+        <div id="challenge" hidden><button id="send-code" class="button soft" type="button">Send verification code</button>
+          <label>Six-digit email code<input name="code" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" required></label></div>
+      </fieldset>
+      <div id="preferences" hidden>
+        <fieldset><legend>Personal information</legend>
+          <p id="verified-email"></p>
+          <label>Name<input name="name" autocomplete="name" maxlength="100" required></label>
+          <label>Birthday<input name="birthday" type="date" required></label>
+        </fieldset>
+        <fieldset><legend>Travel basics</legend>
+          <label>Home airport (optional)<input name="airport" maxlength="80"></label>
+          <label>Preferred budget<select name="budget_style"><option value="">Ask each trip</option><option value="budget-conscious">Budget-friendly</option><option value="moderate">Moderate</option><option value="high">High</option><option value="flexible">Flexible</option></select></label>
+          <label>Currency<input name="currency" list="budget-currencies" value="USD" pattern="[A-Za-z]{3}" maxlength="3" required></label>
+        </fieldset>
+        <fieldset><legend>How you like to travel</legend>
+          <label>Travel pace<select name="pace"><option value="">Ask each trip</option><option value="slow">Slow</option><option value="relaxed">Relaxed</option><option value="full days">Full days</option></select></label>
+          <label>Accommodation (optional)<input name="accommodation" maxlength="100"></label>
+          <small>Airport and accommodation are for your reference. Mention them in chat to use them.</small>
+        </fieldset>
+        <fieldset><legend>Things you love</legend>
+          <div id="interest-tags"></div>
+          <label>One to five interests, separated by commas<input name="interests" required maxlength="504"></label>
+        </fieldset>
+        <fieldset class="wide"><legend>Dietary &amp; accessibility needs</legend>
+          <p>Enter your requirements, “None” or “Prefer not to share”. Planning uses requirements for new trips.</p>
+          <label>Dietary restrictions<input name="dietary" list="needs" required minlength="2" maxlength="100"></label>
+          <label>Accessibility<input name="accessibility" list="needs" required minlength="2" maxlength="100"></label>
+          <datalist id="needs"><option value="None"></option><option value="Prefer not to share"></option></datalist>
+        </fieldset>
+      </div>
+      <button class="button primary" id="account-submit">Sign in</button>
+      <button class="button soft" type="button" id="account-switch">Create account</button>
+    </form>
+    <details id="remove-account" hidden><summary>Delete account</summary>
+      <form id="delete-form" method="post"><p>This permanently deletes your account, preferences and saved trips.</p>
+      <label>Current password<input name="password" type="password" autocomplete="current-password" required></label>
+      <label>Type DELETE to confirm<input name="confirm" pattern="DELETE" required></label>
+      <button class="button primary">Delete permanently</button></form>
+    </details>
   </section>
 </main>
 </body>

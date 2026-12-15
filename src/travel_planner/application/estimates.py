@@ -65,6 +65,8 @@ def rank_candidates(preferences, candidates, rates, get_price):
         related = next((x for x in interests if theme(x) and (
             theme(x) == topic or (theme(x) == "food" and category == Category.FOOD))), None)
         reasons = []
+        if item.get("food_matches"):
+            specific = ", ".join(item["food_matches"])
         if item["matched_requests"]:
             reasons.append("Requested experience")
         elif specific or related:

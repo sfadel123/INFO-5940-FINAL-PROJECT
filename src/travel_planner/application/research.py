@@ -121,14 +121,20 @@ def section(name, source):
     title = re.split(r"\s+[|–—-]\s+", source["title"])[0].strip()
     if not headings and normalized(title) in {normalized(name), normalized(name + " Restaurant")}:
         return snippet, "title"
-    for line in snippet.splitlines():
+    lines = snippet.splitlines()
+    for index,line in enumerate(lines):
         if re.search(rf"(?<!\w){re.escape(name)}(?!\w)", line, re.I):
             parts = re.split(r"\s*\[\.\.\.\]\s*|(?<=\.)\s+(?=[A-Z])", line)
             for part in parts:
                 if part.casefold().startswith(name.casefold() + " ("):
                     return part.split(")", 1)[0], "listing"
             if re.match(r"^\s*[-*•]\s+"+re.escape(name)+r"\s+[—–-]\s",line,re.I):
-                return line,"listing"
+                block = [line]
+                for following in lines[index+1:index+6]:
+                    if not re.match(r"^\s*(?:address|location|adresa|adresse|indirizzo|hours|open|prices?|menu)\s*:",following,re.I):
+                        break
+                    block.append(following)
+                return "\n".join(block),"listing"
             return line, "mention"
     return "", "unbound"
 

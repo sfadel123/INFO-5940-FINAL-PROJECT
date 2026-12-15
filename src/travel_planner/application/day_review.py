@@ -22,7 +22,7 @@ def review(model, prefs, itinerary, sources, seconds):
                 interests=prefs.interests, context=prefs.context, party=prefs.party_size,
                 budget=[prefs.currency, prefs.budget_style, prefs.total_budget_per_person,
                         {k.value: v for k, v in prefs.budgets.items()}, prefs.daily_limits],
-                travel=prefs.transportation, dietary=prefs.dietary, avoid=prefs.avoid,
+                foods_to_try=prefs.food_preferences, travel=prefs.transportation, dietary=prefs.dietary, avoid=prefs.avoid,
                 boundaries=[prefs.arrival_time, prefs.departure_time], stops=[])
     for i, a in enumerate(rows):
         c = a["characteristics"]

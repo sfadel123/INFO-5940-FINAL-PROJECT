@@ -50,3 +50,17 @@ CREATE TABLE IF NOT EXISTS evaluation_outbox (
     anonymous_id TEXT PRIMARY KEY,
     data TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS accounts (
+    owner TEXT PRIMARY KEY, email TEXT UNIQUE NOT NULL,
+    password_hash TEXT NOT NULL, profile TEXT NOT NULL,
+    version INTEGER NOT NULL DEFAULT 1
+);
+CREATE TABLE IF NOT EXISTS verification (
+    email TEXT PRIMARY KEY, code_hash TEXT, issued INTEGER NOT NULL,
+    guesses INTEGER NOT NULL, sends TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS credentials (
+    digest TEXT PRIMARY KEY, owner TEXT NOT NULL REFERENCES accounts(owner) ON DELETE CASCADE,
+    expires INTEGER NOT NULL
+);
