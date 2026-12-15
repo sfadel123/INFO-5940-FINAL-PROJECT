@@ -5,19 +5,31 @@
 - Project: Personalized Cultural Travel Planner
 - Requested methodology: AI-DLC v1.0.1, using installed AGENTS.md and .aidlc-rule-details
 - Start recording date: 2026-11-24T19:42:26Z
-- Last updated: 2026-12-10T19:25:34Z
+- Last updated: 2026-12-15T21:31:16Z (documentation reconciliation only)
 - Product type: Greenfield travel planner, with pre-existing standalone example code
 - Workspace routing: Brownfield = true under workspace-detection.md's existing-code rule; analysis limited to examples
-- Current stage: INCEPTION REVISION COMPLETE — UA1 approved; final consistency and handoff complete; stopped before Construction
-- Next action: Await separate user authorization for Construction in a new chat. Read inception/plans/inception-revision-completion-review.md for the repository-based handoff; do not create a chat or begin Construction automatically.
-- Stop boundary: Reached. Revised Units and final consistency are complete. Construction, runtime tests, provider setup and new chat remain unauthorized. Commit/push of the revised Inception documentation is separately authorized by the team request recorded 2026-12-10T19:22:40Z.
+- Current stage: CONSTRUCTION — approved U01 Code Generation in progress
+- Next action: Continue Step 8 under the approved U01 plan. Review the documented changes to intake and voice, finish outstanding checks in the [reconciled plan](construction/plans/U01-code-generation-plan.md).
+- Stop boundary: Generated code awaits separate approval after implementation and verification.
+
+## Current checkpoint · December 15, 2026
+
+Read [the Construction guide](construction/README.md) for the dated approvals, answer locations and evidence gaps. Earlier statements below describe their original checkpoints. Revised Inception remains approved through UA1 and R6. The four U01 designs and the nine-step code generation plan have recorded approvals. The team authorized starting Increment 5 and resuming identity work while keeping generation and geography corrections open in Increments 3 and 4.
+
+- [x] Recover and compare the historical records. The public code checkpoint at bdf3d96 was verified. This review does not authorize a documentation push.
+- [ ] Finish U01 Step 8. Retain prior open checks. Live verification mail, browser and voice coverage, end-to-end generation, map accuracy, price coverage, clean setup and team evaluation still require evidence.
+- [ ] Complete Step 9 summaries, traceability and review. Obtain generated-code approval separately.
+- [ ] Run the formal whole-product Build and Test stage and seek approval. The [270-test regression run](construction/U01/code/quality-verification.md) is interim evidence.
+- [ ] Reconcile final design with requirements, user stories, vision, technical environment and README through the workflow. Operations is out of course scope.
+
+The earlier gate decisions were consolidated in local commit 923a803. Separate commits and pushes were not made at those gates. Context resets cannot be verified individually. No historical gate has been recreated.
 
 ## Workspace State
 
 - Existing code: three Python files in examples/trip-validation, plus its README
 - At workflow start: no implemented travel planner, infrastructure, build manifest, or previous workflow artifacts
 - Reverse Engineering needed: Yes, limited to the existing example
-- Workspace root: /Users/sophiafadel/Desktop/INFO-5940-FINAL-PROJECT
+- Workspace root: /Users/[REDACTED local account]/Desktop/INFO-5940-FINAL-PROJECT
 - Technical input: tech-env.md; requested technical-environment.md does not exist
 - Approved input baseline: README.md, vision.md, tech-env.md at commit 1a9333b
 - Current input revisions: RA1 approved the December requirements/input baseline; subsequent ADR provider/storage/export/transport selections and generated design were explicitly approved through DA1=A at 2026-12-10T18:41:59Z. Published in revised Inception commit 80ee5d91ce29bb28c6bd8d530360dfb541304c70 on origin/main; prior published baseline a28b1e123e82cea12cccb8efb00282aafb0bfa0b remains historical.
@@ -41,7 +53,7 @@ The seven checked November stages below are the original milestone baseline. The
 - [x] Application Design - five generated artifacts explicitly approved with "approve & continue"; recorded 2026-11-25T02:02:35Z
 - [x] Units Generation - P1–P7/G1–G7 complete; generated artifacts approved with "approve and finish inception "; recorded 2026-11-25T02:27:53Z
 - [x] Inception revision cycle - RA1, SP1/SA1, WA1, ADR1–ADR7/DA1, UGR1/UA1 and final R6 complete; actual approvals preserved.
-- [ ] Construction - not started; requires separate user authorization and the new-chat handoff. No Construction design or code generation has begun.
+- [ ] Construction — started by explicit authorization in the continuation chat. See current stage tracking below.
 - Operations - excluded
 
 ## Current Revision Execution Plan Summary
@@ -59,9 +71,25 @@ The seven checked November stages below are the original milestone baseline. The
 - [x] Three revised unit artifacts generated/validated; URG1–URG6/UG-R3–UG-R5/R5.6a complete.
 - [x] Units generated-artifact approval through UA1=A recorded 2026-12-10T19:08:08Z; URG7/UG-R6/R5.6/R5.6b complete.
 - [x] R6 consistency check and revised Inception completion; repository handoff prepared; STOP boundary before Construction reached.
-- Later outlook only: five per-unit stages (Functional Design, NFR Requirements, NFR Design, focused local Infrastructure Design, Code Generation), then whole-product Build and Test. Operations excluded. U01/fourteen-module boundaries are approved; no Construction stage has started.
+- At the revised Inception handoff, the approved outlook selected five per-unit stages followed by whole-product Build and Test. The U01/fourteen-module boundary and Operations exclusion carry into the Construction progress below.
 - Current stage selection retains every required Inception stage, reuses unchanged original example analysis and retains the existing local Construction outlook. Deadline/context and unknown completion time are in execution-plan.md; the old November estimate is historical.
-- Construction requires separate permission and the discussed new-chat handoff. The revised Inception documentation was separately authorized, committed and pushed to origin/main; the verified publication receipt is below. This does not authorize Construction.
+- The revised Inception documentation was separately authorized, committed and pushed to origin/main; the publication receipt is below. The continuation request separately authorizes Construction through its required approval gates.
+
+## Construction Progress — U01
+
+- [x] Verify December Inception completion and record separate authorization to begin Construction.
+- [x] Issue [U01 Functional Design plan and questions](construction/plans/U01-functional-design-plan.md); FD-P1–FD-P3 complete.
+- [x] U01 Functional Design — team approved the four artifacts with “Continue to Next Stage” at 2026-12-10T20:10:48Z; FD-G7 complete.
+- [x] U01 NFR Requirements — team approved both artifacts with “Next stage” at 2026-12-10T20:28:38Z; NR-G5 complete.
+- [x] U01 NFR Design — team explicitly approved the two artifacts at 2026-12-12T01:01:53Z; ND-G5 complete.
+- [x] U01 focused local Infrastructure Design — team explicitly approved both artifacts at 2026-12-12T01:04:33Z; ID-G4 complete.
+- [x] U01 Code Generation plan approval — team approved the nine-step plan at 2026-12-12T01:08:13Z.
+- [ ] U01 Code Generation and generated-code approval. Step 8 in progress. Earlier checks remain open. See [verification](construction/U01/code/implementation-verification.md) for current evidence.
+- [ ] Whole-product Build and Test and team approval
+
+The Inception execution plan is the dated baseline. Review the intake, budget and dictation differences recorded in the U01 plan before reconciling upstream documents.
+
+- Approved Functional Design: [logic model](construction/U01/functional-design/business-logic-model.md), [rules](construction/U01/functional-design/business-rules.md), [entities](construction/U01/functional-design/domain-entities.md), [frontend](construction/U01/functional-design/frontend-components.md).
 
 ## Extension Configuration
 
@@ -590,3 +618,101 @@ Current December package: requirements/input documents approved through RA1; sto
 - Original published audit lines remain in order; the approved visibility fixes and all exact answers are retained. Current-turn audit changes are append-only. No source, examples, rules or .gitignore changes.
 - Working tree was clean after the verified package push. This audit/state receipt is being committed and pushed separately; its own future hash is intentionally not invented or self-referenced.
 - Current workflow stage remains INCEPTION REVISION COMPLETE; Construction is NOT STARTED and still requires separate authorization.
+
+Step 6 browser checkpoint: saved live plan and budget, conflicting date move blocked. Team confirmed successful date move. Interruption still pending.
+
+Step 7 started. Offline nearby filtering and final-only evaluation calculations passed four focused tests. Browser integration pending.
+
+Step 7 combined offline run: 12 tests passed. Live map/weather, stored reports, anonymous outbox and actual calendar import remain unverified. Step 8 covers browser controls.
+
+Full regression checkpoint: 32 passed including all 12 Step 7 cases, one TestClient deprecation warning. Step 7 remains in progress.
+
+Step 7 integration checkpoint: 24 combined API and Step 7 tests passed. Anonymous publication, summary and detached cleanup passed with temporary data. Live provider and calendar-client verification and the team evaluation remain open.
+
+Browser checkpoint: module 11 saved and reopened a synthetic itinerary and persisted the sample rating and favorite. Export content verified through API tests.
+
+Step 7 live checkpoint: real geocoding, tile and forecast responses observed. Calendar recognized ICS. Guarded link checker exercised in focused tests and returned unavailable on live attempts. Formal team evaluation awaits approved inputs and actual team observations.
+
+Step 7 browser geography checkpoint: saved and reopened a live Paris itinerary on port 8012. Three public venue markers and OpenStreetMap tiles rendered. Open-Meteo forecasts appeared for December 13–15. Calendar insertion, live source-link verification and formal evaluation remain open.
+
+Step 7 follow-up: three Paris test events imported at the expected times into the dedicated Travel Planner Import Test iCloud calendar. Chrome opened the shared citation. The automated source checker returned unavailable after a DNS lookup failure. The formal ten-case round remains blocked by unsupported inputs.
+
+Step 6 planning inputs checkpoint: implemented selectable attraction modes and original-currency budgets. A focused fixture scenario passed for EUR revisions, GBP comparisons, unavailable rates and direct independence evidence. Live browser verification is open.
+
+Step 8 conversational intake checkpoint: typed multi-turn draft extraction, confirmation and live preview wiring implemented, with browser speech editing where supported. The local model interface and syntax checks passed. Browser and voice verification remain open. Reviewed all ten approved cases, with verified-account, profile and case-specific gaps still blocking the formal round.
+
+Step 8 follow-up checkpoint: fixed known-destination and attraction-mode retention, date-length clarification, and separate transportation and category-budget questions. Added actionable microphone errors. Focused logic and simulated speech-error checks passed. Live retest requires a restart.
+
+Step 8 interests checkpoint: hard requirements now require a supported type and verbatim evidence. The Paris statement recovered museums, art and cultural immersion, and the planner asked for missing trip details in focused checks. Live browser and broader API verification remain open.
+
+Step 8 dialogue checkpoint: verified the reported Paris transcript with explicit date and budget parsing, transport consent, and retained lodging and group-size facts. Live browser verification remains open.
+
+Step 8 partial-extraction checkpoint: the intake now accepts independently valid fields and recovers explicit group size and interests from the reply. The reported Paris wording passed the focused replay. Live browser verification remains open.
+
+Step 8 destination recovery checkpoint. Direct two-turn replay passed with omitted city and conflicting follow-up extraction. The existing browser session reproduced missing Paris on turn one. Verification on the updated server is pending.
+
+Step 8 API checkpoint. Six interview cases reported passes with fixture models. Live updated-server check remains open.
+
+U01 Step 8 conversational advisor checkpoint. Updated Qwen instructions, draft memory, Python extraction and fallback questions, optional interests and lodging, flexible spending contracts, per-day and group constraints, scoped preferences, local price ranking, source filtering and preview summaries. The automated suite passed 76 tests. Browser checks reached live four-day Paris previews from qualitative spending. Real price coverage and local model latency vary. Formal team scoring remains separate.
+
+## U01 reconciliation at 2026-12-13T23:29:43Z
+
+Checked five user approvals against the [audit log](audit.md) and the Construction Progress dates above. The team approved the plan before implementation. No final code approval has been given. Previous gates were not committed individually. This is a consolidated checkpoint from Inception commit 14b5103. No approval or historical commit has been recreated.
+
+The [code summaries](construction/U01/code/implementation-verification.md) capture partial delivery. The live browser run generated 16 Paris stops, with five unpriced and all 16 hours unverified. The Rome chat repeats the review question after typed assent. The formal ten-case evaluation, full acceptance review, generated-code approval and Build and Test remain open. Operations has not started. Security and Resiliency extensions remain disabled. Partial property testing remains applicable.
+
+## Step 8 typed approval at 2026-12-13T23:37:26Z
+
+The Rome confirmation regression above is resolved for standalone assent to a ready review. Verified in the browser on port 8024. The user can still edit before building, pause, or click the existing button. Saving stays separate. Automated tests passed 83 cases with one warning. No gate advanced. Remote publication of the earlier checkpoint remains outstanding.
+
+Step 8 inline summary checkpoint. Browser replay on port 8025 showed both the original Rome summary and a five-day revision with a cooking class and relaxed pace. The structured draft remains available for confirmation. No stage approval changed.
+
+Step 8 preview recovery. Verified capitalized summary values and the confirmation button in the browser on port 8025 using recent Rome evidence. Live search was blocked. The preview remains partial and the cooking class unmatched. All 88 tests passed with one dependency warning. No gate advanced.
+
+## December 14, 2026 · MVP priority decision
+
+U01 Step 8 remains open. The [frontend handoff](construction/U01/code/frontend-handoff.md) records the verified 419ebf6 restore, current UI disclosures, incomplete stories, testing and approval boundaries. End provider evaluation for this MVP, keep Geoapify isolated and defer Qwen selection changes. Next input is the Figma brief. No stage advancement or waiver.
+
+### December 14, 2026 · trotters review pause
+
+U01 Step 8 remains open. Homepage 9e204d3 and conversational UI ede2562 reached personal review. See construction/U01/code/trotters-chat.md under aidlc-docs for tests and gaps. Wait for explicit team confirmation before Increment 3. No formal gate advanced.
+
+### December 14, 2026 · Rome conversation investigation
+
+Step 8 is paused for chatbot verification. See [Rome review](construction/U01/code/rome-chat-review.md). Transport changes only. No conversational changes or approval for Increment 3.
+
+### December 14, 2026 · Approved interpretation correction
+
+U01 Step 8, Increment 2 only. Focused implementation d377780 and 59fb3f2 under d810956. See [verification](construction/U01/code/interpretation-review.md). The team must retest previously unseen requests and explicitly approve advancement. Increment 3 has not begun.
+
+### December 14, 2026 · Trotters workspace in review
+
+Team approval 20261214-split-workspace-approval supersedes the Increment 2 hold. See [venue evidence and workspace verification](construction/U01/code/workspace-review.md) for the controlled comparison, live failures, corrected replay, outstanding coverage and recovery. Increments 3 and 4 implemented within U01 Step 8. Formal verification and acceptance remain open.
+
+### London corrections · December 14, 2026
+
+U01, Code Generation Step 8 remains in progress. Increments 3 and 4 only. See [London verification](construction/U01/code/london-review.md) for the two local checkpoints, controlled replay and limitations. Live browser evidence, GitHub publication and human review remain outstanding. No new approval.
+
+### December 14, 2026 | Rome and Increment 5
+
+The explicit rome-approve-five decision supersedes the prior Increment 5 hold. Step 8 remains in progress with map and generation quality open in Increments 3–4. Step 4 identity implementation resumed with controlled tests. [Rome navigation and verification](construction/U01/code/increment-5-review.md) records guest persistence, browser findings, account limits, and incomplete publication. No Step 9, formal acceptance, or live Gmail activation.
+
+### December 15, 2026 | Tromsø conversational corrections
+
+U01 Step 8 remains in progress. See [Tromsø evidence](construction/U01/code/tromso-review.md). Review and generation fixes exercised through Qwen and Tavily. 246 tests passed. Source coverage, human acceptance and GitHub publication remain open. No Step 9 or other gate advanced.
+
+### December 15, 2026 | Tromsø repeat
+
+[Live and replay evidence](construction/U01/code/tromso-repeat.md) confirms a single Troll Museum after save and revision. Restaurant duplicates, NOK extraction, partial map coverage and timed edits remain open in U01 Step 8. No approval gate advanced.
+
+### December 15, 2026 | Shared Tavily configuration
+
+[Search configuration review](construction/U01/code/tavily-configuration.md) records provenance, setup and strict authenticated verification. U01 Step 8 remains open. Private setup and authenticated account access verified via HTTP 200. Persisted configuration verified across two 8067 starts and one 8068 launch. 258 tests passed. The one search timed out. Restarted 8040 verified in strict authenticated mode. Its search outcome is still untested. No further itinerary generation or gate advancement.
+
+### December 15, 2026 · Increment 3 and 4 corrections
+
+[Quality verification](construction/U01/code/quality-verification.md) records completed work and unresolved live checks. Step 8 remains open. The earlier authenticated probe timeout was followed by a successful minimal request. No formal acceptance.
+
+### December 15, 2026 · Final conversation reconciliation
+
+The [evidence review](construction/reconciliation.md) confirms 42 numbered answers with their explanations, five stage decisions and 23 recovered user turns. It does not establish an exhaustive transcript. The private audit and prior package remain preserved. No new design or delivery approval was given. Publication and merge remain on hold. Continue within U01 Step 8. Retain the pending checks, Step 9, generated-code review and formal Build and Test gates listed above.

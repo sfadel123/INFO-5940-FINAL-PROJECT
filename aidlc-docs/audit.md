@@ -30326,3 +30326,11629 @@ The working tree is clean. **Construction has not started.**
 **Workflow boundary**: Revised Inception complete. Construction not started; no implementation, application/runtime tests, provider setup or new chat. Extension configuration unchanged; disabled Security/Resiliency skipped and partial-PBT implementation checks N/A.
 
 ---
+
+## Post-Inception handoff — requested prompt for a future Construction chat
+
+**Timestamp**: 2026-12-10T19:29:14Z
+
+**Context**: User requested reusable text for a new conversation. This is not authorization to start Construction in the current chat. Read the supplied final-project assignment, approved completion handoff, current state and execution plan; repository initially clean after published receipt 14b5103. No workflow stage or product document changed.
+
+**User Input** (message [REDACTED private reference]):
+
+~~~~text
+What should we paste into a new chat to begin Construction using the approved revised Inception documents? (rubric gave these instructions)
+~~~~
+
+**AI Response** (message [REDACTED private reference]):
+
+~~~~text
+I’ll check the rubric and approved handoff, then draft a prompt you can paste into the new chat.
+~~~~
+
+**AI Response** (message [REDACTED private reference]):
+
+~~~~text
+The rubric calls for a new conversation that resumes the existing workflow. Your approved next step is U01 Functional Design. I’ll include the rubric’s two document-update rules and the safeguards that keep your answers visible in the audit.
+~~~~
+
+**AI Response — exact final response prepared for delivery, including the complete reusable prompt**:
+
+~~~~text
+Paste this into a **new chat in INFO-5940-FINAL-PROJECT**:
+
+:::writing{variant="standard" id="63842" title="Begin Construction from approved Inception"}
+Work in `/Users/[REDACTED local account]/Desktop/INFO-5940-FINAL-PROJECT`.
+
+Our team is ready to begin Construction using **AI-DLC v1.0.1** and the approved revised Inception documents. Continue our existing shared workflow.
+
+First, read:
+
+- `AGENTS.md` and the applicable supporting rules in `.aidlc-rule-details/`.
+- `aidlc-docs/aidlc-state.md` and `aidlc-docs/inception/plans/execution-plan.md`.
+- `aidlc-docs/inception/plans/inception-revision-completion-review.md`, including its authority index and Construction handoff. Load the current approved requirements, stories/personas, Application Design and all three Units artifacts linked there.
+- `README.md`, `vision.md` and `tech-env.md`. The technical environment file is named `tech-env.md`, not `technical-environment.md`.
+- Our final-project instructions at `/Users/[REDACTED local account]/.codex/attachments/[REDACTED private reference]/Pasted text.txt`. If unavailable, ask us to attach them.
+
+Check Git status and preserve teammates’ work and any local audit entries. Confirm that revised Units Generation is complete and Construction has not started. Use the current December approvals; historical November questionnaires and checklists must not override them. The approved breakdown is **one application unit, U01, with fourteen internal modules**.
+
+Find the first unfinished item in the current state and corresponding plan, then begin **U01 Functional Design**. For this first turn, summarize the approved scope and next steps, prepare the required Functional Design plan/questions, and stop for our team’s answers and required approval. Do not generate application code yet or re-ask settled Inception decisions without identifying a specific conflict.
+
+Follow these standing rules throughout Construction:
+
+1. Every time you update a document, check whether the change impacts the requirements document and user stories, and prompt us if it does.
+2. When you make a design decision during code generation, make sure the documentation reflects the change before proceeding.
+3. Ask unresolved questions before Code Generation. Obtain explicit team approval at every required gate, including separate approvals for the code-generation plan and generated code. Show the documents changed and updated audit/state at each gate.
+4. Append every user input and assistant response to `aidlc-docs/audit.md` with actual timestamps. Preserve complete question snapshots and actual answers, requested changes and approvals. Put literal `[Answer]:` lines inside fenced text blocks so they remain visible. Never overwrite audit history or invent decisions, approvals, timestamps or test results.
+5. Update `aidlc-state.md` and plan checkboxes as work is completed. Retain the existing extension configuration and resolve remaining DEF items at their assigned stages.
+6. Follow the approved Construction sequence through Build and Test. Keep application code outside `aidlc-docs/`. Arrange model setup early enough to verify it before relying on model-dependent code, and record actual test results and failures.
+7. Stop after approved Build and Test, before Operations. Commit/push and context resets remain explicit team actions; remind us at approval gates.
+
+We will discuss and answer questions together. This authorizes starting Construction, while preserving all required approval gates.
+:::
+
+I added this exchange to the audit only; that new entry is uncommitted. Construction has not started in this chat.
+~~~~
+
+**Record and scope**: Standing audit requirements authorize logging this exchange. Only this append to audit.md is made; state/approvals/product documents and Git history remain unchanged. The prompt grants Construction authorization only if the team submits it in the future chat. Its first step is U01 Functional Design planning/questions, retaining required gates. No application code, Construction artifact, model/provider setup, test, new chat, commit or push performed.
+
+---
+
+
+## Construction — U01 Functional Design intake
+
+**Timestamp**: 2026-12-10T19:33:35Z (UTC recording time for this interaction)
+
+**User Input**:
+
+~~~~text
+Work in `/Users/[REDACTED local account]/Desktop/INFO-5940-FINAL-PROJECT`.
+
+
+
+Our team is ready to begin Construction using **AI-DLC v1.0.1** and the approved revised Inception documents. Continue our existing shared workflow.
+
+First, read:
+
+- `AGENTS.md` and the applicable supporting rules in `.aidlc-rule-details/`.
+- `aidlc-docs/aidlc-state.md` and `aidlc-docs/inception/plans/execution-plan.md`.
+- `aidlc-docs/inception/plans/inception-revision-completion-review.md`, including its authority index and Construction handoff. Load the current approved requirements, stories/personas, Application Design and all three Units artifacts linked there.
+- `README.md`, `vision.md` and `tech-env.md`. The technical environment file is named `tech-env.md`, not `technical-environment.md`.
+- Our final-project instructions at `/Users/[REDACTED local account]/.codex/attachments/[REDACTED private reference]/Pasted text.txt`. If unavailable, ask us to attach them.
+
+Check Git status and preserve teammates’ work and any local audit entries. Confirm that revised Units Generation is complete and Construction has not started. Use the current December approvals; historical November questionnaires and checklists must not override them. The approved breakdown is **one application unit, U01, with fourteen internal modules**.
+
+Find the first unfinished item in the current state and corresponding plan, then begin **U01 Functional Design**. For this first turn, summarize the approved scope and next steps, prepare the required Functional Design plan/questions, and stop for our team’s answers and required approval. Do not generate application code yet or re-ask settled Inception decisions without identifying a specific conflict.
+
+Follow these standing rules throughout Construction:
+
+1. Every time you update a document, check whether the change impacts the requirements document and user stories, and prompt us if it does.
+2. When you make a design decision during code generation, make sure the documentation reflects the change before proceeding.
+3. Ask unresolved questions before Code Generation. Obtain explicit team approval at every required gate, including separate approvals for the code-generation plan and generated code. Show the documents changed and updated audit/state at each gate.
+4. Append every user input and assistant response to `aidlc-docs/audit.md` with actual timestamps. Preserve complete question snapshots and actual answers, requested changes and approvals. Put literal `[Answer]:` lines inside fenced text blocks so they remain visible. Never overwrite audit history or invent decisions, approvals, timestamps or test results.
+5. Update `aidlc-state.md` and plan checkboxes as work is completed. Retain the existing extension configuration and resolve remaining DEF items at their assigned stages.
+6. Follow the approved Construction sequence through Build and Test. Keep application code outside `aidlc-docs/`. Arrange model setup early enough to verify it before relying on model-dependent code, and record actual test results and failures.
+7. Stop after approved Build and Test, before Operations. Commit/push and context resets remain explicit team actions; remind us at approval gates.
+
+We will discuss and answer questions together. This authorizes starting Construction, while preserving all required approval gates.
+~~~~
+
+**AI Response — progress update 1**:
+
+~~~~text
+I’ll check the shared workflow and Git status, then use the December approvals to prepare the U01 Functional Design plan and questions.
+~~~~
+
+**AI Response — progress update 2**:
+
+~~~~text
+The December record confirms UA1 approved all three Units artifacts and that U01 Functional Design is the first unfinished stage. The final-project attachment is available. Git shows an existing local audit append, which I’ll preserve as I add the Construction entry.
+~~~~
+
+**Plan and complete question snapshot as issued**:
+
+~~~~~~markdown
+# U01 Functional Design Plan
+
+Status **Awaiting team answers and explicit approval of this plan.** Generated Functional Design artifacts will receive a separate approval before NFR Requirements.
+
+## Approved scope
+
+The December UA1 approval completed revised Units Generation on December 10, 2026. U01 is one local Cultural Travel Planner application with fourteen internal modules, C01–C14. It retains 41 stories, 176 acceptance criteria, 29 functional requirements, six NFRs and the fifteen mapped deferrals. The [December handoff](../../inception/plans/inception-revision-completion-review.md), [approved execution plan](../../inception/plans/execution-plan.md) and [unit traceability map](../../inception/application-design/unit-of-work-story-map.md) govern this stage.
+
+Design the end-to-end traveler and evaluator flows. These include verified accounts and saved profiles, a typed or conditional voice interview, grounded single-destination trips of one to ten days, shared discovery and a separate baseline, attraction modes, category budgets and lodging/dining options, feasible schedules, confirmed revisions, maps/nearby/weather, static HTML and calendar exports, private history and anonymous evaluation. Retain the approved stack, providers, module dependencies, privacy boundaries, caps and test targets.
+
+## Work checklist
+
+- [x] FD-P1 — Confirm the December approvals, workspace state, unit boundary and Functional Design stage selection.
+- [x] FD-P2 — Load the approved inputs, assignment and applicable rules. Identify functional questions and stage-specific deferrals.
+- [x] FD-P3 — Publish this plan and blank question snapshot, record the current stop in state and append the interaction to the audit.
+- [ ] FD-P4 — Receive all team answers, resolve contradictions and record explicit approval to execute this plan.
+- [ ] FD-G1 — Write the domain model, including typed fields and bounds, source/claim identity, owner/trip/session scope, request/version identity, transient/durable lifecycles, normalized quotes, snapshots, protected items and evaluation records.
+- [ ] FD-G2 — Write the business logic model for interview/confirmation, baseline and shared discovery, verification/ranking, costs, schedules and variants, accepted revisions and failure/recovery, nearby/weather, exports, feedback/history and evaluation.
+- [ ] FD-G3 — Write the business rules, validation order, boundary examples and failure outcomes. Cover functional portions of DEF-03/04/10/11/12/13/14, including changed-input invalidation, replay versus a new intent, bounded verification and final-once metrics.
+- [ ] FD-G4 — Write the frontend component, state and interaction specification. Include confirmation and stale-version recovery, text/voice fallback, form errors, accessible status, protected items, variants, map/weather/nearby, exports and API/command bindings.
+- [ ] FD-G5 — Reconcile the four artifacts with requirements, stories, unit allocations and approved module edges. Surface proposed upstream changes for team review. Document candidate pure-function invariants and round-trip boundaries. Validate Markdown, cross-links and extension applicability.
+- [ ] FD-G6 — Publish `business-logic-model.md`, `business-rules.md`, `domain-entities.md` and `frontend-components.md` under `aidlc-docs/construction/U01/functional-design/`. Present the Functional Design completion gate and update the audit/state.
+- [ ] FD-G7 — Record the team's explicit generated-design approval and complete the Functional Design stage before moving to NFR Requirements.
+
+## Deferrals and extension scope
+
+| Deferrals | Work at this or later gates |
+| --- | --- |
+| DEF-03, DEF-04, DEF-12 | Functional money, inputs, state transitions, invalidation, quotas and scheduling; carry storage/concurrency enforcement into NFR Design. |
+| DEF-10, DEF-11 | Functional geography, availability, ranking and claim-verification rules; verify access and size/time/cache/rate budgets at their assigned gates. |
+| DEF-13, DEF-14 | Functional sharing/calendar and recap behavior plus anonymous evaluation schema and revision events. Verify actual clients and outcomes during implementation/testing. |
+| DEF-01, DEF-02, DEF-06, DEF-07 | Keep real evaluation, ECB parser/access, Qwen suitability and provider/dependency checks open. Plan authorized model setup and representative smoke tests before model-dependent code relies on it. |
+| DEF-05, DEF-08, DEF-09, DEF-15 | Retain PBT selection, auth/storage/email controls, browser speech lifecycle and overall operational bounds at their assigned NFR, code and verification gates. |
+
+Security and Resiliency Baselines are disabled. Partial PBT remains enabled. PBT-01 is advisory and candidate properties will be documented in design. PBT-02/03 are N/A at intake (no implementation). PBT-07/08 are N/A at intake (no generators, runs or CI). PBT-09 is N/A at intake (DEF-05 later). PBT-04/05/06/10 are advisory and N/A at intake (no test artifacts). Product privacy/security and bounded-failure requirements continue to apply.
+
+## Team questions
+
+Fill each fenced answer line with its option letter and a short reason. For Other, include a concrete rule. Tell the agent when the answers are ready. FD13 is the plan gate. If an answer would change an approved requirement or story, the team will review that impact before it is adopted. FD04 option B could change the discovery allowance described by FR-03 and US-22. The agent will review the answers for ambiguity or upstream impact before drafting design.
+
+### FD01 — Party and room limits (FR-01/10, DEF-04/12)
+
+Which initial input maxima should the design use alongside the existing date, text, money and request guardrails?
+
+A) Maximum 12 travelers and 6 rooms.
+
+B) Maximum 20 travelers and 10 rooms.
+
+C) Other. Describe the rule or requested change.
+
+~~~~text
+[Answer]:
+~~~~
+
+### FD02 — Missing lodging cost inputs (FR-10/22, DEF-03/12)
+
+When a per-room/per-night quote lacks room count, occupancy or stay nights needed for the total, how should the comparison proceed?
+
+A) Ask for the missing value when the user can supply it, and otherwise keep the quote unverified with a provisional alternative if the other rules pass.
+
+B) Keep the quote unverified and let the user optionally enter the missing values from the comparison view.
+
+C) Other. Describe the rule or requested change.
+
+~~~~text
+[Answer]:
+~~~~
+
+### FD03 — Replacing a stale ECB snapshot (FR-10/11/13, DEF-03)
+
+When an operation requires a fresh conversion and the trip snapshot is stale, how should the traveler review it?
+
+A) Use one combined preview showing snapshot changes and all affected estimates. Confirm the new snapshot and operation together.
+
+B) Require a separate snapshot refresh preview and confirmation before retrying the original operation. Show affected estimates in the refresh preview.
+
+C) Other. Describe the rule or requested change.
+
+~~~~text
+[Answer]:
+~~~~
+
+### FD04 — Changed trip duration (FR-03/04/13/14, DEF-04)
+
+How should an eligible date edit with the same destination but a different duration affect discovery?
+
+A) Recompute the cap from the confirmed duration, retain every spent attempt and all eligible cached evidence. If spending already meets or exceeds the new cap, permit zero further searches.
+
+B) Retain the original cap as an additional ceiling. Use the lower of the original and revised duration caps and retain all spent attempts.
+
+C) Other. Describe the rule or requested change.
+
+~~~~text
+[Answer]:
+~~~~
+
+### FD05 — Verification prioritization (FR-06/09/28, DEF-11)
+
+If the separate known-source verification allowance is nearly exhausted, how should remaining checks be allocated?
+
+A) Check essential claims for candidates most likely to fit the current itinerary first, then optional claims. Omit candidates whose essential claims remain unresolved.
+
+B) Prioritize essential checks across days and recommendation types to cover remaining itinerary gaps, then optional claims. Omit candidates whose essential claims remain unresolved.
+
+C) Other. Describe the rule or requested change.
+
+~~~~text
+[Answer]:
+~~~~
+
+### FD06 — Fit score weights (FR-05/28, DEF-11)
+
+Which weight profile should the design specify for interest, authenticity, budget, geography, source reliability, review quality and uniqueness, in that order?
+
+A) One profile across modes (30, 15, 15, 10, 15, 5, 10). Apply approved mode eligibility and qualitative preferences separately.
+
+B) Mode-specific profiles. Hidden gems (25, 25, 15, 10, 15, 5, 5), Mixed (30, 15, 15, 10, 15, 5, 10), Iconic (30, 5, 15, 10, 20, 10, 10). Apply approved mode eligibility and qualitative preferences separately.
+
+C) Other. Describe the rule or requested change.
+
+~~~~text
+[Answer]:
+~~~~
+
+### FD07 — Missing optional score evidence (FR-06/28, DEF-11)
+
+How should the score handle unavailable evidence for an optional factor after essential claims pass?
+
+A) Give the unsupported factor zero contribution and show which evidence is missing.
+
+B) Renormalize across evidenced factors and display the supported weight alongside the score so sparse evidence stays visible.
+
+C) Other. Describe the rule or requested change.
+
+~~~~text
+[Answer]:
+~~~~
+
+### FD08 — Adjustable nearby radius (FR-23/24, DEF-10)
+
+Which bounded range should the nearby control offer, keeping the approved ten-mile starting radius and cached filtering behavior?
+
+A) 1–25 miles in one-mile steps.
+
+B) 1–50 miles in one-mile steps.
+
+C) Other. Describe the rule or requested change.
+
+~~~~text
+[Answer]:
+~~~~
+
+### FD09 — Existing booking conflicts (FR-08/13/22, DEF-12)
+
+When two traveler-reported commitments conflict, what should the traveler see before acceptance?
+
+A) Show both commitments and the conflict as a draft issue. Hold acceptance until the traveler corrects a commitment or explicitly resolves the conflict.
+
+B) Show both commitments and a partial feasible preview around them. Hold acceptance until the traveler corrects a commitment or explicitly resolves the conflict.
+
+C) Other. Describe the rule or requested change.
+
+~~~~text
+[Answer]:
+~~~~
+
+### FD10 — Calendar event identity (FR-26, DEF-13)
+
+How should an .ics download identify an activity retained in a newer accepted version?
+
+A) Keep its event identifier stable within the trip and advance its revision only on material changes. Explain that client behavior varies and prior imports do not synchronize.
+
+B) Use an identifier scoped to the accepted version. Present each download as an independent snapshot and warn that successive imports may duplicate events.
+
+C) Other. Describe the rule or requested change.
+
+~~~~text
+[Answer]:
+~~~~
+
+### FD11 — Recap period for spanning trips (FR-27, DEF-13)
+
+Which calendar period should receive a saved completed trip that spans more than one month or year?
+
+A) Use its destination-local end date and count the trip once in that period.
+
+B) Use its destination-local start date and count the trip once in that period.
+
+C) Other. Describe the rule or requested change.
+
+~~~~text
+[Answer]:
+~~~~
+
+### FD12 — Revision KPI event boundary (FR-19, DEF-14)
+
+When should a distinct submitted revision intent enter the count? Both choices retain rejected/failed proposals and count an exact replay only once.
+
+A) Count when the authenticated submission targets the current accepted trip, including requests subsequently rejected by business validation.
+
+B) Count once the authenticated submission passes structural input and ownership checks and enters revision processing, including every later rejection, decline or failure.
+
+C) Other. Describe the rule or requested change.
+
+~~~~text
+[Answer]:
+~~~~
+
+### FD13 — Functional Design plan approval
+
+After the team completes FD01–FD12, may the agent execute this plan and prepare the four Functional Design artifacts for separate review?
+
+A) Approve the plan subject to validation of the team's answers and resolution of any remaining conflicts.
+
+B) Request changes to the plan. List the affected checklist items or questions.
+
+C) Other. Describe the rule or requested change.
+
+~~~~text
+[Answer]:
+~~~~
+~~~~~~
+
+**AI Response — gate message**:
+
+~~~~text
+Revised Units Generation was complete under December’s UA1 approval, and Construction had not started. I began **U01 Functional Design** for the Cultural Travel Planner, one local application with fourteen internal modules and 41 approved stories.
+
+**Team review is open.** Fill in FD01–FD12 and record the team’s plan decision in FD13. The questions cover unresolved rules for trip limits, costs, discovery and ranking, nearby search, booking conflicts, exports, recaps and evaluation. Once the answers and plan approval are recorded, I’ll draft the four Functional Design artifacts for a separate approval. [U01 Functional Design plan and questions](construction/plans/U01-functional-design-plan.md "REDACTED local path")
+
+I updated the [workflow state](aidlc-state.md "REDACTED local path") and appended the full question snapshot to the [audit](audit.md "REDACTED local path"), preserving the existing local entries. This planning update required no changes to the approved requirements or stories. Application code, model setup and runtime tests are still pending.
+
+The approved sequence continues through NFR Requirements, NFR Design, local Infrastructure Design, separate code-plan and generated-code approvals, and Build and Test. Model verification comes before relying on model-dependent code. The workflow stops after approved Build and Test, before Operations. Commit, push and context reset remain explicit team actions.
+~~~~
+
+**Context**: December UA1 and the final consistency handoff were verified; Construction was unstarted at intake. Main tracked origin/main locally and the pre-existing audit append was the only working-tree edit. Scope and approved execution-plan history were preserved. Security and Resiliency Baselines were skipped as disabled; partial PBT is retained with implementation checks N/A at intake. Team answers and both Functional Design approvals are pending.
+
+---
+
+## Construction — Functional Design answer entry
+
+**Timestamp**: 2026-12-10T19:37:39Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+I'm not able to type in answers in the answer box for FD01-13
+~~~~
+
+**AI Response — progress update**:
+
+~~~~text
+The preview displays the fenced answer lines as text. I’ll update the plan so the team can submit answers here in chat.
+~~~~
+
+**AI Response — answer entry instructions**:
+
+~~~~text
+Those answer lines are plain text in the preview. **Reply here in chat** with each question ID, your choice, and a short reason. For example, use `FD01: A — [your reason]`.
+
+You can send answers in batches. When the team has reviewed the plan, include your explicit FD13 decision. I’ll enter your replies in the plan and preserve your exact wording in the audit.
+
+I updated the [plan instructions](construction/plans/U01-functional-design-plan.md "REDACTED local path") and workflow state to reflect the chat option.
+~~~~
+
+**Context**: The plan and state now accept chat replies. The issued question text and blank answer lines remain intact. No answer, approval, requirement or story changes were made.
+
+---
+
+## Construction — Functional Design FD01 answer
+
+**Timestamp**: 2026-12-10T19:39:25Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+FD01: A- this is our MVP so we want to start with a smaller sample
+~~~~
+
+**AI Response — progress update**:
+
+~~~~text
+I’ll record FD01 with your exact wording.
+~~~~
+
+**AI Response**:
+
+~~~~text
+Recorded **FD01: A**. The proposed MVP limits are **12 travelers and 6 rooms**. Send FD02–FD12 in batches whenever you’re ready, and include the team’s plan decision under FD13.
+~~~~
+
+**Context**: FD01 fills a bound explicitly deferred by FR-01/FR-10 and DEF-04/12. No upstream requirements or story change identified. The plan and state record progress; FD02–FD13 remain pending.
+
+---
+
+## Construction — Functional Design FD02 explanation
+
+**Timestamp**: 2026-12-10T19:41:03Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+Can you expand on FD02, we don't understand what it's asking
+~~~~
+
+**AI Response — progress update**:
+
+~~~~text
+I’ll clarify what A and B would look like when a hotel quote is missing details.
+~~~~
+
+**AI Response**:
+
+~~~~text
+FD02 asks **when the planner should ask you for missing information needed to calculate a hotel total**.
+
+Suppose a hotel is listed at **$150 per room per night** and your stay is **3 nights**. That’s **$450 for one room** or **$900 for two rooms**. If the planner can’t tell how many rooms your group needs, it can show the nightly quote, but the trip’s lodging total stays unverified.
+
+- **A — Ask when the gap comes up.** The planner asks, “How many rooms should I price for this hotel?” If you don’t know, the option can still appear as provisional if it meets the other rules.
+- **B — Let the traveler fill it in during comparison.** The planner shows the option with an unverified total and an optional room-count field on the comparison screen.
+
+Both choices keep the missing total out of verified budget calculations. Choose **A** if you want the planner to prompt you, or **B** if you want to supply the details when comparing hotels.
+~~~~
+
+**Context**: Explanation only. FD02 remains unanswered. No requirement or story impact identified.
+
+---
+
+## Construction — Functional Design FD02 answer
+
+**Timestamp**: 2026-12-10T19:42:08Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+FD02: A- we want the planner to prompt the user so they can fill in missing information
+~~~~
+
+**AI Response — progress update**:
+
+~~~~text
+I’ll record FD02 in the plan and audit.
+~~~~
+
+**AI Response**:
+
+~~~~text
+Recorded **FD02: A**. The planner will prompt for missing details needed to calculate the lodging total. If the traveler can’t supply them, the quote stays unverified and can appear as a provisional option if it meets the other rules.
+~~~~
+
+**Context**: FD02 selects the prompt timing under FR-10/FR-22 and DEF-03/12 while retaining unverified costs and provisional comparison. No upstream requirements or story change identified. FD03–FD13 remain pending.
+
+---
+
+## Construction — Functional Design FD03 answer
+
+**Timestamp**: 2026-12-10T19:44:15Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+FD03: A- we want to retain prior requests and information by combining the previous conversation
+~~~~
+
+**AI Response — progress update**:
+
+~~~~text
+I’ll record FD03 and clarify what the combined preview includes.
+~~~~
+
+**AI Response**:
+
+~~~~text
+Recorded **FD03: A**. If the exchange-rate snapshot is stale and the pending request needs a conversion, the planner keeps that request and uses the trip details already provided. It shows the refreshed rates and affected estimates in the same preview, so the traveler can approve the refresh and the pending change together. The accepted itinerary stays as it was until confirmation.
+~~~~
+
+**Context**: FD03 selects the single confirmation preview under FR-10/FR-11/FR-13 and DEF-03. The answer selects A explicitly. The response explains reuse of the pending request and existing trip details within the approved lifecycle; no additional chat retention was approved. No upstream requirements or story change identified. FD04–FD13 remain pending.
+
+---
+
+## Construction — Functional Design FD04 answer
+
+**Timestamp**: 2026-12-10T19:45:43Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+FD04: A- if spending exceeds or meets the new cap, it should let the user know as well
+~~~~
+
+**AI Response — progress update**:
+
+~~~~text
+I’ll record FD04, including the notice when the revised discovery allowance is exhausted.
+~~~~
+
+**AI Response**:
+
+~~~~text
+Recorded **FD04: A**. When the traveler confirms a date change that changes the trip length and keeps the same destination, the planner recalculates the discovery cap and keeps all spent attempts and eligible cached evidence. If the spent attempts meet or exceed the new cap, the planner tells the traveler that no discovery searches remain.
+~~~~
+
+**Context**: FD04 selects recomputing the discovery cap on confirmed same-destination duration changes while retaining spent attempts and eligible evidence. The explicit exhaustion notice follows FR-03 and US-22. No upstream requirements or story change identified. FD05–FD13 remain pending.
+
+---
+
+## Construction — Functional Design FD05 explanation
+
+**Timestamp**: 2026-12-10T19:46:36Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+Can you explain FD05
+~~~~
+
+**AI Response — progress update**:
+
+~~~~text
+I’ll explain which source checks each option would prioritize when only a few remain.
+~~~~
+
+**AI Response**:
+
+~~~~text
+FD05 asks **which candidates the planner should verify first when it has only a few source checks left**. A source check might confirm an event date on the organizer’s page or check opening hours on a venue’s website.
+
+Imagine the planner has **two checks left**. Day 1 already has activities, but two promising gallery events that fit the traveler especially well still need verification. Day 2 has an open slot, and there’s a promising market whose hours need checking.
+
+- **A — Prioritize best fit.** The planner may check both gallery events first if they’re the strongest fits overall, even if Day 2 stays sparse.
+- **B — Prioritize gaps.** The planner may check the market first to give Day 2 a viable option, then use the remaining check on a gallery.
+
+With either choice, essential claims take priority over optional details. If an essential claim remains unverified, the candidate is left out.
+~~~~
+
+**Context**: Explanation only. The example is illustrative; it adds no allowance, decision, requirement or story change. FD05 remains unanswered.
+
+---
+
+## Construction — Functional Design FD05 answer
+
+**Timestamp**: 2026-12-10T19:48:53Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+FD05: A- our priority is to tailor the itinerary to fit the user's interests
+~~~~
+
+**AI Response — progress update**:
+
+~~~~text
+I’ll record FD05 and its rationale in the plan and audit.
+~~~~
+
+**AI Response**:
+
+~~~~text
+Recorded **FD05: A**. When source checks are limited, the planner will verify essential claims first for candidates that best fit the traveler’s interests and itinerary. Candidates with unresolved essential claims stay out of the recommendations.
+~~~~
+
+**Context**: FD05 selects verification by candidate fit under DEF-11 and FR-06/09/28, preserving essential-claim admission checks. No upstream requirements or story change identified. FD06–FD13 remain pending.
+
+---
+
+## Construction — Functional Design FD06 answer
+
+**Timestamp**: 2026-12-10T19:50:02Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+FD06: B- we want mode specific options
+~~~~
+
+**AI Response — progress update**:
+
+~~~~text
+I’ll record FD06’s mode-specific scoring choice.
+~~~~
+
+**AI Response**:
+
+~~~~text
+Recorded **FD06: B**. Hidden gems, Mixed, and Iconic will each use the distinct scoring weights listed in the plan. The existing eligibility rules still apply before scoring.
+~~~~
+
+**Context**: FD06 selects the listed seven-factor, mode-specific weights within FR-05/FR-28 and DEF-11. No upstream requirements or story change identified. FD07–FD13 remain pending.
+
+---
+
+## Construction — Functional Design FD07 explanation
+
+**Timestamp**: 2026-12-10T19:50:57Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+Can you explain FD07
+~~~~
+
+**AI Response — progress update**:
+
+~~~~text
+I’ll show how both options score the same activity when one optional factor lacks evidence.
+~~~~
+
+**AI Response**:
+
+~~~~text
+FD07 asks **how missing optional evidence should affect an activity’s fit score**.
+
+Suppose a gallery meets all requirements to be recommended. It earns **72 points out of 90** on the factors the planner can assess. The remaining **10 points** are for uniqueness, and the sources don’t provide enough evidence to judge it.
+
+| Option | What the traveler sees | Effect |
+| --- | --- | --- |
+| **A — Keep the full scale** | **72/100**, with uniqueness marked unknown | Missing evidence lowers the overall score. |
+| **B — Score the factors we can assess** | **80/100**, with **90% of the scoring weight supported** | The score reflects the available evidence. The coverage label shows how much of the score could be assessed. |
+
+Choose **A** if you want better-documented activities to have an edge in ranking. Choose **B** if you want missing optional evidence shown separately from fit. With either option, a candidate is left out if an essential claim can’t be verified.
+~~~~
+
+**Context**: Explanation only. The illustrative score adds no decision, requirement or story change. FD07 remains unanswered.
+
+---
+
+## Construction — Functional Design FD07 answer
+
+**Timestamp**: 2026-12-10T19:53:38Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+FD07: A- we want the better-documented activities to have a better edge
+~~~~
+
+**AI Response — progress update**:
+
+~~~~text
+I’ll record FD07’s scoring choice in the plan and audit.
+~~~~
+
+**AI Response**:
+
+~~~~text
+Recorded **FD07: A**. The score stays on the full 100-point scale. A factor without optional evidence contributes zero points and is marked unknown, giving better-documented activities an edge.
+~~~~
+
+**Context**: FD07 resolves optional missing-evidence scoring under FR-06/FR-28 and DEF-11. Essential eligibility and mode weights are preserved. No upstream requirements or story change identified. FD08–FD13 remain pending.
+
+---
+
+## Construction — Functional Design FD08 answer
+
+**Timestamp**: 2026-12-10T19:54:28Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+FD08: A- this is our MVP and we're comfortable keeping it on a smaller scale for now
+~~~~
+
+**AI Response — progress update**:
+
+~~~~text
+I’ll record FD08’s nearby radius range.
+~~~~
+
+**AI Response**:
+
+~~~~text
+Recorded **FD08: A**. The nearby radius will start at **10 miles** and can be adjusted from **1 to 25 miles** in one-mile steps. Changing the radius filters cached results without spending a discovery search.
+~~~~
+
+**Context**: FD08 resolves the adjustable radius range under FR-23/24 and DEF-10. The starting radius and cached filtering rule are preserved. No upstream requirements or story change identified. FD09–FD13 remain pending.
+
+---
+
+## Construction — Functional Design FD09 answer
+
+**Timestamp**: 2026-12-10T19:55:45Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+FD09: B- we want them to see an option where it might potentially work, and if they don't like it they can correct a commitment or explicitly resolve the conflitct
+~~~~
+
+**AI Response — progress update**:
+
+~~~~text
+I’ll record FD09 and clarify when the partial preview can be accepted.
+~~~~
+
+**AI Response**:
+
+~~~~text
+Recorded **FD09: B**. The planner will show both conflicting commitments and preview the parts of the itinerary that can work around them. Before accepting the itinerary, the traveler still needs to correct a commitment or explicitly resolve the conflict, even if they like the preview. If you meant they should be able to accept with the conflict unresolved, flag that for review because it would change the approved scheduling rule.
+~~~~
+
+**Context**: FD09 explicitly selects B, with partial previews and resolution required before acceptance. The response flags the possible alternate reading of the rationale for review under FR-08/13 and corresponding schedule/protected-revision stories if intended. No approved requirement or story was edited. FD10–FD13 remain pending.
+
+---
+
+## Construction — Functional Design FD10 explanation
+
+**Timestamp**: 2026-12-10T19:57:32Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+Can you explain the differences between A and B in FD10
+~~~~
+
+**AI Response — progress update**:
+
+~~~~text
+I’ll use a calendar re-import example to show how the two options differ.
+~~~~
+
+**AI Response**:
+
+~~~~text
+FD10 asks **what should happen when you export an updated itinerary and import it into the same calendar**.
+
+Suppose you import a museum visit at **2 p.m.** You later move it to **3 p.m.** in the planner, download a new calendar file, and import that file.
+
+- **A — Keep the same event ID.** The new file identifies the 3 p.m. visit as a revision of the 2 p.m. visit. A calendar app that recognizes revisions on import may update the existing event. We’d test which apps do this.
+- **B — Use a new event ID for each itinerary version.** The new file treats the 3 p.m. visit as a separate event. The calendar may show both versions until you remove the older one.
+
+Choose **A** if you want to reduce duplicates where the calendar supports updates on import. Choose **B** if you want each export to stand on its own. Both require a fresh download and manual import after a change.
+~~~~
+
+**Context**: Explanation only. The example makes no calendar compatibility claim and adds no decision, requirement or story change. FD10 remains unanswered.
+
+---
+
+## Construction — Functional Design FD10 answer
+
+**Timestamp**: 2026-12-10T19:58:36Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+FD10: A- we want to reduce duplicates
+~~~~
+
+**AI Response — progress update**:
+
+~~~~text
+I’ll record FD10’s choice to keep event IDs stable across exports.
+~~~~
+
+**AI Response**:
+
+~~~~text
+Recorded **FD10: A**. Activities keep the same calendar event ID across exports, and material changes advance the event’s revision. This can reduce duplicates in calendar apps that recognize updates on import. We’ll verify which apps do.
+~~~~
+
+**Context**: FD10 selects stable event identity and material-change revisions within FR-26, US-34 and DEF-13. Client-specific import behavior remains to be verified. No upstream requirements or story change identified. FD11–FD13 remain pending.
+
+---
+
+## Construction — Functional Design FD11 answer
+
+**Timestamp**: 2026-12-10T19:59:25Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+FD11: B- mark it at the start date
+~~~~
+
+**AI Response — progress update**:
+
+~~~~text
+I’ll record FD11’s start-date rule for recaps.
+~~~~
+
+**AI Response**:
+
+~~~~text
+Recorded **FD11: B**. A completed trip that spans months or years counts once in the recap period containing its start date, using the destination’s local date.
+~~~~
+
+**Context**: FD11 selects the destination-local start date for assigning a completed trip to a recap period under FR-27, US-39 and DEF-13. No upstream requirements or story change identified. FD12–FD13 remain pending.
+
+---
+
+## Construction — Functional Design FD12 explanation
+
+**Timestamp**: 2026-12-10T20:00:10Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+FD12 can you explain this
+~~~~
+
+**AI Response — progress update**:
+
+~~~~text
+I’ll show where each option starts counting a revision request.
+~~~~
+
+**AI Response**:
+
+~~~~text
+FD12 asks **when a submitted itinerary change counts as one revision request in the team’s evaluation**. The revision metric tracks how many test itineraries received **more than two requests**.
+
+Suppose a signed-in traveler submits “Replace my afternoon activity” for their current trip, but the submission is missing the activity ID required to tell the planner what to replace.
+
+- **A — Count at submission.** Count the request once it’s tied to the traveler’s current trip, even if validation rejects it for missing required information.
+- **B — Count when processing starts.** Count the request after it passes the basic format and trip ownership checks. The missing-ID submission would stay out of the count.
+
+With either option, a valid request that enters processing still counts if no suitable replacement is found or the traveler declines the proposal. An exact retry of the same submission counts only once.
+
+Choose **A** to measure attempted changes, including friction at submission. Choose **B** to measure change requests the planner had enough information to process.
+~~~~
+
+**Context**: Explanation only. The example illustrates an identifiable trip and incomplete revision details; no request schema, requirement, story change or answer was established. FD12 remains unanswered.
+
+---
+
+## Construction — Functional Design FD12 answer
+
+**Timestamp**: 2026-12-10T20:02:46Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+FD12: A- we want the change to be counted when it's requested
+~~~~
+
+**AI Response — progress update**:
+
+~~~~text
+I’ll record FD12’s submission rule and update the state to show that FD13 is the remaining plan decision.
+~~~~
+
+**AI Response**:
+
+~~~~text
+Recorded **FD12: A**. Each distinct revision request counts when a signed-in traveler submits it for their current trip, even if the request is later rejected or declined. An exact retry counts only once.
+
+FD01–FD12 are recorded. **FD13 is the remaining plan decision.** Approval there authorizes drafting the Functional Design artifacts, which the team will review separately.
+~~~~
+
+**Context**: FD12 selects the submission event boundary under FR-19, US-16 and DEF-14. Anonymous export, exact-replay deduplication and downstream rejection accounting remain in scope. No upstream requirements or story change identified. FD13 remains pending.
+
+---
+
+## Construction — FD13 plan approval and U01 Functional Design review
+
+**Timestamp**: 2026-12-10T20:06:38Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+FD13: A- we approve this plan
+~~~~
+
+**AI Response — progress updates**:
+
+~~~~text
+I’ll record the team’s approval, draft the four U01 Functional Design artifacts, and check them against the December baseline before presenting them for review.
+I found a mismatch between the approved dependency matrix and several prose handoffs. The draft follows the matrix and shows how the existing modules can coordinate those calls without adding dependencies. That routing choice is part of the design review.
+~~~~
+
+**Context**: FD13 explicitly approves the plan; all 13 exact answers are preserved. FD09=B has the preview-only interpretation of the selected option; acceptance still requires explicit resolution. No upstream FR or story edits followed. Proposed design details include field lengths, scoring rubric, verification/cache bounds, matrix-compliant routing and anonymous outbox recovery. PBT-01 design identification addressed; PBT-02/03/07/08/09 N/A here with later obligations retained; PBT-04/05/06/10 advisory; Security and Resiliency skipped as disabled. FD-G7 remains open. No runtime, provider/model, browser or test result is asserted.
+
+**AI Response — generated-design gate**:
+
+~~~~text
+# 🔧 Functional Design Complete - U01
+
+The four design drafts apply FD01–FD12 to trip intake, discovery and scoring, costs and schedules, confirmed revisions, exports, and anonymous evaluation. They are ready for the team’s separate approval.
+
+- [Business logic model](construction/U01/functional-design/business-logic-model.md "REDACTED local path")
+- [Business rules](construction/U01/functional-design/business-rules.md "REDACTED local path")
+- [Domain entities](construction/U01/functional-design/domain-entities.md "REDACTED local path")
+- [Frontend components and command bindings](construction/U01/functional-design/frontend-components.md "REDACTED local path")
+
+Please review the proposed provider-check limits, input bounds, and evaluation recovery design. Where the approved dependency matrix and prose handoffs differ, the draft follows the matrix and documents the routing for review. I found no required changes to the approved requirements or stories. Application code, provider setup, and runtime verification remain pending.
+
+[Functional Design plan](construction/plans/U01-functional-design-plan.md "REDACTED local path"), [workflow state](aidlc-state.md "REDACTED local path"), and [audit](audit.md "REDACTED local path") now record FD13 and the open design approval. Commit, push, and context reset remain explicit team actions.
+
+> **📋 <u>**REVIEW REQUIRED:**</u>**  
+> Please examine the functional design artifacts at: `aidlc-docs/construction/U01/functional-design/`
+
+
+
+> **🚀 <u>**WHAT'S NEXT?**</u>**
+>
+> **You may:**
+>
+> 🔧 **Request Changes** - Ask for modifications to the functional design based on your review  
+> ✅ **Continue to Next Stage** - Approve functional design and proceed to **NFR Requirements**
+
+---
+~~~~
+
+---
+
+## Construction — Functional Design approval and NFR Requirements intake
+
+**Timestamp**: 2026-12-10T20:10:48Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+Continue to Next Stage
+~~~~
+
+**AI Response — progress update**:
+
+~~~~text
+I’ll record the Functional Design approval and prepare the U01 NFR Requirements questions from the remaining quality and feasibility decisions.
+~~~~
+
+**Plan and complete question snapshot as issued**:
+
+~~~~~~markdown
+# U01 NFR Requirements Plan
+
+**Status:** Awaiting team answers. U01 Functional Design was approved at the preceding gate.
+
+## Scope and inputs
+
+Use the [approved Functional Design](../U01/functional-design/business-logic-model.md), [business rules](../U01/functional-design/business-rules.md), [entities](../U01/functional-design/domain-entities.md), [frontend design](../U01/functional-design/frontend-components.md), [December requirements](../../inception/requirements/requirements.md), [execution plan](../../inception/plans/execution-plan.md) and [technical environment](../../../tech-env.md). Retain one local application and fourteen modules, approved provider routes, owner/trip isolation, the deterministic coverage target, and the existing operation/model/search ceilings. Product safeguards remain in scope; Security and Resiliency Baselines remain disabled. Partial PBT applies only to pure functions and serialization.
+
+This stage specifies quality targets and selects any remaining required stack choices. Follow with NFR Design for session/auth protection, provider budgets, storage/replay/deletion mechanisms and DEF-15 feasibility reconciliation. Schedule controlled Qwen setup and smoke checks early enough to establish structured output, latency and memory evidence before model-dependent code. The planned primary is qwen3:4b on the reference M3 MacBook Air with 8 GB RAM; the qwen3:8b fallback stays conditional on an identified higher-memory machine and actual evidence. A local lookup at intake found no Ollama CLI on PATH and no application at the standard /Applications/Ollama.app path. This does not establish availability on any other laptop or at another installation path.
+
+## Checklist
+
+- [x] NR-P1 — Record the Functional Design design approval and load the current approved inputs.
+- [x] NR-P2 — Identify quality criteria and decisions, publish this plan and blank question snapshot, update state and append to audit.
+- [ ] NR-P3 — Collect team answers and resolve contradictions before preparing artifacts.
+- [ ] NR-G1 — Define measurable local capacity/performance, recovery, authorization/privacy, test and accessibility acceptance for NFR-01–06. Use proposed FD workload limits as benchmark inputs and flag any conflicts for upstream review.
+- [ ] NR-G2 — Prepare the stack decisions. Retain approved routes and stack. Review new dependencies for purpose, compatibility, licensing, maintenance and actual access/cost where applicable. Cover PBT-09 and verified version pinning at the appropriate stage.
+- [ ] NR-G3 — Specify evidence collection for early Qwen setup and qualification, each teammate's setup/run and the fresh-laptop walkthrough. Distinguish mandatory validation from desired experience and ceilings from measured performance.
+- [ ] NR-G4 — Validate, reconcile requirements/stories and publish `nfr-requirements.md` and `tech-stack-decisions.md` under `aidlc-docs/construction/U01/nfr-requirements/`. Record any proposed upstream impacts and extension applicability.
+- [ ] NR-G5 — Obtain explicit team approval of the generated artifacts before NFR Design.
+
+## Team questions
+
+Reply in chat with the question ID, option letter and short reason, such as `NR01: A — [your reason]`. The answer lines in the preview are plain text. The agent will preserve and transcribe your exact replies. Questions concern open acceptance criteria and do not renegotiate approved scope or silently revise operation bounds.
+
+### NR01 — Early model qualification workload (NFR-01/06, DEF-06/15)
+
+Which workload should block reliance on the planned model during early qualification? Both choices still require controlled whole-product verification later.
+
+A) Run a small synthetic set covering multi-fact intake, typed query proposals, sourced itinerary drafting and rejection/recovery from malformed output. Benchmark the heaviest approved workload after the first integrated build.
+
+B) Run that small set plus a synthetic ten-day, multiple-variant workload during early qualification. Record model-only results separately from the later integrated run.
+
+C) Other. Specify the early model qualification workload.
+
+~~~~text
+[Answer]:
+~~~~
+
+### NR02 — Progress feedback targets (NFR-03/06)
+
+What should the team verify for a bounded operation that takes more than a few seconds, keeping the current hard deadlines and open-request design?
+
+A) Verify that initial acknowledgement appears within one second in a controlled local browser test and that status updates appear at meaningful phase transitions.
+
+B) Verify the same initial acknowledgement and phase updates, plus a visible still-working status at least every fifteen seconds during a long phase.
+
+C) Other. Specify the user-facing progress target.
+
+~~~~text
+[Answer]:
+~~~~
+
+### NR03 — Competing planning requests (NFR-06, DEF-04/15)
+
+When the same authenticated trip already has one generation or revision preview running, what should a second distinct request do? Both choices require replay handling and forbid concurrent accepted writes.
+
+A) Return a conflict immediately with the running status and a retry action after completion.
+
+B) Hold at most one waiting request within its own deadline and revalidate its expected version and eligibility before it starts. Reject further requests with a clear explanation.
+
+C) Other. Specify the bounded admission behavior.
+
+~~~~text
+[Answer]:
+~~~~
+
+### NR04 — Recovery from interruption (NFR-02/06, DEF-04/08)
+
+After an interruption, accepted data and consumed attempts remain durable and temporary previews expire. How should the product surface recoverable work?
+
+A) Show the recovered accepted version, an interrupted status and an explicit retry from saved confirmed preferences and eligible evidence.
+
+B) Also offer an explicit review of the last durably recorded operation type and recovery status before retry, using safe metadata only and asking the traveler to re-enter any transient change details.
+
+C) Other. Describe the recovery experience within the approved retention boundary.
+
+~~~~text
+[Answer]:
+~~~~
+
+### NR05 — Responsive and voice verification (NFR-04, DEF-09)
+
+Both options retain desktop Chrome and Safari checks, responsive layouts, keyboard access, and reporting of actual voice/fallback results. Which additional responsive evidence should the team require?
+
+A) Verify narrow viewport and zoom behavior through desktop tools on both required browsers, with voice checked on the supported desktop combinations available to the team.
+
+B) Do the desktop checks and add a narrow-screen browser/device when available under the existing local-only boundary. Treat any required network exposure as a separate scope decision.
+
+C) Other. Specify the additional evidence and available environments.
+
+~~~~text
+[Answer]:
+~~~~
+
+### NR06 — Property-based test framework (NFR-05, DEF-05)
+
+A) Select Hypothesis for the Python/pytest partial-PBT scope, subject to dependency verification and tested version pinning. Keep example-based scenarios, domain generators, reproducible seeds and shrinking in the code/test plan.
+
+B) Other. Name a pytest-compatible approach and explain how it meets the enabled generator, shrinking, replay and CI criteria.
+
+~~~~text
+[Answer]:
+~~~~
+
+## Intake extension disposition
+
+Security and Resiliency Baselines are skipped as disabled. PBT-09 selection is pending NR06. PBT-02/03/07/08 implementation evidence is N/A at intake and remains required later. PBT-01/04/05/06/10 remain advisory. App safeguards, outcome reporting and existing limits continue to apply.
+~~~~~~
+
+**AI Response — gate and intake**:
+
+~~~~text
+**U01 Functional Design is approved and complete.** I recorded “Continue to Next Stage” and opened **U01 NFR Requirements**.
+
+Please send NR01–NR06 here in chat with the option letter and a short reason. You can answer in batches. The questions cover laptop benchmarking, progress feedback, concurrent requests, interrupted work, browser verification, and property-based testing. Once the answers are resolved, I’ll draft the NFR requirements and tech-stack decisions for separate approval. [NFR Requirements plan and questions](construction/plans/U01-nfr-requirements-plan.md "REDACTED local path")
+
+The [Functional Design plan](construction/plans/U01-functional-design-plan.md "REDACTED local path"), [workflow state](aidlc-state.md "REDACTED local path"), and [audit](audit.md "REDACTED local path") record this gate. The approved requirements and stories needed no changes. Model setup and verification remain pending. Commit, push, and context reset remain explicit team actions.
+~~~~
+
+**Context**: The exact response selected the offered generated Functional Design approval. FD-G7 is complete. The four Functional Design artifacts received approval-status updates only. The new NFR plan/state and approval/status updates do not change upstream requirements or stories. Existing partial PBT applies; security/resiliency extensions remain disabled. The Ollama path lookup is environment discovery only; no model/runtime/test result is claimed. Await team answers before generating NFR artifacts.
+
+---
+
+## Construction gate verification
+
+**Timestamp**: 2026-12-10T20:10:55Z
+
+Restored the Functional Design logic model’s plan link after updating its approval-status line. No design, requirements or story change.
+
+---
+
+## Construction — NFR Requirements NR01 explanation
+
+**Timestamp**: 2026-12-10T20:14:35Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+can you explain NR01
+~~~~
+
+**AI Response — progress update**:
+
+~~~~text
+I’ll clarify what each option tests before implementation relies on Qwen.
+~~~~
+
+**AI Response**:
+
+~~~~text
+NR01 asks **when to test Qwen on the largest planned trip**. Both options start by checking that the model can extract trip details from a message, return data the app can read, draft from supplied sources, and let the app recover from a malformed reply.
+
+- **A — Start with small examples.** Run those checks early. Test a ten-day trip with multiple hotel variants once the app’s pieces are working together.
+- **B — Add a large example early.** Run the small checks plus a simulated ten-day, multiple-variant trip on the reference laptop. Measure time and memory to spot problems sooner. Then repeat the large test with the integrated app.
+
+**A takes less time up front. B gives you earlier evidence about whether the model can handle the heaviest planned workload on the reference laptop.**
+~~~~
+
+**Context**: Explanation only. NR01 remains unanswered. No requirements or story change.
+
+---
+
+## Construction — NFR Requirements NR01 answer
+
+**Timestamp**: 2026-12-10T20:16:14Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+NR01: B- we want earlier evidence to see whether or not it can handle a large workload
+~~~~
+
+**AI Response — progress update**:
+
+~~~~text
+I’ll record NR01 and the early benchmark choice.
+~~~~
+
+**AI Response**:
+
+~~~~text
+Recorded **NR01: B**. Early Qwen testing will include the small checks and a synthetic ten-day trip with multiple hotel variants on the reference laptop. We’ll measure latency and memory, then run the large workload again with the integrated app.
+~~~~
+
+**Context**: NR01 selects early large-workload qualification within NFR-01/06 and DEF-06/15. The approved operational limits and later integrated verification remain in scope. No upstream requirements or story change identified. No benchmark has been run. NR02–NR06 remain pending.
+
+---
+
+## Construction — NFR Requirements NR02 answer
+
+**Timestamp**: 2026-12-10T20:17:37Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+NR02: A- we want an initial aknowledgement
+~~~~
+
+**AI Response — progress update**:
+
+~~~~text
+I’ll record NR02’s acknowledgement and progress targets.
+~~~~
+
+**AI Response**:
+
+~~~~text
+Recorded **NR02: A**. In a controlled local browser test, we’ll check that the planner acknowledges a request within **one second** and shows progress when the operation moves to a new phase.
+~~~~
+
+**Context**: NR02 selects the one-second acknowledgement target and phase updates under NFR-03/06. This details existing progress behavior; no upstream requirement or story change identified. No timing test was run. NR03–NR06 remain pending.
+
+---
+
+## Construction — NFR Requirements NR03 risk comparison
+
+**Timestamp**: 2026-12-10T20:18:42Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+NR03 which one would be less risky
+~~~~
+
+**AI Response — progress update**:
+
+~~~~text
+I’ll compare the failure cases for both options.
+~~~~
+
+**AI Response**:
+
+~~~~text
+**NR03: A is less risky for the MVP.** If a second change request arrives while the first is running, the planner explains what’s happening and lets the traveler retry after reviewing the result.
+
+Option B is more convenient because the traveler can queue one request. It also means the planner has to manage that request’s deadline and recheck it before running. For example, a queued request to swap Friday’s museum could become stale if the first request changes Friday’s schedule. With A, the traveler can see the current plan before deciding whether to retry.
+~~~~
+
+**Context**: Recommendation only. NR03 remains unanswered. No upstream requirement or story change.
+
+---
+
+## Construction — NFR Requirements NR03 answer
+
+**Timestamp**: 2026-12-10T20:19:57Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+NR03: A- we want the traveler to be able to see the current plan
+~~~~
+
+**AI Response — progress update**:
+
+~~~~text
+I’ll record NR03’s choice in the plan and audit.
+~~~~
+
+**AI Response**:
+
+~~~~text
+Recorded **NR03: A**. If a second planning request comes in while one is running for the same trip, the planner shows the running status and keeps the current accepted plan visible. Once the operation finishes, the traveler can review the result and decide whether to retry.
+~~~~
+
+**Context**: NR03 selects an immediate conflict for a second distinct planning request on the same trip, with visible status and a deliberate retry after completion. Existing replay, accepted-state protection and revision counting rules apply. No upstream requirement or story change identified. NR04–NR06 remain pending.
+
+---
+
+## Construction — NFR Requirements NR04 explanation
+
+**Timestamp**: 2026-12-10T20:21:52Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+NR04 difference between both
+~~~~
+
+**AI Response — progress update**:
+
+~~~~text
+I’ll show what the traveler sees after an interruption in each option.
+~~~~
+
+**AI Response**:
+
+~~~~text
+**A gives the traveler a direct retry. B adds a brief review of what was interrupted before they retry.**
+
+Say the app restarts while the traveler is asking to replace Friday’s museum visit. In both options, the accepted plan is still available and any searches already spent still count.
+
+- **A** shows “Planning interrupted” and a retry action that uses saved trip preferences and eligible evidence.
+- **B** also shows a short summary from saved status information, such as “An itinerary revision was interrupted before a preview was ready.” The traveler can review that status before retrying.
+
+With either option, the traveler needs to re-enter any change details that were only held temporarily, such as which museum to replace. Choose **A** for a simpler recovery screen or **B** if knowing what was interrupted would help travelers decide what to do next.
+~~~~
+
+**Context**: Explanation only. NR04 remains unanswered. No upstream requirements or story change.
+
+---
+
+## Construction — NFR Requirements NR04 answer
+
+**Timestamp**: 2026-12-10T20:22:50Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+NR04: B- we want the user to know what was interrupted
+~~~~
+
+**AI Response — progress update**:
+
+~~~~text
+I’ll record NR04’s recovery summary choice.
+~~~~
+
+**AI Response**:
+
+~~~~text
+Recorded **NR04: B**. After an interruption, the planner will show what kind of operation was interrupted and its last saved status. The traveler can review that before retrying and re-enter any change details that were held temporarily.
+~~~~
+
+**Context**: NR04 selects recovery review using safe operation metadata and re-entry of transient change details under NFR-02/06 and DEF-04/08. Accepted trip, consumed attempts and approved retention rules are preserved. No upstream requirements or story change identified. NR05–NR06 remain pending.
+
+---
+
+## Construction — NFR Requirements NR05 answer
+
+**Timestamp**: 2026-12-10T20:24:21Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+NR05: A- we want the voice to be checked on the supported desktop and be behavior to work on both mobile and desktop
+~~~~
+
+**AI Response — progress update**:
+
+~~~~text
+I’ll record NR05 and distinguish narrow-screen testing from testing on a physical phone.
+~~~~
+
+**AI Response**:
+
+~~~~text
+Recorded **NR05: A**. We’ll check voice and typing fallback on supported desktop Chrome and Safari setups, and test both desktop and mobile-width layouts using those browsers’ viewport and zoom tools. If you also want a physical phone to be part of acceptance testing, flag that before the NFR review.
+~~~~
+
+**Context**: NR05 explicitly selects A, interpreted as supported desktop voice verification and responsive checks at both desktop and narrow widths using desktop browser tools. A physical-device acceptance requirement would warrant review if intended. No upstream requirement or story change identified. NR06 remains pending.
+
+---
+
+## Construction — NR06 answer and NFR Requirements review
+
+**Timestamp**: 2026-12-10T20:26:53Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+NR06: A- this options works best for our MVP
+~~~~
+
+**AI Response — progress update**:
+
+~~~~text
+I’ll record Hypothesis as the team’s choice and prepare the two NFR Requirements documents for review.
+~~~~
+
+**Context**: All six choices checked against the approved design and upstream requirements/stories. A pre-write validation caught the tech-env relative link; corrected before publishing. NR05=A uses desktop viewport emulation. PBT-09 selection resolved; other configuration and implementation remain pending. No product scope change or runtime result asserted. The generated artifacts await approval.
+
+**AI Response — generated-artifact gate**:
+
+~~~~text
+# 📊 NFR Requirements Complete - U01
+
+NR06 selects **Hypothesis** for property-based testing with pytest. The draft also records the early Qwen benchmark, the one-second acknowledgement target, how the planner handles competing requests and interruptions, and the desktop and narrow-screen browser checks.
+
+- [NFR requirements](construction/U01/nfr-requirements/nfr-requirements.md "REDACTED local path")
+- [Tech-stack decisions](construction/U01/nfr-requirements/tech-stack-decisions.md "REDACTED local path")
+
+The [plan](construction/plans/U01-nfr-requirements-plan.md "REDACTED local path"), [workflow state](aidlc-state.md "REDACTED local path"), and [audit](audit.md "REDACTED local path") now record all six answers and the open approval. The approved requirements and stories needed no changes. Model setup, dependency pinning, and runtime testing remain pending. Commit, push, and context reset remain explicit team actions.
+
+> **📋 <u>**REVIEW REQUIRED:**</u>**  
+> Please examine the NFR requirements at: `aidlc-docs/construction/U01/nfr-requirements/`
+
+
+
+> **🚀 <u>**WHAT'S NEXT?**</u>**
+>
+> **You may:**
+>
+> 🔧 **Request Changes** - Ask for modifications to the NFR requirements based on your review  
+> ✅ **Continue to Next Stage** - Approve NFR requirements and proceed to **NFR Design**
+
+---
+~~~~
+
+---
+
+## Construction — NFR Requirements approval and NFR Design intake
+
+**Timestamp**: 2026-12-10T20:28:38Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+Next stage
+~~~~
+
+**AI Response — progress update**:
+
+~~~~text
+I’ll record your approval to proceed and open U01 NFR Design with questions on the remaining design choices.
+~~~~
+
+**Plan and full question snapshot as issued**:
+
+~~~~~~markdown
+# U01 NFR Design Plan
+
+**Status:** Awaiting team answers. NFR Requirements and tech-stack decisions are approved.
+
+Use the [approved NFR requirements](../U01/nfr-requirements/nfr-requirements.md), [tech-stack decisions](../U01/nfr-requirements/tech-stack-decisions.md), [Functional Design](../U01/functional-design/business-logic-model.md) and [execution plan](../../inception/plans/execution-plan.md). Preserve the one-unit structure, explicit approvals, loopback scope, selected providers, caps and data boundaries. Security and Resiliency Baselines remain disabled; partial PBT and product safeguards carry forward.
+
+## Checklist
+
+- [x] ND-P1 — Record the NFR Requirements approval and identify remaining design decisions.
+- [x] ND-P2 — Publish the plan and question snapshot, and update the state and audit.
+- [ ] ND-P3 — Resolve team answers and assess upstream impact before adopting any material change.
+- [ ] ND-G1 — Specify resilience, local capacity, performance, and security patterns. Define deadline/permit allocation, transaction/replay/restart recovery, credential/session and code lifecycle, owner deletion, browser microphone lifecycle and safe export handling.
+- [ ] ND-G2 — Map logical components to the approved dependency matrix. Include typed progress, provider/cache boundaries, bounded verification, anonymous publication recovery, diagnostics, fallback and verification cases.
+- [ ] ND-G3 — Reconcile DEF-04/08/09/10/11/15. Keep caps until reviewed evidence supports a change. Identify early reference-laptop Qwen setup and benchmark dependencies for focused local Infrastructure Design and later code planning. Success remains unverified until measured.
+- [ ] ND-G4 — Validate and publish `nfr-design-patterns.md` and `logical-components.md`. Record upstream impact and extension applicability, then present the generated-artifact gate.
+- [ ] ND-G5 — Obtain explicit team approval before focused local Infrastructure Design.
+
+## Questions
+
+Reply in chat with the question ID, option letter and a short reason. Replies may be sent in batches. The answer lines below are for transcription. This question set covers resilience (ND04/07), scalability (ND01), performance (ND02/03), security (ND05/06) and logical components (ND03/07).
+
+### ND01 — Concurrent trips
+
+The approved design allows one active planning operation per trip. How should the local app handle simultaneous requests from different trips?
+
+A) Allow one model-backed planning operation across the app. Show a busy status and an explicit retry action for another trip.
+
+B) Allow up to two model-backed planning operations across different trips only if the early reference-laptop benchmark supports it. Otherwise use one.
+
+C) Other. Describe the policy or mechanism.
+
+~~~~text
+[Answer]:
+~~~~
+
+### ND02 — Work ordering within the existing cap
+
+If several planned actions are eligible and time is running low, which work should receive priority? Both options preserve mandatory validation and report genuine shortfalls.
+
+A) Prioritize the required baseline and budget checks, then work toward one feasible variant before expanding to other variants and optional evidence.
+
+B) Prioritize the required baseline and budget checks, then share remaining work across eligible variants to give earlier comparison coverage. Show only validated results.
+
+C) Other. Describe the policy or mechanism.
+
+~~~~text
+[Answer]:
+~~~~
+
+### ND03 — Progress transport
+
+How should the browser receive progress while the bounded planning request stays open?
+
+A) Deliver phase and final status messages through the same response stream, with a separate read of saved trip state after disconnect.
+
+B) Keep the planning response open and use a bounded, authenticated status read while it runs. Stop checks on completion, cancellation or disconnect.
+
+C) Other. Describe the policy or mechanism.
+
+~~~~text
+[Answer]:
+~~~~
+
+### ND04 — Restart and disconnected work
+
+What should happen if the browser connection drops while the app is still running? Both choices preserve accepted state, spent attempts and the saved recovery status.
+
+A) Stop scheduling further work when the app detects the disconnect. Reopen the trip and show the recorded interruption and retry path.
+
+B) Allow the existing bounded operation to finish while its authorized session is valid. On reopen, retrieve the status or still-valid unconfirmed preview. A server restart interrupts the operation.
+
+C) Other. Describe the policy or mechanism.
+
+~~~~text
+[Answer]:
+~~~~
+
+### ND05 — Authentication lifetime
+
+How should sign-in behave after browser closure? Planning sessions still expire after two idle hours and clear on server restart.
+
+A) Require sign-in again after browser closure. Separately revoke or expire stale credentials server-side.
+
+B) Allow an explicit stay-signed-in choice that survives browser closure for a bounded period, with revocation and a newly authorized planning session on return.
+
+C) Other. Describe the policy or mechanism.
+
+~~~~text
+[Answer]:
+~~~~
+
+### ND06 — Verification code policy
+
+Which initial email verification limit profile should the design assess for Gmail delivery? Both options invalidate superseded codes, use server-side verification and bound repeated sends.
+
+A) Ten-minute code validity, five guesses per issued challenge, and a sixty-second resend cooldown. Add account-scoped send limits.
+
+B) Fifteen-minute code validity, three guesses per issued challenge, and a ninety-second resend cooldown. Add account-scoped send limits.
+
+C) Other. Describe the policy or mechanism.
+
+~~~~text
+[Answer]:
+~~~~
+
+### ND07 — Local public-provider caches
+
+When place lookup or weather fails, how should the app treat the last matching cached result after its freshness window? Both choices keep outdated weather out of the current forecast.
+
+A) Show an unavailable state for expired cache entries. Keep itinerary text and accepted content visible.
+
+B) Show an unavailable current result, with a separately labeled last-known public place or weather value when available and appropriate, including its age.
+
+C) Other. Describe the policy or mechanism.
+
+~~~~text
+[Answer]:
+~~~~
+~~~~~~
+
+**AI Response — intake**:
+
+~~~~text
+**U01 NFR Requirements is approved and complete.** I recorded “Next stage” as approval to proceed and opened **U01 NFR Design**.
+
+Reply here with your choices and short reasons for **ND01–ND07**. The questions cover concurrent planning, how to spend the existing time budget, progress updates, disconnect recovery, sign-in, verification codes, and cached provider data. Once the answers are resolved, I’ll draft the design patterns and logical components for separate approval. [NFR Design plan and questions](construction/plans/U01-nfr-design-plan.md "REDACTED local path")
+
+The [NFR Requirements plan](construction/plans/U01-nfr-requirements-plan.md "REDACTED local path"), [workflow state](aidlc-state.md "REDACTED local path"), and [audit](audit.md "REDACTED local path") reflect this gate. The approved requirements and stories needed no changes. Qwen setup and qualification remain pending. Commit, push, and context reset remain explicit team actions.
+~~~~
+
+**Context**: The user selected the offered next-stage option. NR-G5 is complete; both NFR artifacts received approval-status updates only. Existing requirements, stories and extension selections were checked and need no changes. No Qwen setup or runtime result claimed.
+
+---
+
+## Construction — Team handoff and remaining effort estimate
+
+**Timestamp**: 2026-12-10T20:30:36Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+We're picking this up tomorrow, can you give us an estimate of where we are in the construction process and how much is left
+~~~~
+
+**AI Response — progress update**:
+
+~~~~text
+I’ll check the current gate and estimate the remaining work, including team review and testing.
+~~~~
+
+**AI Response**:
+
+~~~~text
+**Two of six Construction stages are approved.** Functional Design and NFR Requirements are complete. You’re at the start of **NFR Design**, with seven team questions open. Application code, Qwen setup, and runtime tests are still ahead, so two of six stages is roughly one-third of the stage count. Most of the hands-on work remains. [Workflow state](aidlc-state.md "REDACTED local path")
+
+| Remaining work | Rough working time |
+| --- | ---: |
+| NFR Design answers, drafts, and team approval | 1–2 hours |
+| Local Infrastructure Design, initial Qwen setup and qualification | 2–4 hours |
+| Code Generation plan, implementation, and team code review | 8–16 hours |
+| Build and Test, fixes, and team approval | 6–12 hours |
+| **Total remaining Construction** | **17–34 hours** |
+
+This is a planning estimate. It assumes the team can answer and review together, provider credentials are available, and the reference laptop can run Qwen within the approved limits. It excludes waiting between meetings, the presentation/demo video, and submission. Model or provider setup failures could add significant time.
+
+**Start Friday, December 11 with ND01–ND07.** Aim to finish the remaining design approvals and start Qwen qualification that day. The December 16 deadline is tight if implementation or integration slips, especially with teammate runs and the video still to do. [NFR Design questions](construction/plans/U01-nfr-design-plan.md "REDACTED local path")
+~~~~
+
+**Context**: Status and estimate only. No stage, plan, requirement or story changes. ND01–ND07 remain open.
+
+---
+
+## Construction — Advance questions before Code Generation
+
+**Timestamp**: 2026-12-10T23:49:41Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+Is there a way to frontload all the questions before code generation? We want to get that started as soon as possible
+~~~~
+
+**AI Response — progress update**:
+
+~~~~text
+I’ll check which later questions we can bring forward while keeping the required design approvals in order.
+~~~~
+
+**Complete advance question snapshot**:
+
+~~~~~~markdown
+
+## Advance preparation for Infrastructure Design and Code Generation
+
+Answer these alongside ND01–ND07. These replies inform later plans and carry forward if the approved design and actual setup evidence support them. Stage-specific approvals still apply. Do not include credentials, verification codes or private profile data in answers.
+
+### PRE01 — Reference laptop for early Qwen verification
+
+A) The M3 MacBook Air with 8 GB is available next session. State whether Ollama is already installed and which teammate can run the qualification.
+
+B) That laptop will be unavailable next session. State which machine is available and when the reference laptop can run the benchmark.
+
+C) Other. Describe the available setup.
+
+~~~~text
+[Answer]:
+~~~~
+
+### PRE02 — Higher-memory fallback test
+
+A) A higher-memory laptop is available for a conditional qwen3:8b test. Give its platform and RAM and when it is available.
+
+B) No higher-memory laptop is confirmed. If qwen3:4b qualification fails, review the measured results before selecting a next step.
+
+C) Other. Describe the fallback availability.
+
+~~~~text
+[Answer]:
+~~~~
+
+### PRE03 — Planned provider access
+
+A) Tavily access and an authorized Gmail verification sender can be made available next session. Identify the setup owner and readiness for each, without sharing credentials.
+
+B) One or both are pending. Identify which, the setup owner if known and the earliest expected availability.
+
+C) Other. Describe the access situation without sharing credentials.
+
+~~~~text
+[Answer]:
+~~~~
+
+### PRE04 — First code-plan review milestone
+
+A) Put one thin end-to-end typed-trip flow first in the code plan, then add remaining approved features and verification in dependency order.
+
+B) Put shared contracts and deterministic validation first in the code plan, then wire the first end-to-end trip flow and remaining approved features.
+
+C) Other. Describe the preferred sequencing within U01.
+
+~~~~text
+[Answer]:
+~~~~
+~~~~~~
+
+**AI Response**:
+
+~~~~text
+**Yes. I added four advance questions to the existing NFR Design plan** so you can answer them with ND01–ND07 in one team discussion. PRE01–PRE04 cover laptop availability, the Qwen fallback, provider access, and what to implement first. Send all your answers in one message or in batches. Please keep credentials out of the replies. [Combined question list](construction/plans/U01-nfr-design-plan.md "REDACTED local path")
+
+I’ll carry those answers into the later plans and ask follow-ups only if an approval or actual setup result changes what we know. The quickest path is to use the same session for the NFR Design review and the local Infrastructure Design review, then run the early Qwen qualification before relying on model-dependent code. Code Generation still starts after explicit approval of its plan. The generated code has its own review and approval.
+~~~~
+
+**Context**: Added advance preparation questions and a state pointer. The active NFR Design intake still awaits ND01–ND07. Advance answers are planning inputs, not stage approvals. No requirements or story impact identified, and no implementation or provider setup performed.
+
+---
+
+## Construction — Expanded advance questionnaire
+
+**Timestamp**: 2026-12-12T00:23:47Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+Why did you only add 4? Can you frontload all the questions we will need to answer before code generation
+~~~~
+
+**AI Response — progress update**:
+
+~~~~text
+I’ll review the remaining stage rules and open decisions, then expand the questionnaire so your team can answer them together.
+~~~~
+
+**Complete additional question snapshot**:
+
+~~~~~~markdown
+
+## Remaining known decisions before Code Generation
+
+Answer PRE05–PRE16 with ND01–ND07 and PRE01–PRE04. Use the choices as planning input. Give “unknown” where the team still needs actual evidence, and never include secrets. Routine implementation details can be proposed in the stage artifacts and reviewed at their approval gates. Infrastructure and code-plan approval still follow NFR Design approval. Later review questions may arise from model/provider checks, incompatible answers or an explicitly requested scope change.
+
+### PRE05 — Team setup targets
+
+Which machines must the first setup instructions cover?
+
+A) Use the reference Mac and list any teammates on a different OS, CPU architecture or Python version so their setup can be verified.
+
+B) Start with the reference Mac. List any other machine still to be confirmed and who will check it.
+
+C) Other. Describe the constraint, decision or pending evidence.
+
+~~~~text
+[Answer]:
+~~~~
+
+### PRE06 — Local ports and network
+
+Any known conflicts with app port 8000 or Ollama port 11434? Both services stay local to each laptop.
+
+A) Keep the planned ports. No conflict is known.
+
+B) List the conflict and affected machine. Use a configurable loopback port for the affected service.
+
+C) Other. Describe the constraint, decision or pending evidence.
+
+~~~~text
+[Answer]:
+~~~~
+
+### PRE07 — Private runtime storage
+
+Where should the project put SQLite, journals and temporary evaluation data during development? Both choices require private, ignored paths and explicit cleanup.
+
+A) Use one ignored runtime directory per checkout, with separate test and demo profiles.
+
+B) Use an OS-local application data directory with separate test and demo profiles and explicit paths in the README.
+
+C) Other. Describe the constraint, decision or pending evidence.
+
+~~~~text
+[Answer]:
+~~~~
+
+### PRE08 — Demo data isolation and cleanup
+
+How should the team isolate demo and evaluation data?
+
+A) Use a fresh local demo profile/database and synthetic accounts; designate the teammate who will verify post-demo cleanup.
+
+B) Use separate fresh local demo and evaluation profiles; designate the cleanup owner for each.
+
+C) Other. Describe the constraint, decision or pending evidence.
+
+~~~~text
+[Answer]:
+~~~~
+
+### PRE09 — Verification sender test
+
+Who can verify real Gmail delivery during setup?
+
+A) The sender owner can test with a team-controlled receiving inbox. Give availability and identify the owner by role or first name.
+
+B) A separate teammate will verify receipt. Give availability and identify the owner by role or first name.
+
+C) Other. Describe the constraint, decision or pending evidence.
+
+~~~~text
+[Answer]:
+~~~~
+
+### PRE10 — Provider limits and spend
+
+What provider-use boundary should live verification plan around?
+
+A) Use only existing approved free access. If blocked by limits or permissions, report the failure and bring options back to the team.
+
+B) A team member will confirm a specific account or allowance already approved for testing. State the non-secret limit or status.
+
+C) Other. Describe the constraint, decision or pending evidence.
+
+~~~~text
+[Answer]:
+~~~~
+
+### PRE11 — Live integration schedule
+
+Where should the first controlled provider and browser checks run?
+
+A) Use the reference laptop and one designated operator for early checks; rotate through teammates during Build and Test.
+
+B) Split early checks among named team operators, coordinating the shared provider allowances. State who can cover which service or browser.
+
+C) Other. Describe the constraint, decision or pending evidence.
+
+~~~~text
+[Answer]:
+~~~~
+
+### PRE12 — Local diagnostics
+
+What operational evidence should be kept during verification? Both choices exclude secrets, private inputs and raw prompts.
+
+A) Use terminal status and a manually recorded sanitized test summary.
+
+B) Use the same summary plus a bounded, ignored local diagnostic file with sanitized operation categories and timing. Include it in cleanup.
+
+C) Other. Describe the constraint, decision or pending evidence.
+
+~~~~text
+[Answer]:
+~~~~
+
+### PRE13 — Shared resources and CI
+
+Which team resources are available for automated checks? Keep CI tests synthetic and credentials out of routine runs.
+
+A) GitHub Actions is available for pytest and Hypothesis. Identify any known repo permissions or allowed-runner constraints.
+
+B) CI permission is unconfirmed. Identify who can check it; run checks locally in the meantime and flag CI verification before the relevant gate.
+
+C) Other. Describe the constraint, decision or pending evidence.
+
+~~~~text
+[Answer]:
+~~~~
+
+### PRE14 — Code review and test ownership
+
+Who can review the exact file-by-file plan, read/run generated code, and cover fresh setup?
+
+A) One reviewer coordinates these checks with the full team. Give the reviewer and fresh-setup tester by first name or role.
+
+B) Split implementation review, fresh setup and browser verification among teammates. Give the assignments or identify what remains open.
+
+C) Other. Describe the constraint, decision or pending evidence.
+
+~~~~text
+[Answer]:
+~~~~
+
+### PRE15 — Blocked integrations and first coding steps
+
+If a provider setup check is blocked, how should the code plan sequence work that does not rely on it? Both choices retain the approved features and live checks.
+
+A) Start with independently verifiable contracts and pure rules after plan approval. Keep the affected integration steps explicitly blocked until evidence is available.
+
+B) Prioritize clearing setup blockers before the first implementation milestone. Keep any dependent work gated on actual verification.
+
+C) Other. Describe the constraint, decision or pending evidence.
+
+~~~~text
+[Answer]:
+~~~~
+
+### PRE16 — Local request work and tooling
+
+Is there any local tooling constraint that would affect implementing bounded requests and recovery under ND01–ND04?
+
+A) The planned Python process can handle bounded requests with local components. Flag any known tooling or OS constraint now.
+
+B) There is a constraint in the available setup. Explain it so the design can address it without changing the approved local deployment scope.
+
+C) Other. Describe the constraint, decision or pending evidence.
+
+~~~~text
+[Answer]:
+~~~~
+~~~~~~
+
+**AI Response**:
+
+~~~~text
+**I only added four because I focused on early blockers. That left out decisions we could ask about now.** I’ve expanded the plan with 12 more questions, so the team can discuss **ND01–ND07 and PRE01–PRE16 in one sitting**. [Combined questionnaire](construction/plans/U01-nfr-design-plan.md "REDACTED local path")
+
+The new questions cover teammate setup, private storage and cleanup, Gmail and provider testing, local diagnostics, CI, review ownership, and what can move forward if a provider is blocked. You can reply in one batch and mark unknowns with who can check them. Keep credentials out of the replies.
+
+I’ll carry your answers into the later plans. The remaining approvals are **NFR Design, Infrastructure Design, and the Code Generation plan**. Any follow-up before coding should come from a conflict, a setup result, or a scope change that needs your decision.
+~~~~
+
+**Context**: PRE05–PRE16 extend advance preparation and preserve prior answers/questions and all stage gates. No requirements or story change identified.
+
+---
+
+## Construction — NFR Design ND01 answer
+
+**Timestamp**: 2026-12-12T00:26:00Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+ND01: A- we want to have one model backed planning operation for our MVP
+~~~~
+
+**AI Response — progress update**:
+
+~~~~text
+I’ll record ND01’s app-wide limit in the plan and audit.
+~~~~
+
+**AI Response**:
+
+~~~~text
+Recorded **ND01: A**. The MVP will run **one model-backed planning operation at a time across the app**. If another trip requests planning while it’s busy, the traveler sees the busy status and can retry once the operation finishes.
+~~~~
+
+**Context**: ND01 selects a single app-wide active model-backed operation while retaining per-trip conflict and replay handling. No upstream requirement or story change identified.
+
+---
+
+## Construction — NFR Design ND02 answer
+
+**Timestamp**: 2026-12-12T00:27:44Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+ND02: B- We want baseline & budget checks to be prioritized
+~~~~
+
+**AI Response — progress update**:
+
+~~~~text
+I’ll record ND02’s choice in the plan and audit.
+~~~~
+
+**AI Response**:
+
+~~~~text
+Recorded **ND02: B**. The planner will run the required baseline and budget checks first. It will then share the remaining time across eligible variants so travelers can compare the options that pass validation.
+~~~~
+
+**Context**: ND02 selects B explicitly. Required baseline and budget checks precede allocating remaining work across eligible variants. Limits and validation remain in force. No upstream requirement or story change identified.
+
+---
+
+## Construction — NFR Design ND03 explanation
+
+**Timestamp**: 2026-12-12T00:29:01Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+Can you explain ND03
+~~~~
+
+**AI Response — progress update**:
+
+~~~~text
+I’ll explain how each option gets progress updates to the traveler.
+~~~~
+
+**AI Response**:
+
+~~~~text
+**ND03 asks how the browser gets progress updates while the planner works.** With either option, the traveler can see messages like “Checking your budget” and “Comparing hotel options.”
+
+- **A — The server sends updates as they happen.** The browser opens one planning request. The server sends progress and the final result over that same connection. If it drops, the browser can reload the saved trip.
+- **B — The browser checks for updates.** The planning request stays open while the browser makes separate status checks at intervals. Updates may appear a little later, depending on when the next check runs.
+
+**A is my recommendation for the MVP** if streaming works reliably in your Chrome and Safari tests. It fits the existing open-request design and avoids repeated status checks. ND04 separately decides whether the planner stops or keeps working after a disconnect.
+~~~~
+
+**Context**: Explanation and recommendation only. ND03 remains unanswered. No requirements or story change.
+
+---
+
+## Construction — NFR Design ND03 answer
+
+**Timestamp**: 2026-12-12T00:29:47Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+ND03: A- we want the server to send updates as they're happening
+~~~~
+
+**AI Response — progress update**:
+
+~~~~text
+I’ll record ND03’s choice to stream updates over the planning request.
+~~~~
+
+**AI Response**:
+
+~~~~text
+Recorded **ND03: A**. The server will send progress updates and the final result over the same connection the browser opened to start planning. ND04 will determine what happens to the work if that connection drops.
+~~~~
+
+**Context**: ND03 selects same-response progress streaming. Browser verification remains pending and ND04 governs disconnect behavior. No upstream requirement or story change identified.
+
+---
+
+## Construction — NFR Design ND04 answer
+
+**Timestamp**: 2026-12-12T00:30:43Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+ND04: A- we want it to stop scheduling work if the browser connection drops but preserve what it had prior
+~~~~
+
+**AI Response — progress update**:
+
+~~~~text
+I’ll record ND04’s disconnect and recovery behavior.
+~~~~
+
+**AI Response**:
+
+~~~~text
+Recorded **ND04: A**. When the server detects a disconnect, it stops scheduling new work. The last accepted plan, saved evidence, and searches already used are preserved. When the traveler reopens the trip, they’ll see what was interrupted and can choose to retry.
+~~~~
+
+**Context**: ND04 selects stopping further scheduling after a detected disconnect while preserving accepted state, eligible durable evidence, spent attempts and safe recovery status. No upstream requirements or story change identified.
+
+---
+
+## Construction — NFR Design ND05 answer
+
+**Timestamp**: 2026-12-12T00:31:18Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+ND05: B- we want a stay signed in choice
+~~~~
+
+**AI Response — progress update**:
+
+~~~~text
+I’ll record ND05 as an opt-in stay-signed-in choice.
+~~~~
+
+**AI Response**:
+
+~~~~text
+Recorded **ND05: B**. Travelers can opt in to **Stay signed in** across browser closures. The sign-in will have a time limit and can be revoked. On return, the planner will authorize a fresh planning session, with the existing two-hour idle limit.
+~~~~
+
+**Context**: ND05 selects optional bounded, revocable authentication persistence. The two-idle-hour planning session and restart boundaries remain distinct. Exact credential lifetime remains for generated-design review. No upstream requirement or story change identified.
+
+---
+
+## Construction — NFR Design ND06 answer
+
+**Timestamp**: 2026-12-12T00:32:46Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+ND06: A- we think 10 minutes is adequate time
+~~~~
+
+**AI Response — progress update**:
+
+~~~~text
+I’ll record ND06’s verification-code limits.
+~~~~
+
+**AI Response**:
+
+~~~~text
+Recorded **ND06: A**. Email verification codes will be valid for **10 minutes**, with up to **five guesses per code** and a **60-second wait before requesting another**. A new code invalidates the old one, and account-level send limits will also apply.
+~~~~
+
+**Context**: ND06 selects A in full. Account-scoped send limits remain for generated-design review. Gmail delivery remains unverified. No upstream requirement or story change identified.
+
+---
+
+## Construction — ND07 answer and U01 NFR Design review
+
+**Timestamp**: 2026-12-12T00:34:39Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+ND07: B- there's more information given
+~~~~
+
+**AI Response — progress update**:
+
+~~~~text
+I’ll record ND07 and use the seven design answers to draft the NFR Design artifacts for review.
+~~~~
+
+**AI Response — generated-artifact gate**:
+
+~~~~text
+# 🎨 NFR Design Complete - U01
+
+Recorded **ND07: B**. When a refresh fails, the planner will show the current result as unavailable and may separately show a matching last-known result with its source and age.
+
+All seven NFR Design answers are reflected in the drafts. The proposed **eight-hour default sign-in, seven-day opt-in sign-in, and five verification sends per account per hour** are design choices for team review. The approved requirements and stories needed no changes. Model and provider verification remain pending.
+
+- [NFR design patterns](construction/U01/nfr-design/nfr-design-patterns.md "REDACTED local path")
+- [Logical components](construction/U01/nfr-design/logical-components.md "REDACTED local path")
+- [Plan and answers](construction/plans/U01-nfr-design-plan.md "REDACTED local path") · [Workflow state](aidlc-state.md "REDACTED local path") · [Audit](audit.md "REDACTED local path")
+
+You can send PRE01–PRE16 now to prepare for the later reviews. Commit, push, and context reset remain explicit team actions.
+
+> **📋 <u>**REVIEW REQUIRED:**</u>**  
+> Please examine the NFR design at: `aidlc-docs/construction/U01/nfr-design/`
+
+
+
+> **🚀 <u>**WHAT'S NEXT?**</u>**
+>
+> **You may:**
+>
+> 🔧 **Request Changes** - Ask for modifications to the NFR design based on your review  
+> ✅ **Continue to Next Stage** - Approve NFR design and proceed to **Infrastructure Design**
+
+---
+~~~~
+
+**Context**: All seven answers were checked. PRE01–PRE16 remain advance inputs. No upstream requirement or story change identified. Model/provider verification and implementation remain pending. ND-G5 awaits approval.
+
+---
+
+## Construction — PRE01–PRE06 advance answers
+
+**Timestamp**: 2026-12-12T00:38:39Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+PRE01: A- this laptop is available
+PRE02: B- no higher memory laptop is available 
+PRE03: A- both ca be made available next session
+PRE04: A- we want an end-to-end tip flow first 
+PRE05: B- Start with the reference Mac
+PRE06: A- No conflict is known
+~~~~
+
+**AI Response — progress update**:
+
+~~~~text
+I’ll record PRE01–PRE06 and flag the setup details the team can confirm with the remaining answers.
+~~~~
+
+**AI Response**:
+
+~~~~text
+Recorded **PRE01–PRE06**. We’ll start on the reference Mac, with no higher-memory fallback confirmed. Tavily and Gmail can be made available next session. The code plan will put a thin end-to-end typed trip flow first, and we’ll keep the planned local ports since there’s no known conflict.
+
+With **PRE07–PRE16**, please also include whether Ollama is installed, who can run the benchmark, who owns Tavily and Gmail setup, and any other teammate machines to verify. Mark unknowns as pending and keep credentials out of the reply. The NFR Design approval is still open.
+~~~~
+
+**Context**: Choices recorded. PRE04 option A refers to the typed trip flow; exact spelling and trailing spaces preserved in raw audit. No provider readiness, model test, gate approval, upstream requirement or story change established.
+
+---
+
+## Construction — PRE07 explanation
+
+**Timestamp**: 2026-12-12T00:39:20Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+Can you explain PRE07
+~~~~
+
+**AI Response — progress update**:
+
+~~~~text
+I’ll explain how each option affects setup and cleanup.
+~~~~
+
+**AI Response**:
+
+~~~~text
+**PRE07 asks where the app should save private files on each laptop.** That includes the local database and its temporary files, plus evaluation data.
+
+- **A — Inside the project folder.** Use an ignored folder such as `.runtime/`. Separate test and demo folders make it easy to find and clean up the data for that copy of the project.
+- **B — In the operating system’s app-data folder.** On a Mac, that could be under `~/Library/Application Support/`. The data can survive moving or re-cloning the project. The README would tell teammates where to find and clean it up.
+
+Both keep test and demo data separate and out of Git. **I’d choose A for this MVP** because it’s easier for the team to locate and clean up after testing.
+~~~~
+
+**Context**: Explanation and recommendation only. PRE07 remains unanswered. Example paths are illustrative. No requirements or story change.
+
+---
+
+## Construction — PRE08 risk comparison
+
+**Timestamp**: 2026-12-12T00:41:31Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+For PRE08, which option will be most likely to be less risky
+~~~~
+
+**AI Response — progress update**:
+
+~~~~text
+I’ll compare how each option affects data isolation and cleanup.
+~~~~
+
+**AI Response**:
+
+~~~~text
+**PRE08: B is less risky for keeping your evaluation results clean.** Give the demo and evaluation separate local profiles. That way, a practice run or live demo can’t accidentally add trips or ratings to the evaluation results.
+
+**A is simpler to manage** because there’s one profile to clean up. With B, assign someone to verify cleanup of both profiles. The same teammate can handle both.
+~~~~
+
+**Context**: Recommendation only. PRE08 remains unanswered. No requirements or story change.
+
+---
+
+## Construction — PRE07–PRE08 advance answers
+
+**Timestamp**: 2026-12-12T00:44:36Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+PRE07: A- we want to keep it inside the project folder 
+PRE08: B- we want a person to verify both profiles
+~~~~
+
+**AI Response — progress update**:
+
+~~~~text
+I’ll record the storage choice and the plan for one person to verify cleanup of both profiles.
+~~~~
+
+**AI Response**:
+
+~~~~text
+Recorded **PRE07: A** and **PRE08: B**. Private runtime files will go in a Git-ignored folder inside the project. The demo and evaluation will use separate local profiles, and one teammate will verify cleanup of both. The team still needs to name that person.
+~~~~
+
+**Context**: PRE07 chooses ignored per-checkout runtime storage. PRE08 chooses separate demo/evaluation profiles and one shared cleanup verifier, still unnamed. No gate approval or upstream requirement or story change.
+
+---
+
+## Construction — PRE09 explanation
+
+**Timestamp**: 2026-12-12T00:44:58Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+For PRE09, can you expand on A. What do you mean by availability
+~~~~
+
+**AI Response — progress update**:
+
+~~~~text
+I’ll clarify what availability means for the Gmail test.
+~~~~
+
+**AI Response**:
+
+~~~~text
+For **PRE09 option A**, the teammate who manages the Gmail sender also checks that an actual verification email arrives in a team-controlled test inbox.
+
+**Availability means when that teammate can run the test**, such as “during our next work session” or “Saturday afternoon.” If the sender or test inbox still needs setup, mention that too.
+
+You can reply: `PRE09: A — Our Gmail setup lead can run the test during our next session and check delivery in our test inbox.` A first name or role is enough. Keep email addresses, passwords, and verification codes out of the reply.
+~~~~
+
+**Context**: Explanation only. PRE09 remains unanswered. No requirements or story change.
+
+---
+
+## Construction — PRE09 sender and recipient roles
+
+**Timestamp**: 2026-12-12T00:48:37Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+So we need to create a gmail account for our agent? And the verification email sends from that account to whoever is doing the demo?
+~~~~
+
+**AI Response — progress update**:
+
+~~~~text
+I’ll clarify which account sends the email and which inbox receives it.
+~~~~
+
+**AI Response**:
+
+~~~~text
+You need **a Gmail account the travel planner is authorized to send from**. An existing team-controlled Gmail account can work, or you can create a dedicated project account to keep demo mail separate. The planner uses that account as its sender.
+
+During the demo, whoever signs up enters an email address they can access. **The planner sends the verification code from the Gmail sender to the address entered at sign-up.** So if you’re presenting, you can sign up with a separate test inbox you control, open the email there, and enter the code in the planner.
+
+For **PRE09**, the sender owner can also be the person who signs up and checks the test inbox.
+~~~~
+
+**Context**: Clarification only. No account created, delivery verified, PRE09 answer recorded or upstream change made.
+
+---
+
+## Construction — PRE09–PRE11 advance answers
+
+**Timestamp**: 2026-12-12T00:52:20Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+PRE09: A- we want to run it on one computer. our gmail setup lead can run the test during our next session (chance this happens today) and check delivery in our test inbox. The owner will be Sophia 
+
+PRE10: A- we're only using ones with free access
+
+PRE11: C- we will be using one laptop the entire time. we are collaborating regardless
+~~~~
+
+**AI Response — progress update**:
+
+~~~~text
+I’ll record the one-laptop setup, Sophia’s Gmail test role, and the free-access limit.
+~~~~
+
+**AI Response**:
+
+~~~~text
+Recorded **PRE09: A, PRE10: A, and PRE11: C**. Sophia will run the Gmail delivery check on the team laptop during the next session and confirm receipt in the test inbox. Provider testing will use free access only, and the team will collaborate on that one laptop.
+
+The course also calls for each teammate to run the app and one teammate to verify setup from the README in a fresh environment. I’ve kept those checks in the plan. If the one-laptop decision also covers those checks, we’ll need to confirm how to meet the fresh-setup requirement.
+~~~~
+
+**Context**: PRE09 assigns Sophia real Gmail delivery verification for the next session. PRE10 retains free access only. PRE11 identifies one shared laptop for collaborative checks; possible impact on later teammate-run and fresh-laptop obligations was surfaced for review if the choice extends to those obligations. No upstream change or successful setup inferred.
+
+---
+
+## Construction — PRE12 recommendation
+
+**Timestamp**: 2026-12-12T00:53:26Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+What do you reccommend for 12
+~~~~
+
+**AI Response — progress update**:
+
+~~~~text
+I’ll compare the two diagnostics options for your shared-laptop setup.
+~~~~
+
+**AI Response**:
+
+~~~~text
+**I recommend PRE12: A for your MVP.** Use terminal status while testing and keep a short, sanitized summary of what you tested, what passed or failed, and how long key operations took. With everyone working on one laptop, that gives you a shared record without another file to manage or clean up.
+
+**B is worth considering if failures become hard to reproduce.** A local diagnostic file could help you see which phase failed and how long it ran after the terminal output is gone.
+~~~~
+
+**Context**: Recommendation only. PRE12 remains unanswered. No plan, requirements or story change.
+
+---
+
+## Construction — PRE12 advance answer
+
+**Timestamp**: 2026-12-12T00:54:23Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+PRE12: A- we want a shared record without another file
+~~~~
+
+**AI Response — progress update**:
+
+~~~~text
+I’ll record PRE12’s choice to use terminal status and the shared test record.
+~~~~
+
+**AI Response**:
+
+~~~~text
+Recorded **PRE12: A**. The team will use terminal status during testing and record sanitized outcomes and timings in the shared test summary. This keeps the evidence in one place.
+~~~~
+
+**Context**: PRE12 selects terminal status and a manually recorded sanitized summary without a separate diagnostics file. No gate approval or upstream requirement or story change.
+
+---
+
+## Construction — PRE13 explanation
+
+**Timestamp**: 2026-12-12T00:54:38Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+What is a Cl test for PRE13
+~~~~
+
+**AI Response — progress update**:
+
+~~~~text
+I’ll explain what a CI test would check for your project.
+~~~~
+
+**AI Response**:
+
+~~~~text
+**CI** stands for **continuous integration**. For your project, it means GitHub Actions automatically runs your Python tests when someone pushes code or opens a pull request. The team can then see whether a change broke something, like the rule that activities must fit within the traveler’s budget.
+
+**PRE13 asks whether your repo can run those automated checks.** Choose **A** if GitHub Actions is available. Choose **B** if you’re unsure and need someone to check. The routine CI tests would use synthetic data and simulated provider responses, so they can run without Gmail or Tavily credentials.
+~~~~
+
+**Context**: Explanation only. GitHub Actions availability was not verified, and PRE13 remains unanswered. No requirements or story change.
+
+---
+
+## Construction — Incomplete PRE13 reply
+
+**Timestamp**: 2026-12-12T00:55:14Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+PRE13:
+~~~~
+
+**AI Response — progress update**:
+
+~~~~text
+I’ll log this as an incomplete reply and leave PRE13 open.
+~~~~
+
+**AI Response**:
+
+~~~~text
+Which option for **PRE13**? Choose **A** if GitHub Actions is available for the repo, or **B** if it’s still unconfirmed. If you choose B, include who can check, if known.
+~~~~
+
+**Context**: No option provided; PRE13 remains open. No requirement or story change.
+
+---
+
+## Construction — PRE13–PRE14 advance answers
+
+**Timestamp**: 2026-12-12T00:57:14Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+PRE13: A- We have GithubActions
+PRE14: A- we have one reviewer coordinating the checks with the full team
+~~~~
+
+**AI Response — progress update**:
+
+~~~~text
+I’ll record GitHub Actions for CI and one reviewer coordinating the team’s checks.
+~~~~
+
+**AI Response**:
+
+~~~~text
+Recorded **PRE13: A** and **PRE14: A**. GitHub Actions is available for the planned pytest and Hypothesis checks. One reviewer will coordinate code review and testing with the full team. The reviewer and fresh-setup tester still need to be named.
+~~~~
+
+**Context**: GitHub Actions availability is team-reported; no CI was run. Reviewer and fresh-setup tester are unnamed. No gate approval or requirements or story change.
+
+---
+
+## Construction — PRE15 risk comparison
+
+**Timestamp**: 2026-12-12T00:57:25Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+For PRE15, which option is less risky
+~~~~
+
+**AI Response — progress update**:
+
+~~~~text
+I’ll compare which option best protects the schedule if setup is blocked.
+~~~~
+
+**AI Response**:
+
+~~~~text
+**I recommend PRE15: A.** Once the team approves the code plan, you can build and test parts that work independently, such as trip input validation and budget calculations, while sorting out provider access. That keeps the project moving on your deadline.
+
+**B** gives you earlier certainty about live integrations, which matters if a setup result could change the design. For your MVP, I’d start the independent work and keep each live integration gated on a successful setup check.
+~~~~
+
+**Context**: Recommendation only. PRE15 remains unanswered. No plan, requirements, story, or gate change.
+
+---
+
+## Construction — PRE16 explanation and recommendation
+
+**Timestamp**: 2026-12-12T00:57:55Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+And what about PRE16?
+~~~~
+
+**AI Response — progress update**:
+
+~~~~text
+I’ll clarify what would count as a tooling constraint for PRE16.
+~~~~
+
+**AI Response**:
+
+~~~~text
+**I’d choose PRE16: A if your reference Mac has no known tooling restriction.** This question asks whether anything about the laptop would prevent the planned Python app from streaming progress, stopping work after a disconnect, or recovering saved trip state.
+
+Choose **B** if you already know of a specific constraint, such as being unable to install the required Python version or run a local server. If you simply haven’t tested the setup yet, you can say **“A — No known constraint. We’ll verify during setup.”**
+~~~~
+
+**Context**: Conditional recommendation only. PRE16 remains unanswered and the environment remains unverified. No requirements or story change.
+
+---
+
+## Construction — PRE15–PRE16 advance answers
+
+**Timestamp**: 2026-12-12T00:58:41Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+PRE15- A: we want to keep the project moving on our deadline
+PRE16- A: we have no known tooling restrictions
+~~~~
+
+**AI Response — progress update**:
+
+~~~~text
+I’ll record both choices and update the workflow state to show that all advance questions have answers.
+~~~~
+
+**AI Response**:
+
+~~~~text
+Recorded **PRE15: A** and **PRE16: A**. Once the code plan is approved, work that can be tested independently can move ahead while any blocked integrations wait for setup verification. The team reported no known tooling restrictions on the reference Mac.
+
+All 16 advance questions have answers. **The next decision is approval of the NFR Design drafts** so we can proceed to Infrastructure Design.
+~~~~
+
+**Context**: All 16 advance choices recorded. No tooling verification inferred. No design-gate approval, requirement or story change.
+
+---
+
+## Construction — Clarifying the NFR Design gate
+
+**Timestamp**: 2026-12-12T01:00:19Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+Let's move onto NFR design
+~~~~
+
+**AI Response — progress update**:
+
+~~~~text
+I’ll check the current approval status so we pick up at the right step.
+~~~~
+
+**AI Response**:
+
+~~~~text
+**We’re already at the NFR Design review.** Both drafts are ready, and all 16 advance answers are recorded. [NFR design patterns](construction/U01/nfr-design/nfr-design-patterns.md "REDACTED local path") · [Logical components](construction/U01/nfr-design/logical-components.md "REDACTED local path")
+
+If the team approves both drafts, reply **“Approve NFR Design and continue to Infrastructure Design.”** If you’re ready to review them together, tell me which part you’d like to start with.
+~~~~
+
+**Context**: NFR Design is already the active review. The message names the current stage; it does not explicitly approve the two artifacts or request Infrastructure Design. No gate or requirements/story change.
+
+---
+
+## Construction — NFR Design approval and Infrastructure Design review
+
+**Timestamp**: 2026-12-12T01:01:53Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+**“Approve NFR Design and continue to Infrastructure Design.**
+~~~~
+
+**AI Response — progress update**:
+
+~~~~text
+I’ll record the NFR Design approval and turn the advance answers into the local Infrastructure Design package.
+~~~~
+
+**AI Response — generated-artifact gate**:
+
+~~~~text
+# 🏢 Infrastructure Design Complete - U01
+
+NFR Design is approved. I used all 16 advance answers to draft the local Infrastructure Design. No new questions are needed for this review.
+
+- [Infrastructure Design](construction/U01/infrastructure-design/infrastructure-design.md "REDACTED local path")
+- [Deployment architecture](construction/U01/infrastructure-design/deployment-architecture.md "REDACTED local path")
+- [Infrastructure plan](construction/plans/U01-infrastructure-design-plan.md "REDACTED local path") · [Workflow state](aidlc-state.md "REDACTED local path") · [Audit](audit.md "REDACTED local path")
+
+The draft proposes an ignored `.runtime/` folder with separate demo and evaluation profiles. The current shell found neither `python3.12` nor `ollama` on PATH. Local setup, the Qwen benchmark, and live provider checks are still pending. The approved requirements and stories needed no changes.
+
+After this approval, the next step is the **file-by-file Code Generation plan**. Coding starts after the team approves that plan. Commit, push, and context reset remain explicit team actions.
+
+> **📋 <u>**REVIEW REQUIRED:**</u>**  
+> Please examine the infrastructure design at: `aidlc-docs/construction/U01/infrastructure-design/`
+
+
+
+> **🚀 <u>**WHAT'S NEXT?**</u>**
+>
+> **You may:**
+>
+> 🔧 **Request Changes** - Ask for modifications to the infrastructure design based on your review  
+> ✅ **Continue to Next Stage** - Approve infrastructure design and proceed to **Code Generation**
+
+---
+~~~~
+
+**Context**: Explicit approval completes ND-G5. PRE01–PRE16 were used as Infrastructure Design inputs. ID-G4 remains open. No install, runtime results or provider readiness inferred. No approved requirement or story change identified.
+
+---
+
+## Construction — Infrastructure Design approval and Code Generation plan gate
+
+**Timestamp**: 2026-12-12T01:04:33Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+Approve infrastructure design and proceed to Code Generation
+~~~~
+
+**AI Response — progress update**:
+
+~~~~text
+I’ll record the Infrastructure Design approval and prepare the file-by-file Code Generation plan for its separate review.
+~~~~
+
+**AI Response — code-plan gate**:
+
+~~~~text
+**Infrastructure Design is approved.** The nine-step, file-by-file Code Generation plan is ready for its separate team approval. It puts a thin end-to-end typed trip flow first, with early Qwen qualification before model-dependent implementation. If provider setup is blocked, the plan allows independently testable work to continue after approval. [Code Generation plan](construction/plans/U01-code-generation-plan.md "REDACTED local path")
+
+**To authorize coding, reply “Approve the U01 Code Generation plan.”** The team will review and run the generated code before its separate approval and Build and Test.
+
+I updated the [Infrastructure Design plan](construction/plans/U01-infrastructure-design-plan.md "REDACTED local path"), [workflow state](aidlc-state.md "REDACTED local path"), and [audit](audit.md "REDACTED local path"). No application code has been generated, and model and provider verification are still pending. The approved requirements and stories needed no changes. Commit, push, and context reset remain explicit team actions.
+~~~~
+
+**Context**: Explicit Infrastructure Design approval recorded. This message opens Code Generation planning and does not approve implementation. The nine-step plan requires separate approval. No application code, model setup, provider checks or upstream FR/story changes occurred.
+
+---
+
+## Construction — U01 Code Generation authorization
+
+**Timestamp**: 2026-12-12T01:08:13Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+Approve the U01 Code Generation Plan
+~~~~
+
+**AI Response — progress update**:
+
+~~~~text
+I’ll record the approval and start the scaffold and environment checks. Then I’ll build the first typed-trip slice that can be verified without live providers.
+~~~~
+
+**Context**: Explicit approval of the nine-step plan. Generated code remains separately reviewable.
+
+---
+
+## Construction — U01 Code Generation execution checkpoint
+
+**Timestamp**: 2026-12-12T01:10:11Z (UTC recording time)
+
+**AI Response — progress update**:
+
+~~~~text
+The shell has Python 3.9.6, and I haven’t found Python 3.12 or Ollama. Package access also timed out. I’ll keep the approved runtime target and continue the provider-independent work.
+~~~~
+
+**AI Response**:
+
+~~~~text
+**U01 Code Generation is approved and underway.** I created the project scaffold, private-path ignore rules, initial trip validation and cost calculations, owner-scoped SQLite storage, and the Qwen qualification harness.
+
+Direct smoke checks passed for discovery limits, price arithmetic, proposal validation, and SQLite ownership, versioning, and replay. Those checks ran on Python 3.9.6. **The approved Python 3.12 environment is still blocked:** I couldn’t locate Python 3.12 or Ollama, the local Ollama endpoint refused the connection, and PyPI access timed out. The pytest and Hypothesis suites and the live model benchmark remain unverified.
+
+The browser-based typed trip flow is still pending. The next checkpoint is to make Python 3.12, package access, and Ollama available on the reference Mac and resume the approved plan. [Environment verification](construction/U01/code/environment-verification.md "REDACTED local path") · [Code Generation plan](construction/plans/U01-code-generation-plan.md "REDACTED local path")
+~~~~
+
+**Context**: Kept approved runtime and product scope. Direct Python smoke and corrected syntax checks passed; pytest and live Qwen blocked. Main step checkboxes remain open because their required evidence or code is incomplete. No generated-code approval sought; no upstream requirements or story change identified.
+
+---
+
+## Construction — Local Ollama setup guidance
+
+**Timestamp**: 2026-12-12T01:15:35Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+I'm working on instslling Python 3.12. How do I connect this to Ollama? [https://docs.ollama.com/api/openai-compatibility](https://docs.ollama.com/api/openai-compatibility)
+~~~~
+
+**AI Response — progress update**:
+
+~~~~text
+I’ll check Ollama’s setup instructions and match them to the project’s qualification harness.
+~~~~
+
+**AI Response**:
+
+~~~~text
+Python and Ollama run separately on the same Mac. **Ollama runs the model. Python sends requests to it at `http://127.0.0.1:11434/v1`.** You can set up Ollama while Python 3.12 is installing. The local connection uses `ollama` as a placeholder API key, so you don’t need a paid OpenAI key. genui{"citation":{"ref":"turn304150547view0"}}
+
+1. **Install and open [Ollama for macOS](https://ollama.com/download/mac).** Drag Ollama into Applications and open it. If it offers to install the terminal command, accept that option. genui{"citation":{"ref":"turn264608767view0"}}
+2. **Download and try the project’s model** in Terminal. Type `Say hello in one sentence.` at the prompt. After it replies, type `/bye` to exit the chat and leave the Ollama app open. genui{"citation":{"ref":"turn264608767view1"}}
+
+   ```bash
+   ollama run qwen3:4b
+   ```
+
+3. **Once Python 3.12 is installed, run the project’s qualification harness.** It uses Python’s standard library, so you can try it before installing the project packages.
+
+   ```bash
+   cd ~/Desktop/INFO-5940-FINAL-PROJECT
+   python3.12 --version
+   python3.12 scripts/qualify_model.py
+   ```
+
+If the script says **connection refused**, check that Ollama is open and try `curl http://127.0.0.1:11434/api/tags`. If the model chats successfully but the harness reports a validation failure, the connection works. That failure is about the format or content of the model’s reply.
+~~~~
+
+**Context**: Setup guidance only. No installation or qualification result inferred. Sources: https://docs.ollama.com/macos, https://docs.ollama.com/api/openai-compatibility and https://ollama.com/library/qwen3:4b. No change to requirements or stories.
+
+---
+
+## Construction — Homebrew Python setup check
+
+**Timestamp**: 2026-12-12T01:17:08Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+I just ran this in my terminal to download python is it correct? brew install python@3.12
+``` [0.6.3]
+~~~~
+
+**AI Response — progress update**:
+
+~~~~text
+I’ll check the Homebrew command and see whether Python 3.12 is available to the project.
+~~~~
+
+**AI Response**:
+
+~~~~text
+Yes, brew install python@3.12 is the correct Homebrew command for this project. Once Homebrew finishes, run python3.12 --version. It should print Python 3.12.x. I checked from the project shell and still couldn’t find Python 3.12. If your Terminal also says command not found, run "$(brew --prefix python@3.12)/bin/python3.12" --version.
+~~~~
+
+**Context**: Homebrew formula checked. Installation completion is unverified. No requirements or story change.
+
+---
+
+## Construction — Python installation follow-up
+
+**Timestamp**: 2026-12-12T01:18:37Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+what now
+~~~~
+
+Attached terminal screenshot shows the Homebrew Python 3.12 install path and zsh errors on the bracketed text.
+
+**AI Response — progress update**:
+
+~~~~text
+The screenshot shows Homebrew installed Python 3.12. I’ll check whether the project shell can run it now.
+~~~~
+
+**AI Response**: Confirmed Python 3.12.16, created .venv, and explained the unrelated pasted-text error. Asked the user to open Ollama, run qwen3:4b, then run the project qualification harness and retry the package install in Terminal.
+
+**Context**: Local dependency install failed and Ollama was unreachable. No requirements or story change.
+
+---
+
+## Construction — Initial local Qwen results
+
+**Timestamp**: 2026-12-12T01:29:37Z (UTC recording time)
+
+**User Input**: Terminal screenshot of the Qwen chat reply and first two qualification cases.
+
+**AI Response — progress update**: The first two model checks passed. I’ll check whether the remaining cases and package install have finished.
+
+**AI Response**: Confirmed Qwen was reachable and the screenshot showed two passes. Let the existing run finish and share its remaining output; no qualification conclusion yet.
+
+---
+
+## Construction — Remaining Qwen benchmark results
+
+**Timestamp**: 2026-12-12T01:32:10Z (UTC recording time)
+
+**User Input**: Terminal screenshot with sourced_draft validation failed in 25.28s and ten_day_variants TimeoutError in 120.01s.
+
+**AI Response — progress update**: The run shows a validation failure and a timeout. I’ll record both and check whether the package install has finished.
+
+**AI Response**: Ollama works; qualification remains open. Preserve the time limit, diagnose the source-draft JSON failure and rerun. Dependencies are still absent; package-install outcome not visible.
+
+---
+
+## Construction — Terminal next step
+
+**Timestamp**: 2026-12-12T01:33:54Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+should I type anything in my terminal
+~~~~
+
+**AI Response — progress update**: I’ll check whether the packages have appeared in the project environment.
+
+**AI Response**: Wait if the prompt has not returned. If it returns with an install error, share the final lines; if there was no install output, run the dependency install from the repo. Verified packages are still absent. No changes to requirements or stories.
+
+---
+
+## Construction — Local packages found
+
+**Timestamp**: 2026-12-12T01:36:53Z (UTC recording time)
+
+**User Input**: Terminal screenshot showing a pip version notice and the returned shell prompt.
+
+**AI Response**: Verified project packages were installed, launched checks, and explained the pip update notice is optional. No requirements or story change.
+
+---
+
+## Construction — Test results and next steps
+
+**Timestamp**: 2026-12-12T01:42:24Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+What happens next
+~~~~
+
+**AI Response — progress update**: I’ll check the test results and identify the next step in the code plan.
+
+**AI Response**: Nine current tests passed. Next, diagnose the two live-model failures within the existing limits and continue building the typed trip flow. No Terminal action needed. No requirements or story change.
+
+---
+
+## Construction — Background status and checkpoint estimate
+
+**Timestamp**: 2026-12-12T01:43:57Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+Are you working in the bg rn? How long do you think it will take
+~~~~
+
+**AI Response**: No implementation is running in the background. Dependency check and tests finished. Estimated 30–60 minutes of active work for the first browser trip flow, with model diagnosis and full project completion separate. No requirements or story change.
+
+---
+
+## Construction — Source-backed case diagnosis
+
+**Timestamp**: 2026-12-12T01:47:01Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+OK, so what should we do now
+~~~~
+
+**AI Response — progress**: Ran the failed source case, added focused case selection and synthetic error output, and clarified the prompt to match the existing validator. No production schema, requirements or story change.
+
+---
+
+## Construction — Source-backed rerun passed
+
+**Timestamp**: 2026-12-12T01:48:01Z (UTC recording time)
+
+**AI Response**: Clarifying the source-draft prompt resolved the response shape in the targeted run. It passed in 66.34 seconds. Next is diagnosis of the ten-day timeout and continued typed-trip work. The approved limits and acceptance criteria remain unchanged.
+
+---
+
+## Construction — Ten-day timeout investigation
+
+**Timestamp**: 2026-12-12T01:51:53Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+OK, investigate that please
+~~~~
+
+**AI Response**: Investigated the 120-second timeout, reproduced two distinct response-validation failures under faster settings, and verified a passing synthetic request twice. Updated the benchmark harness and recorded exact results in environment verification. The harness passed in 23.95 seconds. No requirement or story change; integrated qualification remains open.
+
+---
+
+## Construction — First browser sample flow
+
+**Timestamp**: 2026-12-12T02:00:28Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+So can we build and test the first browser based flow
+~~~~
+
+**AI Response**: Implemented a separate synthetic sample walkthrough using a local form, input and proposal validation, scoped preview/accept commands, and SQLite persistence. Added an API integration test covering the walkthrough, input rejection, replay and owner isolation. Started pytest and a local server; initial browser navigation returned connection refused while startup was pending. No design gate, requirement, or story changed.
+
+---
+
+## Construction — Sample trip saved in browser
+
+**Timestamp**: 2026-12-12T02:09:13Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+I accepted and saved the sample plan
+~~~~
+
+**AI Response**: Independently verified the accepted sample in SQLite and recorded the browser milestone. No design or scope change.
+
+---
+
+## Construction — AI-DLC Code Generation status
+
+**Timestamp**: 2026-12-12T02:11:56Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+Is this following the AI-DLC steps and begin the code generation phase. Where are we right now?
+~~~~
+
+**AI Response**: Confirmed Code Generation began after explicit plan approval. Manual Step 5 browser walkthrough and SQLite persistence verified; automated route verification, remaining live integration, generated-code approval and Build and Test remain open. No scope or approval change.
+
+---
+
+**Verification update (2026-12-12T02:12:10Z)**: Both pending test processes completed successfully. Isolated route test: 1 passed. Full suite: 10 passed. Marked Step 5 complete; Step 6 and generated-code approval remain open.
+
+## Construction — Local Ollama adapter
+
+**Timestamp**: 2026-12-12T02:14:56Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+How do we connect the app to Ollama
+~~~~
+
+**AI Response — progress update**: I’ll add the local Ollama connection as the first part of Step 6, then test it with a small structured request.
+
+**Context**: Implemented the approved Step 6 local OpenAI-compatible adapter and started mocked and live checks. Browser fixture flow unchanged; no third-party provider keys used. No requirements or story change.
+
+---
+
+## Construction — Connect preview to local Qwen
+
+**Timestamp**: 2026-12-12T02:18:00Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+Can you do this? Is something simultaneously running right now
+~~~~
+
+**AI Response**: Added a separate optional Preview with Qwen path which selects an ID from fictional sample activities and persists the validated choice. The existing sample button remains available. Original server left in place and fresh preview server launched on port 8002. Source syntax checked; automated and live-model checks started. No live provider scenario, changed gate, or requirement change asserted.
+
+---
+
+## Construction — Qwen preview 503 diagnosis
+
+**Timestamp**: 2026-12-12T02:32:14Z (UTC recording time)
+
+**User Input**: Terminal screenshot with successful page, static assets and session requests followed by repeated preview 503s.
+
+**AI Response**: Investigated the live preview timeout and slow package import. Ollama was reachable. Sample route remains available. No scope or gate changed.
+
+---
+
+## Construction — Direct transport for the synthetic Qwen preview
+
+**Timestamp**: 2026-12-12T02:34:14Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+So how do we get preview with qwen to work
+~~~~
+
+**Context**: The explicit sample app now uses bounded direct loopback HTTP to avoid the diagnosed OpenAI SDK import stall. The approved SDK path remains for the production adapter. No requirements or story changed. Started a new local sample server and a real model-to-save smoke check.
+
+---
+
+## Construction — Live preview API verified, browser delivery fix
+
+**Timestamp**: 2026-12-12T02:47:08Z (UTC recording time)
+
+**User Input**: It's taking soo long
+
+**Context**: Verified live Qwen preview/accept over HTTP. Isolated separate homepage body delivery issue and adjusted sample response serving. No product requirement or gate change.
+
+---
+
+## Construction — Qwen sample browser save
+
+**Timestamp**: 2026-12-12T02:56:51Z (UTC recording time)
+
+**User Input**: It said sample plan is saved
+
+**Context**: Browser preview and save reported successful; SQLite had 2 accepted Qwen sample plans. No scope or approval change.
+
+---
+
+## Construction — Source-backed preview slice
+
+**Timestamp**: 2026-12-12T21:12:03Z (UTC recording time)
+
+**User Input**:
+
+~~~~text
+let's continue to finish live planning
+~~~~
+
+**Context**: Added the first source-backed partial preview using approved Tavily basic search, durable discovery reservation, bounded server-held evidence, and local Qwen source selection. Unknown hours and costs are labeled. Preserved the old sample paths. Fixture search with live Qwen and acceptance passed. Tavily credential absent in this shell and live search unverified. This is a partial implementation checkpoint. No approved requirement or story changed.
+
+---
+
+## Construction — Tavily official setup
+
+**Timestamp**: 2026-12-12T21:23:44Z (UTC recording time)
+
+**User Input**: Read and execute tavily.com/agent-setup/SKILL.md
+
+**Context**: Applied official app integration and keyless REST paths to the active project. No Tavily CLI, setup token, API key, or Node 20+ found in preflight. The official keyless REST request and planner adapter smoke test returned a real Paris search result. Added explicit TRAVEL_TAVILY_KEYLESS opt-in and retained keyed access. The sandbox requires its configured proxy for provider DNS; standard HTTPS transport now honors that proxy. No product requirement or stage-approval change.
+
+---
+
+## 2026-12-12 16:25:27 EST — Assistant response
+
+I enabled Tavily's opt-in keyless REST mode for the planner and verified a live coordinator run with real Tavily search, local Qwen and temporary SQLite. The saved plan matched the preview and contained one sourced activity. Browser verification and the remaining live planning scope are pending. This setup did not change requirements, user stories, or stage approvals.
+
+## 2026-12-12 16:28:50 EST — Tavily API key availability
+
+**User input**
+
+```text
+I have an API key if you need one as well
+```
+
+**Assistant response**
+
+The keyless Tavily test passed, so no API key is needed for the next browser test. Keep the key private. If we need it later, the planner supports setting TAVILY_API_KEY locally. No requirements, user stories, or approvals changed.
+
+## 2026-12-12 16:29:38 EST — Live preview browser handoff
+
+**User input**: Ok what's next
+
+**Assistant response**: The server on port 8004 returned the planner page with the Preview with live sources button. Open that page, enter the Paris trip details, preview with live sources, then open the travel source and save the plan. Browser completion is pending. No requirements, user stories, or approvals changed.
+
+## 2026-12-12 16:33:32 EST — Live preview button restored
+
+**User input**: It doesn't say preview with live sources
+
+**Assistant response**: The browser still showed the earlier sample page. Reloaded port 8004 and verified Preview with live sources appeared beside Preview with Qwen. The end date reset to match the start date. No requirements, stories, or approvals changed.
+
+## 2026-12-12 16:34:13 EST — Live preview request failed
+
+**User input**: It says failed to getch
+
+**Assistant response**: The managed app process exited after network policy blocked Tavily, and port 8004 refused a connection. The next test needs the planner launched from the Mac's Terminal with keyless mode enabled. Browser preview remains unverified. No requirements, stories, or approvals changed.
+
+## 2026-12-12 16:37:01 EST — Local startup screenshot
+
+**User input**: Screenshot 2026-12-12 at 4.36.30 PM.png
+
+**Assistant response**: The screenshot shows an older port 8006 address-in-use error and a correctly entered keyless command for port 8004 with startup output pending. Wait for Uvicorn running on port 8004 before refreshing the planner. No requirements, stories, or approvals changed.
+
+## 2026-12-12 16:37:48 EST — Planner tab
+
+**User input**: should I open a new tab and try it there
+
+**Assistant response**: Port 8004 did not return the live preview button from this session. Wait for Uvicorn running in Terminal and refresh the existing tab. A new tab is optional. No requirements or stories changed.
+
+## 2026-12-12 16:42:21 EST — Local planner browser update
+
+**User input**: Ok it worked
+
+**Assistant response**: The user reported success after the port 8004 retry instructions. The message did not specify whether this was page load, live preview, or save. If a preview appeared, open View travel source and accept and save the plan to finish the test. No requirements, user stories, or approvals changed.
+
+## 2026-12-12 16:43:21 EST — Live source browser save
+
+**User input**: Yes (attached startup and 4:43 PM screenshots)
+
+**Assistant response**: The latest screenshot shows “Live preview saved,” a Museum Pass Paris result, a travel-source link, and an unverified-cost notice. Recorded the browser save for the partial preview. No requirements, user stories, or approvals changed.
+
+## 2026-12-12 16:43:57 EST — Next Code Generation step
+
+**User input**: next step
+
+**Assistant response**: Updated the state to reflect the recorded keyless Tavily partial browser preview and save. The next implementation task is specific venue and source validation for multi-day planning. Step 6 remains open for the remaining approved work. No requirements, user stories, or approvals changed.
+
+## 2026-12-12 16:47:00 EST — Named venues and partial multi-day preview
+
+**User input**: Ok so let's do this: I’ll start by having the planner select named venues, attach a source to each suggestion, and flag any hours or prices it can’t verify. Then we can use those suggestions to build a multi-day itinerary.
+
+**Assistant response**: Implemented named venue previews with one source per suggestion, explicit unverified hours and costs, and at most one suggestion per day. Direct fixture integration passed for two days and SQLite save. The updated flow still needs a live browser run. Step 6 remains open. No requirements, stories, or approvals changed.
+
+## 2026-12-12 16:57:53 EST — Live venue validation recovery
+
+**User input**: It says this: Qwen returned a duplicate or unsupported venue name.
+
+**Assistant response**: Updated the planner to skip unsupported or repeated venues while preserving suggestions with source evidence. Case and whitespace differences are allowed. If no suggestions survive, the preview reports that none matched. Restart the existing port 8004 server to try the change. No requirements, stories, or approvals changed.
+
+## 2026-12-12 16:59:11 EST — Slow local restart
+
+**User input**: every time i rerun the port it takes a really long time
+
+**Assistant response**: Confirmed port 8004 is listening and serving the live-preview button. No restart is needed now. Import timing showed delays during dependency loading, but the full cause of repeated slow starts is unconfirmed. No requirements, stories, or approvals changed.
+
+## 2026-12-12 17:09:58 EST — Named venues browser save verified
+
+**User input**: it worked (attached 5:09 PM browser screenshot and two earlier screenshots)
+
+**Assistant response**: The latest screenshot confirms a saved partial live itinerary with four named venues on four dates, source links, and explicit unverified hours and costs. Updated environment evidence and project state. Step 6 remains open for the remaining planning work. No requirements, stories, or approvals changed.
+
+## 2026-12-12 17:13:10 EST — Venue hours and admission evidence
+
+**User input**: Ok let's do the next step
+
+**Assistant response**: Added published hours and admission excerpts to live venue suggestions. Displayed excerpts must match the cited search snippet. Visit-time and budget verification remain pending until date and price applicability are validated. Updated the project state and verification notes. No requirements, stories, or approvals changed.
+
+## 2026-12-12 17:15:24 EST — Slow server restart follow-up
+
+**User input**: Using that port command takes foreverrrr how do I speed up the process
+
+**Assistant response**: Port 8004 still serves module 3. Timed app import at about 313 seconds in this environment. Keep the server running between previews. The current update requires one restart to load module 4. No requirements, stories, or approvals changed.
+
+## 2026-12-12 17:16:33 EST — Python startup diagnosis
+
+**User input**: Why is the python startup so slow, is there a way to make it faster
+
+**Assistant response**: A warmed plain Python launch took 0.023 seconds. Prior app import took 313 seconds, with 279 seconds attributed to FastAPI and its dependency tree. macOS Data volume reports 2.2 GiB available. Low disk space is a plausible contributor, with causality unconfirmed. Port 8004 still serves module 3. Free disk space using macOS storage controls and retime one restart. No requirements, stories, or approvals changed.
+
+## 2026-12-12 17:25:08 EST — Live hours and admission browser evidence
+
+**User input**: Attached 5:24 PM browser screenshot and earlier screenshots.
+
+**Assistant response**: Confirmed a live save and visible source excerpts. Logged address-only venue names and two suggested times inconsistent with the quoted hours. Step 6 remains open. No requirements, stories, or approvals changed.
+
+## 2026-12-12 17:27:10 EST — Venue identity and opening-hour conflicts
+
+**User input**: ok next step
+
+**Assistant response**: The planner now filters common address-only results and selects one-hour slots using recognized recurring hours and closures from cited excerpts. Focused checks passed for moving the Sunday suggestion to 11:00 and blocking the Tuesday closure. Live browser verification remains pending. No requirements, stories, or approvals changed.
+
+## 2026-12-12 17:28:16 EST — Bundled preview fixes
+
+**User input**: Are there any other issues you could think of that you can implement fixes to now?
+
+**Assistant response**: Added guards against stale preview and save messages after trip edits, a count of covered trip days, and actionable errors for connection failures or unexpected responses. Syntax and whitespace checks passed. Browser verification remains pending and can be combined with the venue and opening-hour checks in one restart. No requirements, stories, or approvals changed.
+
+## 2026-12-12 17:28:55 EST — Bundled browser test handoff
+
+**User input**: Ok so what should I do next
+
+**Assistant response**: Check the updated planner with one multi-day Paris preview and save after loading the bundled fixes. Verify venue names, published-hour conflicts, and coverage. No requirements, stories, or approvals changed.
+
+## 2026-12-12 17:36:10 EST — Bundled preview browser evidence
+
+**User input**: Attached 5:35 PM browser screenshot and earlier screenshots.
+
+**Assistant response**: Confirmed five named venues with sources and the Sunday opening-time correction. Save confirmation is outside the visible screenshot. No requirements, stories, or approvals changed.
+
+## 2026-12-12 17:37:39 EST — Browser save and time display
+
+**User input**: It saved. Can we put am and pm after the hours? I see it's in military time but maybe that should be converted?
+
+**Assistant response**: Recorded the successful browser save reported by the user. Suggested local visit times now display AM/PM. Published source quotes preserve original text. Midnight, morning, noon and evening formatting checks passed. No requirements, stories, or approvals changed.
+
+## 2026-12-12 17:38:35 EST — Remaining update estimate
+
+**User input**: How many updates do you think we'll need until we're good? Any other issues you think we'll run inro
+
+**Assistant response**: Estimated one bundled restart for the current demo polish and four to five larger batches for full Construction, subject to integration results and review. Identified incomplete source evidence, long-trip model performance, and slow dependency loads as practical risks. No requirements, stories, or approvals changed.
+
+## 2026-12-12 17:39:20 EST — Efficient Construction cadence
+
+**User input**: Ok how do we do this as efficiently as possible
+
+**Assistant response**: Keep the current planner running and bundle AM/PM with the next live-planning changes. Use automated checks for schedule, evidence, costs, and persistence before a browser restart. Use the Paris trip for the short browser regression and the separate ten-day harness for model qualification. Keep generated-code and Build and Test approvals separate. No requirements, stories, or approvals changed.
+
+## 2026-12-12 17:47:22 EST — AM/PM browser verification
+
+**User input**: what's next (attached 5:47 PM browser screenshot and earlier screenshots)
+
+**Assistant response**: Confirmed AM/PM formatting and successful save. Next Step 6 batch is admission price applicability and currency conversion, with starting prices kept separate from confirmed costs. No restart is needed now. No requirements, stories, or approvals changed.
+
+## 2026-12-12 17:50:13 EST — Admission cost and currency implementation
+
+**User input**: ok let's work on that
+
+**Assistant response**: Added explicit standard admission price parsing, bounded ECB reference-rate access with freshness checks, and party-level budget comparison. Starting prices and unsupported or unconvertible amounts remain unverified. Live browser and runtime ECB verification remain pending. No requirements, stories, or approvals changed.
+
+## 2026-12-12 17:51:31 EST — Step 6 status
+
+**User input**: is this the last thing before we move onto geography exports
+
+**Assistant response**: Step 6 still includes live ECB verification, date-specific hours, revisions, streaming and disconnect handling, and integrated checks for planning limits and variants. Geography and exports are Step 7. No requirements, stories, or approvals changed.
+
+## 2026-12-12 17:52:23 EST — Bundled Step 6 test scope
+
+**User input**: so can we integrate everything that's left into this batch I'm about to run
+
+**Assistant response**: One browser run can check the completed Step 6 changes after the remaining implementation and focused tests. The current build can test admission and currency only. Geography and exports are Step 7, and long-workload and disconnect checks require separate test cases. No requirements, stories, or approvals changed.
+
+## 2026-12-12 17:54:56 EST — Scoped budget revision batch
+
+**User input**: OK so let's bundle the remaining revisions
+
+**Assistant response**: Added an activity-budget preview and confirmation to saved live plans, with durable intent deduplication, warnings at or above the cap, and atomic versioned persistence. The focused SQLite check passed. This is the first revision type. Other scoped changes, streaming, recovery and live testing are open. No requirements, stories, or approvals changed.
+
+## 2026-12-12 17:55:32 EST — Restart timing
+
+**User input**: so what should I do now? Do I rerun the port
+
+**Assistant response**: Leave the current port 8004 server running for the agreed bundled test. Budget revision passed a focused test, with remaining revision and streaming work open. No requirements, stories, or approvals changed.
+
+## 2026-12-12 17:56:05 EST — Restart checkpoint
+
+**User input**: so when should I restart
+
+**Assistant response**: Restart once the remaining revision and progress changes are implemented and their focused tests have passed. No implementation is running in the background. No requirements, stories, or approvals changed.
+
+## 2026-12-12 17:56:30 EST — Bundled build timing
+
+**User input**: When is this happening: nce the remaining revision and progress-update code is in place and its focused tests have passed. That way, one restart loads pricing, budget revisions, and the rest of the batch.
+
+**Assistant response**: The pricing and activity-budget changes passed focused checks. Other revision types and streaming with disconnect recovery still require implementation and testing, so there is no scheduled restart time. No requirements, stories, or approvals changed.
+
+## 2026-12-12 18:02:35 EST — Updated Paris browser save
+
+**User input**: Attached the 6:02 PM browser screenshot and earlier screenshots.
+
+**Assistant response**: The screenshot confirms a saved live preview covering five of six days. Starting prices and ticket-option prices remain unverified. The budget revision controls are below the visible area, and live conversion and budget confirmation are not established by this screenshot. No requirements, stories, or approvals changed.
+
+## 2026-12-12 18:03:53 EST — Browser budget revision saved
+
+**User input**: Attached the 6:03 PM budget revision screenshot and earlier screenshots.
+
+**Assistant response**: Confirmed the browser saved the per-person activity budget at $100.00. The screenshot verifies this revision flow. Live conversion and remaining Step 6 work are still open. No requirements, stories, or approvals changed.
+
+## 2026-12-12 18:05:51 EST — Live currency browser retry
+
+**User input**: Do this pls: Live currency conversion still needs a browser test with a qualifying admission price.
+
+**Assistant response**: Ran a fresh Paris browser preview and a separate route probe without saving over the existing itinerary. Neither returned an explicit admission price and payer basis, so the app left costs unverified. A direct ECB connectivity probe timed out. Live conversion remains unverified; the fixture conversion passed previously. No requirements, stories, or approvals changed.
+
+## 2026-12-12 18:06:37 EST — Automatic conversion follow-up
+
+**User input**: So what do we do now. Is it not able to do the conversion on its own
+
+**Assistant response**: Conversion runs automatically for a supported admission amount and payer basis if a fresh ECB rate is reachable. The browser test lacked a qualifying quote and did not exercise conversion. The direct ECB probe timed out. The next engineering task is a reproducible end-to-end check with a qualifying quote and the real ECB adapter. No requirements, stories, or approvals changed.
+
+## 2026-12-12T23:08:34.549547+00:00 — Live ECB conversion
+
+**User input**
+~~~~text
+Do this: The next step is to test with a known qualifying price and the real ECB feed. That will tell us whether live conversion works without relying on what a search happens to return.
+
+You keep telling me what the next step is without actually doing it. This is slowing us down a lot. We need to work very efficiently and we are wasting time
+~~~~
+
+**Assistant response**: Live ECB conversion passed with a controlled €15 standard admission per person for two travelers. The planner fetched the December 11, 2026 rate of 1.0820 USD/EUR, produced $32.46 and saved the matching preview in temporary SQLite. An independent ECB XML download confirmed the calculation. Search and model inputs were simulated. Browser display remains unverified. No requirements, stories or approvals changed.
+
+## 2026-12-12T23:10:27Z — Browser progress test
+
+**User input**: You need to be telling me what to do next so we can finish.
+
+**Assistant response**: Restart once and run Preview with live sources. Check for changing status messages and a completed preview. Edit the interests during another preview to test interruption. Isolated frame sequence passed. Full browser recovery and remaining Step 6 requirements are open. No requirements or stories changed.
+
+## 2026-12-12T23:12:01.161460+00:00 — Consolidated Step 6 checkpoint
+
+**User input**: I want to do the remaining Step 6 work in one batch. We need to move on to step 7. is this possible>
+
+**Assistant response**: Yes, group the remaining work into one build with separate automated cases and one planned browser session. Hold off on restarting. The integrated build is still pending, particularly revisions, variant coverage, source checks, and interruption recovery. No requirements, stories, or approvals changed.
+
+## 2026-12-12T23:14:12Z — Consolidated Step 6 implementation
+
+**User input**: when is the consolidated build ready. do it now
+
+**Assistant response**: I’m working on the consolidated build now. I’ll run the tests against the updated code and report exactly what’s ready for one browser session.
+
+## 2026-12-12T23:33:17Z — Step 6 consolidated checkpoint
+
+**Assistant response**: Open [the updated planner](http://127.0.0.1:8011/). No terminal restart needed. Choose a multi-day trip, click **Preview with live sources**, save it, then preview and confirm a date change to an empty day.
+
+Live Paris streaming, save and date confirmation passed through the API. The ten-day request produced a partial itinerary and no qualifying hotel. I fixed a duplicate venue and checked the captured names. Focused checks passed. Full pytest results and browser verification remain outstanding, so Step 6 stays open. No requirements or story changes.
+
+## 2026-12-12T23:35:18Z — Network error
+
+**User input**: it says network error
+
+**Assistant response**: The managed server stopped when network policy blocked Tavily. Port 8011 refused connections. Ollama responded. Run the current build from Mac Terminal on port 8011 and retry Preview with live sources when Uvicorn is ready. No requirement or story changes.
+
+## 2026-12-12T23:45:17Z — Browser schedule conflict
+
+**User input**: Screenshot 2026-12-12 at 6.44.39 PM.png
+
+**Assistant response**: Live save and $100 budget saved. Panthéon conflicts with Arc de Triomphe at 10 AM December 16. Try December 13 or 14 for Arc de Triomphe only if available. All pictured days are occupied. Test with an empty day on a longer trip. No requirements or story changes.
+
+## 2026-12-12T23:45:31Z — Clarification
+
+**Assistant response**: Disregard the December 13 or 14 suggestion above. Neither has enough space at the default time. Preview and save a seven-day trip, then move the Panthéon or another activity to an empty day and confirm. No restart needed.
+
+## 2026-12-12T23:49:25Z — Step 7 start
+
+**User input**: It did the date change. can we move on to step 7 now
+
+Attachment: Screenshot 2026-12-12 at 6.47.41 PM.png. User reports successful browser date change.
+
+**Assistant response**: I’ll record the successful date change, check the approved sequence, and start the Step 7 work that can proceed independently. Leave port 8011 running.
+
+## 2026-12-12T23:50:15Z — Step 7 checkpoint
+
+**Assistant response**: Yes, Step 7 has started. I recorded your successful date change. Four focused tests passed for nearby filtering and evaluation metrics. Saved-plan exports are next. No restart needed. Step 6 remains open for interruption recovery, lodging variants and remaining verification. No requirement or story changes.
+
+## 2026-12-12T23:52:09Z — Step 7 batch
+
+**User input**: Yes let’s bundle all the Step 7 tests together. Run everything now please
+
+**Assistant response**: I’ll run the full suite now, check which Step 7 features have tests, and add coverage for gaps I can verify in this batch. You can leave port 8011 running.
+
+## 2026-12-13T00:20:58Z — Combined test result
+
+**Exact user input**: Yes let's bundle all the Step 7 tests together. Run everything now please
+
+**Assistant response**: All 32 automated tests passed, including the 12 Step 7 tests. One TestClient deprecation warning. Live maps and weather, persistent feedback, anonymous evaluation publication, and browser and calendar integration remain open. No restart needed. No requirements or story changes.
+
+## 2026-12-13T00:47:46Z | Step 7 integration
+
+**User input**
+
+```text
+Do the remaining work
+```
+
+**Assistant updates**
+
+- I’ll connect the Step 7 features to the planner, starting with saved-trip exports and feedback, then run the integration checks together.
+- Saved-trip history, export downloads, and private feedback are wired into the browser. I’m adding map and forecast lookups behind an explicit button, using public venue names from the saved itinerary.
+- The map and forecast controls are in place, with venue links as a fallback if the map fails to load. I’ve added tests for saved trips surviving a restart, cross-session access, and private feedback staying out of both export formats.
+
+## 2026-12-13T01:00:01Z | Step 7 integration result
+
+**Assistant response**: Connected exports, persistent saved trips and feedback, recaps, public maps and weather controls, and anonymous evaluation publication and cleanup. The combined API and Step 7 batch passed 24 tests. Browser smoke test confirmed saving, reopening, export links and persistent feedback on a synthetic trip. Live map/weather and calendar-client import, automated link checking, and formal evaluation remain open. Port 8011 still serves the earlier build. Requirements and stories reviewed with no changes.
+
+## 2026-12-13T01:10:06Z | Live verification and evaluation readiness
+
+**User input**
+
+```text
+can we do these: live map and weather verification, calendar import, automated source-link checks, and the formal team evaluation.
+```
+
+**Assistant result**
+
+Live Louvre lookup, OpenStreetMap tile and Open-Meteo forecasts verified. Apple Calendar parsed the generated file and opened its destination chooser. No event was inserted. Added guarded automated source checks and ran 18 passing focused tests. The live checker returned unavailable although separate ordinary requests reached the public sites. Documented readiness for all ten formal cases without simulating ratings or results. Requirements and stories checked with no scope changes.
+
+## 2026-12-13T01:12:16Z | Construction next-step check
+
+**User input**: Ok, so what's the next step
+
+**Assistant response**: Confirm the Step 7 browser map and forecast on a saved live itinerary and verify event insertion in a disposable calendar. The guarded source-link checker still needs a live result. Before the formal team round, finish the approved planning and intake capabilities that block the ten fixtures. This status check did not advance a plan checkbox.
+
+## 2026-12-13T01:15:22Z | Demo chat and website scope
+
+**User input**
+
+> Just to go back to the original scope of the project, we want this to be a live chat bot agent where the user can communicate with it to plan the itinerary. Is that what the final product will be? In these test I am entering the options myself by filling out the information. At what stage will we design the website for this for the demo?
+
+**Assistant response**: Confirmed that the approved demo calls for an adaptive English chat with itinerary cards, follow-up questions, summary confirmation, editable speech with typing fallback, and conversational revisions with preview and confirmation. The current browser form supplies structured inputs to exercise the planning and saving flow. Step 8 completes the demo website and browser flows, and its chat must connect to the actual planning and revision logic. The approved scope and plan checkboxes did not change.
+
+## 2026-12-13T01:17:17Z | Step 7 saved live itinerary browser verification
+
+**User input**
+
+> ok, so let's get working on: The next step is to **verify the map and forecast in the browser on a saved live itinerary**. In the planner on port 8012, open a saved trip and load its map and forecast. The providers responded in testing. The remaining check is that the map renders with venue markers and the forecast displays for dates it covers.
+
+**Assistant action**: Check the planner on port 8012 and restore the local test server if needed.
+
+**Assistant result**: Chrome reported connection refused on port 8012. The local tool environment rejected a loopback socket bind, so the planner needs to be launched from Mac Terminal. The saved-trip database contains accepted Paris trips. No map markers or forecast were observed in the browser, so the Step 7 browser verification checkbox remains open.
+
+## 2026-12-13T01:33:10Z | Step 7 server restart
+
+**User input**: Uvicorn is running
+
+**Assistant result**: The restarted planner loaded on port 8012. Its original in-app browser session returned “No saved trips yet.” A live-preview attempt in Chrome returned the Tavily configuration prompt. A live itinerary could not be created from this launch, so the browser marker and forecast check remains open.
+
+## 2026-12-13T01:41:07Z | Step 7 live map and forecast verified
+
+**User input**: it's running
+
+**Assistant result**: With keyless Tavily enabled, generated and saved a live-sourced Paris test itinerary for December 13–15, 2026. Reopened it through Saved trips and loaded public venue map and weather. The map rendered three venue markers for Conciergerie, Panthéon and Arc de Triomphe and eight OpenStreetMap tiles. Open-Meteo highs appeared for all three dates at 12.3, 11.6 and 11.3 °C. Recorded the browser verification as complete. Calendar insertion, live source-link verification and the formal team evaluation remain open.
+
+## 2026-12-13T01:43:55Z | Calendar, source links and formal evaluation
+
+**User input**: Let's do these now: Calendar event insertion, live source-link verification, and the formal team evaluation are still open.
+
+**Assistant result**: Exported the saved live Paris test itinerary with the app's calendar renderer and imported it into a dedicated iCloud calendar named Travel Planner Import Test. Confirmed all three events on December 13–15 at 4–5 a.m. Eastern, equivalent to 10–11 a.m. in Paris. The calendar and test events were left in place. Chrome opened the unique shared StillinParis citation and showed all three venues. The unchanged automated checker could not resolve that hostname and returned three unavailable results. Rechecked the formal team run sheet against the current build. Required inputs are still unsupported and no formal case was completed or rating published.
+
+## 2026-12-13T01:47:32Z | Resume approved planning inputs
+
+**User input**: let's continue workong
+
+**Assistant action**: Continue the approved U01 work on attraction modes and original-currency budget handling. Keep existing defaults and preserve saved USD plans.
+
+**Assistant result**: Implemented browser and API attraction modes and original-currency budgets. Preserved Mixed and USD defaults for older callers. Verified a focused fixture scenario including EUR revision with a pinned rate, GBP comparisons, unavailable rates and direct venue independence evidence for Hidden gems. No requirements or stories changed. Live browser verification, additional locality evidence and formal evaluation remain open.
+
+## 2026-12-13T01:53:41Z | Conversational intake and evaluation
+
+**User input**: Let's work on these now: The conversational intake and the full ten-case team evaluation are still open.
+
+**Assistant action**: Implement the approved conversational entry point against the live planner and assess the exact team fixtures against the resulting build.
+
+**Assistant result**: Implemented in-session conversational draft extraction, focused follow-up prompts, a visible summary and confirmation feeding the existing live planning and save flow. Added optional editable browser speech and an English typing fallback. Confirmed the local-model interface with a fixture and checked JavaScript, Python and template syntax. The running server must be restarted for a live chat and voice check. Updated the ten-case readiness assessment without creating formal case results, ratings or metrics. No requirements or stories changed.
+
+## 2026-12-13T02:19:29Z | Chat follow-up and microphone diagnostics
+
+**User input**
+
+```text
+Our interaction:&#x20;
+
+1. **You:&#x20;**&#x49;’m planning a three-day trip to Paris with a friend. We like small galleries and cafés, and we’ve already booked lodging
+2. **Planner:&#x20;**&#x57;e need to confirm the exact dates for the trip (start and end dates) to calculate the total cost per person for the trip. The current draft mentions a 'three-day trip' but doesn't specify the dates. Also, we need to know the traveler's preferred currency (e.g., EUR for France) and whether they want to include transportation costs in the budget.
+3. **You:&#x20;**&#x77;e want dates to be from dec 14-17. the budget pp is . we want the cost to show up in USD, and want to include transportation in the budget.
+4. **Planner:&#x20;**&#x57;e need to confirm the destination city or region for the hidden gems trip. Without a specific location, we can't calculate costs or plan the trip. Please provide the city or region you're targeting.
+
+
+
+somethings not right because I already said I want to go to Paris. Also it says microphone unavailable when I try tp use it
+```
+
+**Assistant action**: Generate follow-up questions from merged draft facts, protect known destination and attraction mode from unsupported model changes, and distinguish speech recognition error causes. Apply the approved separation of transportation from the itinerary budget.
+
+**Exact user input (corrected transcription)**
+
+```text
+Our interaction:&#x20;
+
+1. **You:&#x20;**&#x49;’m planning a three-day trip to Paris with a friend. We like small galleries and cafés, and we’ve already booked lodging
+2. **Planner:&#x20;**&#x57;e need to confirm the exact dates for the trip (start and end dates) to calculate the total cost per person for the trip. The current draft mentions a 'three-day trip' but doesn't specify the dates. Also, we need to know the traveler's preferred currency (e.g., EUR for France) and whether they want to include transportation costs in the budget.
+3. **You:&#x20;**&#x77;e want dates to be from dec 14-17. the budget pp is $500. we want the cost to show up in USD, and want to include transportation in the budget.
+4. **Planner:&#x20;**&#x57;e need to confirm the destination city or region for the hidden gems trip. Without a specific location, we can't calculate costs or plan the trip. Please provide the city or region you're targeting.
+
+
+
+somethings not right because I already said I want to go to Paris. Also it says microphone unavailable when I try tp use it
+```
+
+**Assistant result**: Follow-ups now come from server-held facts. The focused Paris replay kept the destination and time zone, rejected an invented mode, flagged December 14–17 as four days, and clarified transportation and the USD 500 budget split separately. Simulated browser permission, input-device and speech-service errors produced distinct messages. The exact microphone failure and live chat regression remain open pending restart.
+
+## 2026-12-13T02:32:37Z | Preserve ordinary travel interests
+
+**User input**: ok so how do we fix this
+
+**Assistant action**: Correct the Paris chat regression by verifying explicit constraint evidence and recovering stated itinerary interests.
+
+**Assistant result**: Restricted blocking requirements to known types backed by explicit wording in the current reply. Preserved prior requirements unless the traveler explicitly withdraws them. Recovered ordinary interests when extraction omitted them. The focused Paris replay and strict-access, soft-diet, persistence and withdrawal checks passed. Python syntax passed. Live browser and API suite results remain pending.
+
+## 2026-12-13T03:04:13Z | Repeated Paris chat prompts
+
+**User input**
+
+```text
+It's going in circles and not understanding anything:&#x20;
+
+1. **You:&#x20;**&#x49; want to go to Paris from dec 14-18. I like museums and art and want french cultural immersion. Our budget for activities is $150 each
+2. **Planner:&#x20;**&#x54;he planner budgets for activities, food, and lodging. Can I keep transportation separate from the itinerary budget?
+3. **You:&#x20;**&#x79;es, you can keep it separate
+4. **Planner:&#x20;**&#x54;he planner budgets for activities, food, and lodging. Can I keep transportation separate from the itinerary budget?
+5. **You:&#x20;**&#x59;es, you can keep transportation separate
+6. **Planner:&#x20;**&#x48;ow much of your USD 150 per-person total should go to activities, food, and lodging? Use zero for lodging if it’s already paid and you want to leave that cost out.
+7. **You:&#x20;**&#x53;orry, our budget is $600 per person. 0 for lodging since it's booked. We want 200 for activities, 400 for food.
+8. **Planner:&#x20;**&#x57;hich start and end dates should I use?
+9. **You:&#x20;**&#x44;ec 14 -18
+10. **Planner:&#x20;**&#x57;hich start and end dates should I use?
+11. **You:&#x20;**&#x44;ec 14-18
+12. **Planner:&#x20;**&#x48;ow much of your USD 150 per-person total should go to activities, food, and lodging? Use zero for lodging if it’s already paid and you want to leave that cost out.
+```
+
+**Assistant action**: Verify and merge explicit date ranges, budgets, and transportation answers before choosing the next chat question.
+
+**Assistant result**: The focused Paris replay preserved December 14–18, treated USD 150 as activities only, replaced it with USD 200 for activities, USD 400 for food and USD 0 for booked lodging under the corrected USD 600 per-person total, and asked for group size. A one-number group-size reply reached confirmation readiness. Explicit transport consent also held against contradictory model output. Syntax checks passed. The full API run and live browser replay remain pending.
+
+## 2026-12-13T03:20:37Z | Recover partial chat extraction
+
+**User input**
+
+```text
+1. **You:&#x20;**&#x57;e're going to Paris from dec 14-17. our budget is $600 pp. we are two people who like museums and want french cultural immersion
+2. **Planner:&#x20;**&#x49; couldn't use that reply. Try stating the details more directly.
+```
+
+**Assistant action**: Validate extracted fields independently and recover explicitly stated group size and interests.
+
+**Assistant result**: Replaced all-or-nothing model-output validation with independent field validation. The focused Paris replay recovered December 14–17, two people, USD 600 per person, and museums and French cultural immersion. The next prompt asks for the category budget split. Syntax checks passed. Live Qwen verification requires the running server to load the fix.
+
+## Construction Step 8 — Missing destination
+**Timestamp**: 2026-12-13T03:43:42Z
+**User Input**
+
+```text
+1. **You:&#x20;**&#x57;e're two people going to paris from dec 14-17. Our budget is $500 pp and we like going to museums and want french cultural immersion
+2. **Planner:&#x20;**&#x48;ow much of your USD 500 per-person total should go to activities, food, and lodging? Use zero for lodging if it’s already paid and you want to leave that cost out.
+3. **You:&#x20;**&#x30; for lodging, we want 150 for activities and 350 for food
+4. **Planner:&#x20;**&#x49; still need the destination and the destination time zone.
+
+
+
+We've been going back and forth for so long I don't understand why we're it's not funcitoning properly. It should be an easy fix. Why can't you code it to work like a normal llm.
+```
+**AI Response**: Trace missing destination extraction, add recent dialogue context and exercise both turns with omitted model fields.
+**Context**: Resume approved U01. Security and resiliency extensions skipped per disabled configuration.
+
+**Timestamp**: 2026-12-13T03:47:46Z
+**AI Response**: Reproduced the omitted city before the budget split in the running browser. Added a four-exchange context window and a cached IANA city lookup. The direct replay reached review with Paris, both interests, dates, two travelers and the correct USD 500 split. Zero lodging following the paid-lodging hint is treated as booked. Checked Tokyo, London, Rome, New York and the qualified place Paris, Texas.
+
+**Timestamp**: 2026-12-13T03:53:32Z
+**AI Response**: Six API cases showed passes with fixture models. Live replay on the updated build requires Uvicorn to load the changes. No repeated manual message entry requested.
+
+**Timestamp**: 2026-12-13T22:56:46Z
+**User request**: Improve the conversational travel advisor throughout the existing local Qwen and Ollama application, including contextual understanding, qualitative budgets, profile cues, discovery, validation, generation, tests, documentation and browser preview.
+**AI Response**: Updated U01 Step 8. Application code previously selected scripted follow-ups after extraction. Qwen now contributes contextual advice alongside a structured update. Python retains supported facts, checks conflicts and limits, and chooses the next useful question. Added trip-scoped signals, optional spending amounts, daily and party arithmetic, destination-relative ranking and partial-cost reporting. Retained confirmation and source checks. Replayed student travel, a mid-conversation question and a party correction against local Qwen. Browser testing exposed incorrect lunch versus dinner ranking and non-venue headings. Added filtering, separate meal comparisons and regression coverage. All 76 automated tests passed with one TestClient dependency warning. Used an isolated SQLite copy for preview testing. No formal team scores inferred.
+
+
+## Backfill | Construction U01 Step 8 | Planner link after restart
+
+**Timestamp**: 2026-12-13T23:18:35Z (UTC recording time)
+
+**User Input**:
+```text
+can you give the link to the planner I restarted Uvicorn on port 8012
+```
+
+**AI Response**: Original assistant reply unavailable in the retained exchange. No outcome inferred.
+
+**Context**: Construction U01 Step 8 | Planner link after restart Reconstructed from visible conversation order. Original time unavailable.
+
+<!-- audit-event 20261213-advisor-history-01 -->
+
+---
+
+
+## Backfill | Construction U01 Step 8 | Input testing
+
+**Timestamp**: 2026-12-13T23:18:35Z (UTC recording time)
+
+**User Input**:
+```text
+should I try both the chat and the microphone?
+```
+
+**AI Response**: Original assistant reply unavailable in the retained exchange. No outcome inferred.
+
+**Context**: Construction U01 Step 8 | Input testing Reconstructed from visible conversation order. Original time unavailable.
+
+<!-- audit-event 20261213-advisor-history-02 -->
+
+---
+
+
+## Backfill | Construction U01 Step 8 | Requirement guarantees
+
+**Timestamp**: 2026-12-13T23:18:35Z (UTC recording time)
+
+**User Input**:
+```text
+why can't it guarantee these requirements
+```
+
+**AI Response**: Original assistant reply unavailable in the retained exchange. No outcome inferred.
+
+**Context**: Construction U01 Step 8 | Requirement guarantees Reconstructed from visible conversation order. Original time unavailable.
+
+<!-- audit-event 20261213-advisor-history-03 -->
+
+---
+
+
+## Backfill | Construction U01 Step 8 | Server status after Paris destination fix
+
+**Timestamp**: 2026-12-13T23:18:35Z (UTC recording time)
+
+**User Input**:
+```text
+it's running
+```
+
+**AI Response**: This is the later status message following the Paris budget-split report. A separate Step 7 message has identical wording. Original reply unavailable.
+
+**Context**: Construction U01 Step 8 | Server status after Paris destination fix Reconstructed from visible conversation order. Original time unavailable.
+
+<!-- audit-event 20261213-advisor-history-04 -->
+
+---
+
+
+## Backfill | Construction U01 Step 8 | Next step
+
+**Timestamp**: 2026-12-13T23:18:36Z (UTC recording time)
+
+**User Input**:
+```text
+Now let's move on to the next step
+```
+
+**AI Response**: Original assistant reply unavailable in the retained exchange. No outcome inferred.
+
+**Context**: Construction U01 Step 8 | Next step Reconstructed from visible conversation order. Original time unavailable.
+
+<!-- audit-event 20261213-advisor-history-05 -->
+
+---
+
+
+## Backfill | Construction U01 Step 8 | Itinerary generation
+
+**Timestamp**: 2026-12-13T23:18:36Z (UTC recording time)
+
+**User Input**:
+```text
+Let's do this:&#x20;**&#x20;I recommend improving itinerary generation** to produce fuller days with cultural experiences, meals, realistic scheduling, and estimated costs. We also want it to be able to generate the activities the user requests
+```
+
+**AI Response**: Original reply unavailable. Subsequent browser checks demonstrated requested-stop matching, experiences, meals, scheduling and partial cost estimates.
+
+**Context**: Construction U01 Step 8 | Itinerary generation Reconstructed from visible conversation order. Original time unavailable.
+
+<!-- audit-event 20261213-advisor-history-06 -->
+
+---
+
+
+## Backfill | Construction U01 Step 8 | Browser verification
+
+**Timestamp**: 2026-12-13T23:18:36Z (UTC recording time)
+
+**User Input**:
+```text
+can we do the last verification? do i need to reconnect the browser
+```
+
+**AI Response**: Original assistant reply unavailable in the retained exchange. No outcome inferred.
+
+**Context**: Construction U01 Step 8 | Browser verification Reconstructed from visible conversation order. Original time unavailable.
+
+<!-- audit-event 20261213-advisor-history-07 -->
+
+---
+
+
+## Backfill | Construction U01 Step 8 | Venue and pricing review
+
+**Timestamp**: 2026-12-13T23:18:36Z (UTC recording time)
+
+**User Input**:
+```text
+Fix these: The next step is to fix venue validation, opening-hour enforcement, and cost estimation. I've left the generated preview open for you to review. if you run into issues, I want you to automatically fix them and test them in the browser until everything is running well enough to build the demo.
+```
+
+**AI Response**: Original reply unavailable. Later tests identified guide headings and incorrect lunch versus dinner comparisons. Validation and ranking were updated. Unverified hours remained explicitly flagged.
+
+**Context**: Construction U01 Step 8 | Venue and pricing review Reconstructed from visible conversation order. Original time unavailable.
+
+<!-- audit-event 20261213-advisor-history-08 -->
+
+---
+
+
+## Backfill | Construction U01 Step 8 | Microphone service
+
+**Timestamp**: 2026-12-13T23:18:36Z (UTC recording time)
+
+**User Input**:
+```text
+How can we make sure the microhpone works? It currently says: The browser couldn’t reach its speech recognition service. You can type your message.
+```
+
+**AI Response**: Original reply unavailable. The next user message confirms the microphone worked. The subsequent browser preview displayed local English dictation.
+
+**Context**: Construction U01 Step 8 | Microphone service Reconstructed from visible conversation order. Original time unavailable.
+
+<!-- audit-event 20261213-advisor-history-09 -->
+
+---
+
+
+## Backfill | Construction U01 Step 8 | Conversational advisor | raw input supplement to 2026-12-13T22:56:46Z
+
+**Timestamp**: 2026-12-13T23:18:36Z (UTC recording time)
+
+**User Input**:
+```text
+Microphone works. I want to significantly improve the conversational intelligence and user experience of our travel planning agent. Currently, the agent feels robotic, transactional, and overly focused on collecting required information. I want it to feel like a friendly, knowledgeable, and intuitive personal travel advisor.
+
+Please review the existing implementation, including the LLM system prompt, conversation management, information extraction, validation logic, fallback responses, and itinerary generation. Implement the following improvements throughout the application.
+
+1. NATURAL CONVERSATIONAL BEHAVIOR
+
+The agent should:
+- Communicate in a warm, friendly, casual, and professional tone.
+- Acknowledge what the user has shared before asking follow-up questions when appropriate.
+- Respond naturally to the context of each message.
+- Avoid repetitive sentence structures and scripted responses.
+- Avoid phrases such as "I still need," "Please provide," "Missing information," or "Required fields."
+- Ask one or two related questions at a time.
+- Use natural transitions between topics.
+- Show genuine interest in the user's trip without excessive enthusiasm, emojis, or unnecessary filler.
+- Keep responses relatively concise and conversational.
+- Occasionally offer relevant suggestions during the conversation to help users discover what they want.
+
+The conversation should feel like speaking with a knowledgeable friend who is helping you plan a trip.
+
+2. INTELLIGENT CONTEXTUAL UNDERSTANDING
+
+The agent should infer information that is reasonably evident from natural language instead of asking users to explicitly restate it.
+
+Examples:
+- "I'm traveling with a friend" means 2 travelers.
+- "I'm going with three friends" means 4 travelers.
+- "It's a solo trip" means 1 traveler.
+- "My partner and I" means 2 travelers.
+- "We're a family of five" means 5 travelers.
+- "We're going for four days starting December 14" means December 14–17.
+- "We already have an Airbnb" means lodging is booked.
+- "We're looking for somewhere to stay" means lodging is needed.
+
+Remember information across the entire conversation. Never ask for information that has already been provided or can be confidently inferred.
+
+Allow users to correct previously provided information naturally. The most recent explicit information should override earlier assumptions.
+
+Distinguish reasonable inferences from speculation. Ask for clarification only when ambiguity materially affects the itinerary.
+
+3. FLEXIBLE BUDGET UNDERSTANDING
+
+An exact numerical budget should NOT be mandatory to generate an itinerary.
+
+Support both qualitative and quantitative budgets.
+
+Implement the following budget preferences:
+
+- Budget-conscious: prioritize affordable accommodations, inexpensive local restaurants, free attractions, public transportation, and good-value experiences.
+- Moderate: balance affordability, comfort, convenience, and memorable experiences.
+- High budget: prioritize premium accommodations, upscale dining, convenience, and higher-end experiences.
+- Flexible: prioritize the user's interests and overall experience while remaining mindful of value.
+
+Recognize natural language expressions such as:
+- "I'm a budget-conscious study abroad student."
+- "We're trying to keep things cheap."
+- "Nothing too expensive."
+- "We want something reasonably priced."
+- "We're willing to splurge on a nice dinner."
+- "We want a luxurious vacation."
+- "Money isn't really a concern."
+- "I don't have an exact budget in mind."
+
+If the user provides a qualitative budget, accept it and continue planning without requiring a dollar amount.
+
+If the user provides an exact numerical budget, preserve it and respect it as a spending constraint when stated as a maximum. Clarify whether it is per person or for the entire group, per day or for the entire trip, and what it includes only when necessary.
+
+Support mixed spending preferences, such as affordable accommodations but expensive restaurants.
+
+If no budget information has been provided, ask naturally:
+
+"Are you hoping to keep things pretty affordable, looking for something mid-range, or open to splurging a little? If you have a specific budget in mind, that works too!"
+
+Do not assign arbitrary universal dollar amounts to budget categories. Interpret affordability relative to the destination, travel dates, group size, and available pricing information.
+
+Continue providing estimated costs and a total trip cost breakdown even when the user has not provided an exact budget. Clearly distinguish estimates from verified prices and user-defined spending limits.
+
+Update the underlying data model, validation rules, budget calculations, and itinerary generation logic to support qualitative budgets. Do not simply change the wording of the chatbot while retaining a mandatory numerical budget requirement.
+
+4. PERSONALIZATION AND TRAVELER PROFILES
+
+Use relevant information the user voluntarily provides to personalize recommendations.
+
+For example, a budget-conscious study abroad student may appreciate:
+- Student discounts
+- Affordable local restaurants
+- Free attractions
+- Social experiences
+- Walkable neighborhoods
+- Public transportation
+- Affordable accommodation options
+
+A couple celebrating an anniversary may appreciate romantic restaurants and unique shared experiences.
+
+A family with young children may appreciate shorter travel distances and a more relaxed itinerary.
+
+Do not rely on stereotypes or assume preferences solely based on demographics. Treat these details as contextual signals and prioritize explicitly stated preferences.
+
+5. PROACTIVE AND HELPFUL CONVERSATION
+
+The agent should help users discover their preferences instead of expecting them to already know exactly what they want.
+
+For example, instead of asking:
+"What are your interests?"
+
+Ask:
+"What kind of trip are you imagining? More of the classic sightseeing spots, exploring local neighborhoods and food, nightlife, or a little bit of everything?"
+
+If a user says "I don't know" or "Surprise me," offer reasonable recommendations and continue planning.
+
+If a user asks a travel-related question during the information collection process, answer their question naturally before returning to planning.
+
+Do not force the user through a rigid sequence of questions. Adapt the conversation based on what information is already available.
+
+6. IMPROVE INFORMATION EXTRACTION
+
+Ensure that the agent correctly distinguishes between:
+- Destination
+- Travel dates
+- Trip duration
+- Number of travelers
+- Budget preferences
+- Accommodation needs
+- Interests
+- Specific requested activities
+- Transportation preferences
+- Dietary restrictions
+- Travel pace
+- Other relevant constraints
+
+Currently, the application sometimes categorizes the destination itself as an interest and a requested stop. For example, when I say I want to visit Paris, Paris appears under Destination, Interests, and Requested Stops. Fix this behavior.
+
+Only populate interests and requested activities when there is meaningful evidence that the user expressed them.
+
+7. REDUCE UNNECESSARY QUESTIONS
+
+Distinguish between information that is essential to generate a useful itinerary and information that is optional.
+
+Do not require users to answer every possible planning question before generating an itinerary.
+
+Once enough information has been collected, proceed with generating a useful personalized itinerary using reasonable, transparent assumptions for optional information.
+
+Allow users to refine the itinerary afterward through normal conversation.
+
+8. IMPLEMENTATION REQUIREMENTS
+
+- Inspect whether the current robotic responses are generated by the LLM or hardcoded in the application.
+- Improve both model-generated responses and deterministic fallback responses.
+- Use our existing local Qwen/Ollama integration.
+- Preserve existing functionality, project architecture, and AI-DLC documentation requirements.
+- Maintain structured trip data internally while allowing natural, unrestricted conversation externally.
+- Ensure that conversational improvements do not compromise factual accuracy, venue validation, opening hours, budget constraints, or itinerary feasibility.
+- Do not fabricate prices, availability, or travel information.
+- Avoid hardcoding responses specifically for the examples provided. The agent should generalize to different destinations and travel scenarios.
+- Update relevant tests and project documentation.
+- Test complete multi-turn conversations, including corrections, vague preferences, qualitative budgets, and users who provide multiple pieces of information in a single message.
+
+Please implement these changes, run the relevant tests, and launch an updated browser preview so I can evaluate the conversational experience.
+```
+
+**AI Response**: The earlier summary records the implementation and 76 automated passes. The final live Paris run on port 8023 generated eight experiences and eight meals including the Louvre. Five stops lacked prices. The priced subtotal was USD 193.14 to 196.38 per person. All 16 stops displayed unverified hours. The preview used an isolated database and generation took several minutes including a Qwen retry.
+
+**Context**: Construction U01 Step 8 | Conversational advisor | raw input supplement to 2026-12-13T22:56:46Z Reconstructed from visible conversation order. Original time unavailable.
+
+<!-- audit-event 20261213-advisor-history-10 -->
+
+---
+
+
+## Backfill | Construction U01 Step 8 | Local server restart
+
+**Timestamp**: 2026-12-13T23:18:36Z (UTC recording time)
+
+**User Input**:
+```text
+can you make sure the local server is running?
+```
+
+**AI Response**: Found port 8023 offline. Ollama listed qwen3:4b. Restarted Uvicorn with the isolated demo and verified the Cultural Travel Planner title and HTTP 200 from /sample/session.
+
+**Context**: Construction U01 Step 8 | Local server restart Reconstructed from visible conversation order. Original time unavailable.
+
+<!-- audit-event 20261213-advisor-history-11 -->
+
+---
+
+
+## Backfill | Construction U01 Step 8 | Rome review loop
+
+**Timestamp**: 2026-12-13T23:18:36Z (UTC recording time)
+
+**User Input**:
+```text
+Why did it ask he how does this look multiple times:&#x20;
+
+1. **You:&#x20;**&#x49;'m a budget-conscious study abroad student going to Rome with three friends for four days starting January 10. We already have an Airbnb.
+2. **Planner:&#x20;**&#x52;ome's IANA zone is Europe/Rome, so timekeeping aligns with local time. Budget-friendly options exist for students. What kind of trip are you imagining? Classic sights, local neighborhoods and food, nightlife, or a little of everything? You can also build now and adjust as we go.
+3. **You:&#x20;**&#x57;e want to see classic sights, but also want to have local experiences.
+4. **Planner:&#x20;**&#x4B;eep food costs low by eating street food and skipping tourist traps for local flavor. How does this look? You can change anything here or build the itinerary.
+5. **You:&#x20;**&#x54;hat looks good
+6. **Planner:&#x20;**&#x48;ow does this look? You can change anything here or build the itinerary.
+7. **You:&#x20;**&#x49;t looks good
+8. **Planner:&#x20;**&#x48;ow does this look? You can change anything here or build the itinerary.
+```
+
+**AI Response**: Traced the repeated review question to a hardcoded prompt. The chat endpoint kept the draft in review and only the confirmation button invoked the preview endpoint. Explained the diagnosis. No conversational confirmation fix implemented in that exchange.
+
+**Context**: Construction U01 Step 8 | Rome review loop Reconstructed from visible conversation order. Original time unavailable.
+
+<!-- audit-event 20261213-advisor-history-12 -->
+
+---
+
+
+## Backfill | Construction U01 Step 8 | Code generation status
+
+**Timestamp**: 2026-12-13T23:18:36Z (UTC recording time)
+
+**User Input**:
+```text
+Code generation has not begun, correct?
+```
+
+**AI Response**: Clarified that application code had already been implemented. The newly discussed change to recognize typed confirmation had only been investigated.
+
+**Context**: Construction U01 Step 8 | Code generation status Reconstructed from visible conversation order. Original time unavailable.
+
+<!-- audit-event 20261213-advisor-history-13 -->
+
+---
+
+
+## Backfill | Construction U01 Step 8 | Audit coverage check
+
+**Timestamp**: 2026-12-13T23:18:36Z (UTC recording time)
+
+**User Input**:
+```text
+is everything staying loaded in audit.md?
+```
+
+**AI Response**: Checked the project log and identified missing exchanges after the travel-advisor summary. Recommended a backfill and a per-interaction logging check.
+
+**Context**: Construction U01 Step 8 | Audit coverage check Reconstructed from visible conversation order. Original time unavailable.
+
+<!-- audit-event 20261213-advisor-history-14 -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 | Audit maintenance
+
+**Timestamp**: 2026-12-13T23:18:45Z (UTC recording time)
+
+**User Input**:
+```text
+Given your AI-DLC grading requirements, we should backfill the missing entries and maintain the audit log after every subsequent interaction. Please do this.
+```
+
+**AI Response**: Backfilled 14 prior messages from the visible conversation, including the full advisor prompt and the Rome exchange. Marked unavailable original times and replies. Verified the original audit bytes were preserved. Added a per-turn instruction in AGENTS.md and tested scripts/append_audit.py for raw text, duplicate retries and event ID conflicts. Future entries require agent action each turn. No application behavior changed.
+
+**Context**: Construction U01 Step 8 | Audit maintenance
+
+<!-- audit-event 20261213-audit-maintenance -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 | Rubric review
+
+**Timestamp**: 2026-12-13T23:21:37Z (UTC recording time)
+
+**User Input**:
+```text
+Is the contstruction phased of the rubric being followed?
+```
+
+**AI Response**: Compared the attached Pasted markdown.md with the local plans, state, approval records, artifact inventory and Git tracking. Confirmed design artifacts and code plan approval. Flagged untracked implementation and documentation, stale checklists, pending generated-code review, formal Build and Test, final document reconciliation, fresh-laptop verification and submission tasks. Some file reads timed out. No gate advanced or Git publication performed.
+
+**Context**: Construction U01 Step 8 | Rubric review
+
+<!-- audit-event 20261213-construction-rubric-review -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 | Documentation and Git reconciliation
+
+**Timestamp**: 2026-12-13T23:31:06Z (UTC recording time)
+
+**User Input**:
+```text
+Let's do this: Before making further significant application changes, we should conduct a **Construction documentation and Git reconciliation checkpoint**.
+
+This means bringing the existing records up to date, checking previous approvals, verifying the implementation against the approved plan, and committing and pushing the outstanding work. We should then resume development within the approved workflow.
+```
+
+**AI Response**: Verified five recorded approvals through the nine-step plan and reconciled the plan, state, setup instructions and five interim code summaries. The prior Inception commit was 14b5103. This is a consolidated checkpoint, with no attempt to backdate commits. Replayed the automated suite against a local copy using Python 3.12.16 and seed 5940. All 76 tests passed with one warning and 81% overall coverage. Documented partial price and hours evidence, optional inputs, dictation, remaining account, evaluation and CI work, and the Rome confirmation regression. User authorized committing and pushing the checkpoint. The Git history and remote branch are the publication evidence. The active stage remains U01 Step 8. Generated-code approval, formal Build and Test and team sign-off remain pending.
+
+**Context**: Construction U01 Step 8 | Documentation and Git reconciliation
+
+<!-- audit-event 20261213-u01-git-checkpoint -->
+
+---
+
+## U01 Step 8 | Publication outcome
+**Timestamp**: 2026-12-13T23:33:31Z
+**AI Response**: The clean checkout produced commit 923a803 with 96 changed files. Automatic review could not authorize the push because its usage limit was reached. GitHub main and the Desktop checkout remained at 14b5103. Local Git reads timed out and the workspace denied object-pack creation. A verified recovery bundle is stored in the ignored .runtime/checkpoints directory. The working files remain in the project. This follow-up is outside the checkpoint commit.
+**Context**: Same checkpoint request. Publication and local branch synchronization remain pending. No approval gate advanced.
+<!-- checkpoint-outcome-923a803 -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 | Rome confirmation
+
+**Timestamp**: 2026-12-13T23:37:52Z (UTC recording time)
+
+**User Input**:
+```text
+Ok, let's move on to the next step
+```
+
+**AI Response**: Implemented typed confirmation for ready trip drafts. The Rome replay accepted That looks good, kept four travelers, dates, budget style, lodging and both interests, and started the preview without a button click. Saving remains a separate step. Updated tests and documentation. The automated suite passed 83 tests with seed 5940 and one dependency warning. GitHub main still pointed to 14b5103 after the previous automatic approval usage limit. No approval gate advanced.
+
+**Context**: Construction U01 Step 8 | Rome confirmation
+
+<!-- audit-event 20261213-rome-chat-confirmation -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 | Inline trip summary
+
+**Timestamp**: 2026-12-13T23:46:12Z (UTC recording time)
+
+**User Input**:
+```text
+I want to improve how the trip summary is presented within the conversational interface.
+
+Currently, the "Your trip so far" section appears underneath the message input, microphone controls, and audio upload. Instead, I want the trip summary to appear directly inside the chat as an assistant message before the user confirms itinerary generation.
+
+Implement the following changes:
+
+1. Remove the standalone "Your trip so far" section from underneath the chat interface.
+
+2. Once the agent has collected sufficient information, generate a friendly, personalized summary directly within the conversation.
+
+3. Display the summary as a visually organized assistant message using readable formatting, bold labels, and appropriate spacing.
+
+4. Include relevant information such as:
+- Destination
+- Travel dates and duration
+- Number of travelers
+- Budget preferences
+- Accommodation status
+- Interests and requested experiences
+- Travel style
+- Special requests and constraints, when applicable
+
+5. Exclude unnecessary technical information such as IANA time zones, internal attraction modes, database fields, and default values that aren't meaningful to the user.
+
+6. End the summary with a natural question asking whether the user would like to make any changes or generate the itinerary.
+
+7. Allow users to confirm or modify their preferences through natural conversation. If they make changes, update the trip state and present a revised summary when appropriate.
+
+8. Keep the summary in the conversation history so users can scroll back and reference it.
+
+9. Ensure the message input remains below the conversation, consistent with a traditional chatbot interface.
+
+10. Preserve the existing structured trip data internally, along with microphone functionality, manual editing, validation, and itinerary generation.
+
+Avoid duplicating the summary inside and outside the conversation. Avoid repeating the summary unnecessarily after every message.
+
+Implement these changes and launch an updated browser preview.
+```
+
+**AI Response**: Moved validated trip reviews into the planner conversation and removed the standalone facts section. Kept earlier messages, added a comparison of visible details, and preserved the current confirmation button and typed path. Verified the live Rome four-day to five-day edit, cooking class and relaxed pace in the browser on port 8025. Added regression tests for revisions, unchanged messages, layout and approval. Updated Step 8 documentation without advancing gates.
+
+**Context**: Construction U01 Step 8 | Inline trip summary
+
+<!-- audit-event 20261213-inline-trip-review -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 | Restore preview
+
+**Timestamp**: 2026-12-14T00:01:01Z (UTC recording time)
+
+**User Input**:
+```text
+when I press confirm and build itinerary, it says could not reach planner, check that the local server is running. Also in the updated plan, some of the rows start with lower case instead of uppercase.&#x20;
+
+### Here’s the updated plan for Rome
+
+**Dates**
+
+
+
+January 10–14, 2027 · 5 days
+
+
+
+**Travelers**
+
+
+
+4 people
+
+
+
+**Budget**
+
+
+
+Budget-conscious
+
+
+
+**Accommodation**
+
+
+
+Already booked
+
+
+
+**Interests**
+
+
+
+art and local food
+
+
+
+**Must-dos**
+
+
+
+cooking class
+
+
+
+**About your trip**
+
+
+
+study abroad student
+
+
+
+**Travel style**
+
+
+
+relaxed pace
+```
+
+**AI Response**: Restored port 8025 in optional cached mode after network policy blocked Tavily. Capitalized summary values. Replayed the Rome revision and clicked Confirm and build itinerary in the browser. The preview used recent sources and could not match the cooking class. Added isolation and freshness tests. All 88 tests passed with one warning. Updated Step 8 records without advancing gates.
+
+**Context**: Construction U01 Step 8 | Restore preview
+
+<!-- audit-event 20261213-rome-cache -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 | Network access clarification
+
+**Timestamp**: 2026-12-14T00:04:10Z (UTC recording time)
+
+**User Input**:
+```text
+what is the network policy?
+```
+
+**AI Response**: Explained the managed execution environment domain allowlist and Tavily restriction. Confirmed port 8025 is serving the cached-only notice. No application or policy changes.
+
+**Context**: Construction U01 Step 8 | Network access clarification
+
+<!-- audit-event 20261213-network-policy -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 | Live search
+
+**Timestamp**: 2026-12-14T00:08:10Z (UTC recording time)
+
+**User Input**:
+```text
+let's restore live search
+```
+
+**AI Response**: Checked Tavily with a public destination query. HTTP 429 identified a ten-minute keyless limit. Added cooldown handling, documented it and verified 89 passing tests. Kept the existing cached preview available.
+
+**Context**: Construction U01 Step 8 | Live search
+
+<!-- audit-event 20261214-restore-live -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 | Private authentication
+
+**Timestamp**: 2026-12-14T00:08:10Z (UTC recording time)
+
+**User Input**:
+```text
+I have a key, do you need it?
+```
+
+**AI Response**: Prepared a temporary local launcher with hidden input for authenticated live search on port 8026. Advised keeping credentials out of chat and persistent storage.
+
+**Context**: Construction U01 Step 8 | Private authentication
+
+<!-- audit-event 20261214-key-offer -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 | Terminal guidance
+
+**Timestamp**: 2026-12-14T00:08:10Z (UTC recording time)
+
+**User Input**:
+```text
+In a new tab?
+```
+
+**AI Response**: Confirmed a new Mac Terminal tab and left port 8025 available.
+
+**Context**: Construction U01 Step 8 | Terminal guidance
+
+<!-- audit-event 20261214-terminal-tab -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 | Authenticated browser verification
+
+**Timestamp**: 2026-12-14T00:12:55Z (UTC recording time)
+
+**User Input**:
+```text
+uvicorn is running
+```
+
+**AI Response**: Confirmed port 8026 served the live planner. Replayed the five-day Rome chat and clicked confirmation. Fresh results produced 14 linked stops including a cooking class match. The partial schedule included generic guide titles, repeated cooking activities and unverified hours and costs. Left preview open without accepting it.
+
+**Context**: Construction U01 Step 8 | Authenticated browser verification
+
+<!-- audit-event 20261214-live-verified -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 | Saved trip features
+
+**Timestamp**: 2026-12-14T00:14:06Z (UTC recording time)
+
+**User Input**:
+```text
+Are we going to address the calendar download and map?
+```
+
+**AI Response**: Checked the saved-trip controls and calendar export route. Explained manual ICS import and venue map access. Browser verification on the new live Rome itinerary remains pending. No itinerary accepted or saved.
+
+**Context**: Construction U01 Step 8 | Saved trip features
+
+<!-- audit-event 20261214-map-calendar-scope -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 | Read-only Rome pipeline audit
+
+**Timestamp**: 2026-12-14T00:45:08Z (UTC recording time)
+
+**User Input**:
+```text
+let's improve the itinerary quality and venue accuracy:  I have reviewed the actual generated itinerary, and there are fundamental issues with the current itinerary generation and web research pipeline.
+
+Before making additional implementation changes, I want you to conduct a thorough technical audit of the existing system.
+
+Please inspect the actual source code, search queries, retrieved results, intermediate candidate data, filtering logic, scheduling logic, and final generated itinerary.
+
+Do not simply explain what the application is intended to do. Determine what it is actually doing.
+
+Use the following real example from our application:
+
+Destination: Rome, Italy
+Dates: January 10–14, 2027
+Travelers: 4
+Budget: Budget-conscious
+Accommodation: Already booked
+Interests: Art and local food
+Must-do: Cooking class
+Travel profile: Study abroad student
+Travel pace: Relaxed
+
+The application generated recommendations including:
+
+- Rome Cooking Classes (2026)
+- Grano & Farina Cooking School
+- Museum Guide
+- The pasta masterclass
+- Via di S. Francesco a Ripa as a restaurant
+
+Every day follows essentially the same schedule:
+10:00 AM–12:00 PM: One experience
+1:00 PM–2:15 PM: Lunch
+7:00 PM–8:15 PM: Dinner
+
+Almost every venue has unverified opening hours and unverified costs.
+
+Please investigate the following.
+
+1. ACTIVITY DISCOVERY
+
+- Where exactly do our activity recommendations come from?
+- What search engine, API, database, or external retrieval mechanism is being used?
+- What exact search queries are generated?
+- Is Qwen generating search queries or are they hardcoded?
+- How many search results are retrieved per query?
+- How many unique activity candidates are discovered for the entire trip?
+- Is the application discovering enough activities to populate a five-day itinerary?
+- Are we searching for general destination attractions in addition to user-requested experiences?
+- Why are major Rome attractions largely absent?
+- Are search results, webpage titles, and actual venues being distinguished?
+
+2. VENUE EXTRACTION AND VALIDATION
+
+- Why was "Museum Guide" accepted as a venue?
+- Why was "Rome Cooking Classes (2026)" accepted as a specific experience?
+- Why was a street name accepted as a restaurant?
+- Are we retrieving entire webpages or only search snippets?
+- Are we extracting structured venue information?
+- Is Qwen evaluating whether each candidate represents an actual establishment?
+- Are addresses and coordinates being verified?
+- How are duplicate and semantically similar activities detected?
+- How are outdated articles and directories handled?
+
+3. SCHEDULING LOGIC
+
+- Are activity counts and time slots hardcoded?
+- Why is every experience exactly 120 minutes?
+- Why is every restaurant visit exactly 75 minutes?
+- Why does every day begin at 10 AM?
+- Why is there no afternoon programming?
+- Why is there no evening programming?
+- Is the requested travel pace actually influencing the schedule?
+- Are arrival times, departure times, travel times, and geographic proximity considered?
+- Is there a maximum number of activities imposed by the code?
+
+4. PERSONALIZATION
+
+- Why did requesting one cooking class result in multiple cooking-related experiences?
+- Are explicit requests being treated as recurring daily requirements?
+- How are general interests balanced against individual must-do activities?
+- How does the system ensure variety across the trip?
+- Is the user's budget-conscious student profile meaningfully influencing venue selection?
+- Are previously collected preferences actually reaching the itinerary generation model?
+
+5. PRICE AND OPENING-HOUR EXTRACTION
+
+- Why are nearly all activities and restaurants unpriced?
+- Why are published opening hours visible while the venue remains marked as unverified?
+- Why is activity duration being classified as published opening hours?
+- Is the application parsing raw website text using regular expressions, structured data, or LLM extraction?
+- How is pricing information converted into per-person costs?
+- Why is an incomplete subtotal being presented so prominently?
+- Is the application capable of generating transparent estimated price ranges when exact prices are unavailable?
+
+6. ROLE OF THE LLM
+
+- What exact Qwen model is being used?
+- How many LLM calls occur during itinerary generation?
+- What is the complete prompt supplied to Qwen during itinerary generation?
+- Does Qwen actually create the itinerary or does Python assemble it from predetermined slots?
+- Does Qwen receive the full candidate list and traveler preferences?
+- Is Qwen being used to evaluate and rank venues?
+- Is Qwen being used to interpret retrieved website content?
+- Are token limits, timeouts, or fallback responses restricting itinerary quality?
+
+7. PROVIDE AN END-TO-END TRACE
+
+Run the actual itinerary generation process for the Rome example.
+
+Show me:
+
+- The structured traveler preferences.
+- The search queries executed.
+- The sources retrieved.
+- The number of activity candidates discovered.
+- The number of restaurant candidates discovered.
+- The candidates rejected and reasons for rejection.
+- The candidates accepted.
+- The information extracted for each selected venue.
+- The scheduling decisions.
+- The role of Qwen at each stage.
+- The final validation results.
+- Any fallback mechanisms triggered.
+
+Provide a table summarizing each pipeline stage, its current implementation, its limitations, and your recommended improvements.
+
+8. PROPOSE AN IMPROVED ARCHITECTURE
+
+Based on your actual findings, propose an improved architecture for:
+
+- Activity discovery
+- Venue identification
+- Multi-source research
+- Structured information extraction
+- Venue verification
+- Personalized recommendation ranking
+- Geographic clustering
+- Dynamic scheduling
+- Budget estimation
+- Final itinerary validation
+
+Preserve our free-access requirements, local Ollama/Qwen architecture, existing functionality, and AI-DLC methodology.
+
+Identify which improvements can be implemented immediately, which require new external integrations, and which would require changes to previously approved design decisions.
+
+Do not modify the application yet. I want to understand the root causes and proposed solution before approving significant architectural changes.
+```
+
+**AI Response**: Inspected revision c6e5b34, the original Rome preview and later revisions, 10 baseline and 29 discovery documents, Ollama timings and the approved design. Replayed generation against normalized evidence using local Qwen and isolated SQLite. Recorded timeouts, prompt context shift, parser-only controls, candidate and slot decisions, validation limits and a phased proposal. No application edits, live trip mutations or approvals.
+
+**Context**: Construction U01 Step 8 | Read-only Rome pipeline audit
+
+<!-- audit-event 20261214-rome-technical-audit -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 | Discovery and ranking
+
+**Timestamp**: 2026-12-14T01:08:24Z (UTC recording time)
+
+**User Input**:
+```text
+Can you address Phases 1 and 2
+```
+
+**AI Response**: Implemented separate research intents, bounded Qwen selections, shared identity and evidence checks, closure handling, weighted fit and diversity. All 110 tests passed. Replayed Rome evidence with five experiences, ten meals and a single cooking class. A fresh 37-source run on port 8027 exposed an editorial heading and a missed class after partial Qwen selection. Fixed both and verified in the browser on port 8029 using the same sources. One on-request RomaEscape class at EUR 60 per person, five experiences and ten meals. Conversion and full pricing unavailable. Kept Step 8 open.
+
+**Context**: Construction U01 Step 8 | Discovery and ranking
+
+<!-- audit-event 20261214-phases-1-2 -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 | Rome preview costs
+
+**Timestamp**: 2026-12-14T01:09:50Z (UTC recording time)
+
+**User Input**:
+```text
+in the trip preview, why is estimated costs unknown
+```
+
+**AI Response**: Checked the cached Rome preview and cost calculation. Fourteen stops had no usable price and the EUR 60 class had no cached USD exchange rate. Explained why the USD total is unknown and recommended separating local prices from estimates. No application changes.
+
+**Context**: Construction U01 Step 8 | Rome preview costs
+
+<!-- audit-event 20261214-rome-cost-question -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 | Cost coverage and Phase 3
+
+**Timestamp**: 2026-12-14T01:21:24Z (UTC recording time)
+
+**User Input**:
+```text
+let's prioritize that and phase 3 together
+```
+
+**AI Response**: Implemented source-linked per-person and party ranges, currency fallback, flexible visit times, pace and meal handling, local arrival and departure boundaries, and clustering from available area and cached public map evidence. Verified 120 passing tests and a saved-source Rome browser replay on 8031. Fourteen of fifteen stops covered at EUR 198–260 per person. Seven had location evidence. No fresh provider call or verified routes. Step 8 remains open.
+
+**Context**: Construction U01 Step 8 | Cost coverage and Phase 3
+
+<!-- audit-event 20261214-phase3-costs -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 | Currency labels
+
+**Timestamp**: 2026-12-14T02:34:26Z (UTC recording time)
+
+**User Input**:
+```text
+let's reconnect the browser. Can you list what the currency is next to the cost estimates so the user knows
+```
+
+**AI Response**: Restarted the cached planner on 8031 and opened a fresh tab. Labeled individual amounts in the spending tables and clarified USD amounts. Verified all six EUR amounts in the Rome preview and 120 passing tests. No currency conversion changes.
+
+**Context**: Construction U01 Step 8 | Currency labels
+
+<!-- audit-event 20261214-preview-currencies -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 | Live search and visit count
+
+**Timestamp**: 2026-12-14T02:44:38Z (UTC recording time)
+
+**User Input**:
+```text
+let's reconnect live search. Also why can't there be two acitvities per day? why is it always one
+```
+
+**AI Response**: Restored keyless Tavily search. Replaced the relaxed one-visit rule with a two-visit target and supported explicit counts from one to four. Corrected duplicate market aliases and adjusted class discovery. All 125 tests passed. A live Rome browser run on 8033 used 36 sources, with two experiences per day, one requested class and ten meals. Seven stops priced and six with location information. No booking or save. Step 8 remains open.
+
+**Context**: Construction U01 Step 8 | Live search and visit count
+
+<!-- audit-event 20261214-live-daily-target -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 | Stop descriptions and images
+
+**Timestamp**: 2026-12-14T03:12:49Z (UTC recording time)
+
+**User Input**:
+```text
+Can you give an short descripton of all the activities you load into the itinerary so theuser knows what they are, and give a picture as well. I want to change the layout of things once we start designing the website.
+```
+
+**AI Response**: Added shared short introductions and credited local photos for preview and saved stops. Verified 20 loaded images in the cached Rome browser preview including nine site photos and eleven labeled examples. Live-search mode running on 8035. 128 tests passed. Overall design deferred and Step 8 remains open.
+
+**Context**: Construction U01 Step 8 | Stop descriptions and images
+
+<!-- audit-event 20261214-stop-photos -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 | Chat edits
+
+**Timestamp**: 2026-12-14T03:19:07Z (UTC recording time)
+
+**User Input**:
+```text
+We don't think these should be included after accepted and saving the plan. If the user wants to make changes they should be able to make it in the chat
+```
+
+**AI Response**: Removed post-save activity budget and date forms and hid the redundant save button. Added versioned chat previews, confirmation and cancellation for these changes. Verified 129 tests, confirmed budget and canceled another in an isolated database, observed a scheduling conflict and opened the saved Rome trip on 8037 without editing the original. Step 8 remains open.
+
+**Context**: Construction U01 Step 8 | Chat edits
+
+<!-- audit-event 20261214-chat-revisions -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 | Saved chat, reviews and map
+
+**Timestamp**: 2026-12-14T03:47:58Z (UTC recording time)
+
+**User Input**:
+```text
+why was this whole review interface generated. also, when we tried to load the public venue map and weather, it said "could not reach the planner. check that the local server is running." Why can't you make changes in the same chat?
+```
+
+**AI Response**: Found 8037 offline. Restarted it and tested a Terminal launcher. Collapsed past-trip feedback and omitted it from future plans. Resumed broader planning in the same chat with saved preferences. Confirmed a Trevi schedule conflict and a party and pace change without saving. Localized map lookup displayed three of five checked locations and explained the forecast window. 131 tests passed. Step 8 remains open.
+
+**Context**: Construction U01 Step 8 | Saved chat, reviews and map
+
+<!-- audit-event 20261214-review-chat-map -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 | Local preview restart
+
+**Timestamp**: 2026-12-14T03:55:36Z (UTC recording time)
+
+**User Input**:
+```text
+The server stopped
+```
+
+**AI Response**: Confirmed port 8037 was offline and Ollama responded. Started the existing launcher in a detached session using the existing database and verified the planner page. Previous shutdown cause unconfirmed.
+
+**Context**: Construction U01 Step 8 | Local preview restart
+
+<!-- audit-event 20261214-restart-8037 -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 | Party size and Tavily
+
+**Timestamp**: 2026-12-14T04:05:30Z (UTC recording time)
+
+**User Input**:
+```text
+it's saying Tavily isn't connected. There are also mistakes with the agent asking for information we've already given. Why is it stil making these mistakes we specifically told it to not do that. :
+
+1. You: We are 3 study abroad students who want to go to Rome on a budget. We want to go on Jan 10th and stay for 3 days. We love museums and want roman cultural immersion. We also want to do a cooking class. We already booked lodging
+2. Planner: I’ll look for free sights. It’s worth checking whether your student ID qualifies for discounts. Who’s coming along, or is this a solo trip?
+3. You: 3 people
+```
+
+**AI Response**: Fixed described party counts, verified one-turn review and 12-stop cached Rome preview on 8039. Live test returned 12 stops after six searches and a rate limit. Added scoped fallback and regression coverage, 139 tests passed.
+
+**Context**: Construction U01 Step 8 | Party size and Tavily
+
+<!-- audit-event 20261214-student-count -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 | Search credentials
+
+**Timestamp**: 2026-12-14T04:05:30Z (UTC recording time)
+
+**User Input**:
+```text
+Why is it using keyless access we have a key
+```
+
+**AI Response**: The preview did not inherit an API key. Changed Mac launcher to use an exported key or private session prompt and require explicit keyless opt-in. Verified with a fixture. User must launch in Terminal for real authentication. Step 8 remains open.
+
+**Context**: Construction U01 Step 8 | Search credentials
+
+<!-- audit-event 20261214-keyless -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 | Live planner verification
+
+**Timestamp**: 2026-12-14T04:09:22Z (UTC recording time)
+
+**User Input**:
+```text
+uvicorn is running
+```
+
+**AI Response**: Verified the planner on 8040. Replayed the original Rome request in the browser and received the correct 3-person summary without repetition. The live preview returned 27 evidence records, six experiences including cooking class, and six meals, with no cached flag or rate-limit warning. Did not inspect credentials or save the trip. Step 8 remains open.
+
+**Context**: Construction U01 Step 8 | Live planner verification
+
+<!-- audit-event 20261214-8040-live -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 | Contextual itinerary planning
+
+**Timestamp**: 2026-12-14T04:27:08Z (UTC recording time)
+
+**User Input**:
+```text
+I want to improve the contextual reasoning and common-sense logic behind itinerary generation.
+
+Currently, the application is generating itineraries that may be technically feasible in terms of scheduling but are not necessarily logical from a human traveler's perspective.
+
+For example, the application generated the following sequence:
+
+12:30 PM–1:30 PM: Lunch
+3:00 PM–4:30 PM: Turtle Fountain
+5:00 PM–8:00 PM: Spritz, Fettuccine & Tiramisu cooking class
+8:30 PM–9:45 PM: Dinner at a restaurant
+
+This presents several problems. The cooking class likely includes a full meal, making a separate dinner unnecessary. A standalone fountain does not generally require 90 minutes, and the entire morning is empty.
+
+I want to address the underlying itinerary reasoning system rather than hardcoding exceptions for these specific examples.
+
+Implement contextual itinerary planning that considers the relationships between activities and evaluates the entire day as a cohesive experience.
+
+1. UNDERSTAND ACTIVITY CHARACTERISTICS
+
+Each activity should have structured contextual information where available, including:
+
+- Activity type and subtype
+- Realistic minimum and maximum duration
+- Physical intensity
+- Recommended time of day
+- Indoor or outdoor classification
+- Whether food is included
+- Whether a full meal is included
+- Whether it replaces breakfast, lunch, or dinner
+- Geographic location
+- Reservation requirements
+- Recommended recovery or transition time
+- Estimated cost
+- Suitability for the traveler's preferences
+
+Use retrieved venue information and LLM reasoning to interpret these characteristics.
+
+Distinguish verified information from reasonable assumptions.
+
+2. MEAL-AWARE SCHEDULING
+
+The itinerary generator should understand that certain activities may already satisfy meal requirements.
+
+Examples include:
+
+- An evening pasta-making class that includes eating the prepared meal should replace dinner.
+- A lunchtime cooking class that includes a meal should replace lunch.
+- A substantial food tour may replace lunch or dinner.
+- A dinner cruise should replace dinner.
+- A brunch reservation may replace breakfast and lunch.
+- A wine tasting with small appetizers should not automatically replace dinner.
+- A chocolate-making workshop should not automatically replace lunch.
+- Breakfast included in accommodation should be considered when planning morning meals.
+
+Determine whether the experience includes a substantial meal using available descriptions, timing, and verified inclusions.
+
+If meal inclusion is uncertain but likely, avoid scheduling a redundant mandatory restaurant reservation. Instead, provide an optional nearby food recommendation and explain the uncertainty.
+
+Do not count an included meal twice in the budget.
+
+Allow users to override these assumptions.
+
+3. REALISTIC ACTIVITY DURATION
+
+Stop assigning generic durations to fundamentally different types of activities.
+
+Use venue-specific information whenever available, followed by reasonable category-based estimates.
+
+Example duration guidelines:
+
+- Fountain or monument photo stop: 10–25 minutes
+- Scenic viewpoint: 15–30 minutes
+- Historic square: 20–45 minutes
+- Church or cathedral: 30–60 minutes
+- Local market: 45–90 minutes
+- Neighborhood exploration: 60–120 minutes
+- Major museum: 2–4 hours
+- Cooking class: 2–4 hours
+- Walking tour: 2–3 hours
+- Coffee or gelato stop: 15–30 minutes
+- Lunch: 45–90 minutes
+- Dinner: 60–120 minutes
+
+These are flexible estimates, not universal rules.
+
+Account for queues, security checks, guided tours, venue size, and user interests when determining the appropriate duration.
+
+Do not artificially extend activity durations simply to fill scheduling gaps.
+
+4. TIME-OF-DAY INTELLIGENCE
+
+Consider when experiences are most enjoyable, practical, and appropriate.
+
+Examples:
+
+- Schedule breakfast in the morning.
+- Schedule food markets during active market hours.
+- Schedule museums during verified opening hours.
+- Schedule outdoor sightseeing during daylight when appropriate.
+- Schedule sunset viewpoints around the actual local sunset.
+- Schedule nightlife during the evening.
+- Avoid scheduling shopping when stores are closed.
+- Consider local dining customs.
+- Avoid scheduling outdoor viewpoints after dark unless nighttime views are desirable.
+
+Account for destination-specific customs, seasonality, daylight, and the user's preferred travel pace.
+
+5. HUMAN ENERGY AND ACTIVITY BALANCE
+
+Consider how physically and mentally demanding each day will be.
+
+Avoid:
+
+- Several physically demanding activities in succession.
+- Multiple lengthy museums back-to-back unless requested.
+- Scheduling an intensive early morning immediately after late-night nightlife.
+- Excessive walking without breaks.
+- Multiple substantial food experiences within a short period.
+- Repetitive experiences across consecutive days.
+- Unnecessarily exhausting arrival and departure days.
+
+Balance sightseeing, food, cultural experiences, relaxation, and entertainment according to the traveler's preferences.
+
+6. GEOGRAPHIC AND SEQUENTIAL LOGIC
+
+Evaluate each activity in relation to the activities immediately before and after it.
+
+Consider:
+
+- Geographic proximity
+- Actual travel time
+- Transportation options
+- Transition buffers
+- Meal timing
+- Physical intensity
+- Activity similarity
+- Reservation times
+- Whether the sequence makes practical sense
+
+Select restaurants near the user's scheduled activities.
+
+Avoid crossing the city unnecessarily or returning to the same neighborhood multiple times.
+
+7. PURPOSEFUL USE OF FREE TIME
+
+Every full sightseeing day should make reasonable use of the available morning, afternoon, and evening.
+
+Do not leave large unexplained gaps because the scheduling engine has reached a predefined activity limit.
+
+Distinguish intentional free time from missing itinerary content.
+
+For a relaxed traveler, provide opportunities to explore independently, rest, visit a café, or discover nearby shops.
+
+Free time should be intentional and clearly communicated when relevant.
+
+8. HOLISTIC LLM ITINERARY REVIEW
+
+After generating a draft itinerary, perform a contextual quality review of the complete itinerary using our existing Qwen model, subject to performance constraints.
+
+The model should evaluate the itinerary from the perspective of an experienced human travel advisor.
+
+Ask it to identify:
+
+- Redundant meals
+- Unrealistic activity durations
+- Illogical activity combinations
+- Poor sequencing
+- Unnecessary travel
+- Excessive physical demands
+- Repetitive recommendations
+- Unexplained scheduling gaps
+- Poor use of available time
+- Inappropriate times of day
+- Activities that already fulfill multiple user needs
+- Opportunities to improve personalization
+- Budget inconsistencies
+
+Return structured findings that the application can use to repair the itinerary.
+
+Use deterministic validation for enforceable constraints and LLM reasoning for contextual judgments.
+
+Revalidate all repaired schedules before presenting them to the user.
+
+Avoid introducing excessive generation latency or unlimited regeneration loops.
+
+9. GENERALIZE THE REASONING
+
+Do not implement these improvements as a collection of hardcoded exceptions for specific venues, keywords, or destinations.
+
+The system must understand that a single experience can fulfill multiple purposes.
+
+For example, a cooking class can simultaneously be:
+
+- A cultural experience
+- A requested activity
+- A social experience
+- A local food experience
+- Dinner
+
+The scheduler should account for all applicable purposes when deciding what else to include that day.
+
+10. TESTING
+
+Create and test scenarios involving:
+
+- Evening cooking classes with dinner included.
+- Cooking classes without a meal.
+- Food tours.
+- Dinner cruises.
+- Brunch reservations.
+- Wine tastings.
+- Short sightseeing stops.
+- Full-day excursions.
+- Late-night activities followed by morning plans.
+- Relaxed and packed travel preferences.
+
+Test the actual application using the Rome example and show me the itinerary before and after these improvements.
+
+Verify that changes are reflected consistently in the itinerary, estimated costs, map, and calendar export.
+
+Preserve existing functionality, approved AI-DLC requirements, and our free-access and local model constraints.
+
+Document the changes appropriately in our Construction records and audit.md.
+```
+
+**AI Response**: Implemented evidence-scoped activity characteristics, meal coverage and overrides, flexible durations and daily timing, geographic and recovery estimates, annotated breaks and bounded local Qwen review with deterministic validation. Verified 156 passing tests. Replayed the three-student Rome trip on 8041 with the same 27 sources. The fountain now takes 15 minutes and the class replaces likely dinner with an optional snack. The estimated subtotal is USD 122.27 per person excluding five unpriced meals. Qwen returned an inapplicable dining suggestion which was rejected. Isolated acceptance verified 11 matching calendar events and HTML notes. Public geography returned two approximate matches from five lookups. Routes, opening hours and class meal inclusion remain unverified. Live 8040 requires restart for backend changes. Updated Construction records. Step 8 remains open.
+
+**Context**: Construction U01 Step 8 | Contextual itinerary planning
+
+<!-- audit-event 20261214-context -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 | Preview-first itinerary editing
+
+**Timestamp**: 2026-12-14T05:01:56Z (UTC recording time)
+
+**User Input**:
+```text
+Let's address the remaining limitations and improve the overall itinerary planning workflow.
+
+I also want to reconsider the current requirement that users must accept and save their itinerary before accessing certain features.
+
+1. REMOVE UNNECESSARY ACCEPTANCE REQUIREMENTS
+
+I don't understand why the user needs to accept and save their itinerary before accessing the public venue map and weather forecast.
+
+These features are essential to evaluating an itinerary and should be available alongside the initial recommendations.
+
+Once an itinerary is generated, users should immediately be able to:
+
+- View the complete itinerary.
+- View the interactive venue map.
+- View available weather forecasts.
+- Review estimated costs.
+- Explore venue details.
+- Review transportation and travel times.
+- Request modifications through the chatbot.
+
+None of these actions should require accepting or saving the itinerary first.
+
+Preserve any separate privacy or external data-sharing permissions that are genuinely necessary, but do not conflate them with itinerary acceptance.
+
+2. CONVERSATIONAL ITINERARY MODIFICATIONS
+
+Users should be able to modify their itinerary at any point through natural conversation, both before and after saving it.
+
+For example:
+
+- "Can we replace the museum on Tuesday?"
+- "I don't like the restaurant you recommended for dinner."
+- "Can we do something cheaper?"
+- "Can we move the cooking class to Wednesday?"
+- "Can you add more activities in the afternoon?"
+- "That restaurant is too far away."
+- "It's supposed to rain on Monday. Can we rearrange things?"
+- "Can we start our days a little later?"
+- "I want more authentic local experiences."
+- "Can you give me three alternatives to this activity?"
+
+The chatbot should understand references to the current itinerary and modify the relevant portions without unnecessarily regenerating the entire trip.
+
+Preserve unaffected activities, previously accepted preferences, reservations, and hard constraints.
+
+When a modification is made, automatically update:
+
+- The itinerary
+- The interactive map
+- Transportation estimates
+- Weather-related recommendations
+- Budget calculations
+- Calendar export data
+
+The chatbot should briefly explain what changed and flag any resulting conflicts.
+
+3. REDEFINE THE PURPOSE OF SAVING A TRIP
+
+Saving should be an explicit user action that allows travelers to retain an itinerary and access it later.
+
+It should not be a prerequisite for interacting with the itinerary.
+
+The intended workflow should be:
+
+- User describes their trip.
+- Agent collects and summarizes preferences.
+- User requests itinerary generation.
+- Agent generates the itinerary, map, weather, and budget.
+- User reviews and modifies recommendations conversationally.
+- User optionally saves the itinerary.
+- User can reopen and continue modifying the saved itinerary.
+
+Maintain an active draft itinerary throughout the planning session.
+
+Allow users to distinguish between saved and unsaved changes without introducing unnecessary confirmation steps.
+
+Preserve any existing approved requirements regarding final plan acceptance. If the proposed workflow conflicts with those requirements, identify the conflict and present the required design revision for approval.
+
+4. IMPROVE MAP ACCURACY AND GEOGRAPHIC INTELLIGENCE
+
+The latest verification indicates that only 2 out of 5 venue lookups returned matches. This significantly limits the usefulness of the map.
+
+Investigate why the remaining venues could not be located.
+
+- Use the authenticated map or geocoding provider where configured.
+- Retrieve coordinates during venue discovery whenever possible.
+- Search using official venue names, full addresses, city, and country.
+- Support local-language names and alternate venue names.
+- Implement fallback geocoding strategies.
+- Validate coordinates against the intended destination.
+- Reject incorrect or ambiguous matches.
+- Cache successfully verified coordinates where permitted.
+- Clearly identify venues that could not be located.
+- Never fabricate coordinates.
+
+Display numbered map markers corresponding to the chronological itinerary, with different colors for each day.
+
+Allow users to filter the map by day and select a marker to view the corresponding activity.
+
+5. IMPLEMENT REALISTIC ROUTING
+
+Improve geographic scheduling by incorporating actual routing information where available.
+
+- Calculate walking, driving, and public transportation times where supported.
+- Consider geographic proximity when selecting activities and restaurants.
+- Minimize unnecessary backtracking.
+- Display transportation methods and estimated travel times between activities.
+- Include realistic transition buffers.
+- Recalculate affected routes when the itinerary changes.
+
+Clearly distinguish actual routing results from approximate geographic estimates.
+
+6. IMPROVE WEATHER INTEGRATION
+
+Weather should be available during the initial itinerary preview.
+
+- Display daily weather forecasts when available.
+- Include temperature, precipitation probability, and relevant conditions.
+- Use weather information to inform activity recommendations.
+- Suggest indoor alternatives when appropriate.
+- Allow users to rearrange activities based on weather conditions.
+- Refresh weather information when reopening a trip.
+
+If the trip is outside the provider's available forecast window, display clearly labeled historical or seasonal climate information where available.
+
+Never present historical climate averages as actual future forecasts.
+
+7. IMPROVE OPENING-HOUR VERIFICATION
+
+- Verify operating hours for the specific scheduled day.
+- Account for weekly closures, seasonal schedules, holidays, and last admission times where available.
+- Distinguish restaurant meal-service hours from general opening hours.
+- Prioritize authoritative sources.
+- Prevent scheduling venues during known closures.
+- Flag genuinely uncertain information without displaying unnecessary raw source text.
+
+8. IMPROVE RESTAURANT PRICING AND BUDGET ESTIMATION
+
+The latest itinerary still contains five unpriced restaurant meals. This prevents users from understanding the realistic cost of their trip.
+
+Implement a pricing hierarchy:
+
+- Verified published prices.
+- Official restaurant menu prices.
+- Reliable venue-specific price ranges.
+- Evidence-based local estimates for comparable restaurants.
+- Unknown pricing when insufficient evidence exists.
+
+Clearly distinguish verified prices from estimated prices.
+
+Provide a realistic projected trip cost range where sufficient pricing evidence exists, alongside the verified subtotal and remaining unknown expenses.
+
+Do not present an incomplete subtotal as the estimated cost of the entire trip.
+
+9. IMPROVE ITINERARY QUALITY FURTHER
+
+Continue improving the contextual reasoning introduced in the previous iteration.
+
+For example, the revised Rome itinerary still allocates almost three and a half hours to independent exploration between lunch and the cooking class.
+
+While free time is valuable, ensure that it is intentional and appropriate for the traveler's preferences.
+
+Where appropriate, provide optional nearby recommendations that users can choose from during these periods without making the itinerary overly restrictive.
+
+Avoid replacing poor recommendations with large empty periods simply to satisfy validation requirements.
+
+10. END-TO-END TESTING
+
+Test the complete functionality using the actual running application with authenticated integrations and live retrieval where available.
+
+I want to verify the following scenario:
+
+- Generate a five-day Rome itinerary.
+- View the map without saving.
+- View weather information without saving.
+- Review the budget without saving.
+- Replace an activity through conversation.
+- Move the cooking class to another day.
+- Request a cheaper restaurant.
+- Verify that all affected itinerary components update consistently.
+- Save the trip.
+- Reopen the trip.
+- Modify the saved trip through conversation.
+
+Report the actual results, including:
+
+- Percentage of venues successfully mapped.
+- Percentage of activities with verified opening hours.
+- Percentage of meals with pricing information.
+- Routing coverage.
+- Weather availability.
+- Successful conversational modifications.
+- Remaining limitations.
+
+Do not rely exclusively on cached test data, mocked integrations, or automated unit tests to determine whether the application is functioning correctly.
+
+Preserve our existing free-access constraints, authenticated integrations, local Qwen architecture, and AI-DLC workflow.
+
+Review the approved requirements before making changes, document any necessary revisions, maintain audit.md, and update the running browser preview once implementation and testing are complete.
+```
+
+**AI Response**: Kept explicit acceptance for saving and exports. Added draft review, map and weather access, scoped edits, price and hours evidence and transfer estimates. Documented live Rome coverage and limitations in preview-workflow.md. 160 tests passed. Step 8 remains open.
+
+**Context**: Construction U01 Step 8 | Preview-first itinerary editing
+
+<!-- audit-event 20261214-workflow -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 | Authenticated restart
+
+**Timestamp**: 2026-12-14T05:01:56Z (UTC recording time)
+
+**User Input**:
+```text
+1
+```
+
+**AI Response**: Confirmed the restarted 8040 server with 38 fresh Rome sources. Replaced a museum, moved the class and dinner, declined unsupported savings, saved, reopened and delayed three mornings. Verified 20 calendar entries. Final 8043 build used saved sources with live map and forecasts, ten of twenty stops mapped and five forecasts. No routing provider activated.
+
+**Context**: Construction U01 Step 8 | Authenticated restart
+
+<!-- audit-event 20261214-live-restart -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 | Dictation duration question
+
+**Timestamp**: 2026-12-14T05:38:29Z (UTC recording time)
+
+**User Input**:
+```text
+Why is the microphone only able to capture audio for 30 seconds, why can't we make it for as long as the user needs?
+```
+
+**AI Response**: Inspected local voice readiness, browser recording and transcription limits. Explained the 29.5-second timer, 30-second PCM request bound, 60-second worker timeout and separate message lengths. Discussed continuous capture with bounded chunks and editable text. No application change.
+
+**Context**: Construction U01 Step 8 | Dictation duration question
+
+<!-- audit-event 20261214-mic-duration -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 | Venue research and continuous voice
+
+**Timestamp**: 2026-12-14T06:13:33Z (UTC recording time)
+
+**User Input**:
+````text
+```
+
+I want to address these issues at the underlying research, extraction, ranking, and validation levels before proceeding with our frontend redesign.
+
+Please preserve our existing functioning conversational LLM, Qwen/Ollama integration, authenticated Tavily search, microphone functionality, and other working application features.
+
+The following issues were observed in the latest Amsterdam itinerary:
+- Voice typing should be longer than 30 seconds with no limit. User can stop when they want
+- Stop 4 and Stop 6 do not explicitly identify actual restaurants. Their associated links lead to articles listing multiple inexpensive restaurants throughout the city.
+- Stop 1 allocates approximately three hours to the Canal Museum, which appears excessive for this particular attraction. Its associated link is also broken.
+- Stop 2 recommends Restaurant 212, a Michelin-starred fine-dining establishment that is inappropriate for the requested budget-conscious student travel profile.
+- Multiple links direct users to the websites used during research rather than the actual establishments being recommended.
+
+These problems must be resolved generally across all destinations, rather than through hardcoded exceptions for Amsterdam or individual establishments.
+
+1. DISTINGUISH RESEARCH SOURCES FROM ACTUAL VENUES
+
+The application must understand that a search result or webpage is not necessarily an activity or establishment.
+
+Research articles, travel blogs, restaurant directories, listicles, and tourism guides can be used to discover recommendations, but they should not automatically become scheduled itinerary items.
+
+For example:
+
+Research result:
+"15 Best Cheap Eats in Amsterdam"
+
+The system should:
+- Identify individual restaurants mentioned in the article.
+- Extract their actual establishment names.
+- Research each relevant establishment individually.
+- Verify its identity, location, suitability, and pricing.
+- Select the most appropriate restaurant.
+- Provide a direct link to that establishment.
+
+Never schedule or display generic results such as:
+
+- Best Cheap Eats in Amsterdam
+- Museum Guide
+- Affordable Restaurants
+- Local Food Experiences
+- Top Things to Do
+- Restaurant Recommendations
+- Street names presented as restaurants
+- Generic cooking class articles
+
+Every scheduled restaurant must identify a specific establishment.
+
+Every scheduled museum must identify a specific museum.
+
+Every scheduled bookable experience must identify a specific experience and provider.
+
+Neighborhood walks, parks, and public sightseeing areas may be included when intentionally selected and accurately identified.
+
+2. IMPLEMENT VENUE-LEVEL RESEARCH
+
+Introduce a secondary research step for promising candidates discovered through general search queries.
+
+For example, after discovering a restaurant through a travel article, perform targeted research using its actual name, city, and relevant identifying information.
+
+Where available, retrieve:
+
+- Canonical venue name
+- Official website
+- Exact address
+- Geographic coordinates
+- Venue category
+- Opening hours
+- Menu or admission prices
+- Price level
+- Typical visit duration
+- Reservation or ticket requirements
+- Official booking link
+
+Ensure that the retrieved information belongs to the same establishment.
+
+Avoid combining information from similarly named venues or different branches.
+
+Use caching, deduplication, bounded searches, and efficient candidate selection to avoid unnecessary Tavily API consumption and generation latency.
+
+3. PROVIDE DIRECT VENUE LINKS
+
+The primary link displayed to the traveler should lead directly to the specific establishment, attraction, or experience being recommended.
+
+Implement the following link priority:
+
+1. Official establishment website.
+2. Official venue-specific ticket or reservation page.
+3. Direct venue-specific listing on a reputable booking or tourism platform.
+4. Verified venue-specific map listing.
+
+Do not use the following as primary traveler-facing links:
+
+- Generic travel blogs
+- Listicles
+- Search engine results pages
+- City-wide restaurant guides
+- Generic tourism homepages
+- Unrelated articles
+- General booking platform homepages
+
+Preserve original research sources internally for factual verification, transparency, and traceability.
+
+Make research citations accessible through an expandable sources section if appropriate.
+
+Clearly distinguish between:
+
+- Official website
+- View menu
+- Book tickets
+- Make a reservation
+- Get directions
+- Research sources
+
+If an official website cannot be located, provide an accurately labeled alternative when available. Never invent a URL.
+
+4. VALIDATE EXTERNAL LINKS
+
+Before displaying links, verify where technically possible that:
+
+- The URL is correctly formatted.
+- The page is reachable.
+- It does not return a 404 or other confirmed error.
+- Redirects lead to the intended establishment.
+- The page corresponds to the correct venue and destination.
+- The page is not simply a generic directory or article.
+- The URL does not lead to an unrelated establishment.
+
+A successful HTTP response alone does not establish that the page is relevant.
+
+Distinguish genuinely broken links from websites that restrict automated access.
+
+When a link is confirmed broken, attempt to locate a valid replacement.
+
+Do not fabricate replacement links or present unverified URLs as verified.
+
+5. ENFORCE BUDGET COMPATIBILITY DURING VENUE SELECTION
+
+Budget preferences must influence candidate discovery, filtering, ranking, and final selection.
+
+Currently, the application recommended Restaurant 212 to a budget-conscious study abroad student.
+
+This indicates that the user's spending preference may not be sufficiently enforced during restaurant selection.
+
+For budget-conscious travelers, prioritize:
+
+- Affordable local restaurants
+- Casual dining
+- Street food
+- Food markets
+- Bakeries
+- Inexpensive cafés
+- Student-friendly establishments
+- Good-value local cuisine
+
+Strongly deprioritize or exclude clearly incompatible options such as expensive tasting menus, luxury dining experiences, and premium restaurants unless the user explicitly requests a splurge.
+
+Evaluate actual menu pricing and dining format wherever possible.
+
+Do not automatically reject all Michelin-recognized establishments, since some may be affordable. Evaluate the actual price and experience.
+
+Do not assume an establishment is affordable simply because it appeared in a search result containing the words "cheap eats" or "budget-friendly."
+
+Evaluate affordability relative to:
+
+- Destination
+- Local dining prices
+- Meal type
+- Traveler's qualitative budget
+- Explicit numerical spending limits
+- Group size
+- Actual establishment pricing
+
+Prioritize candidates with credible evidence of affordability when planning for budget-conscious travelers.
+
+If the user has an explicit maximum spending limit, enforce it as a hard constraint within its stated scope.
+
+6. IMPROVE ACTIVITY DURATION ESTIMATION
+
+Activity duration should be based on the specific attraction rather than a generic category-wide default.
+
+A small specialized museum should not automatically receive the same visit duration as a major national museum.
+
+Implement the following duration evidence hierarchy:
+
+1. Official recommended visit duration.
+2. Published tour or experience duration.
+3. Reliable venue-specific visitor information.
+4. Multiple credible venue-specific estimates.
+5. Contextual category-based estimation.
+
+Consider:
+
+- Physical size of the venue
+- Number of exhibits
+- Type of experience
+- Guided versus independent visits
+- User's expressed interest
+- Travel pace
+- Queue and security requirements
+
+Distinguish time spent inside the attraction from queuing, transportation, and transition buffers.
+
+Do not artificially extend activity durations to fill scheduling gaps.
+
+Investigate why the Amsterdam Canal Museum was assigned three hours. Review the exact evidence or fallback logic responsible for that decision.
+
+7. IMPLEMENT A CANDIDATE QUALITY CHECK
+
+Before a recommendation becomes a scheduled itinerary item, evaluate whether it:
+
+- Represents a real, identifiable venue or intentional experience.
+- Is located in the correct destination.
+- Matches the requested activity category.
+- Is compatible with the traveler's budget.
+- Has a realistic estimated duration.
+- Has a relevant traveler-facing link where available.
+- Is geographically compatible with the day's itinerary.
+- Is appropriate for the scheduled date and time.
+- Contributes meaningfully to the traveler's preferences.
+- Does not unnecessarily duplicate another experience.
+
+Reject unsuitable candidates and attempt to replace them with better alternatives.
+
+Do not fill itinerary slots with poor-quality recommendations simply because insufficient candidates were retrieved.
+
+8. USE THE LLM FOR SEMANTIC EVALUATION
+
+Use our existing Qwen model where appropriate to help interpret retrieved content and evaluate recommendation suitability.
+
+The model should be able to reason about questions such as:
+
+- Is this an actual restaurant or an article about restaurants?
+- Does this webpage describe one establishment or several?
+- Is this venue appropriate for a budget-conscious student?
+- Does the proposed duration make sense for this specific attraction?
+- Does this link correspond to the recommended experience?
+- Would a knowledgeable travel advisor recommend this combination of activities?
+
+Use retrieved evidence alongside deterministic validation.
+
+Do not allow the model to invent missing facts, prices, opening hours, or links.
+
+9. CONDUCT AN END-TO-END QUALITY REVIEW
+
+Before presenting an itinerary, evaluate the complete itinerary from the traveler's perspective.
+
+Ask:
+
+- Can the traveler identify exactly where they are going?
+- Can they find the establishment on a map?
+- Can they access its actual website?
+- Can they reasonably determine what it costs?
+- Is it appropriate for their budget?
+- Does the allocated duration make sense?
+- Does the recommendation match their interests?
+- Can they realistically follow this itinerary?
+
+The objective is to produce an itinerary that a traveler could confidently use without having to independently research every recommendation from scratch.
+
+10. INVESTIGATE THE CURRENT IMPLEMENTATION
+
+Before implementing changes, identify the actual root causes of the observed failures.
+
+Specifically investigate:
+
+- How Stop 4 and Stop 6 passed restaurant validation.
+- Why direct establishment links were not retrieved.
+- Why the broken Canal Museum link was accepted.
+- Where the three-hour duration originated.
+- Why Restaurant 212 passed budget compatibility checks.
+- Whether budget preferences influence search queries or only the final presentation.
+- Whether Tavily search results are interpreted as webpages, snippets, or structured venue candidates.
+- Whether Qwen is evaluating candidate suitability.
+- Whether fallback logic bypasses existing quality checks.
+
+Support your findings with evidence from the actual code and generated itinerary records.
+
+11. REGRESSION TESTING AND VERIFICATION
+
+Re-run the original Amsterdam trip using the actual authenticated Tavily integration and local Qwen model.
+
+Compare the original and improved itineraries.
+
+Provide a table containing:
+
+- Venue name
+- Venue category
+- Estimated price
+- Budget compatibility
+- Estimated duration
+- Duration evidence
+- Primary traveler-facing URL
+- Link verification status
+- Geographic verification status
+
+Report:
+
+- Percentage of scheduled stops with identifiable venues.
+- Percentage with direct venue-specific links.
+- Percentage with verified or supported pricing.
+- Percentage with verified coordinates.
+- Number of confirmed broken links.
+- Number of generic articles incorrectly scheduled.
+- Number of budget-incompatible recommendations.
+- Number of Tavily requests used.
+- Total generation time.
+
+Also test alternative destinations to ensure the improvements generalize beyond Amsterdam.
+
+Preserve all working functionality and run the existing regression tests.
+
+Follow the approved AI-DLC workflow, document the findings and implementation changes, and update audit.md.
+```
+````
+
+**AI Response**: Investigated the original 13-stop Amsterdam record, budget context, misclassified headings and 190-minute fallback. Implemented scoped extraction, targeted Tavily discovery, bounded HTTPS checks, traceable estimates, separate citations and continuous local dictation. Tests and measurements in amsterdam-quality.md. Step 8 remains open.
+
+**Context**: Construction U01 Step 8 | Venue research and continuous voice
+
+<!-- audit-event 20261214-venue-quality -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 | Restart for first comparison
+
+**Timestamp**: 2026-12-14T06:13:33Z (UTC recording time)
+
+**User Input**:
+```text
+1
+```
+
+**AI Response**: User confirmed restart of 8040. First fresh Amsterdam comparison took 198.44 seconds and seven Tavily requests. Detected Quick Facts and a separate Paris editorial heading. Refined checks and replayed.
+
+**Context**: Construction U01 Step 8 | Restart for first comparison
+
+<!-- audit-event 20261214-ams-live-one -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 | Mac voice alert
+
+**Timestamp**: 2026-12-14T06:13:33Z (UTC recording time)
+
+**User Input**:
+```text
+[Screenshot 2026-12-14 at 1.05.07 AM.png, no typed message]
+```
+
+**AI Response**: Investigated macOS refusing the installed NumPy extension during local speech testing. A temporary private copy made while recovering cloud-only files worked. Verified the model hash and compared 328 files including the extension with the installed package records. No macOS security setting changed. Two 23-second requests succeeded. Browser upload was interrupted.
+
+**Context**: Construction U01 Step 8 | Mac voice alert
+
+<!-- audit-event 20261214-ams-voice-warning -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 | Restart for final comparison
+
+**Timestamp**: 2026-12-14T06:13:33Z (UTC recording time)
+
+**User Input**:
+```text
+1
+```
+
+**AI Response**: User confirmed restart. Second authenticated Amsterdam run took 194.13s, seven Tavily attempts, six Qwen selection passes and a completed day review. Fourteen named stops, one checked venue page, four approximate map matches, five priced stops and zero priced meals. No generic headings or known premium conflicts detected. Narrowed museum size evidence after the run and replayed the same sources with Qwen. Chess museum changed from 190 to 65 minutes. 174 tests passed. See construction/U01/code/amsterdam-quality.md for limits and voice verification. Step 8 remains open.
+
+**Context**: Construction U01 Step 8 | Restart for final comparison
+
+<!-- audit-event 20261214-ams-live-two -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 | Venue pages, food and geography
+
+**Timestamp**: 2026-12-14T06:31:07Z (UTC recording time)
+
+**User Input**:
+```text
+Server restarted, work on prioritizing **venue-specific website discovery, restaurant pricing, and geographic verification**
+```
+
+**AI Response**: Traced search allocation, omitted outbound links and branch-first geocoding. Implemented bounded venue page verification, menu and local comparison evidence, branch-aware geographic lookups and checked website tags after public map consent. Retained Qwen, Tavily and the provider caps.
+
+**Context**: Construction U01 Step 8 | Venue pages, food and geography
+
+<!-- audit-event 20261214-venue-coverage -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 | Restart for live venue comparison
+
+**Timestamp**: 2026-12-14T06:31:07Z (UTC recording time)
+
+**User Input**:
+```text
+1
+```
+
+**AI Response**: Restart confirmed. Authenticated Amsterdam run used seven Tavily attempts, six selections and 230.35 seconds. Three checked venue-specific pages after maps, five approximate matches across 16 stops. One incorrect starter range and two editorial headings led to additional fixes. Qwen replay priced eight of 16 stops including six meal estimates, five via comparisons. 184 tests passed. Final changes require reload. See construction/U01/code/venue-coverage.md. Step 8 remains open.
+
+**Context**: Construction U01 Step 8 | Restart for live venue comparison
+
+<!-- audit-event 20261214-coverage-restart -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 | Structured venue decision pending
+
+**Timestamp**: 2026-12-14T06:44:30Z (UTC recording time)
+
+**User Input**:
+```text
+I agree that we should prioritize a dedicated structured venue-data integration before implementing the Figma frontend redesign.
+
+After reviewing venue-coverage.md, I am particularly concerned about the following results:
+
+- Only 3 of 16 stops have checked venue-specific pages.
+- Only 5 of 16 stops have approximate geographic matches.
+- Only 8 of 16 stops have supported cost information after corrections.
+- All six meal prices are estimates rather than confirmed complete meal prices.
+- Major established attractions are failing geographic identification.
+- Generation takes approximately 230 seconds before map retrieval.
+
+We need to address these underlying data-quality issues while protecting our existing functioning LLM and application.
+
+1. ESTABLISH A FRESH BASELINE
+
+First, verify that the latest pricing and filtering corrections are loaded into the authenticated server.
+
+Run a fresh Amsterdam comparison using the updated implementation.
+
+Distinguish fresh live results from cached or replayed evidence.
+
+2. EVALUATE STRUCTURED VENUE DATA PROVIDERS
+
+Research and compare the following potential integrations:
+
+- Google Places API
+- Geoapify Places API
+- Foursquare Places API
+- OpenStreetMap and Overpass API
+- Wikidata
+- OpenTripMap
+- Any other appropriate alternatives
+
+Use current official provider documentation.
+
+Evaluate each provider according to:
+
+- Free usage allowance
+- Whether a credit card or billing account is required
+- API key requirements
+- International coverage
+- Restaurant coverage
+- Attraction coverage
+- Venue-specific identification
+- Address availability
+- Geographic coordinates
+- Official website availability
+- Opening-hour availability
+- Price information
+- Ratings and reviews
+- Routing capabilities
+- Rate limits
+- Caching restrictions
+- Attribution requirements
+- Integration complexity
+- Expected impact on generation time
+
+Provide a comparison table and recommend the best solution for our existing architecture and MVP.
+
+Our project requires free access. Do not introduce paid dependencies, billing obligations, or subscriptions without explicit approval.
+
+3. PROPOSE A HYBRID RESEARCH ARCHITECTURE
+
+Preserve our existing authenticated Tavily integration.
+
+Use structured venue data and web research together according to their respective strengths.
+
+The proposed architecture should support:
+
+- Tavily for discovering recommendations, local experiences, seasonal activities, and contextual research.
+- Structured venue data for establishment identities, geographic coordinates, addresses, categories, and other available factual attributes.
+- Official websites for authoritative pricing, opening hours, and reservation information.
+- Qwen for understanding preferences, interpreting evidence, ranking recommendations, and reviewing itinerary quality.
+- Python for deterministic validation, scheduling, calculations, and constraint enforcement.
+
+Do not replace our existing functioning conversational architecture.
+
+4. ESTABLISH A UNIFIED VENUE RECORD
+
+Investigate creating a standardized internal venue record containing:
+
+- Unique venue identifier
+- Canonical venue name
+- Alternative and local-language names
+- Venue type
+- Address
+- City and country
+- Latitude and longitude
+- Official website
+- Venue-specific map link
+- Opening hours
+- Price information
+- Estimated visit duration
+- Reservation information
+- Source references
+- Verification status
+- Last verification date
+
+Track the source and confidence of individual attributes.
+
+The itinerary, map, budget, calendar, and chatbot should reference the same underlying venue records.
+
+Avoid independently rediscovering venues after itinerary generation when reliable coordinates are already available.
+
+5. IMPROVE GEOGRAPHIC ACCURACY
+
+Investigate resolving geographic identities during candidate discovery and selection, before finalizing the itinerary.
+
+Consider geographic feasibility when selecting restaurants and activities.
+
+Avoid selecting poorly identified establishments when reliable alternatives exist.
+
+Do not fabricate coordinates or force ambiguous matches.
+
+Preserve required privacy permissions and external data-sharing controls.
+
+6. IMPROVE GENERATION PERFORMANCE
+
+The current generation time of approximately 230 seconds is too long for a conversational travel planning experience.
+
+Profile the existing pipeline and identify the time spent on:
+
+- Qwen inference
+- Tavily searches
+- Website retrieval
+- Venue extraction
+- Venue validation
+- Scheduling
+- Final itinerary review
+- Geographic resolution
+
+Recommend ways to improve performance through:
+
+- Concurrent independent requests where permitted
+- Provider-specific structured queries
+- Appropriate caching
+- Candidate deduplication
+- Efficient model usage
+- Reusing previously verified venue information
+- Progressive delivery of results
+
+Do not sacrifice accuracy or remove important validation solely to reduce generation time.
+
+7. PROTECT THE CURRENT APPLICATION
+
+Preserve all existing working functionality, including:
+
+- Qwen/Ollama
+- Tavily authentication
+- Conversational intelligence
+- Natural language itinerary modifications
+- Microphone and audio transcription
+- Budget handling
+- Authentication
+- Saved itineraries
+- Weather retrieval
+- Calendar exports
+- Existing map functionality
+
+Maintain a recoverable Git checkpoint before implementing substantial changes.
+
+Ensure that failure of a new provider does not prevent the application from functioning.
+
+8. DEFINE MEASURABLE QUALITY OBJECTIVES
+
+Evaluate the feasibility of the following proposed targets:
+
+- 100% identifiable scheduled establishments.
+- At least 95% geographic coverage for physical venues.
+- At least 90% venue-specific destination links.
+- At least 90% supported price estimates.
+- Zero generic articles scheduled as establishments.
+- Zero known broken primary links.
+- Zero known violations of explicit spending limits.
+- Meaningfully reduced generation latency.
+
+Do not achieve these targets by fabricating information, relaxing verification standards, or excluding legitimate failures from the reported metrics.
+
+9. AI-DLC COMPLIANCE
+
+Review the existing approved technical design, external integration decisions, non-functional requirements, and free-access constraints.
+
+Identify whether introducing a structured venue provider requires revisiting any previously approved decisions.
+
+Document this evaluation appropriately within Construction and audit.md.
+
+Before implementing a new provider, present:
+
+- Your fresh baseline results.
+- The provider comparison.
+- Your recommended architecture.
+- Any costs, credentials, or account requirements.
+- The expected API consumption for a five-day itinerary.
+- The anticipated performance impact.
+- The existing functionality that could be affected.
+- The proposed implementation and regression testing plan.
+- Any required AI-DLC approvals.
+
+Do not begin the frontend redesign yet.
+
+Wait for my approval of the recommended integration before making significant architectural changes.
+```
+
+**AI Response**: Verified checkpoint cee7e24, loaded corrections and fresh Amsterdam stream on 8040. Seven search attempts, identical upstream discovery evidence, 218.85 s generation with 192.005 s selection, 17.09 s map/weather, 3 checked pages, 5 approximate matches, 8 supported cost entries of 16 and no verified full meals. Profiled isolated replay separately. Compared seven provider options against official documentation and approved design. Proposed optional no-card Geoapify known-place pilot with ADR4, privacy, request, cache and DEF reviews. See construction/U01/code/structured-venue-decision.md. No new service, account, app changes or frontend work. Awaiting approval.
+
+**Context**: Construction U01 Step 8 | Structured venue decision pending
+
+<!-- audit-event 20261214-structured-venue-proposal -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 | Isolated pilot approval
+
+**Timestamp**: 2026-12-14T06:56:09Z (UTC recording time)
+
+**User Input**:
+```text
+I approve the proposed isolated Geoapify structured venue resolution pilot described in structured-venue-decision.md, subject to the safeguards outlined below.
+
+I also approve the necessary AI-DLC documentation revisions specifically associated with conducting this pilot, including the proposed ADR4 addendum, optional provider evaluation, controlled data-sharing provisions, and related Construction documentation.
+
+This approval applies to the isolated pilot only. It does not authorize a permanent default rollout or replacement of the existing venue resolution system.
+
+1. PROTECT THE EXISTING APPLICATION
+
+- Preserve the current functioning application as the control.
+- Verify the existing Git checkpoint and recovery bundle.
+- Conduct the pilot in an isolated development branch or equivalent isolated environment.
+- Keep Geoapify disabled by default.
+- Preserve all existing saved itineraries and user information.
+- Do not replace the existing Qwen/Ollama integration.
+- Do not modify the existing conversational prompts or conversational behavior.
+- Do not replace Tavily discovery.
+- Do not introduce paid dependencies or billing obligations.
+- Do not begin the Figma frontend redesign.
+
+2. IMPLEMENT THE GEOAPIFY PILOT
+
+Use Geoapify to investigate structured resolution of already discovered public venues.
+
+Evaluate its ability to retrieve:
+
+- Canonical venue names
+- Geographic coordinates
+- Full addresses
+- Venue categories
+- Official website candidates
+- Opening hours where available
+- Local-language names and aliases
+- Unique venue identifiers
+
+Preserve source provenance and distinguish verified information from provider-supplied information.
+
+Do not transmit full conversations, personal traveler information, private accommodation details, or unrelated trip preferences to Geoapify.
+
+If I need to create a free Geoapify account and obtain an API key, provide clear instructions for doing so.
+
+Store credentials securely outside version control. Never expose API keys in the frontend, logs, documentation, or Git history.
+
+3. CONDUCT A CONTROLLED COMPARISON
+
+Use the same fixed Amsterdam candidate list to compare the current resolution system against Geoapify.
+
+For the initial comparison, do not allow differences in LLM-generated recommendations to influence the results.
+
+Evaluate:
+
+- Correct venue identification
+- Geographic coverage
+- Incorrect geographic matches
+- Correct branch identification
+- Official venue website coverage
+- Opening-hour availability
+- Additional generation time
+- API credit consumption
+- Failed and ambiguous matches
+
+Manually verify the accuracy of matched venues against independent evidence where possible.
+
+Report incorrect matches separately from unresolved matches.
+
+Do not inflate performance metrics by excluding unsuccessful lookups.
+
+4. PRESERVE THE HYBRID ARCHITECTURE
+
+Maintain the following responsibilities:
+
+- Qwen: conversational intelligence, interpretation, personalization, candidate selection and contextual reasoning.
+- Tavily: activity discovery, niche recommendations, current information and supplementary research.
+- Geoapify: optional structured geographic and venue resolution.
+- Python: constraint validation, scheduling, calculations and application state.
+
+Do not allow Geoapify failure or exhausted credits to prevent the existing application from functioning.
+
+5. INVESTIGATE GENERATION LATENCY SEPARATELY
+
+The latest report indicates that Qwen selection accounts for 192 seconds of the 218-second generation process.
+
+This is a significant performance bottleneck.
+
+Alongside the Geoapify evaluation, conduct a separate read-only performance assessment of the Qwen selection pipeline.
+
+Investigate:
+
+- Why six sequential Qwen selection calls are required.
+- Whether redundant information is repeatedly supplied to the model.
+- Whether deterministic filtering can reduce the candidate pool before inference.
+- Whether structured venue information could reduce the amount of text Qwen needs to interpret.
+- Whether fewer model calls can preserve recommendation quality.
+- Whether input and output token counts can be reduced.
+- Whether model loading, context processing, or output generation accounts for the majority of inference time.
+- Whether the current model configuration is appropriate for our reference M3 Mac with 8 GB of memory.
+
+Do not change the model, conversational prompts, inference configuration, or selection architecture during this initial pilot.
+
+Present your performance optimization recommendations separately for approval.
+
+6. VERIFICATION AND REPORTING
+
+Run all applicable regression tests and provider failure tests.
+
+Preserve the approved testing requirements and AI-DLC methodology.
+
+Update audit.md and applicable Construction documentation.
+
+At the end of the pilot, present:
+
+- A before-and-after coverage comparison.
+- A venue-by-venue comparison for Amsterdam.
+- Additional findings for other approved test destinations.
+- Actual Geoapify credit consumption.
+- Additional latency introduced.
+- Identified accuracy improvements.
+- Remaining limitations.
+- Regression testing results.
+- Your recommendation on permanent integration.
+- Your separate recommendations for Qwen performance optimization.
+
+Do not permanently enable Geoapify until we have reviewed the measured results and explicitly approved rollout.
+
+Proceed with the isolated pilot and let me know when a Geoapify API key is required.
+```
+
+**AI Response**: Verified 69586d5 bundle, branched pilot/geoapify-5940, documented ADR4 pilot-only exception. Fixed 16 public Amsterdam records and four supplemental public examples, built opt-in standalone resolver, tested 184 control and 19 pilot cases. Unchanged Qwen selection replay took 182.304 seconds. Requested hidden Terminal entry for live credit and match measurements. No rollout. Security and Resiliency extensions skipped per project decisions, partial PBT retained.
+
+**Context**: Construction U01 Step 8 | Isolated pilot approval
+
+<!-- audit-event 20261214-geoapify-isolated -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 | User has the key
+
+**Timestamp**: 2026-12-14T06:57:03Z (UTC recording time)
+
+**User Input**:
+```text
+I have the key
+```
+
+**AI Response**: Gave the hidden-input command for a separate Terminal tab. No key requested in chat or persisted. Waiting for isolated outputs.
+
+**Context**: Construction U01 Step 8 | User has the key
+
+<!-- audit-event 20261214-key-ready -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 | Tavily isolation
+
+**Timestamp**: 2026-12-14T06:59:40Z (UTC recording time)
+
+**User Input**:
+```text
+Will it stop the tavily key?
+```
+
+**AI Response**: Confirmed the pilot uses a separate process and hidden Geoapify prompt. Leave the original planner Terminal running. Port 8040 responded. Live pilot results still pending.
+
+**Context**: Construction U01 Step 8 | Tavily isolation
+
+<!-- audit-event 20261214-tavily-isolation -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 | Pilot transport investigation
+
+**Timestamp**: 2026-12-14T07:03:31Z (UTC recording time)
+
+**User Input**:
+```text
+it said pilot finished
+```
+
+**AI Response**: Read the private first run. All 20 searches failed before usable results. Preserved original files and ledger, isolated a bounded opt-in retry with connection reuse, first-search guard and sanitized diagnostics. 25 pilot tests passed. Requested hidden re-entry in the separate Terminal. No planner changes.
+
+**Context**: Construction U01 Step 8 | Pilot transport investigation
+
+<!-- audit-event 20261214-pilot-finished -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 | Isolated retry
+
+**Timestamp**: 2026-12-14T07:05:04Z (UTC recording time)
+
+**User Input**:
+```text
+Amsterdam 1 requests, 1 credits reserved
+Amsterdam 0 of 16 search responses, 0 provisional matches
+Pilot stopped without usable responses for Amsterdam (timeout). No planner changes.
+```
+
+**AI Response**: Matched the output to the private retry report. The first lookup timed out after 14.136 seconds. Guard withheld the other 19 lookups. Total nominal reservations 21, dashboard consumption unknown. 210 tests passed. Requested a separate no-key transport diagnostic in the operator environment.
+
+**Context**: Construction U01 Step 8 | Isolated retry
+
+<!-- audit-event 20261214-retry-results -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 | No-key diagnostic
+
+**Timestamp**: 2026-12-14T07:05:42Z (UTC recording time)
+
+**User Input**:
+```text
+0.01 DNS OK 2
+
+
+0.08 TCP OK
+0.17 TLS OK
+0.51 HTTP b'401'
+```
+
+**AI Response**: Operator reached HTTP 401 in 0.51 seconds. No persistent connectivity failure demonstrated. Plan a bounded narrower name and category search in the same isolated harness with stage timings.
+
+**Context**: Construction U01 Step 8 | No-key diagnostic
+
+<!-- audit-event 20261214-local-probe -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 | Focused evaluation completed
+
+**Timestamp**: 2026-12-14T07:08:10Z (UTC recording time)
+
+**User Input**:
+```text
+Amsterdam 19 requests, 22 credits reserved
+
+Amsterdam 16 of 16 search responses, 3 provisional matches
+
+Paris 4 requests, 6 credits reserved
+
+Paris 2 of 2 search responses, 2 provisional matches
+
+Rome 2 requests, 2 credits reserved
+
+Rome 2 of 2 search responses, 0 provisional matches
+
+Pilot finished. No planner changes.
+```
+
+**AI Response**: Verified the three private reports and ledger. Amsterdam 3 of 16 with two overlapping control pins. Paris 2 of 2 and Rome 0 of 2. 30 credits reserved focused, 51 cumulative, actual debits unavailable. 211 tests passed. Recommend keeping disabled and seeking separate approval for range and alias tests and Qwen performance work.
+
+**Context**: Construction U01 Step 8 | Focused evaluation completed
+
+<!-- audit-event 20261214-focused-complete -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 | MVP frontend handoff
+
+**Timestamp**: 2026-12-14T07:23:49Z (UTC recording time)
+
+**User Input**:
+```text
+Given our upcoming MVP submission deadline, we have decided to prioritize frontend implementation, usability, stability, and end-to-end integration testing.
+
+We are concluding the dedicated external provider evaluation for this MVP.
+
+Please proceed with the following decisions:
+
+1. GEOAPIFY
+
+Keep Geoapify disabled and preserve the isolated pilot and its documented findings.
+
+Do not investigate or introduce additional external venue providers at this time.
+
+Classify further structured venue integration as a future enhancement.
+
+2. QWEN OPTIMIZATION
+
+Preserve the existing functioning Qwen implementation.
+
+Defer substantial selection architecture changes and extensive performance experiments until after the frontend is implemented and verified.
+
+Do not risk destabilizing our functioning conversational agent.
+
+Retain the performance assessment and proposed optimizations in our documentation.
+
+3. EXISTING BACKEND LIMITATIONS
+
+Document remaining limitations involving:
+
+- Geographic coverage
+- Venue-specific website availability
+- Opening-hour verification
+- Restaurant pricing
+- Routing accuracy
+- Generation latency
+
+Ensure these limitations are communicated transparently through the user interface.
+
+Do not classify incomplete mandatory requirements as completed. Identify any outstanding requirements that genuinely prevent MVP submission or conflict with our approved acceptance criteria.
+
+4. ESTABLISH A STABLE BACKEND CHECKPOINT
+
+Before beginning the frontend redesign:
+
+- Review Git status.
+- Reconcile outstanding implementation changes.
+- Preserve all existing work.
+- Verify our recovery checkpoint.
+- Run the existing application regression suite.
+- Record the current functional baseline.
+- Ensure the current application can be restored if necessary.
+- Update the relevant Construction documentation and audit.md.
+
+5. TRANSITION TO FRONTEND IMPLEMENTATION
+
+We are ready to prioritize the Figma-based frontend redesign of trotters.
+
+Our objective is to deliver a cohesive, intuitive, visually polished, functioning MVP that demonstrates our approved core user journey.
+
+Preserve the existing backend and all functioning AI capabilities.
+
+Avoid expanding the project scope or introducing unnecessary architectural changes.
+
+Please identify any outstanding AI-DLC approval requirements necessary to begin frontend implementation.
+
+Once reconciled, we will proceed with the detailed Figma redesign instructions.
+```
+
+**AI Response**: Closed provider work for the MVP. Kept Geoapify isolated and Qwen unchanged. Verified control and pilot histories, reconciled prior documents and Rome evidence, tagged 419ebf6, cloned the recovery bundle and passed 184 tests on both control and restore. Added only wait-time disclosure and a browser asset contract test on frontend/trotters-mvp. 185 tests passed. Documented limitations, acceptance gaps and outstanding approvals. Desktop checkout reads timed out, so retained the serving Git history separately. No remote publication, provider trial, Figma implementation or stage advancement.
+
+**Context**: Construction U01 Step 8 | MVP frontend handoff
+
+<!-- audit-event 20261214-trotters-frontend-handoff -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 | Frontend increments 1 and 2
+
+**Timestamp**: 2026-12-14T07:54:08Z (UTC recording time)
+
+**User Input**:
+```text
+We are ready to begin the frontend redesign and implementation of our AI-powered travel planning application, trotters.
+
+I approve proceeding with the Figma-based frontend redesign within our existing Construction phase and approved implementation plan.
+
+Our team has created a high-fidelity interactive Figma Make prototype representing our desired visual identity, user experience, information architecture, and interaction design.
+
+FIGMA MAKE PROTOTYPE:
+[REDACTED prototype share link]
+
+Please use the Figma integration to access and inspect the actual prototype, including its source files, visual assets, styles, layouts, components, and interactions.
+
+Our MVP submission deadline is approaching. We are prioritizing frontend implementation, usability, stability, and end-to-end functionality.
+
+OUR HIGHEST PRIORITY IS PRESERVING THE EXISTING FUNCTIONING APPLICATION AND ITS AI CAPABILITIES.
+
+We have spent significant time developing, testing, and debugging our conversational LLM, itinerary generation, external integrations, and backend functionality.
+
+The objective is to make our existing application look and feel as close as possible to the Figma prototype while retaining the intelligence and functionality of our existing travel agent.
+
+Do not replace our application with the Figma Make application.
+
+Do not substitute functioning integrations with simulated conversations, hardcoded itineraries, placeholder functionality, or mock data from the prototype.
+
+Implement the visual redesign incrementally, connecting each component to the existing functioning backend as it is developed.
+
+==================================================
+1. CURRENT PROJECT STATUS
+==================================================
+
+The frontend readiness checkpoint has already been completed.
+
+Our current project status is:
+
+- Construction → U01 → Code Generation → Step 8
+- Stable backend checkpoint: 419ebf6
+- Frontend development branch: frontend/trotters-mvp
+- Latest frontend checkpoint: d1adda8
+- Application regression tests: 184 passed
+- Updated interface regression tests: 185 passed
+- Recovery bundle successfully tested
+- Existing local server: port 8040
+- Qwen/Ollama: functioning and unchanged
+- Tavily integration: functioning and unchanged
+- Geoapify: disabled and archived
+- Construction documentation: updated
+- audit.md: updated
+
+Verify these details against the current repository before proceeding. Preserve any legitimate changes made since this checkpoint.
+
+The previous readiness assessment determined that frontend development, browser controls, responsive design, and usability improvements are already within our approved implementation plan.
+
+Do not unnecessarily repeat completed planning stages.
+
+Proceed with implementation within the existing approved scope.
+
+Material architectural changes or modifications to mandatory requirements must follow the appropriate AI-DLC approval process.
+
+==================================================
+2. PROTECT THE EXISTING APPLICATION
+==================================================
+
+Before making further significant modifications:
+
+- Inspect the current Git status and working directory.
+- Confirm that we are working in the correct verified repository and frontend development branch.
+- Preserve the stable backend checkpoint and latest frontend checkpoint.
+- Verify the existing recovery bundles.
+- Identify and preserve outstanding uncommitted work.
+- Investigate the outstanding remote publication issue.
+- Push the appropriate committed checkpoints to our existing GitHub repository without overwriting remote work.
+- Do not force-push, reset, or discard existing work.
+- Preserve the original desktop repository that experienced filesystem read timeouts.
+- Ensure credentials, API keys, local databases, personal information, and sensitive configuration remain excluded from Git.
+
+If remote publication is temporarily unavailable, preserve the verified local recovery checkpoints and clearly report the outstanding issue.
+
+Maintain a recoverable version of the original functioning application throughout development.
+
+Where practical, maintain two independently accessible interfaces during implementation:
+
+- Original functioning application.
+- Redesigned trotters application.
+
+Keep the original interface available as a fallback until the redesigned interface has passed functional verification.
+
+Use appropriate session and test-data isolation to prevent the redesigned preview from accidentally modifying existing saved trips.
+
+Do not unnecessarily interrupt the existing authenticated server.
+
+==================================================
+3. PRESERVE THE EXISTING AI AND BACKEND
+==================================================
+
+Treat the following components as protected functionality:
+
+- Local Qwen3:4b model and Ollama integration
+- Existing LLM system prompts
+- Conversational intent recognition
+- Natural language information extraction
+- Adaptive follow-up questions
+- Contextual conversation memory
+- Qualitative and numerical budget understanding
+- Trip preference management
+- Natural language confirmation
+- Conversational itinerary modifications
+- Authenticated Tavily web search
+- Venue discovery and validation
+- Opening-hour verification
+- Activity ranking and selection
+- Geographic scheduling
+- Contextual itinerary reasoning
+- Meal-aware scheduling
+- Cost estimation and calculations
+- Weather retrieval
+- Existing map and geocoding functionality
+- Existing authentication and session functionality
+- Microphone input and audio transcription
+- Calendar downloads
+- Draft and saved itinerary persistence
+- Existing privacy and security controls
+
+Do not rewrite, simplify, remove, or replace these components for the purpose of implementing the visual redesign.
+
+Do not modify the model, model configuration, system prompts, search providers, API credentials, or itinerary generation algorithms.
+
+Keep the Geoapify pilot disabled and isolated.
+
+Defer substantial Qwen optimization and additional external provider integrations.
+
+Prefer adapting the frontend to the existing backend contracts.
+
+Inspect and preserve:
+
+- Existing API endpoints.
+- Request and response structures.
+- Conversation state.
+- Trip state management.
+- Authentication and session management.
+- Server-sent events and streaming responses.
+- Loading and error handling.
+- Microphone permissions and transcription.
+- Map and weather initialization.
+- Calendar export functionality.
+
+If a substantial backend modification is genuinely necessary, explain the dependency and potential regression risk before implementing that modification.
+
+==================================================
+4. INSPECT AND FOLLOW THE ACTUAL FIGMA PROTOTYPE
+==================================================
+
+Access the provided Figma Make prototype through the available Figma integration.
+
+Inspect the actual project, including relevant source files, components, assets, and styling.
+
+Review all available screens, including:
+
+- Homepage
+- Navigation
+- Conversational interface
+- Trip preference summaries
+- Loading and generation states
+- Generated itinerary workspace
+- Map view
+- Budget view
+- Saved trips
+- Travel preferences
+- Responsive layouts
+- Typography
+- Color palette
+- Photography
+- Icons
+- Component styling
+- Interactive behavior
+
+Use the actual Figma prototype as the primary visual reference.
+
+Do not independently invent a substantially different design.
+
+Map the Figma components to our existing application functionality.
+
+For each significant component, determine:
+
+- What the Figma prototype displays.
+- What existing functionality supports it.
+- What real application data should populate it.
+- Whether it requires a frontend-only modification.
+- Whether it introduces functionality outside our approved MVP.
+
+If a prototype feature does not exist in our approved application, identify it separately.
+
+Do not introduce disconnected buttons, simulated functionality, or unnecessary scope expansion.
+
+Where the Figma prototype conflicts with existing required functionality, preserve the required functionality and incorporate it into the closest appropriate design pattern.
+
+If you cannot access the actual Figma prototype, explicitly tell me before attempting to reproduce it from written descriptions alone.
+
+==================================================
+5. IMPLEMENT THE TROTTERS VISUAL IDENTITY
+==================================================
+
+Replace the existing Cultural Travel Planner branding with the lowercase "trotters" brand.
+
+Accurately reproduce the Figma prototype's:
+
+- Logo and wordmark
+- Pastel color palette
+- Typography
+- Font sizes and weights
+- Spacing and alignment
+- Rounded components
+- Button styling
+- Navigation structure
+- Conversation bubbles
+- Activity cards
+- Iconography
+- Photography treatment
+- Visual hierarchy
+- Responsive layouts
+- Transitions and microinteractions
+
+The application should feel modern, sophisticated, approachable, playful, and travel-oriented.
+
+Avoid:
+
+- Default browser form styling
+- Excessive rectangular buttons
+- Dense technical text
+- Repeated bordered containers
+- Excessive scrolling
+- Unnecessary visual clutter
+- Large blocks of administrative information
+- Inconsistent typography
+- Generic development-dashboard aesthetics
+
+Reuse appropriate Figma assets and components where technically compatible and permitted.
+
+Do not introduce an unnecessary frontend framework migration simply because Figma Make generated React code.
+
+Choose the lowest-risk implementation approach that achieves high visual fidelity and maintains our existing functionality.
+
+==================================================
+6. REDESIGN THE HOMEPAGE
+==================================================
+
+Implement the welcoming homepage represented in the Figma prototype.
+
+Include the following where supported by the design:
+
+- Trotters branding.
+- A welcoming headline.
+- A prominent conversational input.
+- Integrated microphone functionality.
+- Attachment functionality for audio transcription.
+- Suggested travel prompts.
+- Destination inspiration.
+- Clean and unobtrusive navigation.
+
+The conversational input should be the primary focal point.
+
+Users should immediately understand that they can describe their trip in natural language.
+
+Ensure homepage inputs use the actual conversational backend.
+
+Clicking a suggested prompt should initiate a genuine conversation or populate an editable message.
+
+Do not open predetermined mock itineraries or simulated conversations.
+
+The transition from the homepage into the active conversation should feel natural and preserve the user's original message.
+
+Avoid requiring users to complete a traditional form before beginning a conversation.
+
+Preserve any mandatory alternative input methods through unobtrusive secondary controls.
+
+==================================================
+7. REDESIGN THE CHATBOT WITHOUT BREAKING IT
+==================================================
+
+This is the most sensitive part of the frontend redesign.
+
+The redesigned chatbot must remain fully connected to the existing LLM and conversation pipeline.
+
+Preserve:
+
+- Real model-generated responses.
+- Conversation history.
+- Previously collected traveler preferences.
+- Adaptive follow-up questions.
+- Natural language corrections.
+- Inline trip summaries.
+- Natural language confirmation.
+- Streaming responses.
+- Generation progress.
+- Error recovery.
+- Conversational itinerary modifications.
+- Voice input.
+- Transcript review and editing.
+- Audio file transcription.
+
+Implement:
+
+- Visually distinct user and assistant messages.
+- Branded trotters assistant identity.
+- Consistent message spacing.
+- Natural conversation scrolling.
+- Typing and processing indicators.
+- A compact rounded message composer.
+- Integrated microphone, attachment, and send icons.
+- A persistent message input at the bottom of the conversation.
+
+Keep audio upload and transcription functionality accessible through the redesigned controls.
+
+Preserve the existing microphone recording capabilities and duration behavior.
+
+Do not remove functionality simply because an existing control is visually inconvenient.
+
+Avoid permanently displaying:
+
+- Large microphone buttons
+- Native file upload fields
+- Technical transcription instructions
+- Unnecessary form labels
+- Repeated conversation instructions
+
+Display contextual instructions only when users activate the relevant feature.
+
+Preserve accessible labels, keyboard operation, and microphone permission handling.
+
+Switching between screens or tabs must not:
+
+- Clear conversation history.
+- Reset traveler preferences.
+- Start a new session.
+- Interrupt active model responses.
+- Duplicate messages.
+- Lose unsaved itinerary changes.
+- Trigger unnecessary LLM calls.
+- Submit messages more than once.
+
+==================================================
+8. IMPLEMENT INLINE TRIP SUMMARIES
+==================================================
+
+Maintain our existing conversational trip summary functionality.
+
+Present the summary directly within the conversation using the Figma design.
+
+Include relevant information such as:
+
+- Destination
+- Travel dates and duration
+- Number of travelers
+- Budget preferences
+- Accommodation status
+- Interests
+- Requested activities
+- Travel pace
+- Special requirements
+
+Use visually organized cards, appropriate typography, icons, and preference tags where consistent with the prototype.
+
+Do not expose internal data fields, IANA time zones, technical identifiers, or unnecessary default values.
+
+Do not display a duplicate trip summary underneath the conversation.
+
+Allow the user to confirm itinerary generation through natural language or the existing explicit confirmation control.
+
+If the user changes a preference, update the underlying trip state correctly.
+
+Preserve previous messages and allow users to reference earlier information.
+
+Do not introduce repetitive confirmation loops.
+
+==================================================
+9. MAKE CHAT THE PRIMARY ITINERARY EDITING INTERFACE
+==================================================
+
+All itinerary content modifications should be performed through natural conversation.
+
+Remove redundant editing controls, including:
+
+- Discuss stop 1
+- Discuss stop 2
+- Discuss stop X
+- Adjust this itinerary in chat
+- Repeated edit-plan buttons
+- Unnecessary itinerary modification forms
+- Buttons that simply redirect users to the chatbot
+
+Preserve the underlying conversational editing capabilities.
+
+The chatbot should understand the complete active itinerary and retain conversational context.
+
+Users should be able to communicate requests such as:
+
+- "Replace Wednesday's lunch."
+- "Can we start our days later?"
+- "Move the cooking class to Friday."
+- "Find a cheaper restaurant near the museum."
+- "Can we add more local experiences?"
+- "What else could we do in this neighborhood?"
+- "Can we rearrange Thursday because it's raining?"
+- "Remove the museum and replace it with something outdoors."
+
+When an itinerary is modified:
+
+- Update the affected activity cards.
+- Update the map.
+- Update the budget.
+- Update affected transportation information.
+- Update calendar export data.
+- Preserve unaffected itinerary content.
+- Explain the changes naturally in the conversation.
+
+Do not automatically insert questions into the message composer.
+
+Do not create artificial assistant messages when users select activities, open tabs, or navigate the interface.
+
+Selecting an activity may supply contextual information to the chatbot without interrupting the conversation.
+
+The user should never need to enter a separate itinerary editing mode to request changes.
+
+==================================================
+10. IMPROVE THE ITINERARY GENERATION EXPERIENCE
+==================================================
+
+Current itinerary generation can take approximately three to four minutes.
+
+Improve the user experience during this waiting period without modifying the underlying generation algorithms.
+
+Use existing backend progress events to present visually engaging and meaningful loading states.
+
+Examples of user-facing progress descriptions include:
+
+- Exploring places you'll love.
+- Finding local favorites.
+- Reviewing restaurant options.
+- Organizing your days.
+- Checking your itinerary.
+- Putting the finishing touches on your trip.
+
+Only display progress statements that accurately reflect the underlying operation.
+
+Do not simulate completed research, fabricate progress percentages, or provide inaccurate countdowns.
+
+Use subtle animations, skeleton loading components, or travel-themed illustrations consistent with the Figma prototype.
+
+Include a friendly indication that personalized planning may take a few minutes.
+
+Prevent duplicate itinerary generation requests.
+
+Preserve existing cancellation, interruption handling, error recovery, and prior itinerary preservation.
+
+Ensure users understand that the planner is actively working and has not frozen.
+
+==================================================
+11. IMPLEMENT THE INTERACTIVE TRIP WORKSPACE
+==================================================
+
+The current application consists of one continuous scrolling page containing the chatbot, manual forms, budget tables, weather forecasts, map controls, itinerary, individual editing buttons, and saved trips.
+
+Replace this with the interactive workspace represented in Figma.
+
+After itinerary generation, transition into the main trip planning workspace.
+
+Include:
+
+- Collapsible navigation.
+- Persistent conversational chatbot.
+- Interactive itinerary panel.
+- Accessible map and budget views.
+- Independent scrolling areas.
+- Persistent message composer.
+- Consistent trip header.
+- Accessible saving controls.
+
+Follow the Figma prototype's actual layout proportions and responsive behavior.
+
+On desktop, users should be able to view their itinerary and communicate with the chatbot simultaneously.
+
+The chat and itinerary should scroll independently.
+
+The user should never need to scroll through an entire five-day itinerary to return to the conversation.
+
+Switching views should preserve:
+
+- Conversation history
+- Active trip
+- Selected itinerary day
+- Unsaved modifications
+- Relevant scroll positions
+- Current generation state
+
+Do not reload the entire application unnecessarily when navigating between views.
+
+==================================================
+12. REDESIGN THE ITINERARY PRESENTATION
+==================================================
+
+Present the actual generated itinerary using the Figma prototype's activity cards, daily navigation, and timeline structure.
+
+Include a persistent trip header containing relevant information such as:
+
+- Destination
+- Travel dates
+- Trip duration
+- Number of travelers
+- Save trip action
+- Calendar download
+- Saved or unsaved status
+
+Provide intuitive navigation between:
+
+- Itinerary
+- Map
+- Budget
+
+Implement day-by-day navigation using actual dates and days of the week.
+
+Display a selected day at a time where consistent with the Figma design.
+
+Each day should contain:
+
+- Day and date
+- Daily title when supported
+- Relevant geographic focus
+- Weather information
+- Estimated daily spending when available
+- Chronological activity timeline
+
+Each activity card should initially display:
+
+- Venue name
+- Scheduled time
+- Appropriate photograph or branded placeholder
+- Short personalized description
+- Estimated price
+- Activity category
+
+Use expandable details for:
+
+- Full address
+- Opening hours
+- Venue website
+- Reservation information
+- Price evidence
+- Verification details
+- Source references
+- Relevant uncertainty disclosures
+
+Do not permanently display every technical detail underneath every activity.
+
+Preserve factual transparency through progressive disclosure.
+
+Avoid presenting generic stock photographs as verified photographs of specific establishments.
+
+Use appropriate branded category placeholders if suitable venue photographs are unavailable.
+
+Replace technical transitions such as:
+
+"2 → 3 · 345 min between stops · Travel time unknown"
+
+with meaningful traveler-facing descriptions.
+
+Examples:
+
+- 12-minute walk
+- 20 minutes by metro
+- 1 hour of free time
+- Afternoon free to explore
+- Travel time unavailable
+
+Clearly distinguish estimated travel time from the available time between activities.
+
+Do not misrepresent unscheduled time as transportation time.
+
+==================================================
+13. REDESIGN THE INTERACTIVE MAP
+==================================================
+
+Preserve the existing working Leaflet map implementation and adapt its presentation to the actual Figma design.
+
+Replace confusing standalone numerical markers with intuitive category-specific markers and identifiable venue names.
+
+Consider:
+
+- Restaurant icons
+- Café icons
+- Landmark icons
+- Museum icons
+- Shopping icons
+- Experience icons
+- Accommodation icons
+
+Use consistent category colors across the map and itinerary.
+
+Include:
+
+- A large interactive map.
+- Individual day filters.
+- An All Days option.
+- Interactive venue previews.
+- Appropriate zoom behavior.
+- Synchronized selection between map and itinerary.
+- Venue names on hover or selection.
+- Directions links where supported.
+
+Selecting a venue should display relevant details such as its name, scheduled time, category, and price when available.
+
+Preserve existing provider attribution, privacy requirements, geographic validation, and external data-sharing permissions.
+
+Our backend currently does not successfully resolve every venue.
+
+Handle partial geographic coverage gracefully.
+
+For example:
+
+"12 of 16 locations mapped."
+
+Provide a discreet expandable list of unresolved venues with appropriate links where available.
+
+Distinguish pending, matched, and unresolved locations.
+
+Never fabricate coordinates, display incorrect locations, or imply that every venue has been mapped when it has not.
+
+Do not introduce additional map providers during this redesign.
+
+==================================================
+14. SIMPLIFY WEATHER PRESENTATION
+==================================================
+
+Replace the current lengthy weather information section with compact weather indicators integrated into the appropriate itinerary days.
+
+Display relevant information such as:
+
+- Weather icon
+- Expected temperature range
+- Precipitation probability
+- Short weather description
+
+Allow additional information to be expanded when necessary.
+
+Maintain distinctions between actual forecasts, historical information, and unavailable weather data.
+
+Preserve required weather attribution and existing privacy controls.
+
+Avoid exposing raw API output, internal technical information, unnecessary precision, or repeated retrieval timestamps in the primary interface.
+
+==================================================
+15. REDESIGN THE BUDGET EXPERIENCE
+==================================================
+
+Present the existing budget calculations through the Figma budget interface.
+
+Display:
+
+- Estimated cost per person
+- Estimated group cost
+- Expense category breakdown
+- Daily spending estimates where supported
+- Currency
+- Optional expenses
+- Unpriced activities
+
+Use visually clear pastel components and appropriate data visualizations where supported by the available data.
+
+Preserve all underlying cost calculations.
+
+Clearly distinguish:
+
+- Published prices
+- Estimated prices
+- Comparable local prices
+- Unknown expenses
+
+When pricing is incomplete, communicate this clearly without overwhelming the traveler.
+
+For example:
+
+"Estimated spending: $180–$240 per person.
+Pricing available for 14 of 18 stops."
+
+Allow users to expand the breakdown and review pricing sources.
+
+Never present an incomplete subtotal as the complete trip cost.
+
+Never indicate compliance with a strict spending limit when insufficient pricing information exists.
+
+==================================================
+16. SIMPLIFY SAVING AND NAVIGATION
+==================================================
+
+Move saved trips away from the bottom of the existing scrolling interface.
+
+Use the navigation structure provided in Figma.
+
+Include supported functionality such as:
+
+- New trip
+- Current conversation
+- Saved trips
+- Travel preferences
+- Profile and settings
+
+Only display functionality that is genuinely supported or being implemented within the approved MVP.
+
+Place a persistent Save trip action in an intuitive location.
+
+Use a subtle saved or unsaved indicator instead of repeated warnings throughout the interface.
+
+Allow users to view and modify draft itineraries before saving.
+
+Preserve the ability to reopen saved itineraries and continue modifying them through conversation.
+
+Maintain all existing authentication, persistence, acceptance, privacy, and account isolation requirements.
+
+Do not conflate saving a trip with permission to access its available recommendations, map, weather, or budget.
+
+Preserve any required external data-sharing consent separately.
+
+==================================================
+17. HANDLE EXISTING BACKEND LIMITATIONS TRANSPARENTLY
+==================================================
+
+The following limitations have already been identified and documented:
+
+- Incomplete geographic coverage.
+- Incomplete venue-specific website coverage.
+- Limited date-specific opening-hour verification.
+- Partial pricing information.
+- Estimated restaurant prices.
+- Incomplete actual transportation routing.
+- Generation latency.
+
+The redesigned interface should communicate these limitations naturally and transparently.
+
+Use concise labels, contextual explanations, expandable details, and appropriate empty states.
+
+Do not overwhelm travelers with technical diagnostics.
+
+Do not conceal missing information or create fictional data to make the interface resemble the prototype.
+
+Maintain a clear distinction between:
+
+- Verified information
+- Published information
+- Estimates
+- Approximate locations
+- Unavailable information
+
+==================================================
+18. RESPONSIVE DESIGN AND ACCESSIBILITY
+==================================================
+
+Implement responsive layouts consistent with the Figma prototype.
+
+Develop components with responsive behavior from the beginning and perform dedicated mobile verification toward the end.
+
+On smaller screens:
+
+- Adapt the desktop split-screen workspace into accessible individual views.
+- Provide intuitive navigation between Chat, Itinerary, Map, and Budget.
+- Keep the message composer accessible.
+- Preserve selected days and conversation state.
+- Avoid horizontal page overflow.
+- Maintain adequate touch targets.
+- Ensure the mobile keyboard does not obstruct essential controls.
+
+Verify:
+
+- Keyboard accessibility.
+- Visible focus indicators.
+- Accessible icon labels.
+- Readable typography.
+- Sufficient color contrast.
+- Appropriate loading and error announcements.
+- Responsive behavior at different browser widths.
+- Reduced-motion preferences.
+- Appropriate screen-reader semantics.
+
+Pastel colors should remain visually appealing while maintaining accessibility.
+
+==================================================
+19. OUTSTANDING MANDATORY MVP REQUIREMENTS
+==================================================
+
+The frontend readiness checkpoint identified the following outstanding requirements:
+
+- Real accounts and email verification.
+- Spoken assistant responses.
+- Automatic nearby location updates.
+- Booking checklist.
+- Hotel itinerary variants and strict constraint verification.
+- Responsive design and accessibility.
+- Formal ten-case team evaluation.
+- GitHub Actions and fresh installation verification.
+- Final generated-code approval.
+- Formal Build and Test phase.
+
+Keep these requirements explicitly tracked throughout implementation.
+
+Do not silently remove, reduce, or mark them complete.
+
+Where appropriate, accommodate their future implementation within the frontend architecture.
+
+Do not introduce fake or nonfunctional controls to represent incomplete functionality.
+
+Identify which outstanding requirements can reasonably be addressed during frontend implementation and which require separate implementation afterward.
+
+Do not allow optional Figma-inspired enhancements to take priority over mandatory MVP requirements.
+
+==================================================
+20. MANDATORY IMPLEMENTATION ORDER
+==================================================
+
+Implement the frontend incrementally in the following order.
+
+Do not attempt to replace the entire frontend in one large implementation.
+
+INCREMENT 1 — HOMEPAGE AND BRAND IDENTITY
+
+- Inspect the actual Figma design.
+- Verify existing Git recovery checkpoints.
+- Implement design tokens.
+- Implement typography and colors.
+- Implement trotters branding.
+- Implement reusable visual components.
+- Implement the homepage.
+- Connect the homepage to the real conversational backend.
+- Verify responsive homepage behavior.
+
+INCREMENT 2 — CONVERSATIONAL INTERFACE AND MICROPHONE
+
+- Implement the redesigned chatbot.
+- Connect existing Qwen/Ollama responses.
+- Preserve streaming and conversation state.
+- Implement the compact message composer.
+- Integrate microphone and audio upload controls.
+- Implement inline trip summaries.
+- Preserve natural language confirmation.
+- Implement generation loading states.
+- Verify actual itinerary generation.
+- Verify conversational itinerary modifications.
+
+MANDATORY HUMAN REVIEW CHECKPOINT AFTER INCREMENT 2
+
+Stop after completing Increments 1 and 2.
+
+Launch a working browser preview of the redesigned homepage and conversational interface connected to the real Qwen/Ollama model and authenticated Tavily integration.
+
+Keep the existing itinerary renderer temporarily available so that I can test complete itinerary generation before the remaining workspace is redesigned.
+
+I want to personally test:
+
+- Natural conversational responses.
+- Conversation context retention.
+- Microphone transcription.
+- Audio upload and transcript editing.
+- Preference extraction.
+- Qualitative budget understanding.
+- Inline trip summaries.
+- Natural language confirmation.
+- Actual itinerary generation.
+- Conversational itinerary modifications.
+- Loading and error behavior.
+
+Provide the preview link and a concise summary of what has been implemented, what has been tested, and any remaining issues.
+
+Preserve the original functioning interface as a fallback.
+
+Do not proceed to Increment 3 until I have personally tested the redesigned chatbot and explicitly confirmed that it is functioning correctly.
+
+This is an intentional human review checkpoint requested by our team.
+
+INCREMENT 3 — SPLIT-SCREEN ITINERARY WORKSPACE
+
+After my explicit confirmation:
+
+- Implement the main trip workspace.
+- Implement independent scrolling.
+- Implement the trip header.
+- Implement activity cards.
+- Implement daily navigation.
+- Connect real itinerary data.
+- Verify conversational modifications.
+- Preserve draft state and conversation context.
+
+INCREMENT 4 — MAP, WEATHER AND BUDGET
+
+- Implement redesigned map presentation.
+- Implement category-specific markers.
+- Implement weather presentation.
+- Implement budget presentation.
+- Verify synchronization across views.
+- Handle missing backend data transparently.
+
+INCREMENT 5 — SAVED TRIPS AND NAVIGATION
+
+- Implement the remaining navigation.
+- Integrate existing saved trip functionality.
+- Implement saving and reopening.
+- Preserve calendar downloads.
+- Verify persistence and session isolation.
+- Accommodate supported account functionality.
+
+INCREMENT 6 — MOBILE RESPONSIVENESS AND ACCESSIBILITY
+
+- Verify mobile and tablet layouts.
+- Verify desktop layouts.
+- Refine responsive behavior.
+- Test keyboard navigation.
+- Test accessibility.
+- Address visual and interaction inconsistencies.
+
+INCREMENT 7 — FINAL INTEGRATION AND REGRESSION TESTING
+
+- Complete real end-to-end testing.
+- Compare the implementation against the Figma prototype.
+- Resolve frontend-related regressions.
+- Verify existing backend functionality.
+- Reconcile documentation.
+- Identify outstanding mandatory requirements.
+- Establish a recoverable redesigned application checkpoint.
+
+After every implementation increment:
+
+- Run relevant automated tests.
+- Test the actual application through the browser.
+- Verify that previously working features remain functional.
+- Identify and resolve regressions.
+- Maintain a recoverable Git checkpoint.
+- Update applicable AI-DLC documentation.
+- Provide a working browser preview or screenshots.
+
+If an increment breaks existing functionality, resolve the regression or safely revert the affected changes before progressing.
+
+After the mandatory human checkpoint following Increment 2, avoid unnecessary approval interruptions for routine implementation tasks while respecting genuine AI-DLC approval gates.
+
+==================================================
+21. REAL END-TO-END REGRESSION TESTING
+==================================================
+
+The redesign is not complete until the following user journey has been tested using the actual functioning application:
+
+1. Open the redesigned homepage.
+2. Start a new conversation.
+3. Enter a natural language travel request.
+4. Receive a real response from Qwen.
+5. Provide additional preferences.
+6. Correct previously provided trip information.
+7. Review the inline trip summary.
+8. Confirm itinerary generation through natural language.
+9. Generate a real itinerary using authenticated Tavily search.
+10. View the generated itinerary.
+11. Switch between itinerary, map, and budget views.
+12. Return to the chat without losing context.
+13. Modify an individual activity conversationally.
+14. Verify that related itinerary information updates.
+15. Save the trip.
+16. Reopen the saved trip.
+17. Continue the conversation.
+18. Download the calendar.
+19. Verify microphone and transcription functionality.
+20. Verify session persistence.
+21. Verify desktop and mobile behavior.
+
+Use an example such as:
+
+"I'm a budget-conscious study abroad student going to Rome with three friends for five days starting January 10, 2027. We already have an Airbnb. We love local food, art, sightseeing, and would like to take a cooking class."
+
+Test subsequent requests such as:
+
+"Actually, can we make it four days?"
+
+"Can we start our mornings a little later?"
+
+"Move the cooking class to Friday."
+
+"Can we replace that restaurant with something cheaper?"
+
+"That looks good."
+
+Verify that the planner recognizes impossible requests, such as moving an activity outside revised trip dates, and handles them conversationally.
+
+Use real Qwen/Ollama and authenticated external integrations where available within our existing usage limits.
+
+Do not consider mocked responses or automated unit tests alone sufficient evidence that the application works.
+
+Clearly identify any tests requiring manual human verification.
+
+Compare the redesigned application against the original functional baseline and report any regressions.
+
+==================================================
+22. VISUAL QUALITY ASSURANCE
+==================================================
+
+After implementation, inspect the application through the browser and compare it directly against the actual Figma prototype.
+
+Evaluate:
+
+- Layout accuracy
+- Component sizing
+- Typography
+- Color accuracy
+- Spacing
+- Alignment
+- Navigation behavior
+- Message presentation
+- Activity cards
+- Responsive behavior
+- Visual consistency
+- Overall usability
+
+Correct meaningful visual discrepancies.
+
+Do not consider the redesign complete simply because the frontend renders successfully.
+
+Provide screenshots or browser previews of the redesigned application for visual review.
+
+Ensure the application feels like the cohesive consumer-facing travel product represented in our Figma prototype.
+
+==================================================
+23. AI-DLC COMPLIANCE AND DOCUMENTATION
+==================================================
+
+Treat this as a UI/UX refinement iteration within our existing Construction phase.
+
+Continue following the approved implementation plan, requirements, user stories, functional design, technical design, and established workflow.
+
+Preserve the historical audit trail.
+
+Document:
+
+- Why the redesign was initiated.
+- Usability problems identified during Construction testing.
+- The use of Figma AI.
+- The Figma prototype reference.
+- Relevant design prompts supplied by the team.
+- Human design decisions.
+- Requirements affected by the redesign.
+- Implementation changes.
+- Regression testing results.
+- Remaining limitations.
+- Actual human approvals.
+
+Update audit.md and other applicable AI-DLC artifacts according to our existing workflow.
+
+Do not bypass mandatory approval gates.
+
+Do not retroactively change previously approved decisions.
+
+Do not claim completion of formal Build and Test activities before their required execution.
+
+Do not expand the MVP scope unnecessarily.
+
+==================================================
+24. AUTHORIZATION TO BEGIN
+==================================================
+
+You are authorized to begin the implementation of Increments 1 and 2 within the approved frontend scope.
+
+The preliminary frontend readiness checkpoint has already been completed.
+
+Begin by verifying repository safety, inspecting the actual Figma prototype, mapping the existing frontend functionality, and implementing the homepage and conversational interface.
+
+You do not need to wait for another general implementation approval before beginning these increments.
+
+Only pause early if:
+
+- The Figma prototype cannot be accessed.
+- A significant architectural change is required.
+- A previously approved mandatory requirement must be modified.
+- A genuine AI-DLC approval gate requires a decision.
+- A critical issue threatens the existing functioning application.
+
+Otherwise, proceed through Increments 1 and 2 and stop at the mandatory human review checkpoint.
+
+OUR PRIORITY ORDER IS:
+
+1. Preserve the functioning application and existing AI capabilities.
+2. Maintain AI-DLC compliance and traceability.
+3. Deliver a complete functioning MVP before our submission deadline.
+4. Improve usability and conversational interaction.
+5. Achieve high visual fidelity to the Figma prototype.
+6. Introduce additional enhancements only where explicitly approved.
+
+A visually beautiful application with a broken chatbot is not an acceptable outcome.
+
+Please begin.
+```
+
+**AI Response**: Verified recovery and inspected the team Make design and source. Implemented the homepage and live conversation on frontend/trotters-mvp, retaining the existing itinerary renderer. Verified desktop correction, narrow layout and an integrated 19-stop draft and edit. Recorded repeat clarification and date conflict limitations. Awaiting personal review on 8050 before Increment 3. No formal gate advanced.
+
+**Context**: Construction U01 Step 8 | Frontend increments 1 and 2
+
+<!-- audit-event 20261214-trotters-chat -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 | Public repository confirmation
+
+**Timestamp**: 2026-12-14T07:54:08Z (UTC recording time)
+
+**User Input**:
+```text
+[https://github.com/sfadel123/INFO-5940-FINAL-PROJECT](https://github.com/sfadel123/INFO-5940-FINAL-PROJECT) is the repository and it's public
+```
+
+**AI Response**: Confirmed the public remote. Automatic review blocked publication of the initial branch and tag because of possible private history. Prepared separate source and test snapshots rooted at public main with private audit history omitted. All 186 tests passed there too. Write authentication failed. Remote remained unchanged. Preserved separate recovery and publication bundles. Please personally test the preview and confirm before Increment 3.
+
+**Context**: Construction U01 Step 8 | Public repository confirmation
+
+<!-- audit-event 20261214-trotters-origin -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 | Rome chatbot verification
+
+**Timestamp**: 2026-12-14T08:19:35Z (UTC recording time)
+
+**User Input**:
+```text
+We're becoming concerned that we are repeatedly addressing the same conversational issues without resolving their underlying causes.
+
+We have already made multiple improvements to traveler extraction, contextual understanding, conversational memory, redundant questioning, natural language interpretation, and itinerary generation.
+
+However, these same problems continue to appear during ordinary user testing.
+
+We do not want another isolated patch that adds special handling for the exact sentences I just tested.
+
+Before making further conversational changes, we want you to investigate why these previously addressed issues continue to occur.
+
+Please answer the following based on the actual implementation:
+
+1. How much control does Qwen actually have over the conversation?
+
+2. Is Qwen responsible for understanding the complete user message, or is Python extracting information through regular expressions, keywords, and predetermined patterns?
+
+3. Who determines what question to ask next?
+
+4. If Qwen understands that there are three travelers but the deterministic parser fails to extract that information, which result takes precedence?
+
+5. Does Qwen receive the complete conversation history, including previous assistant responses, user corrections, and the current structured trip state?
+
+6. Does the application actually use Qwen's interpretation of the user's preferences, or does deterministic logic override it?
+
+7. Are there fallback mechanisms that silently replace model-generated responses or discard extracted information?
+
+8. Were our previous conversational improvements implemented as generalizable solutions or as additional rules for specific examples?
+
+9. Why did our existing regression tests fail to identify these problems?
+
+10. Has the frontend redesign introduced any regressions in how conversational information is transmitted, stored, or processed?
+
+11. Are we consistently running the latest implementation, or could stale servers, different working repositories, cached frontend assets, or outdated processes explain recurring issues?
+
+We want you to trace my exact Rome conversation through the entire application.
+
+Show me, with sensitive information redacted:
+
+- The original user message.
+- The actual frontend request.
+- The deterministic extraction results.
+- The complete prompt supplied to Qwen.
+- Qwen's actual structured response.
+- The resulting trip state.
+- Which information was retained or discarded.
+- The logic that selected the follow-up question.
+- The final response displayed to the user.
+
+Identify exactly where the application failed to understand "We are 3 girls" and where the pizza and gelato preferences were lost.
+
+Additionally, compare Qwen's interpretation of the same message in isolation against its behavior within our application.
+
+If Qwen understands the message correctly in isolation but the application does not, identify which application logic is responsible.
+
+Separately, investigate and resolve the network error preventing itinerary generation. This is a critical functional defect.
+
+We want an honest technical assessment of whether our current architecture is capable of delivering the conversational experience we have repeatedly requested.
+
+Given our approaching submission deadline, recommend the smallest generalizable correction that will meaningfully improve reliability without destabilizing the existing application.
+
+Do not propose an unnecessary complete rebuild.
+
+Do not proceed to Increment 3.
+
+Remain at the chatbot verification checkpoint.
+```
+
+**AI Response**: Recovered original visible turns. Captured browser replay, instrumented Qwen payloads and replies, isolation comparison and synthetic merge checks. Identified count veto and preference loss. No conversational edits. Restored 8050 independently and added transport recovery. Live HTTP replay returned 14 stops in 294.2 seconds. Controlled browser disconnect and 188 regression tests passed. Original raw model response and exact disconnect cause unavailable. Retained human checkpoint. No Increment 3.
+
+**Context**: Construction U01 Step 8 | Rome chatbot verification
+
+<!-- audit-event 20261214-rome-chat-reliability -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 | Approved interpretation correction
+
+**Timestamp**: 2026-12-14T08:30:00Z (UTC recording time)
+
+**User Input**:
+```text
+We approve the focused conversational architecture correction recommended in your investigation.
+
+The findings confirm that our current implementation is restricting the LLM's ability to interpret natural language and that Python is discarding valid information, even when Qwen supplies the correct interpretation.
+
+This explains why previous incremental improvements have not consistently resolved conversational issues.
+
+We want to address this underlying problem now, before proceeding to Increment 3.
+
+This is an approved, targeted correction to the conversational interpretation and information management architecture.
+
+We do not want a complete application rebuild, a different LLM, or unrelated backend modifications.
+
+==================================================
+1. IMPLEMENT THE FIVE RECOMMENDED CORRECTIONS
+==================================================
+
+Proceed with the following proposed changes:
+
+1. Simplify Qwen's extraction task.
+2. Replace restrictive merge rules.
+3. Merge preferences across the entire message.
+4. Prevent redundant questions.
+5. Improve regression testing using unfamiliar phrasing and real model responses.
+
+The objective is to allow Qwen to interpret unrestricted natural language while preserving deterministic validation and structured application state.
+
+==================================================
+2. REDEFINE THE DIVISION OF RESPONSIBILITIES
+==================================================
+
+Qwen should be primarily responsible for:
+
+- Understanding unrestricted natural language.
+- Interpreting complete user messages.
+- Identifying explicit and implicit travel preferences.
+- Understanding conversational context.
+- Recognizing corrections and changes of mind.
+- Recognizing agreement and disagreement.
+- Understanding multiple intentions in a single message.
+- Interpreting informal language and grammatical mistakes.
+- Generating natural conversational responses.
+- Phrasing appropriate follow-up questions.
+- Providing relevant contextual suggestions.
+
+Python should remain responsible for:
+
+- Maintaining structured trip information.
+- Persisting conversation history.
+- Validating dates and numerical values.
+- Enforcing explicit hard constraints.
+- Preventing unsupported model-generated facts from entering trip state.
+- Identifying genuine conflicts and missing required information.
+- Executing validated actions.
+- Performing calculations.
+- Scheduling activities.
+- Maintaining factual and geographic validation.
+- Communicating with external integrations.
+
+Python should validate the meaning and consistency of extracted information without requiring the user's original wording to match a predetermined vocabulary or grammatical pattern.
+
+Preserve useful deterministic extraction as a supporting and fallback mechanism.
+
+==================================================
+3. SIMPLIFY THE QWEN EXTRACTION PROMPT
+==================================================
+
+Review the existing system prompt and structured output schema.
+
+The previous isolated Qwen experiment demonstrated that a simpler extraction prompt successfully identified information that the application prompt omitted.
+
+Simplify the extraction task so that Qwen can focus on interpreting what the user actually communicated.
+
+Ensure the structured output can represent:
+
+- Destination
+- Travel dates
+- Duration
+- Number of travelers
+- Travel context
+- Budget preferences
+- Numerical budget constraints
+- Accommodation status
+- General interests
+- Food preferences
+- Requested activities
+- Dietary restrictions
+- Accessibility needs
+- Transportation preferences
+- Travel pace
+- Explicit corrections
+- Rejected suggestions
+- Tentative preferences
+- Genuine ambiguities
+
+Allow multiple preferences to be extracted from different sentences and clauses.
+
+Do not make the structured output unnecessarily complex for the existing Qwen3:4b model.
+
+Where appropriate, associate extracted information with supporting evidence from the user's message.
+
+Do not introduce unnecessary additional sequential LLM calls that significantly increase conversational latency.
+
+==================================================
+4. CORRECT THE INFORMATION MERGING LOGIC
+==================================================
+
+The application must no longer discard valid Qwen interpretations simply because the deterministic parser did not independently recognize the same phrase.
+
+Implement a clear information precedence strategy:
+
+- Current explicit user corrections take precedence over earlier information.
+- Current explicit user statements take precedence over previous assumptions.
+- Previously established trip information should persist unless changed.
+- Supported model interpretations should be retained when deterministic extraction fails.
+- Compatible preferences should be combined rather than overwritten.
+- Genuine contradictions should trigger clarification when necessary.
+- Unsupported model assumptions should not become confirmed trip facts.
+
+For example:
+
+If Qwen identifies three travelers from "We are 3 girls," accept the supported interpretation even if the deterministic parser does not recognize the word "girls."
+
+If Python extracts museums and art while Qwen additionally identifies pizza and gelato, preserve all four preferences in their appropriate categories.
+
+If the user subsequently says "Actually, there will be four of us," update the traveler count without resetting the remaining trip information.
+
+If Qwen returns an incomplete response, preserve previously established information.
+
+Distinguish information that was not mentioned from information that the user explicitly wants removed.
+
+Do not solve these issues through an expanding list of hardcoded vocabulary exceptions.
+
+==================================================
+5. IMPROVE CONVERSATIONAL DECISION-MAKING
+==================================================
+
+Review the existing system instruction:
+
+"The application chooses the next question."
+
+Revise the conversation orchestration so that the LLM has sufficient flexibility to determine how to respond naturally within the constraints of the current trip state.
+
+Before presenting a follow-up question, verify:
+
+- Whether the information has already been provided.
+- Whether the user has already answered a similar question.
+- Whether the information can be confidently inferred.
+- Whether the information is genuinely necessary.
+- Whether the user has asked a question that should be answered first.
+- Whether the user has supplied a correction or rejected a suggestion.
+
+Do not ask questions simply because a predetermined conversation stage expects another question.
+
+When sufficient information is available, proceed directly to the inline trip summary.
+
+Allow the agent to answer spontaneous questions without losing conversation progress.
+
+The model should not be required to include a recommendation, acknowledgment, trade-off, or follow-up question in every response.
+
+Allow the conversation to develop naturally.
+
+==================================================
+6. IMPROVE CONTEXTUAL REASONING
+==================================================
+
+The application should interpret the complete meaning of a message instead of processing only its first recognizable intent.
+
+For example:
+
+"We are 3 girls. The local market visit during the cooking class does not make sense. Maybe after?"
+
+This message contains:
+
+- A confirmed traveler count.
+- A rejection of an earlier recommendation.
+- A correction to the suggested activity sequence.
+- A tentative alternative.
+
+The application should process all relevant intentions.
+
+Do not repeatedly recommend rejected suggestions.
+
+Do not transform tentative suggestions into mandatory itinerary requirements.
+
+Do not invent unsupported relationships between activities.
+
+A market visit during a cooking class should only be suggested when the experience explicitly includes that activity.
+
+==================================================
+7. ENSURE PREFERENCES REACH THE ACTUAL ITINERARY
+==================================================
+
+It is insufficient for the chatbot to acknowledge a preference conversationally while failing to retain it in structured trip information.
+
+Verify that extracted preferences are consistently represented throughout:
+
+- Conversation state.
+- Inline trip summary.
+- Travel research queries.
+- Candidate selection.
+- Restaurant discovery.
+- Itinerary generation.
+- Conversational itinerary modifications.
+- Saved trip information.
+
+For example, if a user requests pizza and gelato, these preferences should influence the actual food recommendations.
+
+If the user requests a cooking class, it should remain a requested experience.
+
+If an explicit request cannot be accommodated, the application should communicate the limitation rather than silently ignoring it.
+
+==================================================
+8. IMPROVE FALLBACK BEHAVIOR
+==================================================
+
+The investigation identified that model failures can silently produce empty extraction results followed by deterministic processing.
+
+Ensure that model failure, incomplete extraction, and genuinely missing user information are treated as distinct conditions.
+
+A model failure should not automatically result in the application asking the user to repeat previously provided information.
+
+Preserve existing trip state during model failures.
+
+Use appropriate bounded recovery mechanisms and communicate genuine processing problems naturally.
+
+Do not expose technical diagnostics, internal field names, or system instructions within normal conversational responses.
+
+Maintain privacy-conscious diagnostic information for development and testing.
+
+==================================================
+9. REAL CONVERSATIONAL REGRESSION TESTING
+==================================================
+
+Test the corrected architecture using the real local Qwen model and existing redesigned interface.
+
+First, reproduce my exact Rome request:
+
+"Plan a 3 day trip to Rome starting Jan 10. We are 3 girl who are studying abroad and we're on a budget. We've already booked an airbnb. We love museums and art and want to experience cultural immersion. We want to eat pizza and gelato and want to take a cooking class"
+
+The expected interpretation is:
+
+Destination: Rome, Italy
+Dates: January 10–12, 2027
+Duration: 3 days
+Travelers: 3
+Budget: Budget-conscious
+Accommodation: Airbnb already booked
+Travel context: Study abroad
+Interests: Museums, art and cultural experiences
+Food preferences: Pizza and gelato
+Requested experience: Cooking class
+
+The agent should not need to ask for the traveler count or any other information already provided.
+
+Then test naturally different conversations that were not specifically used to develop the correction.
+
+Include:
+
+- Informal language.
+- Grammatical mistakes.
+- Multiple preferences.
+- Multiple intentions.
+- Changes of mind.
+- Corrections.
+- Contradictory information.
+- Rejected suggestions.
+- Tentative preferences.
+- Explicit preference removal.
+- Model extraction failures.
+- Ambiguous numerical information.
+- Unfamiliar traveler descriptions.
+
+Include negative tests to ensure the model does not confuse trip duration, hotel room counts, children's ages, or monetary amounts with traveler counts.
+
+Test repeated runs to evaluate consistency.
+
+Show the actual conversational transcripts and resulting structured trip state.
+
+Do not hardcode special cases specifically to pass these examples.
+
+==================================================
+10. PRESERVE THE EXISTING WORKING APPLICATION
+==================================================
+
+Preserve:
+
+- The existing Qwen3:4b model.
+- Ollama integration.
+- Authenticated Tavily research.
+- Existing itinerary scheduling engine.
+- Venue verification.
+- Geographic resolution.
+- Weather functionality.
+- Microphone and transcription.
+- Budget calculations.
+- Calendar exports.
+- Saved itineraries.
+- Figma-inspired frontend.
+- Recently implemented network and streaming repairs.
+
+Keep Geoapify disabled.
+
+Do not begin unrelated provider investigations or substantial itinerary generation optimization.
+
+Do not introduce new paid dependencies.
+
+Maintain the verified recovery checkpoint and incremental Git commits.
+
+Run the existing regression suite and add meaningful tests for the newly identified failure mechanisms.
+
+Document this targeted architectural correction and actual approval in the appropriate AI-DLC records and audit.md.
+
+==================================================
+11. HUMAN VERIFICATION CHECKPOINT
+==================================================
+
+After implementing the correction:
+
+- Launch the updated redesigned chatbot preview.
+- Confirm that the correct frontend and backend versions are running.
+- Confirm that actual Qwen responses are being used.
+- Demonstrate successful itinerary generation.
+- Provide before-and-after conversational comparisons.
+- Report any remaining limitations.
+- Verify that the network error repairs remain functional.
+
+Remain at Increment 2.
+
+I want to personally retest the corrected chatbot using previously unseen travel requests before approving progression to Increment 3.
+
+You are authorized to proceed with this focused correction now.
+```
+
+**AI Response**: Accepted the focused correction to extraction, merging, preference delivery, follow-up checks and regression testing. Verified recovery bundle 08e9cd8. Preserve Qwen3:4b and authenticated discovery. Remain at the Increment 2 verification gate pending personal retest.
+
+**Context**: Construction U01 Step 8 | Approved interpretation correction
+
+<!-- audit-event 20261214-interpretation-approved -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 | Increment 2 authenticated restart
+
+**Timestamp**: 2026-12-14T08:41:28Z (UTC recording time)
+
+**User Input**:
+```text
+<send_user_message_question_reply>
+[{"questionItemId":"[\"request_user_input_async\",\"[REDACTED private reference]\",0]","question":"The corrected backend is committed and 202 tests passed. Only your Terminal has the Tavily key. Can you restart the planner on 8040 with Control-C and `./scripts/start-planner.command` in that same Terminal, leaving 8050 running? Enter the key only at the hidden Terminal prompt if asked. I’ll check the new backend and live generation.","answer":"1"}]
+</send_user_message_question_reply>
+```
+
+**AI Response**: Checked the restart. Both 8040 and 8050 serve the committed script. Started a separate live generation check. Human approval remains pending.
+
+**Context**: Construction U01 Step 8 | Increment 2 authenticated restart
+
+<!-- audit-event 20261214-corrected-restart -->
+
+---
+
+### Construction verification outcome · December 14, 2026
+
+Within the approved Increment 2 correction, d377780 and 59fb3f2 passed 202 tests. Observed the complete first-turn Rome summary in the redesigned browser. Live HTTP through 8050 returned a 12-stop draft in 293.7 seconds after natural confirmation and a model retry. Food evidence was partial. The draft also included a menu heading and a possible duplicate. See construction/U01/code/interpretation-review.md and interpretation-transcripts.json for evidence, model outages, data quality limitations and scope. No gate advanced. Personal verification remains open.
+
+
+## Interaction | Construction U01 Step 8 | Split research investigation
+
+**Timestamp**: 2026-12-14T16:32:40Z (UTC recording time)
+
+**User Input**:
+```text
+I want to investigate a fundamental concern regarding our web research architecture.
+
+We have an authenticated Tavily integration and a local LLM capable of interpreting natural language. However, the application continues to struggle to identify basic information such as specific affordable restaurants in major tourist destinations.
+
+We are repeatedly encountering article headings, generic webpage text, incomplete venue information, missing prices, and missing official websites.
+
+I am concerned that the application is technically conducting web searches without performing sufficient research on the returned results.
+
+Before introducing another provider or substantially changing the architecture, please investigate the following.
+
+1. WHAT DOES OUR WEB RESEARCH ACTUALLY RETRIEVE?
+
+- Are we retrieving full webpage content or primarily search result snippets?
+- What Tavily search depth are we using?
+- Are we using Tavily's content extraction capabilities?
+- Are we requesting raw page content when appropriate?
+- Why are snippets truncated to 500 characters?
+- Why is the combined selection batch limited to 2,900 bytes?
+- How much potentially useful information is discarded before Qwen receives it?
+- Are these limitations imposed by Tavily, our local model, our approved requirements, or our own implementation decisions?
+
+2. CONDUCT A CONTROLLED RESTAURANT SEARCH
+
+Use Split, Croatia as a test destination.
+
+The objective is simply to identify six specific, affordable restaurants appropriate for budget-conscious students.
+
+Do not generate an entire itinerary for this experiment.
+
+Conduct the search using our existing authenticated Tavily integration.
+
+Show me:
+
+- Exact search queries.
+- Returned webpage titles.
+- Relevant search result snippets.
+- Relevant extracted webpage content where available.
+- Individual restaurant names mentioned in each source.
+- Information supplied to Qwen.
+- Restaurant candidates nominated by Qwen.
+- Restaurant candidates extracted by Python.
+- Candidates accepted and rejected.
+- Reasons for each rejection.
+- Final restaurant recommendations.
+
+Determine exactly where useful information is being lost.
+
+3. EVALUATE MULTI-STEP RETRIEVAL
+
+Investigate whether our current application supports follow-up research based on information discovered during previous searches.
+
+For example:
+
+Step 1: Search for affordable local restaurants in Split, Croatia.
+
+Step 2: Identify relevant restaurant guides and extract individual establishment names.
+
+Step 3: Search for promising establishments individually.
+
+Step 4: Retrieve direct websites, addresses, menus, and relevant pricing information.
+
+Step 5: Evaluate budget compatibility and geographic suitability.
+
+Step 6: Select the best available establishments.
+
+The application should recognize when a search result is a discovery source rather than an actual establishment.
+
+Investigate whether selectively retrieving more complete content from a small number of high-quality sources would improve results.
+
+Avoid indiscriminately sending entire webpages to Qwen. Extract relevant sections and structured evidence within the model's context limitations.
+
+4. EVALUATE SEARCH QUERY QUALITY
+
+Determine whether the application is generating sufficiently targeted and diverse search queries.
+
+For Split, examples might include:
+
+- Affordable traditional Croatian restaurants Split old town
+- Split Croatia budget restaurants menu prices
+- Student friendly restaurants Split Croatia
+- Affordable konobas in Split Croatia
+- Split Croatia local restaurants official menu
+- Jeftini restorani Split jelovnik cijene
+
+Consider local-language queries where appropriate.
+
+Evaluate whether the current fixed search allocation is sufficient and whether existing requests can be redistributed more intelligently.
+
+5. DETERMINE WHETHER QWEN CAN DIRECT RESEARCH
+
+Can Qwen currently:
+
+- Identify missing information?
+- Request additional research?
+- Generate targeted follow-up queries?
+- Distinguish webpages from actual establishments?
+- Recognize insufficient candidate coverage?
+- Evaluate whether the research objective has been achieved?
+
+Or is Qwen restricted to selecting from a predetermined list of search snippets?
+
+Explain the actual implementation.
+
+6. RECOMMEND THE SMALLEST HIGH-IMPACT IMPROVEMENT
+
+Given our submission deadline, identify the smallest change that could substantially improve venue discovery.
+
+Prioritize reusing our existing Tavily integration and Qwen model.
+
+Evaluate:
+
+- Better search queries.
+- Selective webpage content extraction.
+- More relevant snippet selection.
+- Structured venue extraction.
+- Targeted follow-up searches.
+- Redistributing existing search requests.
+- Reducing unnecessary LLM selection calls.
+- Positive evidence requirements for restaurant candidates.
+
+Compare quality, generation latency, and API credit consumption.
+
+Do not introduce another provider, replace Qwen, or undertake a major architectural rebuild.
+
+Continue the approved frontend redesign without allowing this investigation to indefinitely delay it.
+
+I want a clear explanation of whether the primary limitation is our search provider, search strategy, content retrieval, extraction logic, model capability, or downstream validation.
+
+Support your findings with actual execution evidence.
+```
+
+**AI Response**: Isolated restaurant-only comparison of live authenticated Tavily, local Qwen and unchanged candidate validation. No itinerary or application changes. Evidence in split-research.md.
+
+**Context**: Construction U01 Step 8 | Split research investigation
+
+<!-- audit-event 20261214-split-investigation -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 | Split search confirmation
+
+**Timestamp**: 2026-12-14T16:32:41Z (UTC recording time)
+
+**User Input**:
+```text
+<send_user_message_question_reply>
+[{"questionItemId":"[\"request_user_input_async\",\"[REDACTED private reference]\",0]","question":"The running planner has no restaurant-only endpoint, and its Tavily key is private to that process. Can you run `~/Desktop/INFO-5940-FINAL-PROJECT/.runtime/split-review/search.command` in a separate Terminal tab and tell me the final line? Enter the key only at the hidden prompt. This runs up to five basic Tavily searches, keeps both servers running and creates no itinerary.","answer":"1"}]
+</send_user_message_question_reply>
+```
+
+**AI Response**: Confirmed five provider reports of one credit each. No key retained in the evidence. Compared three local selection runs.
+
+**Context**: Construction U01 Step 8 | Split search confirmation
+
+<!-- audit-event 20261214-split-collected -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 | Evidence correction and Increments 3–4
+
+**Timestamp**: 2026-12-14T16:53:13Z (UTC recording time)
+
+**User Input**:
+```text
+We approve the proposed evidence-association and targeted establishment research workflow.
+
+The Split investigation demonstrates that Tavily is successfully retrieving relevant restaurant information, but our existing extraction and validation pipeline is discarding legitimate establishments while accepting irrelevant editorial content.
+
+Please implement the proposed correction within our existing architecture.
+
+Prioritize the following improvements:
+
+1. CROSS-SOURCE EVIDENCE ASSOCIATION
+
+Allow individual establishments discovered in one source to be matched against supporting evidence in other already-retrieved sources.
+
+Do not permanently reject a legitimate establishment simply because Qwen associated it with an incorrect source when another retrieved source contains appropriate evidence.
+
+Preserve correct source attribution.
+
+Never transfer prices, opening hours, addresses, or other factual claims between unrelated establishments or different branches.
+
+2. POSITIVE ESTABLISHMENT IDENTIFICATION
+
+Require meaningful evidence that a candidate represents an actual establishment.
+
+Avoid relying exclusively on webpage formatting, predefined English vocabulary, heading structure, or exact grammatical patterns.
+
+Support legitimate restaurant names appearing in:
+
+- Normal paragraphs
+- Structured tables
+- Lists
+- Local-language menus
+- Website titles
+- Individual establishment pages
+
+Prevent editorial headings, menu categories, generic descriptions, meal types, and webpage navigation text from becoming scheduled venues.
+
+Do not solve this through an expanding blacklist of previously encountered invalid headings.
+
+3. TARGETED RESEARCH
+
+When sufficient evidence cannot be established from existing results, conduct bounded follow-up research for promising individual establishments.
+
+Prioritize genuine establishment names rather than unverified article headings.
+
+Use local-language queries where appropriate.
+
+Revalidate candidates after targeted research.
+
+If an establishment remains unsupported, reject it and evaluate alternatives.
+
+4. CANDIDATE COVERAGE
+
+Evaluate whether the application has discovered enough eligible activities and restaurants to fulfill the requested itinerary.
+
+When coverage is insufficient, prioritize remaining approved search capacity toward the missing categories.
+
+Do not schedule invalid candidates to fill empty slots.
+
+If sufficient establishments cannot be established, transparently identify the unresolved meal or activity period.
+
+5. GENERALIZABLE IMPLEMENTATION
+
+Design the underlying evidence-association logic so it can support restaurants, cafés, museums, attractions, tours, cooking classes, and other experiences.
+
+Prioritize restaurant accuracy for the current implementation.
+
+Do not unnecessarily expand the scope or rewrite unrelated functionality.
+
+6. PERFORMANCE AND API CONSTRAINTS
+
+Preserve the existing approved search allowance, model-call limits, generation deadline, and free-access requirements.
+
+Prioritize reusing existing evidence before conducting additional searches.
+
+Avoid additional sequential Qwen calls wherever possible.
+
+Deduplicate repeated content and avoid sending irrelevant general pricing guides through venue selection when they contain no new venue information.
+
+Preserve existing pricing validation and prevent unsupported prices from entering the itinerary.
+
+7. VERIFICATION
+
+Rerun the controlled Split experiment using the same previously retrieved evidence.
+
+Provide a before-and-after comparison showing:
+
+- Number of legitimate restaurant candidates identified.
+- Number of invalid candidates accepted.
+- Number of legitimate candidates incorrectly rejected.
+- Number of candidates recovered through cross-source matching.
+- Number of venue-specific links.
+- Number of supported prices.
+- Additional API credits consumed.
+- Additional processing time.
+
+Then conduct an end-to-end itinerary generation test using the original Split request.
+
+Verify that every recommended restaurant is an identifiable establishment and that previously observed webpage headings are no longer accepted.
+
+Use Rome and Amsterdam as additional regression cases.
+
+8. CONTINUE FRONTEND IMPLEMENTATION
+
+This targeted correction should not restart our external provider investigation or indefinitely delay the frontend redesign.
+
+Continue with the approved Increment 3 and Increment 4 Figma implementation, including the split-screen itinerary workspace, interactive map, weather presentation, and budget views.
+
+Preserve our existing Qwen model, corrected conversational architecture, Tavily integration, microphone functionality, and working backend.
+
+Maintain recoverable Git checkpoints and update the relevant AI-DLC documentation and audit.md.
+
+Proceed with implementation.
+```
+
+**AI Response**: Explicit implementation authorization. Verified complete recovery bundle at e4a78a0. Reuse the current integrations and Make export, preserve consent and spending limits. Record measurements and remaining gaps separately.
+
+**Context**: Construction U01 Step 8 | Evidence correction and Increments 3–4
+
+<!-- audit-event 20261214-split-workspace-approval -->
+
+---
+
+### December 14, 2026 · Clarification of the approval record
+
+The following sentence belongs after section 1 in 20261214-split-workspace-approval and was omitted in transcription. No new approval is implied.
+
+> Prioritize this improvement because the controlled experiment demonstrated that additional candidates could be recovered without additional API credits or LLM calls.
+
+The isolated control replay removed the three editorial headings and a meal type. All 207 tests passed. For fresh authenticated verification the team will be asked to restart 8040 only with the existing local launcher. No credentials in chat.
+
+
+## Interaction | Construction U01 Step 8 | Restart confirmation
+
+**Timestamp**: 2026-12-14T16:58:41Z (UTC recording time)
+
+**User Input**:
+```text
+<send_user_message_question_reply>
+[{"questionItemId":"[\"request_user_input_async\",\"[REDACTED private reference]\",0]","question":"The corrected backend passed 207 tests. Can you restart 8040 in its Terminal with Control-C and `./scripts/start-planner.command`, leaving 8050 running? Only that Terminal has the Tavily key. Enter it only there if prompted. I’ll continue the workspace while you restart.","answer":"1"}]
+</send_user_message_question_reply>
+```
+
+**AI Response**: Started an isolated live HTTP test of the approved Split profile. No key logged.
+
+**Context**: Construction U01 Step 8 | Restart confirmation
+
+<!-- audit-event 20261214-split-auth -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 | Live verification follow-up
+
+**Timestamp**: 2026-12-14T17:06:39Z (UTC recording time)
+
+**User Input**:
+```text
+[Assistant operational request] Restart 8040 in the same Terminal using Control-C and ./scripts/start-planner.command, keeping 8050 running. Keep any key in the hidden prompt.
+```
+
+**AI Response**: Fresh Split exposed a generic heading. Hardened directory evidence, menu identity and subtitle checks. 210 tests passed. Requested authenticated server reload to repeat verification.
+
+**Context**: Construction U01 Step 8 | Live verification follow-up
+
+<!-- audit-event 20261214-split-directory -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 | Recheck
+
+**Timestamp**: 2026-12-14T17:08:49Z (UTC recording time)
+
+**User Input**:
+```text
+<send_user_message_question_reply>
+[{"questionItemId":"[\"request_user_input_async\",\"[REDACTED private reference]\",0]","question":"The new checks rejected “Details” on replay and 210 tests passed. Can you restart 8040 once more in the same Terminal with Control-C and `./scripts/start-planner.command`, leaving 8050 running? Only that process has Tavily access. Enter any key only in the hidden Terminal prompt.","answer":"1"}]
+</send_user_message_question_reply>
+```
+
+**AI Response**: Started a fresh structured Split generation through 8050.
+
+**Context**: Construction U01 Step 8 | Recheck
+
+<!-- audit-event 20261214-split-restart2 -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 | Restaurant validation
+
+**Timestamp**: 2026-12-14T17:12:54Z (UTC recording time)
+
+**User Input**:
+```text
+[Assistant operational request] Reload the validated backend on 8040, leave 8050 running, no new Tavily searches needed.
+```
+
+**AI Response**: Live run two exposed a priced line item. Added identity checks for price-bearing labels and meal-only brands. 211 tests passed. Asked to reload without another search.
+
+**Context**: Construction U01 Step 8 | Restaurant validation
+
+<!-- audit-event 20261214-split-line-items -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 | Restart confirmed
+
+**Timestamp**: 2026-12-14T17:14:45Z (UTC recording time)
+
+**User Input**:
+```text
+<send_user_message_question_reply>
+[{"questionItemId":"[\"request_user_input_async\",\"[REDACTED private reference]\",0]","question":"8040 still has the version that accepted a menu item. Can you reload it with Control-C and `./scripts/start-planner.command` in the same Terminal, keeping 8050 running? Keep the key in Terminal. This reload won’t run another search.","answer":"1"}]
+</send_user_message_question_reply>
+```
+
+**AI Response**: Compared the delivered JS against the checkout on both ports. No additional search requested.
+
+**Context**: Construction U01 Step 8 | Restart confirmed
+
+<!-- audit-event 20261214-split-loaded -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 | Implementation and verification record
+
+**Timestamp**: 2026-12-14T17:17:04Z (UTC recording time)
+
+**User Input**:
+```text
+[Outcome for team authorization 20261214-split-workspace-approval and restart confirmations. No additional user input.]
+```
+
+**AI Response**: Implemented evidence revalidation and the itinerary, map, weather and budget workspace. 213 tests passed. Both live runs exposed defects. Corrected cached Split replay scheduled six identifiable names with no full meal prices. Rome and Amsterdam retained four meal gaps each. See workspace-review.md for limits and restart status. Team acceptance remains open.
+
+**Context**: Construction U01 Step 8 | Implementation and verification record
+
+<!-- audit-event 20261214-split-workspace-results -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 | London personal evaluation
+
+**Timestamp**: 2026-12-14T17:41:19Z (UTC recording time)
+
+**User Input**:
+```text
+We have completed another personal evaluation of the redesigned application using a three-day London itinerary and reviewed workspace-review.md.
+
+The controlled restaurant extraction improvements are encouraging, and we are satisfied with the direction of the evidence-association correction.
+
+However, the latest implementation has several significant issues involving itinerary intelligence, repetitive recommendations, venue descriptions, activity categorization, scheduling balance, geographic coverage, budgeting, and responsive frontend design.
+
+The verification report also identifies important differences between controlled testing and actual end-to-end user experiences.
+
+We are not approving progression to Increment 5 yet.
+
+Please remain within Increments 3 and 4 and implement the following targeted corrections.
+
+Use the attached screenshots as evidence of the current problems.
+
+Continue using our Figma prototype as the primary visual reference:
+
+[REDACTED prototype share link]
+
+Preserve the existing functioning application, conversational intelligence, and recently implemented research improvements throughout these corrections.
+
+==================================================
+1. ENSURE THE CORRECT APPLICATION VERSION IS RUNNING
+==================================================
+
+The workspace-review.md report indicates that:
+
+- Port 8050 was shadowing the photograph route.
+- The corrected bridge requires a restart.
+- The latest backend correction requires a restart on 8040.
+- Fresh post-fix generation remains outstanding.
+
+Before conducting further testing, ensure that the active browser preview is running the latest compatible frontend and backend versions.
+
+Verify all required:
+
+- JavaScript files.
+- CSS files.
+- Photograph and image routes.
+- API endpoints.
+- Mapping routes.
+- Streaming connections.
+- Authentication and session handling.
+- External service integrations.
+
+Confirm that the frontend and backend correspond to the intended Git checkpoints.
+
+Provide one clearly identified browser URL that we should use for testing.
+
+Avoid creating unnecessary additional preview servers and browser tabs.
+
+If a manual Terminal restart is genuinely required because of our authenticated Tavily configuration, provide the exact instructions.
+
+Preserve the existing functioning application and recovery checkpoints.
+
+==================================================
+2. PREVENT SEMANTICALLY DUPLICATE EXPERIENCES
+==================================================
+
+The generated London itinerary included:
+
+Day 1: Borough Market Food Tour
+Day 2: South Bank and Borough Market
+Day 3: Borough Market
+
+Although these recommendations have different names, they all substantially overlap geographically and thematically.
+
+The application must recognize duplicate underlying attractions and experiences across the entire itinerary.
+
+Implement itinerary-wide duplicate detection that considers:
+
+- Canonical venue names.
+- Alternative venue names.
+- Geographic coordinates.
+- Shared addresses.
+- Official website domains.
+- Underlying attractions referenced within activity titles.
+- Parent and child establishments.
+- Overlapping guided tours and individual attractions.
+- Semantic similarity between experiences.
+
+If the traveler has already visited Borough Market during a food tour, avoid scheduling another standalone Borough Market visit unless explicitly requested.
+
+If another experience includes Borough Market alongside a separate attraction, preserve the unique portion where feasible.
+
+Do not simply compare exact activity titles.
+
+Do not solve this through hardcoded exceptions for Borough Market or London.
+
+Use the existing LLM's semantic understanding where appropriate, supported by structured venue information and deterministic validation.
+
+Prevent duplicates during candidate selection and scheduling, followed by a final itinerary-wide review.
+
+Replace redundant recommendations with distinct experiences that match the user's preferences, location, budget, and available time.
+
+Preserve legitimate repeat visits when explicitly requested or when the experiences are meaningfully different.
+
+==================================================
+3. GENERATE SPECIFIC AND INFORMATIVE VENUE DESCRIPTIONS
+==================================================
+
+The current itinerary contains generic descriptions that provide very little useful information.
+
+Examples include:
+
+"A stop to explore on your own."
+
+"Explore the exhibits and follow the story behind a few objects in the collection."
+
+"A café break for a drink and a little time off your feet."
+
+"A chance to look at the building materials and architectural details that tell the story of this site."
+
+These descriptions do not adequately explain what the recommended establishment is or why the traveler should visit it.
+
+Each recommended activity should include a concise, informative, and venue-specific description.
+
+Where supported by available evidence, explain:
+
+- What the establishment is.
+- What it is known for.
+- What travelers can see, do, or experience.
+- Why it matches their interests.
+- Any distinctive characteristics.
+
+For restaurants, include:
+
+- Cuisine type.
+- Dining style.
+- Notable dishes where supported.
+- Relevant affordability information.
+- What makes the restaurant worth visiting.
+
+For museums, include:
+
+- Type of museum.
+- Main collections or themes.
+- Notable exhibits or artists when supported.
+
+For markets, include:
+
+- Type of market.
+- Products, foods, or experiences available.
+- What makes the market distinctive.
+
+For landmarks, include:
+
+- Historical or cultural significance.
+- What visitors can experience.
+- Relevant architectural or cultural characteristics.
+
+For experiences and workshops, include:
+
+- What participants will actually do.
+- What the experience includes.
+- Any relevant participation requirements.
+
+Examples of the desired description quality:
+
+Tate Britain:
+"An art museum showcasing British art from the 16th century to today, including works by J.M.W. Turner."
+
+Borough Market:
+"A historic food market near London Bridge featuring artisan bakeries, international street food, and independent vendors."
+
+Tower of London:
+"A historic riverside fortress and former royal prison, home to the Crown Jewels."
+
+These are examples of the desired level of specificity and should not be hardcoded.
+
+Generate descriptions using evidence already retrieved during research.
+
+Preserve relevant descriptive information in the structured venue record so it can be used during itinerary presentation.
+
+Investigate whether useful descriptive information is currently being discarded during extraction, validation, scheduling, serialization, or frontend rendering.
+
+Use Qwen to interpret and summarize existing evidence where appropriate.
+
+Avoid introducing a separate sequential model call for every individual activity.
+
+Aim for one or two informative sentences per activity.
+
+Do not fabricate venue facts, signature dishes, historical details, or unsupported claims.
+
+Avoid repeated generic description templates across different venues.
+
+==================================================
+4. CORRECT VENUE CATEGORIZATION
+==================================================
+
+Cafe Metro Express was scheduled during dinner but described as a café break.
+
+Investigate whether the application is categorizing establishments primarily through keywords in their names.
+
+A restaurant containing the word "Cafe" may actually be a full-service restaurant.
+
+A venue containing the word "House" may be a museum, restaurant, historic attraction, or accommodation.
+
+Determine establishment categories using supporting evidence and semantic context.
+
+For each venue, distinguish between:
+
+- Primary venue category.
+- Relevant subcategory.
+- Cuisine, where applicable.
+- Type of experience.
+- Scheduled purpose within the itinerary.
+
+For example, if Cafe Metro Express is verified as a Moroccan restaurant, it should be presented as:
+
+Category: Restaurant
+Cuisine: Moroccan
+Scheduled purpose: Dinner
+
+It should not automatically display a coffee cup icon and generic café description.
+
+Similarly, Tate Britain should be identified as an art museum rather than simply being labeled as a generic cultural experience.
+
+Ensure the activity description, icon, category tag, map marker, and budget classification are consistent with the actual establishment.
+
+Do not rely exclusively on predefined name-based keyword matching.
+
+==================================================
+5. IMPROVE DAILY ACTIVITY DISTRIBUTION
+==================================================
+
+The current three-day London itinerary contains:
+
+Day 1: 3 stops
+Day 2: 6 stops
+Day 3: 5 stops
+
+Day 1 also contains several substantial unexplained periods of free time.
+
+Investigate why meaningful experiences are distributed unevenly across the trip.
+
+Evaluate the entire itinerary when assigning activities to days.
+
+Consider:
+
+- Available sightseeing hours.
+- Arrival and departure times when known.
+- Activity durations.
+- Geographic proximity.
+- Travel time.
+- Physical intensity.
+- Meal periods.
+- Opening hours.
+- User travel pace.
+- Requested experiences.
+- Intentional free time.
+
+Aim for a reasonably balanced experience across comparable full sightseeing days.
+
+For a balanced itinerary, aim for approximately:
+
+- 1–2 morning activities.
+- Lunch.
+- 1–2 afternoon activities.
+- Dinner.
+- An optional evening experience where appropriate.
+
+These are flexible guidelines rather than mandatory scheduling slots.
+
+Do not require identical activity counts each day.
+
+A day containing a three-hour experience may reasonably contain fewer stops.
+
+Do not assume a specific arrival time simply because the traveler provided an arrival date.
+
+If arrival timing materially affects planning, clarify it or make a transparent, flexible assumption.
+
+Evaluate the total amount of scheduled activity time, transportation time, and free time across each day.
+
+Identify substantial unexplained schedule gaps and determine whether additional nearby activities could reasonably fit.
+
+When appropriate, redistribute activities from excessively busy days to underfilled days while preserving geographic efficiency and opening-hour constraints.
+
+Do not indiscriminately fill every available minute.
+
+Maintain the existing contextual scheduling intelligence, including meal-aware scheduling and appropriate rest periods.
+
+==================================================
+6. IMPROVE ACTIVITY DURATION ESTIMATION
+==================================================
+
+Several unrelated attractions are currently assigned exactly 85 minutes.
+
+Investigate whether this is a default or fallback duration being applied too frequently.
+
+Use the following evidence hierarchy:
+
+1. Official recommended visit duration.
+2. Published guided tour duration.
+3. Reliable venue-specific visitor information.
+4. Evidence from comparable experiences.
+5. Contextual category-based estimation.
+
+Consider:
+
+- Physical size of the venue.
+- Number of exhibits.
+- Type of experience.
+- Whether the visit is guided or independent.
+- User interests.
+- Travel pace.
+- Queue and security requirements.
+
+A major museum, a small gallery, a public square, a historical fortress, a restaurant, and a market should not automatically receive similar durations.
+
+Ensure activity durations make sense when evaluated alongside the complete daily schedule.
+
+Distinguish actual visit duration from transportation, waiting time, and transition buffers.
+
+Do not artificially shorten significant attractions to increase the number of stops.
+
+Do not artificially extend short sightseeing stops to fill scheduling gaps.
+
+==================================================
+7. INVESTIGATE MAP FUNCTIONALITY — CRITICAL PRIORITY
+==================================================
+
+The latest London itinerary reports:
+
+"Located 0 of 14 stops."
+
+No interactive map is visible.
+
+Several of these establishments are internationally recognizable landmarks, including:
+
+- British Museum
+- Tate Britain
+- Tower of London
+- Natural History Museum
+- Borough Market
+
+Investigate why the application did not display geographic information for any of them.
+
+Determine separately:
+
+- Whether geographic lookups were initiated.
+- How many lookup requests were attempted.
+- How many venues were never attempted.
+- Whether requests reached the provider.
+- Whether responses contained results.
+- Whether results were rejected during validation.
+- Whether geographic information was available in existing research data.
+- Whether valid coordinates were lost during state management.
+- Whether the redesigned frontend received the coordinates.
+- Whether the redesigned frontend failed to render retrieved coordinates.
+- Whether Leaflet initialized correctly.
+- Whether the map container has a valid height and width.
+- Whether map initialization occurred while its tab was hidden.
+- Whether the map is resized correctly when the tab becomes visible.
+- Whether existing lookup limits prevented additional processing.
+
+For each of the 14 scheduled London stops, provide a diagnostic table identifying its lookup status, available evidence, and reason for any failure.
+
+Compare the new map implementation against the original functioning map implementation.
+
+Do not assume this is exclusively a data-provider limitation.
+
+Preserve the original functioning Leaflet integration and existing approved geographic providers.
+
+When the user opens the Map tab, display an actual interactive map centered on the destination whenever valid destination coordinates are available and permitted.
+
+Even if individual venues are unresolved, the destination map should remain useful.
+
+Where permitted, display:
+
+- Available venue markers.
+- Category-based icons.
+- Selected-day filtering.
+- Venue previews.
+- Directions links.
+- Geographic coverage status.
+- A discreet list of unresolved locations.
+
+Avoid requiring users to repeatedly press a button to populate the map when additional lookups can be performed automatically within approved provider limits and consent requirements.
+
+Preserve required privacy permissions and attribution.
+
+Never fabricate coordinates or accept incorrect geographic matches.
+
+Do not allow an unavailable weather forecast to prevent map rendering.
+
+A trip being outside the weather forecast window is a separate condition from geographic availability.
+
+Keep Geoapify disabled and do not introduce another provider investigation.
+
+==================================================
+8. INVESTIGATE BUDGET FUNCTIONALITY — CRITICAL PRIORITY
+==================================================
+
+The latest London itinerary reports insufficient pricing evidence for the entire trip.
+
+Every visible activity appears to have an unknown price.
+
+Investigate why no usable budget information was displayed.
+
+Determine separately whether:
+
+- The research pipeline retrieved pricing information.
+- Useful pricing evidence was discarded during extraction.
+- Free admission was incorrectly categorized as unknown.
+- Price estimates failed validation.
+- Currency conversion failed.
+- Budget calculations returned incomplete data.
+- The redesigned frontend is reading an incorrect response field.
+- Budget data is being lost during serialization or state updates.
+- The budget visualization fails when some prices are missing.
+
+For each scheduled London stop, identify:
+
+- Available pricing evidence.
+- Extracted price.
+- Accepted or rejected price.
+- Reason for rejection, where applicable.
+- Final price supplied to the frontend.
+- Final price displayed to the user.
+
+Compare the original budget implementation against the redesigned interface.
+
+Implement and preserve the following distinctions:
+
+- Verified free admission.
+- Published admission price.
+- Published venue-specific price range.
+- Evidence-based local estimate.
+- Comparable local pricing.
+- Unknown cost.
+
+Where official evidence confirms free general admission, include a zero-value admission cost instead of marking it unknown.
+
+Do not assume temporary exhibitions or special experiences are free simply because general admission is free.
+
+For restaurants, use supported menu prices and destination-specific dining estimates where available.
+
+Preserve the existing price validation logic that distinguishes individual dishes, starters, main courses, and complete meals.
+
+Never fabricate price information.
+
+Display useful partial estimates whenever evidence exists.
+
+Incomplete pricing for individual stops should not prevent the application from calculating and displaying supported expenses.
+
+Implement the Figma budget visualization using actual available data:
+
+- Estimated spending per person.
+- Estimated group spending.
+- Expense categories.
+- Pastel donut chart.
+- Daily spending chart.
+- Currency controls where supported.
+- Pricing coverage.
+- Unpriced expenses.
+
+Ensure all charts and totals reconcile mathematically.
+
+Clearly label incomplete estimates.
+
+Do not treat unknown expenses as zero.
+
+If no reliable pricing exists, display an intentional, visually polished empty state and explain which expenses remain unknown.
+
+Preserve all existing numerical budget constraints and avoid claiming budget compliance when insufficient evidence exists.
+
+==================================================
+9. FIX RESPONSIVE LAYOUT AND INTERFACE SPACING
+==================================================
+
+The current interface has significant layout problems.
+
+In the attached screenshots, the Map and Budget content appear confined to a small area on the far right while most of the available screen is empty.
+
+The itinerary also contains oversized cards relative to the amount of useful content, inconsistent alignment, and excessive unused horizontal space.
+
+Inspect the actual rendered interface and computed browser layout.
+
+Investigate:
+
+- CSS grid and flexbox configuration.
+- Nested container widths.
+- Incorrect maximum-width restrictions.
+- Fixed-width components.
+- Width calculations inherited from the original interface.
+- Unintended margins and padding.
+- Empty grid columns.
+- Absolute positioning.
+- Viewport height calculations.
+- Hidden panels retaining layout space.
+- Browser zoom.
+- Responsive breakpoints.
+- Overflow and independent scrolling behavior.
+
+Do not assume the screenshots represent a single standard viewport.
+
+Test the application at:
+
+- 1280 × 800
+- 1440 × 900
+- 1536 × 864
+- 1920 × 1080
+- Common tablet widths
+- Common mobile widths
+
+Test at normal browser zoom and increased accessibility zoom.
+
+DESKTOP LAYOUT
+
+The conversational panel should occupy approximately 30–35% of the workspace.
+
+The trip workspace should occupy approximately 65–70%.
+
+Follow the actual Figma proportions where available.
+
+The selected itinerary, map, or budget content should make effective use of its entire assigned panel.
+
+The selected tab should not introduce empty columns or duplicate parent layout restrictions.
+
+Keep navigation aligned with the content it controls.
+
+Use consistent padding, readable font sizes, sensible card proportions, and predictable spacing.
+
+Ensure the chat composer remains visible at the bottom of the chat panel.
+
+The chat and trip workspace should scroll independently.
+
+The application should respond naturally to changes in browser dimensions.
+
+The map should expand to occupy the available workspace rather than appearing as a small information card.
+
+The budget view should use a responsive arrangement of summary cards and charts consistent with the Figma prototype.
+
+==================================================
+10. IMPROVE VISUAL FIDELITY TO FIGMA
+==================================================
+
+The current implementation still differs significantly from the supplied Figma prototype.
+
+Use the Figma integration to inspect the actual design again.
+
+FIGMA REFERENCE:
+
+[REDACTED prototype share link]
+
+Specifically compare:
+
+- Destination hero image.
+- Destination title and metadata.
+- Day selectors.
+- Daily descriptive titles.
+- Activity photographs.
+- Category icons.
+- Activity card proportions.
+- Pastel color palette.
+- Typography.
+- Spacing.
+- Map dimensions.
+- Budget charts.
+- Chat positioning.
+- Overall visual hierarchy.
+
+Replace generic day headers such as "3 stops" with meaningful descriptive titles when supported by actual scheduled activities.
+
+For example:
+
+"Art, Markets & Riverside London"
+
+"Historic London & Cultural Highlights"
+
+The stop count can remain secondary information.
+
+Use relevant destination and venue photographs when available and permitted.
+
+Investigate whether existing supported research sources or licensed assets can supply appropriate destination photography without introducing additional paid integrations.
+
+Do not hardcode the Rome hero image for unrelated destinations.
+
+Use branded category placeholders when appropriate images cannot be established.
+
+Do not substitute generic photographs that misrepresent the attraction or restaurant.
+
+Avoid excessive decorative whitespace and visually repetitive placeholder icons.
+
+Improve the visual presentation of:
+
+- Activity names.
+- Activity descriptions.
+- Price labels.
+- Category labels.
+- Duration indicators.
+- Expandable details.
+- Transportation transitions.
+- Empty states.
+
+Match the actual Figma reference as closely as possible without compromising existing functionality.
+
+==================================================
+11. TEST ACTUAL LIVE FUNCTIONALITY
+==================================================
+
+The workspace-review.md report states that browser verification used previously recorded itineraries.
+
+This demonstrates that the interface can render existing data, but it does not establish that newly generated itineraries successfully populate the interface.
+
+Conduct a complete live browser-based test using the actual user journey.
+
+Reproduce the original London request:
+
+"Plan a 3 day trip in London. We're 3 study abroad students on a budget. We want to go sight-seeing and explore local markets. We also love art and museums. We already booked our accommodation and are arriving Feb 2."
+
+Use February 2–4, 2027.
+
+The expected traveler profile is:
+
+Destination: London, United Kingdom
+Dates: February 2–4, 2027
+Duration: 3 days
+Travelers: 3
+Travel context: Study abroad students
+Budget: Budget-conscious
+Accommodation: Already booked
+Interests: Sightseeing, local markets, art and museums
+
+Complete the following journey through the actual browser:
+
+1. Open the homepage.
+2. Submit the London request.
+3. Complete the conversation.
+4. Review the inline trip summary.
+5. Confirm itinerary generation.
+6. Generate the itinerary.
+7. Open the itinerary tab.
+8. Review all three days.
+9. Open the map tab.
+10. Perform permitted geographic lookups.
+11. Review available venue markers.
+12. Open the budget tab.
+13. Review pricing data and expense categories.
+14. Request a conversational itinerary modification.
+15. Verify that all three views update consistently.
+16. Return to the itinerary without losing conversation state.
+
+Use actual authenticated Tavily retrieval and local Qwen generation.
+
+Do not rely exclusively on cached fixtures, direct HTTP calls, or previously recorded itineraries to establish successful end-to-end functionality.
+
+Use saved evidence where appropriate for efficient and repeatable debugging before conducting the final live test.
+
+Verify that:
+
+- The agent recognizes three travelers.
+- Accommodation is correctly identified as already booked.
+- The student and budget-conscious preferences are retained.
+- Art, museums, sightseeing and markets influence recommendations.
+- Borough Market is not unnecessarily repeated.
+- Named restaurants are correctly categorized.
+- Descriptions explain the specific venue.
+- Activity durations are realistic.
+- Daily schedules are reasonably balanced.
+- Available pricing information is displayed.
+- Available geographic information is displayed.
+- The map and budget tabs function correctly.
+- Conversational editing continues to work.
+- The interface uses available screen space effectively.
+
+Compare the original and corrected results.
+
+==================================================
+12. DISTINGUISH BETWEEN DIFFERENT TYPES OF TESTING
+==================================================
+
+For future verification reports, explicitly distinguish between:
+
+- Automated regression tests.
+- Cached evidence replays.
+- Recorded browser fixtures.
+- Direct live HTTP tests.
+- Complete live browser-based user journeys.
+- Personal human verification.
+
+Clearly identify which type of testing supports each reported result.
+
+Do not imply that a feature has passed live end-to-end verification when only its rendering has been tested using previously recorded data.
+
+Do not consider a feature complete solely because its automated tests pass.
+
+A successful test must also consider whether the actual output is useful, accurate, understandable, and consistent with the intended user experience.
+
+Report any functionality that remains unverified.
+
+==================================================
+13. PRESERVE THE EXISTING APPLICATION AND ARCHITECTURE
+==================================================
+
+Preserve our existing:
+
+- Qwen3:4b and Ollama integration.
+- Corrected conversational architecture.
+- Evidence-backed preference extraction.
+- Conversation history.
+- Natural language itinerary modifications.
+- Authenticated Tavily research.
+- Microphone and transcription functionality.
+- Network and streaming repairs.
+- Cross-source evidence association.
+- Recently improved restaurant extraction.
+- Existing API contracts where possible.
+- Contextual itinerary scheduling.
+- Meal-aware scheduling.
+- Budget validation.
+- Geographic validation.
+- Draft and saved itinerary persistence.
+- Calendar exports.
+- Privacy and security controls.
+
+Continue applying our established architectural principle.
+
+Use Qwen for semantic interpretation, contextual reasoning, personalization, and understanding relationships between activities.
+
+Use Python for structured state management, factual validation, evidence association, calculations, scheduling, and constraint enforcement.
+
+Avoid introducing additional hardcoded exceptions for individual destinations, establishments, or previously encountered test inputs.
+
+Do not undertake another comprehensive architectural redesign.
+
+Do not introduce new external providers, model migrations, or unrelated experimental integrations.
+
+Keep Geoapify disabled.
+
+Prioritize targeted, generalizable corrections with measurable user-facing improvements.
+
+==================================================
+14. GIT SAFETY AND AI-DLC DOCUMENTATION
+==================================================
+
+Continue working within our existing approved Construction workflow.
+
+Maintain separate, recoverable Git checkpoints for frontend and backend corrections.
+
+Preserve existing recovery bundles.
+
+Investigate and address the outstanding remote GitHub publication issue.
+
+Ensure that appropriate completed commits are safely backed up to our existing GitHub repository without overwriting remote work or exposing credentials.
+
+Update the relevant AI-DLC documentation and audit.md.
+
+Document:
+
+- Issues identified during personal testing.
+- Root causes established through investigation.
+- Frontend and backend corrections.
+- Changes to venue descriptions and categorization.
+- Duplicate prevention improvements.
+- Geographic and pricing investigation results.
+- Responsive design corrections.
+- Controlled and live verification results.
+- Remaining limitations.
+- Actual human approvals.
+
+Do not silently remove mandatory requirements or classify incomplete functionality as complete.
+
+==================================================
+15. COMPLETION CRITERIA AND HUMAN REVIEW
+==================================================
+
+Before reporting that these corrections are complete:
+
+- Run the existing regression suite.
+- Add targeted regression tests for the identified defects.
+- Test the application through the actual browser.
+- Inspect all three workspace tabs.
+- Verify normal desktop and responsive layouts.
+- Compare the rendered application against Figma.
+- Confirm the running server is using the latest implementation.
+
+Provide:
+
+1. A single verified working browser preview link.
+2. Before-and-after screenshots of the itinerary.
+3. Before-and-after screenshots of the map.
+4. Before-and-after screenshots of the budget.
+5. The corrected London itinerary.
+6. The root cause of the duplicate experiences.
+7. The root cause of generic descriptions.
+8. The root cause of incorrect venue categorization.
+9. The root cause of the missing map data.
+10. The root cause of the missing budget information.
+11. Geographic coverage results.
+12. Budget coverage results.
+13. Generation time.
+14. Automated regression testing results.
+15. Complete live browser testing results.
+16. Remaining documented limitations.
+17. Updated Git checkpoints and remote publication status.
+
+Our priorities are:
+
+1. Preserve the functioning application and conversational intelligence.
+2. Restore reliable map and budget functionality.
+3. Correct repetitive and illogical itinerary recommendations.
+4. Provide informative, venue-specific descriptions.
+5. Improve responsive layout and visual fidelity to Figma.
+6. Maintain AI-DLC compliance and traceability.
+
+You are authorized to proceed with these targeted corrections within Increments 3 and 4.
+
+Do not pause for routine implementation decisions unless a genuine technical blocker, material architectural change, or mandatory AI-DLC approval requires our intervention.
+
+Remain within Increments 3 and 4 until we have personally reviewed the corrected interface.
+
+Do not proceed to Increment 5 without our explicit approval.
+
+Please begin implementation.
+```
+
+**AI Response**: Authorized corrections within Increments 3 and 4 only. No approval of Increment 5.
+
+**Context**: Construction U01 Step 8 | London personal evaluation
+
+<!-- audit-event london-scope-14 -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 | Recovery assessment only
+
+**Timestamp**: 2026-12-14T18:01:35Z (UTC recording time)
+
+**User Input**:
+```text
+Our previous Codex conversation (Summarize Design Plan) reached its maximum conversation length.
+
+During that conversation, our original desktop repository experienced filesystem read timeouts. A separate working repository and Git recovery bundles were created.
+
+Our previously reported Git information includes:
+
+- Repository: https://github.com/sfadel123/INFO-5940-FINAL-PROJECT
+- Development branch: frontend/trotters-mvp
+- Earlier backend checkpoint: 419ebf6
+- Earlier frontend checkpoint: d1adda8
+- Latest reported regression tests: 213 passed
+- Application servers: ports 8040 and 8050
+- AI-DLC stage: Construction → U01 → Code Generation → Step 8
+
+These are historical references. Locate and verify the most recent implementation before drawing conclusions.
+
+This is a continuation of our existing shared AI-DLC workflow. Do not initialize a new workflow or restart Inception.
+
+We are considering whether to restart Construction because our
+previous development process became increasingly difficult to
+manage, and our GitHub repository appears to contain only our
+finalized Inception phase.
+
+Before making that decision, we want a comprehensive but bounded
+Construction recovery and readiness assessment.
+
+Our objective is to determine whether we can safely continue
+our existing implementation while maintaining academic integrity
+and AI-DLC compliance.
+
+Do not restart Construction or modify the implementation yet.
+
+1. RECOVER THE EXISTING IMPLEMENTATION
+
+Locate the most recent working repository, local Git commits,
+recovery bundles, Construction documentation, and application
+source code.
+
+Preserve all existing work.
+
+2. EVALUATE AI-DLC COMPLIANCE
+
+Review our existing audit.md, aidlc-state.md, Construction
+artifacts, approved plans, and Git history.
+
+Determine:
+
+- Which Construction stages were completed.
+- Which stages received documented approval.
+- Which required artifacts exist.
+- Which approval gates have corresponding Git commits.
+- Which commits were published remotely.
+- Which requirements remain incomplete.
+- Whether our implementation is consistent with our approved
+  Inception and Construction documents.
+
+Our professor requires context resets and Git commits and pushes
+at each approval gate. Identify any deviations honestly.
+
+Do not fabricate missing approvals, backdate commits, or rewrite
+historical evidence.
+
+3. EVALUATE IMPLEMENTATION QUALITY
+
+Assess the current implementation against our approved requirements.
+
+Distinguish between:
+
+- Working functionality.
+- Partially working functionality.
+- Broken functionality.
+- Missing functionality.
+- Architectural problems that require substantial changes.
+- Problems that can be resolved through targeted corrections.
+
+Evaluate whether the current architecture is unnecessarily
+complex and whether existing deterministic logic is limiting
+the LLM's capabilities.
+
+4. EVALUATE RESTART VERSUS RECOVERY
+
+Compare three options:
+
+A. Continue the existing Construction implementation.
+B. Preserve the existing implementation and conduct targeted
+   remediation through the AI-DLC workflow.
+C. Restart Construction from our approved Inception baseline.
+
+For each option, evaluate:
+
+- Estimated development effort.
+- Risk of losing working functionality.
+- AI-DLC compliance implications.
+- Documentation requirements.
+- Technical risks.
+- Likelihood of delivering a functioning application.
+- Amount of existing work that can be retained.
+
+Do not assume restarting is necessary simply because our
+development history is complicated.
+
+5. PROVIDE A RECOMMENDATION
+
+Give us an honest recommendation based on the actual repository,
+documentation, Git history, and implementation quality.
+
+Identify the minimum corrective actions necessary to restore
+a coherent, maintainable, and academically defensible project.
+
+Prioritize preserving working functionality and genuine historical
+evidence.
+
+Do not begin implementation, create artificial historical commits,
+restart AI-DLC, or overwrite any existing work until we have
+reviewed your findings.
+
+Project Rubric:
+```
+
+**AI Response**: Verified working branch 26304d8 and matching restoration, later uncommitted London review, five raw approvals consolidated in 923a803, and 213 passing tests with one warning and 82% coverage on archived HEAD. GitHub current refs unavailable, last known main 14b5103. Gate pushes and context resets not established. Recommend B, preserve full private working history and audit, disclose gaps, reconcile plans, review privacy before publication, target live map, price and itinerary defects, verify remaining scope before Step 9 and Build and Test. Security and resiliency extensions skipped as disabled. Partial property testing remains open. No implementation, publication, reset or approval.
+
+**Context**: Construction U01 Step 8 | Recovery assessment only
+
+<!-- audit-event recovery-20261214-assess-01 -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 | Professor guidance
+
+**Timestamp**: 2026-12-14T18:07:48Z (UTC recording time)
+
+**User Input**:
+```text
+Before I move on with anything, should I email my professor asking for help with what to do?
+```
+
+**AI Response**: Recommend emailing the professor now about consolidated commits, unverified pushes and resets. Provide a draft requesting guidance on transparent recovery before a restart. Preserve evidence while awaiting a reply. No email sent or stage advanced.
+
+**Context**: Construction U01 Step 8 | Professor guidance
+
+<!-- audit-event recovery-professor-guidance-20261214 -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 | Uploaded audit comparison
+
+**Timestamp**: 2026-12-14T18:44:24Z (UTC recording time)
+
+**User Input**:
+```text
+This is the last audit file generated
+```
+
+**AI Response**: Checked latestaudit.md against committed length, five approvals, push failure and final entry. It appears to be the 26304d8 snapshot. The working audit also contains the later London review and recovery discussion. Recommend retaining both and distinguishing the failed push from the missed gate commits in the email. No stage change.
+
+**Context**: Construction U01 Step 8 | Uploaded audit comparison
+
+<!-- audit-event recovery-upload-20261214-01 -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 | Professor email draft
+
+**Timestamp**: 2026-12-14T18:45:23Z (UTC recording time)
+
+**User Input**:
+```text
+Can you rewrite the email
+```
+
+**AI Response**: Rewrote the unsent email to distinguish missed gate commits and unverified context resets from the later failed push, describe preserved approvals and request guidance on continuing from Step 8. No stage change.
+
+**Context**: Construction U01 Step 8 | Professor email draft
+
+<!-- audit-event recovery-email-draft-20261214-01 -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 | Email length
+
+**Timestamp**: 2026-12-14T18:46:48Z (UTC recording time)
+
+**User Input**:
+```text
+do you think it's too long
+```
+
+**AI Response**: Recommended a shorter email retaining documented approvals, missed commits and pushes, unverified resets, the failed push and one request for guidance. No email sent.
+
+**Context**: Construction U01 Step 8 | Email length
+
+<!-- audit-event recovery-email-length-20261214-01 -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 | Meeting and MVP scope
+
+**Timestamp**: 2026-12-14T18:48:24Z (UTC recording time)
+
+**User Input**:
+```text
+we want to meet briefly ro disucss. also want to know how accurate to our inception plan does the mvp need to be. we've encountered some difficulties in creating exacyly what we wanted
+```
+
+**AI Response**: Revised the unsent professor email to request a brief meeting about recovery and how closely the MVP must follow approved Inception scope, including how to document changes.
+
+**Context**: Construction U01 Step 8 | Meeting and MVP scope
+
+<!-- audit-event recovery-email-meeting-20261214-01 -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 | Session continuity
+
+**Timestamp**: 2026-12-14T18:50:52Z (UTC recording time)
+
+**User Input**:
+```text
+would we be able to start exactly where we left off in the last chat that timed out in order to continue construction?
+```
+
+**AI Response**: Confirmed the recoverable project checkpoint and London review scope. Explained that conversation state and running servers are separate, with no advance to Increment 5 or implementation started.
+
+**Context**: Construction U01 Step 8 | Session continuity
+
+<!-- audit-event recovery-continuity-20261214-01 -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 | Meeting timing
+
+**Timestamp**: 2026-12-14T18:56:09Z (UTC recording time)
+
+**User Input**:
+```text
+Should I wait to meet before resuming?
+```
+
+**AI Response**: Recommend a short pause on implementation if meeting today, preserving evidence and preparing questions now. If delayed, limit work to reversible in-scope fixes after backup, absent contrary instructions. No implementation or stage advancement.
+
+**Context**: Construction U01 Step 8 | Meeting timing
+
+<!-- audit-event recovery-wait-20261214-01 -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 | Private recovery and meeting preparation
+
+**Timestamp**: 2026-12-14T19:01:01Z (UTC recording time)
+
+**User Input**:
+```text
+Let's do this:&#x20;
+
+### What I would do now
+
+- Secure the recovered repository in a permanent location.
+- Back up all Git history, source code and AI-DLC documentation.
+- Prepare a comparison of your approved Inception requirements against your current MVP.
+- Identify which features are essential for your final demonstration.
+- Prepare questions for your professor.
+```
+
+**AI Response**: Recovered all four local branches, tag and remote-tracking refs (52 reachable commits) to a separate local working copy under .runtime/Trotters-Local.nosync after Desktop offloading affected the initial backup. Preserved original snapshot, Git history and later audit. Prepared a 35-requirement comparison mapping 41 stories, six-minute demo priorities and five meeting questions. No fresh live testing, acceptance, code changes, commit, push, or gate advance. Security and resiliency extensions disabled, partial PBT outstanding. Keep backups private.
+
+**Context**: Construction U01 Step 8 | Private recovery and meeting preparation
+
+<!-- audit-event recovery-preserve-20261214-01 -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 | Audit verification
+
+**Timestamp**: 2026-12-14T19:03:54Z (UTC recording time)
+
+**User Input**:
+```text
+this chat needs to be documented in order to comply with AI-DLC in audit file, correct?
+```
+
+**AI Response**: Confirmed that project discussions are logged. Verified nine prior entries plus this question in the recovered working audit. Entries preserve user text with timestamped AI action summaries. The updated log is local, uncommitted and not pushed. No gate advanced.
+
+**Context**: Construction U01 Step 8 | Audit verification
+
+<!-- audit-event recovery-audit-check-20261214-01 -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 | Continuity check
+
+**Timestamp**: 2026-12-14T19:11:37Z (UTC recording time)
+
+**User Input**:
+```text
+Can we continue construction in this chat?
+```
+
+**AI Response**: Confirmed continuation in this chat from the recovered working copy at 26304d8 within Increments 3 and 4. This conversation is not evidence of a reset at earlier gates. No implementation or stage change.
+
+**Context**: Construction U01 Step 8 | Continuity check
+
+<!-- audit-event recovery-chat-resume-check-01 -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 | Prior instructions comparison
+
+**Timestamp**: 2026-12-14T19:14:21Z (UTC recording time)
+
+**User Input**:
+```text
+These were our last set of instructions:
+```
+
+**AI Response**: Compared Pasted text(4).txt with the London personal evaluation already preserved verbatim under london-scope-14. All 29,908 characters matched. Treated the attachment as historical context pending a current instruction to resume. No implementation, Git publication or stage transition.
+
+**Context**: Construction U01 Step 8 | Prior instructions comparison
+
+<!-- audit-event london-instructions-comparison-01 -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 | Increments 3 and 4
+
+**Timestamp**: 2026-12-14T19:16:14Z (UTC recording time)
+
+**User Input**:
+```text
+Let's go ahead with them
+```
+
+**AI Response**: Resume prior London corrections only. Located private 14-stop preview. Ports unavailable, sandbox denied binding and external DNS. Use saved evidence and controlled tests, separate checkpoints, no acceptance. Security and resilience extensions disabled, partial property testing active.
+
+**Context**: Construction U01 Step 8 | Increments 3 and 4
+
+<!-- audit-event london-resume-14 -->
+
+---
+
+## Construction U01 Step 8 | London correction outcome
+**Timestamp**: 2026-12-14T19:26:37Z
+**AI Response**: Backend d9f09b0 and frontend 6015648 saved locally. Identified the earlier London data, replayed fourteen candidates into twelve stops with one priced attraction. No verified live coverage. 217 tests passed, one warning. Local asset and syntax checks passed. Requested private Terminal launch after port binding was denied. GitHub main visibly at Inception, Git DNS unavailable. No push or new approval. See construction/U01/code/london-review.md.
+**Context**: Outcome for london-resume-14. No additional user input. Remain within Increments 3 and 4.
+
+---
+
+
+## Interaction | Construction U01 Step 8 | Rome navigation scope
+
+**Timestamp**: 2026-12-14T20:10:26Z (UTC recording time)
+
+**User Input**:
+```text
+We have completed another end-to-end user test using a three-day
+Rome itinerary and identified several incomplete frontend flows.
+
+The redesigned itinerary workspace is progressing well. However,
+several navigation elements still expose the original development
+interface, creating an inconsistent user experience.
+
+We want to complete the remaining Figma-based interface within
+our existing approved AI-DLC implementation plan.
+
+Figma reference:
+[REDACTED prototype share link]
+
+First, verify which frontend increments have been completed and
+whether these changes fall within Increment 5 or another approved
+increment.
+
+Inspect the actual Figma components and interaction flows wherever
+accessible. Do not rely exclusively on the current implementation.
+
+1. SAVED TRIPS
+
+Currently, selecting My Trips or loading saved trips exposes
+the original interface underneath the redesigned workspace.
+
+Implement the saved trips experience from Figma.
+
+- Display saved trips in a dedicated, redesigned view.
+- Automatically retrieve existing saved trips when opened.
+- Display destination imagery, dates, duration and relevant
+  trip information using visually consistent cards.
+- Allow users to reopen an existing itinerary directly.
+- Restore the itinerary, map, budget and associated trip context.
+- Allow conversational modifications immediately.
+- Preserve previously saved itineraries.
+- Avoid regenerating an itinerary simply because it was reopened.
+- Provide appropriate empty, loading and error states.
+
+Remove the need for a separate Load saved trips button.
+
+2. PROFILE AND ACCOUNT MANAGEMENT
+
+Currently, clicking the profile icon exposes the original manual
+trip entry form. This is incorrect.
+
+Implement the account and profile experience represented in Figma,
+consistent with our approved functional requirements.
+
+Include applicable functionality for:
+
+- Account creation and sign-in.
+- User name and email.
+- Email verification.
+- Editing personal information.
+- Persistent travel preferences.
+- Spending preferences.
+- Dietary and accessibility requirements.
+- Preferred travel pace and interests.
+- Signing out.
+
+Distinguish persistent profile preferences from preferences
+specific to an individual trip.
+
+Inspect what backend functionality already exists before
+implementing additional functionality.
+
+Do not simulate successful authentication, email verification,
+or persistent account storage.
+
+If required functionality is incomplete, identify the necessary
+implementation work and follow our approved AI-DLC workflow.
+
+3. REMOVE LEGACY USER-FACING INTERFACES
+
+Audit the entire application for remaining legacy components,
+including:
+
+- Original green buttons.
+- Original serif headings.
+- Sample walkthrough sections.
+- Manual destination and time-zone forms.
+- Development and debugging controls.
+- Legacy saved trip panels.
+- Standalone save confirmation messages.
+- Duplicate itinerary rendering.
+- Technical instructions intended for developers.
+
+Ensure that ordinary user navigation cannot accidentally expose
+these components.
+
+Preserve required underlying functionality and existing backend
+integrations.
+
+If manual trip entry remains an approved requirement, provide
+a separate, appropriately designed entry point.
+
+4. CONSISTENT NAVIGATION
+
+Ensure every navigation control leads to its intended destination.
+
+- Trotters logo → Homepage
+- New trip → New conversational planning session
+- My trips → Saved trips dashboard
+- Profile icon → Account and profile management
+- Save trip → Save the current itinerary
+- Existing trip → Redesigned itinerary workspace
+
+Prevent accidental loss of unsaved changes.
+
+Replace standalone save messages with subtle, accessible
+notifications consistent with the Figma design.
+
+5. VISUAL CONSISTENCY
+
+Preserve our established visual identity:
+
+- Soft pastel colors.
+- Warm neutral backgrounds.
+- Lavender accents.
+- Modern rounded typography.
+- Consistent margins and padding.
+- Rounded cards.
+- Restrained shadows.
+- Consistent iconography.
+
+Improve the trip summary card by replacing unnecessarily large,
+full-width stacked preference rows with compact, responsive
+preference cards consistent with Figma.
+
+6. PROTECT EXISTING FUNCTIONALITY
+
+Preserve our existing:
+
+- Qwen and Ollama integration.
+- Tavily web search.
+- Conversational preference extraction.
+- Itinerary generation.
+- Conversational itinerary revisions.
+- Microphone functionality.
+- Map and weather functionality.
+- Budget calculations.
+- Existing saved trip data.
+
+Do not rewrite unrelated backend functionality or introduce
+an alternative implementation architecture.
+
+7. END-TO-END VERIFICATION
+
+Test the actual running application through the browser.
+
+Complete the following user journey:
+
+- Create a trip through conversation.
+- Generate an itinerary.
+- Save the itinerary.
+- Navigate to My Trips.
+- Reopen the saved itinerary.
+- Modify it through conversation.
+- Save the changes.
+- Navigate to Profile.
+- Verify the available account functionality.
+- Return to the itinerary.
+- Refresh the browser and verify persistence.
+
+Test every navigation button and confirm that no legacy
+interface appears during normal usage.
+
+Provide screenshots of the completed views and compare them
+against the Figma reference.
+
+Distinguish working functionality from visual-only implementation.
+
+8. AI-DLC AND VERSION CONTROL
+
+Follow our existing AI-DLC workflow and approval gates.
+
+Update relevant design documents, implementation records,
+audit.md and aidlc-state.md.
+
+Maintain recoverable Git checkpoints.
+
+At each completed approval gate, commit and push the appropriate
+changes to our GitHub repository and verify remote publication.
+
+Do not mark outstanding requirements as completed without
+actual verification.
+
+Proceed within the existing approved implementation scope.
+```
+
+**AI Response**: Inspected the approved plan, explicit Increment 5 hold, Figma Make manifest and exported source. Requested explicit Increment 5 decision and identity scope. Reproduced old panels on 8040. Compact workspace CSS checkpoint 5406f1f passed 217 automated tests. No acceptance, account implementation or remote verification.
+
+**Context**: Construction U01 Step 8 | Rome navigation scope
+
+<!-- audit-event rome-navigation-review-14 -->
+
+---
+
+
+## Interaction | U01 Step 4 and Step 8
+
+**Timestamp**: 2026-12-14T20:11:06Z (UTC recording time)
+
+**User Input**:
+```text
+Would we still be able to work on editing the planner generation and map as well or do we need to stay in Increments 3 and 4 for that? What do you recommend
+1
+```
+
+**AI Response**: Option 1 authorizes resuming Step 4 identity work. Gmail activation and live email remain separate. Recommended keeping 3 and 4 open for generation and map corrections while starting 5. Await explicit 5 decision.
+
+**Context**: U01 Step 4 and Step 8
+
+<!-- audit-event rome-step4-scope -->
+
+---
+
+
+## Interaction | U01 Step 8 | Increment 5
+
+**Timestamp**: 2026-12-14T20:12:37Z (UTC recording time)
+
+**User Input**:
+```text
+1
+```
+
+**AI Response**: Option 1 to “Do you approve starting Increment 5 while keeping generation and map corrections open and formal acceptance separate?” Yes. Implementation authorized. No acceptance or advance to Step 9.
+
+**Context**: U01 Step 8 | Increment 5
+
+<!-- audit-event rome-approve-five -->
+
+---
+
+
+## Interaction | U01 Step 8 | Increment 5 browser review
+
+**Timestamp**: 2026-12-14T20:24:49Z (UTC recording time)
+
+**User Input**:
+```text
+it's running
+```
+
+**AI Response**: Confirmed 8040 restart. Original Rome trip retained. Generated May Rome, saved, reopened, edited, saved, visited Profile and confirmed refresh persistence. Public map found 2/10 and budget priced 4/10. Gmail unconfigured. 221 tests passed with one warning. 7a04e77 UI, 5d7a500 follow-up. No acceptance. GitHub DNS failure. See increment-5-review.md.
+
+**Context**: U01 Step 8 | Increment 5 browser review
+
+<!-- audit-event rome-navigation-live-14 -->
+
+---
+
+## Increment 5 | Post-restart evidence
+**Timestamp**: 2026-12-14T20:25:42Z
+**Context**: Follow-up to rome-navigation-live-14. No additional gate decision.
+**AI Response**: Reopened the May trip after server restart, confirmed both cards and corrected contrast. Verified complete local bundle for db48118. GitHub publication remains blocked at DNS. No acceptance.
+
+---
+
+
+## Interaction | U01 Step 8 | Increment 5 restart check
+
+**Timestamp**: 2026-12-15T17:50:36Z (UTC recording time)
+
+**User Input**:
+```text
+uvicorn is running agai
+```
+
+**AI Response**: Confirmed CSS v38, both Rome cards, May 10 Barberini Palace at 5:20 PM and editable chat on 8040. No fresh generation or acceptance. Public main reachable at 14b5103. Public snapshot 7028cf8 matches working source and tests, excludes private audit updates, and has a verified recovery bundle. Push failed because Git could not retrieve GitHub credentials.
+
+**Context**: U01 Step 8 | Increment 5 restart check
+
+<!-- audit-event restart-dec15-8040 -->
+
+---
+
+
+## Interaction | U01 Step 8 | Tromsø conversation regression
+
+**Timestamp**: 2026-12-15T18:12:47Z (UTC recording time)
+
+**User Input**:
+```text
+We have identified several critical issues during another live
+end-to-end test of the conversational trip planning experience.
+
+These issues affect natural language interpretation, numerical
+accuracy, conversational editing, and the integrity of the
+information passed into itinerary generation.
+
+We want to resolve the underlying causes of these issues while
+preserving our existing architecture and working functionality.
+
+Please use the attached screenshot and the following conversation
+as a reproducible regression case.
+
+USER:
+Family of 5 going to Tromso norway from feb 12–15. We want to do
+cultural activities and are interested in the aurora and reindeer.
+Our budget is 10–15k. We don't have our lodging booked.
+
+ASSISTANT:
+Is that amount for each person or for the whole group?
+
+USER:
+The whole group.
+
+The generated summary incorrectly displayed:
+
+- USD 2.00 per-person total
+- Accommodation already booked
+- Must-dos including “are interested”
+
+When we subsequently entered:
+
+“The accomodation isn't booked”
+
+and
+
+“I want to make changes”
+
+The assistant responded both times with:
+
+“Your summary is still here when you're ready.”
+
+Neither message resulted in meaningful interaction or an updated
+summary.
+
+1. INVESTIGATE THE UNDERLYING CAUSE
+
+Trace the complete processing of this conversation through:
+
+- Original user input.
+- Qwen interpretation.
+- Structured preference extraction.
+- Python parsing and validation.
+- Conversation state management.
+- Follow-up response handling.
+- Summary generation.
+- Frontend rendering.
+- Itinerary generation inputs.
+
+Identify exactly where each piece of information becomes
+incorrect, is discarded, or is overwritten.
+
+Determine whether Qwen receives user messages during the review
+stage or whether deterministic application logic intercepts them.
+
+Do not assume the issue originates with the language model.
+
+2. CORRECT BUDGET INTERPRETATION
+
+The application must understand common numerical expressions
+and preserve their intended meaning.
+
+Examples include:
+
+- 10–15k
+- 10k–15k
+- $10,000–$15,000
+- Around 2 grand
+- Approximately €1,500
+- Under $500 per person
+- $3,000 for all of us
+- $100 per day
+- Between 800 and 1,200
+
+For our Tromsø example, the correct interpretation is:
+
+- Minimum budget: 10,000
+- Maximum budget: 15,000
+- Budget scope: Entire group
+- Travelers: 5
+- Equivalent per-person range: 2,000–3,000
+- Currency: Clarify if not already established
+
+Preserve the original budget range and scope throughout the
+conversation and itinerary generation.
+
+Do not silently reduce a range to a single amount.
+
+Display the budget in the format the user originally intended,
+with per-person equivalents available as supplementary information.
+
+Continue supporting qualitative budgets such as budget-conscious,
+mid-range and luxury without requiring exact amounts.
+
+Introduce validation that detects potentially misinterpreted
+amounts and requests clarification when necessary.
+
+3. CORRECT NEGATION AND ACCOMMODATION INTERPRETATION
+
+The application must correctly distinguish affirmative and
+negative statements.
+
+Examples of accommodation needed:
+
+- We haven't booked our hotel.
+- We don't have our lodging booked.
+- Our accommodation isn't booked.
+- We still need somewhere to stay.
+- We haven't figured out where we're staying.
+- We're looking for a hotel.
+
+Examples of accommodation already arranged:
+
+- We've booked an Airbnb.
+- Our hotel is already booked.
+- We're staying with friends.
+- We have somewhere to stay.
+
+Examples of accommodation excluded:
+
+- We will arrange lodging ourselves.
+- Don't include hotels in the itinerary.
+
+Distinguish between accommodation already booked, accommodation
+needed, accommodation intentionally excluded and accommodation
+status unknown.
+
+Recognize natural variations, contractions, minor spelling
+mistakes and corrections.
+
+Apply semantic understanding of negation across the application,
+including dietary preferences, excluded activities, accessibility
+requirements and other travel constraints.
+
+Do not resolve this by adding an expanding list of individual
+phrases.
+
+4. ENABLE CONTINUOUS CONVERSATIONAL EDITING
+
+Displaying a trip summary must never prevent the user from
+continuing the conversation.
+
+The chatbot should remain conversational throughout:
+
+- Initial preference collection.
+- Follow-up questions.
+- Summary review.
+- Itinerary generation, where supported.
+- Generated itinerary review.
+- Saved itinerary modification.
+
+Users must be able to correct information directly through
+natural language without pressing a button first.
+
+For example:
+
+USER:
+Actually, our accommodation isn't booked.
+
+EXPECTED ASSISTANT:
+“Got it! We'll include accommodation options for your family.
+Do you have a preference for a hotel or an apartment?”
+
+The accommodation status should immediately update in the
+underlying trip state and visible summary.
+
+USER:
+I want to make changes.
+
+EXPECTED ASSISTANT:
+“Of course! What would you like to change?”
+
+USER:
+Actually, make it six people and increase our budget to
+$18,000.
+
+EXPECTED BEHAVIOR:
+Update both fields while preserving all unrelated preferences.
+
+Support multiple simultaneous corrections, additions, removals
+and clarification questions.
+
+The user's most recent explicit correction should supersede
+previous conflicting information for the current trip.
+
+5. CORRECT THE MAKE CHANGES BUTTON
+
+The Make changes button should activate conversational editing
+and focus the existing chat input.
+
+It should never redirect users to a legacy form or prevent
+them from typing corrections directly.
+
+Ensure that typed corrections, microphone input and button-
+initiated editing use consistent conversation handling.
+
+Remove repetitive fallback messages such as:
+
+“Your summary is still here when you're ready.”
+
+Investigate why this fallback is being triggered and correct
+the underlying conversation routing.
+
+6. IMPROVE SUMMARY CONTENT AND WORDING
+
+Replace:
+
+“Here's what I have in mind for [destination]”
+
+With:
+
+“Here is a summary of your requests”
+
+The purpose of this card is to confirm our understanding of
+the user's requirements before generating recommendations.
+
+Use natural, concise, grammatically correct descriptions.
+
+The corrected Tromsø summary should resemble:
+
+Destination
+Tromsø, Norway
+
+Dates
+February 12–15, 2027 · 4 days, 3 nights
+
+Travelers
+Family of 5
+
+Budget
+10,000–15,000 for the entire family
+Currency to be confirmed
+
+Accommodation
+Accommodation needed
+
+Interests
+Local culture and traditions
+
+Requested experiences
+Northern Lights viewing
+Reindeer experiences
+
+Do not include incomplete grammatical fragments such as
+“are interested” or “have some local immersion.”
+
+Normalize destination capitalization and spelling where the
+destination identity is sufficiently established.
+
+Differentiate general interests from explicitly requested
+experiences and strict requirements.
+
+Preserve the existing Figma-inspired visual design.
+
+7. IMPROVE THE ROLE OF THE LLM
+
+We remain concerned that deterministic application logic may
+be unnecessarily restricting the conversational capabilities
+of Qwen.
+
+Review the division of responsibilities.
+
+Qwen should primarily handle:
+
+- Semantic interpretation.
+- Understanding natural language corrections.
+- Identifying user intent.
+- Recognizing preferences and negations.
+- Understanding contextual follow-up responses.
+- Producing friendly conversational responses.
+
+Python should primarily handle:
+
+- Structured state management.
+- Numerical calculations.
+- Data validation.
+- Constraint enforcement.
+- Evidence verification.
+- Execution of application actions.
+
+Preserve reliable existing functionality and avoid unnecessary
+additional model calls.
+
+Do not introduce another collection of narrowly targeted
+linguistic rules to pass this specific example.
+
+8. VERIFY THAT CORRECTIONS AFFECT ACTUAL GENERATION
+
+Updating the visible summary alone is insufficient.
+
+Verify that corrected preferences are reflected in:
+
+- Stored conversation state.
+- Trip summary.
+- Search queries.
+- Accommodation recommendations.
+- Itinerary scheduling.
+- Budget calculations.
+- Saved trip information.
+- Subsequent conversational modifications.
+
+Ensure previously incorrect values do not reappear when the
+itinerary is generated, saved or reopened.
+
+9. REGRESSION AND END-TO-END TESTING
+
+Reproduce the original Tromsø conversation before and after
+the correction.
+
+Test additional previously unseen conversations involving:
+
+- Budget ranges and shorthand numerical expressions.
+- Group and individual budgets.
+- Negative accommodation statements.
+- Misspelled corrections.
+- Multiple simultaneous changes.
+- Changes made during summary review.
+- Changes made after itinerary generation.
+- Questions asked instead of confirmations.
+- Conversational confirmation without clicking a button.
+
+Run the existing regression suite.
+
+Conduct a real browser-based test using the actual Qwen
+integration and active application backend.
+
+Provide evidence showing the original user message, interpreted
+preferences, corrected summary and final generation inputs.
+
+Do not rely exclusively on mocked model responses, recorded
+fixtures or passing unit tests.
+
+10. AI-DLC AND VERSION CONTROL
+
+Continue within our existing AI-DLC workflow.
+
+Preserve the existing frontend, Qwen integration, Tavily
+integration, microphone functionality and saved trip data.
+
+Update the relevant design documentation, implementation
+records, audit.md and aidlc-state.md as appropriate.
+
+Maintain recoverable Git checkpoints and commit and push at
+completed approval gates in accordance with our course
+requirements.
+
+Do not advance through outstanding approval gates without
+our explicit approval.
+
+Proceed with the investigation and targeted corrections.
+```
+
+**AI Response**: Compared the attachment to the 8040 replay. Confirmed Python truncated the range, overrode lodging negation and generated a fragment. Qwen did receive the two corrections. Reviewed the current Step 8 work, including the source-to-schedule path. Security and resiliency extensions remain disabled. No new approval or advancement.
+
+**Context**: U01 Step 8 | Tromsø conversation regression
+
+<!-- audit-event tromso-review-15 -->
+
+---
+
+
+## Interaction | U01 Step 8 | Restart and live evidence
+
+**Timestamp**: 2026-12-15T18:19:37Z (UTC recording time)
+
+**User Input**:
+```text
+restarted uvicorn process
+```
+
+**AI Response**: Verified the corrected card and both Rome trips on restarted 8040 v39. Isolated real Qwen and Tavily runs covered review, build, saves, refresh and post-save changes. The second draft included both experiences and two lodging leads. Final duplicate correction replayed against retrieved sources. 246 tests passed with one warning. Public code snapshot 4997d72 bundled, push blocked by authentication. See tromso-review.md. No gate advanced.
+
+**Context**: U01 Step 8 | Restart and live evidence
+
+<!-- audit-event tromso-restarted-15 -->
+
+---
+
+
+## Interaction | U01 Step 8 | Tromsø repeat investigation
+
+**Timestamp**: 2026-12-15T18:48:35Z (UTC recording time)
+
+**User Input**:
+```text
+Can you run another full end-to-end test with the Tromsø itinerary to verify the duplicate fix and investigate why we're still having issues with pricing and the map? I checked the website and for the Long Reindeer sledding, for example, there it says 2350 NOK per person. Why was the model not able to recognize that and do a price conversion. The tromso troll museum is 180 NOK pp. The northern lights tour is 1900 NOK pp.
+```
+
+**AI Response**: Replayed the original evidence, probed Qwen and ran fresh browser generation after Tavily cooldown. Saved, reopened, revised and refreshed. One Troll Museum, three Bardus entries, no prices and five of eleven entries located. Documented price validation and map failures. 246 tests passed. No approval gate advanced.
+
+**Context**: U01 Step 8 | Tromsø repeat investigation
+
+<!-- audit-event tromso-repeat-15 -->
+
+---
+
+
+## Interaction | U01 Step 8 | Tavily configuration and provenance
+
+**Timestamp**: 2026-12-15T19:04:42Z (UTC recording time)
+
+**User Input**:
+```text
+Before proceeding with the proposed application-wide corrections,
+we need to resolve a recurring inconsistency in our Tavily
+configuration.
+
+We already have an authenticated Tavily API key and have
+previously configured it for this application.
+
+However, the latest tromso-repeat.md investigation explicitly
+states that testing was conducted using keyless Tavily on an
+isolated server running on port 8067.
+
+We have also encountered HTTP 429 rate-limit errors.
+
+We need to understand why the application or testing environment
+continues reverting to keyless search despite our existing
+authenticated integration.
+
+1. INVESTIGATE THE CONFIGURATION
+
+Determine:
+
+- Whether our primary application on port 8040 is using
+  authenticated Tavily.
+- Whether the application on port 8050 uses the same
+  configuration.
+- Whether isolated testing servers inherit the same credentials.
+- Where the application expects to receive its API key.
+- Whether repository relocation affected credential loading.
+- Whether server restarts affect authentication.
+- Whether the application silently falls back to keyless search.
+- Which previous end-to-end tests used authenticated versus
+  keyless search, wherever this can be verified.
+
+Never display, log, print or commit the actual API key.
+
+2. ESTABLISH PERSISTENT SECURE CONFIGURATION
+
+Implement a consistent, secure method of loading our existing
+Tavily credentials across application restarts and authorized
+testing environments.
+
+Use an appropriate local environment configuration or existing
+secure credential mechanism.
+
+Ensure that:
+
+- Credentials persist across application restarts.
+- Authorized local testing servers can use the same configuration.
+- Credentials remain outside version control.
+- Team members can configure their own credentials using
+  documented setup instructions.
+- No credentials appear in GitHub, logs, screenshots, audit.md
+  or generated documentation.
+
+Preserve our existing free-access requirements and API allowance.
+
+3. PREVENT SILENT FALLBACKS
+
+When authenticated Tavily is expected but unavailable, explicitly
+report the configuration problem to developers.
+
+Do not silently conduct an end-to-end verification using keyless
+search and present it as representative of our authenticated
+application.
+
+If keyless fallback remains necessary, distinguish it clearly
+from authenticated operation.
+
+4. VERIFY AUTHENTICATED OPERATION
+
+Verify authenticated Tavily operation through a minimal live
+request using our existing credentials.
+
+Confirm the authentication mode without exposing the key.
+
+Verify that restarting the application and launching an isolated
+test environment preserve the intended configuration.
+
+5. REASSESS THE PREVIOUS FINDINGS
+
+Determine which previously observed limitations could have
+been influenced by keyless search, rate limiting, incomplete
+retrieval or fallback behavior.
+
+Distinguish these from confirmed application-level issues
+involving parsing, evidence validation, duplicate detection
+and geographic resolution.
+
+6. DOCUMENT THE CORRECTION
+
+Update the relevant AI-DLC documentation and secure setup
+instructions.
+
+Establish authenticated Tavily as the standard configuration
+for future live end-to-end verification, subject to our approved
+API allowance.
+
+Proceed with the investigation and correction before conducting
+additional large-scale live itinerary tests.
+```
+
+**AI Response**: Traced isolated keyless client injection and session-only launch configuration. Implemented shared private settings, explicit modes, authenticated verification guards and safe diagnostics in c5876b9. Verified 256 tests and synthetic restarts. Credential-dependent verification is separate. Security and resiliency extensions skipped per recorded opt-outs. Partial property testing exercised header validation. No approval gate advanced.
+
+**Context**: U01 Step 8 | Tavily configuration and provenance
+
+<!-- audit-event tavily-config-15 -->
+
+---
+
+
+## Interaction | U01 Step 8 | Local setup
+
+**Timestamp**: 2026-12-15T19:04:42Z (UTC recording time)
+
+**User Input**:
+```text
+do i run this in a new tab?
+```
+
+**AI Response**: Use a new Terminal tab and keep the current Uvicorn session open. Use only the hidden prompt for private input.
+
+**Context**: U01 Step 8 | Local setup
+
+<!-- audit-event tavily-tab-15 -->
+
+---
+
+
+## Interaction | U01 Step 8 | Persisted Tavily verification
+
+**Timestamp**: 2026-12-15T19:08:29Z (UTC recording time)
+
+**User Input**:
+```text
+saved
+```
+
+**AI Response**: Confirmed private configuration across two starts on 8067 and a separate 8068 launch. One authenticated search timed out. The authenticated usage endpoint returned HTTP 200 with the expected schema. Added a separate account check and ran 258 passing tests. No keyless retry, itinerary generation or gate advancement.
+
+**Context**: U01 Step 8 | Persisted Tavily verification
+
+<!-- audit-event tavily-saved-15 -->
+
+---
+
+
+## Interaction | U01 Step 8 | Primary Tavily server restart
+
+**Timestamp**: 2026-12-15T19:09:44Z (UTC recording time)
+
+**User Input**:
+```text
+restarted
+```
+
+**AI Response**: Verified HTTP 200 on the homepage and search status of restarted port 8040. Strict authenticated mode enabled, search untested. Port 8050 offline. No new Tavily request or approval gate advancement.
+
+**Context**: U01 Step 8 | Primary Tavily server restart
+
+<!-- audit-event tavily-primary-restart-15 -->
+
+---
+
+
+## Interaction | U01 Step 8 | Application-wide quality work
+
+**Timestamp**: 2026-12-15T19:48:10Z (UTC recording time)
+
+**User Input**:
+```text
+# Application-Wide Itinerary Quality and Reliability Improvements
+
+We approve proceeding with the proposed application-wide corrections
+within the existing Increment 3 and 4 implementation scope.
+
+Now that strict authenticated Tavily mode and persistent credential
+loading have been confirmed, we want to address the remaining
+underlying issues affecting itinerary quality, pricing, geographic
+resolution, duplicate prevention and conversational editing.
+
+We have tested Rome, Amsterdam, Split, London and Tromsø. Each new
+destination has exposed variations of previously identified issues.
+
+We are concerned that the application has accumulated overly
+specific deterministic rules that resolve individual examples
+without adequately generalizing to unfamiliar destinations,
+currencies, languages, venues and user requests.
+
+Our objective is to develop a reliable, adaptable AI-powered
+travel planner that works across previously unseen destinations.
+
+Treat the examples we provide as regression cases and diagnostic
+evidence. Do not hardcode solutions around those examples.
+
+We want to resolve the underlying causes of these recurring
+problems while preserving existing functionality and our
+approved architecture.
+
+## 1. GITHUB SYNCHRONIZATION AND RECOVERY
+
+Before continuing development, verify the synchronization status
+of our existing Construction work.
+
+Our latest reported local Git checkpoint is bb2384e.
+
+- Identify the active working repository and development branch.
+- Verify whether all existing Construction commits have been
+  pushed to GitHub.
+- Preserve all existing Git history and uncommitted work.
+- Safely synchronize unpublished project commits with our
+  existing development branch.
+- Include relevant source code, tests, documentation and
+  AI-DLC artifacts.
+- Exclude credentials, API keys, environment files containing
+  secrets, private data, local model downloads and temporary
+  recovery files.
+- Verify that the intended local and remote commit hashes match.
+
+Do not force-push, overwrite teammate contributions, rewrite
+history or merge into main without separate authorization.
+
+Continue maintaining recoverable checkpoints throughout
+implementation.
+
+## 2. VERIFY AUTHENTICATED TAVILY OPERATION
+
+Our previous investigation confirmed:
+
+- Primary application running on port 8040.
+- Strict authenticated Tavily mode.
+- Persistent credential loading.
+- Silent keyless fallback disabled.
+- Isolated server configuration verified.
+- Previous live search request timed out.
+
+Before evaluating the corrections, verify that authenticated
+Tavily successfully retrieves usable research evidence through
+a minimal live request.
+
+Investigate the previous timeout if it persists.
+
+Ensure future live end-to-end tests use the same authenticated
+configuration as our primary application.
+
+Explicitly distinguish between:
+
+- Fresh authenticated live retrieval.
+- Cached research evidence.
+- Controlled evidence replays.
+- Mocked or synthetic test fixtures.
+
+Do not silently revert to keyless search or substitute cached
+results during live verification.
+
+Preserve existing API allowances and free-access requirements.
+
+Never expose credentials in application logs, screenshots,
+GitHub, audit records or generated documentation.
+
+If live retrieval is temporarily unavailable, continue any
+independent implementation and controlled testing while clearly
+reporting the outstanding live verification.
+
+## 3. PRIORITIZE GENERALIZABLE IMPLEMENTATION
+
+Review where the existing application relies excessively on:
+
+- Hardcoded destination-specific behavior.
+- Limited currency lists.
+- Exact venue-name comparisons.
+- Predetermined English-language expressions.
+- Exact grammatical patterns.
+- Category-specific exceptions.
+- Fixed webpage structures.
+- Overly restrictive evidence validation.
+- Repetitive fallback rules.
+- Unnecessary loss of information between processing stages.
+
+For each proposed correction, evaluate whether it would work
+for an unfamiliar destination with different languages, naming
+conventions, currencies and website structures.
+
+Avoid introducing special cases for Tromsø, Bardus Bistro,
+the Troll Museum, Norwegian currency or any other individual
+example.
+
+Consolidate overlapping logic where appropriate.
+
+Keep the investigation bounded and proceed into implementation.
+We do not want another extended architectural investigation or
+a complete rewrite of the application.
+
+## 4. ESTABLISH CONSISTENT VENUE IDENTIFICATION
+
+The application needs a consistent representation of each
+individual establishment or experience throughout the planning
+process.
+
+Where supported by evidence, preserve:
+
+- Canonical venue name.
+- Alternative and local-language names.
+- Venue category and subcategory.
+- Meaningful venue description.
+- Physical address.
+- City and country.
+- Geographic coordinates.
+- Official website.
+- Provider or operator.
+- Tour meeting point.
+- Associated research sources.
+- Pricing information.
+- Opening hours.
+- Duration.
+- Verification status.
+
+Use and extend the existing data model where appropriate.
+
+Ensure discovery, extraction, validation, scheduling, mapping,
+budgeting, saved trips and conversational editing consistently
+refer to the same underlying venue or experience.
+
+Avoid independently reconstructing venue identity at every
+processing stage.
+
+Never associate prices, addresses, opening hours or other
+factual information with an unrelated establishment or a
+different branch.
+
+## 5. APPLICATION-WIDE DUPLICATE PREVENTION
+
+Implement consistent venue identity resolution across the
+entire itinerary.
+
+Our latest Tromsø itinerary contained the same restaurant
+three times under the following names:
+
+- Bardus Bistro
+- Bardus Bistro – Modern Norwegian Cuisine
+- Bardus Bistro (, Tromso)
+
+Previous London testing also scheduled Borough Market across
+multiple days under different activity descriptions.
+
+These examples demonstrate a broader venue identification
+problem.
+
+Recognize that the same establishment may appear across
+multiple sources with:
+
+- Marketing descriptions.
+- Different capitalization.
+- Punctuation differences.
+- City prefixes or suffixes.
+- Translated names.
+- Local-language names.
+- Alternative spellings.
+- Accents and diacritics.
+- Additional category descriptions.
+- Incomplete or malformed formatting.
+
+Consider multiple identity signals, including venue names,
+addresses, coordinates, official websites and supporting
+source evidence.
+
+Distinguish between:
+
+- The same venue described differently.
+- Different branches of the same business.
+- Different experiences offered by the same operator.
+- Distinct activities occurring at the same location.
+- Experiences that substantially overlap.
+- An individual attraction and a tour that already includes it.
+
+Prevent unintended duplicate recommendations across different
+days, activities and meal periods.
+
+Preserve intentional repeat visits when explicitly requested.
+
+Perform duplicate checks before scheduling and during final
+itinerary validation, including after conversational edits.
+
+When a duplicate is removed, evaluate suitable alternatives
+to maintain itinerary quality.
+
+Avoid relying exclusively on exact string matching, fuzzy name
+matching or expanding lists of manually removed suffixes.
+
+## 6. INTERNATIONAL PRICING AND CURRENCY SUPPORT
+
+Review the entire pricing pipeline from original research
+evidence through final budget presentation.
+
+The previous investigation demonstrated that Qwen successfully
+identified a 2,350 NOK price during controlled testing, but
+subsequent application validation discarded it.
+
+The existing currency converter supports NOK, while the
+standard price parser excludes it.
+
+We want a generalized solution to this inconsistency.
+
+Implement international monetary interpretation using appropriate
+currency standards and supported currency metadata.
+
+Support common international pricing formats, including:
+
+- ISO currency codes.
+- Currency symbols.
+- Local currency abbreviations.
+- Currency identifiers before or after amounts.
+- Different decimal and thousands separators.
+- Published price ranges.
+- Starting prices.
+- Approximate prices.
+- Admission prices.
+- Per-person prices.
+- Per-group prices.
+- Family tickets.
+- Adult and child pricing.
+- Student pricing.
+- Free admission.
+- Seasonal pricing.
+- Accommodation prices per room and per night.
+
+Avoid maintaining separate and inconsistent currency allowlists
+throughout the application.
+
+If a currency is recognized but conversion is unavailable,
+retain and display the original currency and amount.
+
+Preserve the following information throughout the pipeline:
+
+- Original amount or range.
+- Original currency.
+- Pricing unit.
+- Applicable traveler category.
+- Price qualifiers.
+- Source URL.
+- Supporting evidence.
+- Relevant date or season.
+- Conversion rate and date, when available.
+- Converted estimate.
+
+Use Python for deterministic financial calculations and
+approved exchange-rate sources.
+
+Never allow Qwen to invent exchange rates or unsupported
+monetary values.
+
+Distinguish clearly between:
+
+- Published prices.
+- Starting prices.
+- Published ranges.
+- Evidence-based planning estimates.
+- Free admission.
+- Unknown prices.
+
+Do not treat starting prices as guaranteed final costs.
+
+Do not automatically assume every member of a family qualifies
+for the same ticket price.
+
+Where conflicting prices exist, prioritize relevant, current
+and authoritative venue-specific evidence and communicate
+unresolved discrepancies.
+
+Never transfer a price between different experiences, operators,
+branches or ticket types.
+
+## 7. IMPROVE RESEARCH AND EVIDENCE RETENTION
+
+Investigate where relevant information is being discarded
+between Tavily retrieval, Qwen interpretation, Python validation
+and itinerary generation.
+
+The existence of pricing on a website should prompt an
+investigation into whether that information was available
+to the application and where it was lost.
+
+Review the current 500-character evidence truncation.
+
+Instead of indiscriminately increasing context size, prioritize
+relevant source passages containing:
+
+- Venue identity.
+- Prices and currencies.
+- Physical addresses.
+- Meeting points.
+- Opening hours.
+- Ticket categories.
+- Activity descriptions.
+- Duration.
+- Booking requirements.
+
+Where permitted and practical, retrieve the relevant individual
+venue page when initial search snippets are incomplete.
+
+Use existing evidence before consuming additional API credits.
+
+Allow factual evidence to be recovered independently of whether
+Qwen selected a particular source during an earlier stage.
+
+Ensure candidates discovered through alternative extraction
+paths receive equivalent pricing and geographic enrichment.
+
+Associate evidence across retrieved sources when the establishment
+identity is sufficiently supported.
+
+Preserve accurate source attribution.
+
+When important information remains missing, prioritize bounded
+additional research toward the most consequential gaps.
+
+Examples include expensive requested experiences, accommodation,
+tour meeting points and missing restaurant recommendations.
+
+Avoid repeatedly researching the same venue or sending irrelevant
+information through the language model.
+
+## 8. GENERALIZED GEOGRAPHIC RESOLUTION
+
+Improve geographic identification across all supported
+destinations and venue types.
+
+Differentiate between:
+
+- Physical establishments.
+- Museums and attractions.
+- Restaurants and cafés.
+- Public landmarks.
+- Markets.
+- Neighborhoods.
+- Guided tours.
+- Experiences with separate meeting points.
+- Experiences with hotel pickup.
+- Activities without a fixed public location.
+
+A tour's marketing title may be unsuitable as a geographic
+search query.
+
+Use verified physical meeting addresses, operator-provided
+meeting points or actual venue names where appropriate.
+
+Support bounded geographic lookup strategies using:
+
+- Verified geographic coordinates.
+- Full physical addresses.
+- Venue name and destination.
+- Normalized venue names.
+- Supported local-language aliases.
+- Postal codes.
+- City and country context.
+
+Apply validation appropriate to the type of geographic result.
+
+A sourced meeting address should be eligible for verification
+through its street, building number, city and country even
+when the geocoder returns an address instead of the experience's
+marketing name.
+
+Distinguish meeting points from activity locations in the UI.
+
+When multiple geographic results are returned, evaluate
+available contextual evidence to resolve the correct location.
+
+Leave genuinely ambiguous locations unresolved.
+
+Respect public provider usage policies, approved request limits,
+caching requirements and existing privacy protections.
+
+Avoid unnecessary repeated lookups for the same location.
+
+Do not invent coordinates, place unresolved venues at arbitrary
+city-center locations or accept inaccurate matches to improve
+coverage metrics.
+
+Measure geographic coverage using distinct eligible locations
+rather than duplicated itinerary entries.
+
+## 9. IMPROVE MAP AND BUDGET FUNCTIONALITY
+
+The Map and Budget tabs should provide useful information
+whenever reliable evidence is available.
+
+MAP
+
+- Display all reliably resolved locations.
+- Automatically use existing geographic evidence.
+- Preserve applicable privacy and consent requirements.
+- Show venue names and meaningful location details.
+- Distinguish meeting points from attractions.
+- Support day-specific filtering.
+- Keep map selections synchronized with itinerary cards.
+- Explain unresolved locations concisely.
+- Distinguish provider failures from missing evidence.
+- Preserve the redesigned Figma interface.
+- Avoid requiring repeated manual refresh actions wherever
+  automatic retrieval is permitted.
+
+BUDGET
+
+- Display supported partial estimates.
+- Show original and converted prices where appropriate.
+- Distinguish per-person and group costs.
+- Display category and daily spending breakdowns.
+- Identify excluded and unpriced activities.
+- Preserve price ranges and starting-price qualifications.
+- Avoid double-counting activities and included meals.
+- Include accommodation costs when requested and supported.
+- Compare supported estimates against the user's stated budget.
+- Clearly communicate when incomplete pricing prevents a
+  reliable assessment of budget compliance.
+
+The budget should remain useful even when complete pricing
+coverage cannot be established.
+
+Never represent an incomplete subtotal as the complete
+trip cost.
+
+Ensure both tabs remain synchronized after saving, reopening,
+refreshing and modifying an itinerary.
+
+## 10. GENERALIZE CONVERSATIONAL EDITING
+
+Review the underlying interpretation of itinerary modifications.
+
+Users should be able to request:
+
+- Removing an activity.
+- Replacing a restaurant.
+- Adding an experience.
+- Moving an activity to another day.
+- Moving an activity to a specific time.
+- Changing both the day and time.
+- Requesting a later start.
+- Rearranging multiple activities.
+- Changing their budget.
+- Correcting previously supplied preferences.
+
+For example, a request to move an activity to Saturday at
+4 PM should be interpreted as separate structured information:
+
+- Intended action.
+- Target activity.
+- Target date or day.
+- Target time.
+- Additional constraints.
+
+Use semantic interpretation where appropriate and deterministic
+validation for execution.
+
+Avoid requiring the entire user message to match predefined
+day labels or grammatical structures.
+
+Preserve unrelated itinerary information.
+
+When a requested change creates a genuine conflict, explain
+the conflict conversationally and suggest reasonable alternatives.
+
+After successful modifications, recalculate affected scheduling,
+travel estimates, geographic information and budget calculations.
+
+Allow users to make changes through natural conversation
+without requiring them to select a specific editing button.
+
+## 11. IMPROVE OVERALL ITINERARY COHERENCE
+
+During final itinerary validation, evaluate the trip as a
+complete travel experience.
+
+Consider:
+
+- Alignment with the user's preferences.
+- Coverage of requested experiences.
+- Variety across days.
+- Geographic proximity.
+- Realistic activity durations.
+- Available travel time.
+- Opening hours and seasonal availability where known.
+- Appropriate meal timing.
+- Activities that already include meals.
+- Excessive unexplained gaps.
+- Daily workload and traveler pace.
+- Affordability.
+- Unintentional repeated experiences.
+
+Where feasible, correct identified problems using eligible
+alternatives before presenting the final itinerary.
+
+Avoid filling the schedule with unsuitable recommendations
+simply to achieve a particular number of activities.
+
+Preserve intentional free time when appropriate.
+
+Use natural and informative venue descriptions that explain
+what each place is and why it was recommended.
+
+For restaurants, include supported cuisine information.
+For museums, explain the subject or collection.
+For tours, describe the actual experience.
+
+Avoid repetitive generic descriptions and unsupported claims.
+
+## 12. PRESERVE THE APPROPRIATE ROLE OF QWEN
+
+We remain concerned that excessive deterministic application
+logic may unnecessarily restrict semantic interpretation.
+
+Use Qwen where contextual understanding is valuable, including:
+
+- Interpreting natural language requests.
+- Understanding corrections and negations.
+- Recognizing venue identity and descriptive context.
+- Extracting relevant information from unstructured evidence.
+- Evaluating recommendation suitability.
+- Understanding conversational modifications.
+- Producing natural explanations.
+
+Use Python for:
+
+- Numerical calculations.
+- Currency conversion.
+- Persistent state management.
+- Data validation.
+- Geographic verification.
+- Constraint enforcement.
+- Scheduling feasibility.
+- Execution of approved actions.
+
+Do not automatically discard supported information because
+Qwen presented it in an unexpected but interpretable format.
+
+Equally, do not accept unsupported factual claims simply
+because Qwen generated them.
+
+Review whether useful model-extracted information is being
+unnecessarily overridden or discarded by downstream logic.
+
+Avoid unnecessary additional sequential model calls.
+
+## 13. REQUIRE CROSS-DESTINATION VERIFICATION
+
+This is particularly important to us.
+
+We do not consider a correction sufficiently demonstrated
+solely because the original failing example now passes.
+
+Use Tromsø as a regression case, then evaluate the implementation
+against previously unfamiliar destinations.
+
+Select at least three previously untested destinations with
+different currencies, languages, address formats and activity
+types.
+
+Select these destinations independently of implementation
+decisions.
+
+Use controlled, repeatable evidence fixtures for broad testing,
+alongside fresh authenticated end-to-end browser tests within
+approved resource limits.
+
+Include negative cases to ensure that improved coverage does
+not introduce incorrect matches.
+
+Verify:
+
+- Alternative names for the same establishment.
+- Similar names for genuinely different establishments.
+- International prices and currency formats.
+- Prices with qualifiers.
+- Tour meeting addresses.
+- Ambiguous geographic results.
+- Missing information.
+- Conversational removals and rescheduling.
+- Saved itinerary persistence.
+- Updated budget and map information after edits.
+
+Do not hardcode expected application behavior for individual
+cities or establishments.
+
+Do not modify the implementation specifically to accommodate
+a previously unseen test destination without identifying the
+general underlying issue.
+
+## 14. PROVIDE MEASURABLE BEFORE-AND-AFTER RESULTS
+
+For Tromsø and each additional tested destination, report:
+
+- Total scheduled stops.
+- Distinct venue identities.
+- Unintended duplicates.
+- Incorrectly merged venues.
+- Stops with supported pricing evidence.
+- Available prices successfully retained.
+- Prices incorrectly attributed.
+- Prices successfully converted.
+- Distinct eligible geographic locations.
+- Correctly resolved map locations.
+- Incorrect geographic matches.
+- Unresolved locations and reasons.
+- Successful conversational edits.
+- Generation time.
+- Search and model calls.
+- Additional API credits consumed.
+
+Distinguish between:
+
+- Information unavailable from the original sources.
+- Information that was never retrieved.
+- Information retrieved but lost during extraction.
+- Information rejected during validation.
+- Information available in the backend but missing from the UI.
+- External provider failures.
+
+Evaluate accuracy alongside coverage.
+
+Run the existing regression suite and add meaningful
+generalization tests.
+
+Our previous implementation passed 246 regression tests while
+a live itinerary contained repeated restaurants and retained
+zero prices across eleven stops.
+
+Passing automated tests alone is insufficient to demonstrate
+that the application works reliably for travelers.
+
+Verify actual user-facing outcomes through the browser.
+
+## 15. PERFORMANCE AND RESOURCE CONSTRAINTS
+
+Preserve our existing:
+
+- Qwen3:4b model through Ollama.
+- Strict authenticated Tavily integration.
+- Approved external service allowances.
+- Free-access requirements.
+- Existing generation deadline.
+- Existing model-call limits.
+- Local execution environment.
+
+Prioritize:
+
+- Reusing available research evidence.
+- Deduplicating research results.
+- Caching verified information where permitted.
+- Avoiding redundant searches.
+- Avoiding unnecessary sequential LLM calls.
+- Efficient use of the model's context window.
+- Graceful handling of provider timeouts and rate limits.
+
+Do not introduce paid services, new external providers or
+substantial architectural changes without separate approval.
+
+Do not sacrifice factual accuracy to improve generation speed
+or reported coverage.
+
+## 16. PRESERVE EXISTING FUNCTIONALITY AND AI-DLC COMPLIANCE
+
+Preserve all existing working functionality, including:
+
+- Conversational trip planning.
+- Preference extraction and corrections.
+- Existing authentication functionality.
+- Microphone and voice input.
+- Saved trips.
+- Existing user data.
+- Figma-based frontend.
+- Itinerary generation and revision.
+- Map and weather functionality.
+- Budget calculations.
+
+Continue within our existing approved AI-DLC workflow.
+
+Update the relevant:
+
+- Design documentation.
+- Implementation plans.
+- Technical decisions.
+- Regression tests.
+- audit.md.
+- aidlc-state.md.
+
+Ensure the documentation accurately reflects the implemented
+application.
+
+Maintain genuine historical records, and do not fabricate
+previous approvals or verification results.
+
+Commit and push at completed approval gates in accordance with
+our course requirements.
+
+Verify remote publication and report the corresponding Git
+commit.
+
+Do not advance through outstanding approval gates without our
+explicit approval.
+
+## 17. IMPLEMENTATION PRIORITIES
+
+Proceed in the following order:
+
+1. Verify GitHub synchronization and authenticated live search.
+2. Improve evidence retention and consistent venue identity.
+3. Correct international pricing and currency processing.
+4. Improve geographic resolution and duplicate prevention.
+5. Correct conversational editing.
+6. Strengthen final itinerary coherence.
+7. Verify map and budget presentation.
+8. Conduct cross-destination end-to-end testing.
+9. Update AI-DLC documentation and verify Git synchronization.
+
+Keep these corrections focused, incremental and recoverable.
+
+We approve proceeding with these application-wide corrections
+within our existing approved implementation scope.
+
+Proceed with implementation and verification.
+
+Do not stop after producing another diagnostic report unless
+a genuine approval requirement, external dependency or
+architectural decision prevents further progress.
+
+If one component is blocked, continue working on independent
+components that remain within the approved scope.
+```
+
+**AI Response**: Backed up bb2384e. Tested authenticated search and made incremental venue, pricing, map, scheduling and editing corrections. Four live browser attempts and controlled replays. Open failures documented in quality-verification.md. Acceptance remains open.
+
+**Context**: U01 Step 8 | Application-wide quality work
+
+<!-- audit-event quality-scope-dec15 -->
+
+---
+
+
+## Interaction | U01 Step 8 | Approval to publish reviewed source, tests, setup and sanitized notes only on frontend/trotters-mvp-public
+
+**Timestamp**: 2026-12-15T19:48:13Z (UTC recording time)
+
+**User Input**:
+```text
+1
+```
+
+**AI Response**: Accepted publication scope after automatic review blocked the earlier push. Excluded private history, raw audit, secrets and local files.
+
+**Context**: U01 Step 8 | Approval to publish reviewed source, tests, setup and sanitized notes only on frontend/trotters-mvp-public
+
+<!-- audit-event public-approval-dec15 -->
+
+---
+
+
+## Interaction | U01 Step 8 | Desktop sign-in
+
+**Timestamp**: 2026-12-15T19:48:15Z (UTC recording time)
+
+**User Input**:
+```text
+signed in on GitHub Desktop
+```
+
+**AI Response**: Used a separate public-only checkout. Confirmed remote b790cda and unchanged main 14b5103.
+
+**Context**: U01 Step 8 | Desktop sign-in
+
+<!-- audit-event desktop-dec15 -->
+
+---
+
+
+## Backfill | U01 Step 8 | Prior visible conversation, before generation verification
+
+**Timestamp**: 2026-12-15T20:14:33Z (UTC recording time)
+
+**User Input**:
+```text
+Uvicorn is running
+```
+
+**AI Response**: Status only. Identical wording exists in the earlier Step 7 log. This supplement does not assign a new restart, port or approval.
+
+**Context**: U01 Step 8 | Prior visible conversation, before generation verification Reconstructed from visible conversation order. Original time unavailable.
+
+<!-- audit-event u01-dec15-recovery-status -->
+
+---
+
+
+## Backfill | U01 Step 8 | Prior visible conversation, before the Rome navigation request
+
+**Timestamp**: 2026-12-15T20:14:33Z (UTC recording time)
+
+**User Input**:
+```text
+Verify the AI itinerary generation, that is a key part and where we've been running into the most issues
+```
+
+**AI Response**: Recovered the exact request absent from the audit. The original reply is unavailable here. Later tests are documented separately in quality-verification.md.
+
+**Context**: U01 Step 8 | Prior visible conversation, before the Rome navigation request Reconstructed from visible conversation order. Original time unavailable.
+
+<!-- audit-event u01-dec15-recovery-generation -->
+
+---
+
+
+## Backfill | U01 Step 8 | Prompt supplement for rome-step4-scope
+
+**Timestamp**: 2026-12-15T20:14:33Z (UTC recording time)
+
+**User Input**:
+```text
+[Original assistant approval question returned with the user reply. No new user answer.]
+The team’s audit explicitly requires approval before Increment 5. Does your Rome review authorize starting Increment 5 now for saved trips, navigation, profile UI and legacy cleanup, keeping formal acceptance separate?
+```
+
+**AI Response**: Team reply preserved in rome-step4-scope. The question about retaining work on Increments 3 and 4 was not an approval.
+
+**Context**: U01 Step 8 | Prompt supplement for rome-step4-scope Reconstructed from visible conversation order. Original time unavailable.
+
+<!-- audit-event u01-dec15-recovery-scope -->
+
+---
+
+
+## Backfill | U01 Step 8 | Prompt supplement for rome-step4-scope
+
+**Timestamp**: 2026-12-15T20:14:33Z (UTC recording time)
+
+**User Input**:
+```text
+[Original assistant approval question returned with the user reply. No new user answer.]
+The approved Step 4 identity work is unfinished. Should I resume it for real accounts, verification and persistent preferences? Gmail activation and live email would remain separate.
+```
+
+**AI Response**: The existing answer 1 refers to resuming identity work. No authorization for live email.
+
+**Context**: U01 Step 8 | Prompt supplement for rome-step4-scope Reconstructed from visible conversation order. Original time unavailable.
+
+<!-- audit-event u01-dec15-recovery-identity -->
+
+---
+
+
+## Backfill | U01 Step 8 | Prompt supplement for rome-approve-five
+
+**Timestamp**: 2026-12-15T20:14:33Z (UTC recording time)
+
+**User Input**:
+```text
+[Original assistant approval question returned with the user reply. No new user answer.]
+Do you approve starting Increment 5 while keeping generation and map corrections open and formal acceptance separate? The earlier team hold requires an explicit decision.
+```
+
+**AI Response**: The original numeric answer 1 is recorded in rome-approve-five. This is context only.
+
+**Context**: U01 Step 8 | Prompt supplement for rome-approve-five Reconstructed from visible conversation order. Original time unavailable.
+
+<!-- audit-event u01-dec15-recovery-five -->
+
+---
+
+
+## Backfill | U01 Step 8 | Prompt supplement for public-approval-dec15
+
+**Timestamp**: 2026-12-15T20:14:33Z (UTC recording time)
+
+**User Input**:
+```text
+[Original assistant approval question returned with the user reply. No new user answer.]
+Automatic approval review blocked the push because the GitHub repository is public. Do you explicitly authorize publishing the reviewed source, tests, setup and sanitized AI-DLC notes to sfadel123/INFO-5940-FINAL-PROJECT on frontend/trotters-mvp-public, excluding private history, raw audits, credentials and local files?
+```
+
+**AI Response**: The earlier answer 1 authorized the limited publication verified at bdf3d96. It does not authorize publishing this recovery package.
+
+**Context**: U01 Step 8 | Prompt supplement for public-approval-dec15 Reconstructed from visible conversation order. Original time unavailable.
+
+<!-- audit-event u01-dec15-recovery-git -->
+
+---
+
+
+## Interaction | U01 Step 8 | Documentation recovery for review only
+
+**Timestamp**: 2026-12-15T20:14:33Z (UTC recording time)
+
+**User Input**:
+```text
+We have identified a critical discrepancy between our published
+GitHub repository and our AI-DLC Construction records.
+
+We inspected aidlc-docs/audit.md on GitHub, and the final entry
+is dated December 10, 2026.
+
+It explicitly states:
+
+"Revised Inception complete. Construction not started."
+
+However, we have since completed substantial Construction work,
+including application implementation, frontend development,
+technical investigations, testing and multiple team decisions.
+
+Our professor explicitly requires:
+
+- audit.md to contain our answers and approvals for every
+  Construction stage.
+- aidlc-state.md to accurately reflect our workflow progress.
+- All applicable Construction artifacts to be committed and
+  pushed to GitHub.
+- A complete and accessible record of our AI-DLC process.
+
+Your previous response stated that private audit history was
+excluded from publication.
+
+We need to resolve this discrepancy before merging pull request
+#1 into main.
+
+## 1. LOCATE THE COMPLETE CONSTRUCTION AUDIT
+
+Inspect all relevant:
+
+- Local working repositories.
+- Development branches.
+- Recovery repositories.
+- Git recovery bundles.
+- Historical commits.
+- Existing AI-DLC documentation directories.
+- Available original conversation records.
+
+Locate the most complete and authoritative version of our
+Construction audit.md and aidlc-state.md.
+
+Preserve all existing versions before making changes.
+
+## 2. COMPARE LOCAL AND PUBLISHED RECORDS
+
+Compare the complete local records against the published
+frontend/trotters-mvp-public branch.
+
+Report:
+
+- Latest audit entry date in each version.
+- Total number of audit entries in each version.
+- Construction stages documented.
+- Team questions and answers documented.
+- Approval gates documented.
+- Missing Construction records.
+- Missing implementation decisions.
+- Differences between local and published workflow state.
+- Why these records were excluded from publication.
+
+Identify whether any Construction history is genuinely missing
+or simply exists locally without being published.
+
+## 3. PREPARE A COMPLETE PUBLIC CONSTRUCTION RECORD
+
+Prepare a publication-safe version of the authentic Construction
+audit history.
+
+Preserve all academically relevant information, including:
+
+- Original timestamps.
+- Team instructions.
+- Questions and answers.
+- Explicit approvals.
+- Design decisions.
+- Technical investigations.
+- Implementation decisions.
+- Requested corrections.
+- Testing and verification results.
+- Relevant changes to the approved requirements.
+- Workflow progression.
+- Context transitions.
+
+Apply narrowly targeted redactions to actual sensitive
+information, including credentials, authentication tokens,
+private account information and unrelated personal data.
+
+Do not exclude entire audit entries solely because a portion
+contains sensitive information.
+
+Clearly indicate where sensitive information has been redacted
+without exposing the original value.
+
+Preserve the complete original audit securely outside the
+public repository.
+
+Do not fabricate conversations, timestamps, approvals, commits
+or historical evidence.
+
+If any records require reconstruction from existing evidence,
+identify them transparently as reconstructed records and
+preserve the distinction from original historical entries.
+
+## 4. VERIFY AI-DLC STATE
+
+Inspect aidlc-docs/aidlc-state.md and ensure that its published
+version accurately reflects our actual Construction progress.
+
+Preserve all completed and approved Inception stages.
+
+Do not mark unfinished stages as complete.
+
+Do not advance through any outstanding approval gates.
+
+## 5. VERIFY REMAINING CONSTRUCTION ARTIFACTS
+
+Confirm that all applicable Construction documentation is
+present on the public branch, including:
+
+- Functional design documents.
+- Nonfunctional requirements.
+- Applicable design plans.
+- Approved code generation plans.
+- Generated code summaries.
+- Technical decisions.
+- Implementation and verification reports.
+- Applicable testing documentation.
+
+Identify any additional artifacts omitted during publication.
+
+## 6. VERIFY COURSE RUBRIC COMPLIANCE
+
+Evaluate the recovered repository against our INFO 5940
+final project repository requirements.
+
+Provide a table identifying each required artifact, its local
+status, its published status and any remaining corrective action.
+
+Distinguish between documentation that is missing and
+documentation that is legitimately incomplete because the
+corresponding construction stage remains in progress.
+
+## 7. REVIEW BEFORE PUBLICATION
+
+Prepare the corrected publication package and provide a
+summary of the proposed changes and redaction categories
+without displaying sensitive information.
+
+Preserve all existing published Inception history.
+
+Do not modify application functionality during this task.
+
+Do not merge pull request #1, force-push or rewrite existing
+Git history.
+
+We will review and authorize publication of the corrected
+audit and state records once the recovery findings are available.
+
+This is currently our highest priority. Please investigate
+and prepare the correction now.
+```
+
+**AI Response**: Verified PR 1 and public branch bdf3d96 against the private 5369ce1 snapshot. Preserved originals and compared four repositories, 45 bundles, project attachments and available conversation evidence. Recovered 259 additional timestamped records including the handoff, 42 numbered answers and five approvals. Prepared a separate sanitized review copy. Individual gate commits and resets cannot be inferred. Generated-code acceptance, Build and Test and final reconciliation remain open. No application edits, publication, merge or gate advancement.
+
+**Context**: U01 Step 8 | Documentation recovery for review only
+
+<!-- audit-event u01-dec15-recovery-review -->
+
+---
+
+
+## Construction U01 | Additional evidence for review
+
+Recorded 2026-12-15T20:33:05Z. These are later reconstructions from timestamped conversation search excerpts for “Summarize design planning”. Search supplied selected turns and summaries. The times below are those reported for the interactions. They are distinct from the recording date above. Record numbers refer to the frozen 520-entry candidate. No new approval is inferred.
+
+### Two previously unlogged exchanges
+
+Both questions appeared separately in a broader search of the original conversation and in a search for their wording. Neither appears as a separate turn in the four audit files. Quotation marks preserve the returned wording. Replies below are paraphrases.
+
+| Between records | User UTC | User Eastern | User text | Assistant UTC / Eastern | Assistant summary |
+|---|---|---|---|---|---|
+| 332 and 333 | Dec 12 02:09:38 | Dec 11 21:09:38 | “How do we do that” | Dec 12 02:09:51 / Dec 11 21:09:51 | Connect the planner to Qwen through Ollama, validate the itinerary and verify the browser route. The sample save worked. Automated route testing remained pending. |
+| 333 and 334 | Dec 12 02:13:07 | Dec 11 21:13:07 | “How do we do step 6” | Dec 12 02:13:11 / Dec 11 21:13:11 | Link the browser to live planning through Ollama, add source and currency lookups, then test preview, save and error handling. |
+
+The surrounding excerpts place the sample save at 02:08:48 UTC, a Code Generation status reply at 02:12:11 and the Ollama connection question at 02:13:41 on December 12 UTC.
+
+### Existing backfills with newly located supporting evidence
+
+All UTC times in this table fall on December 13, 2026. Eastern times include the day of December. The first nine records originally reported unavailable replies. These are summaries of selected evidence, including subsequent outcomes, without claiming a verbatim answer. A dash means no independently established reply time.
+
+| Record | User UTC | User Eastern | Assistant UTC | Assistant Eastern | Evidence and reason for supplement |
+|---|---|---|---|---|---|
+|410|02:06:54|12 21:06:54|02:07:02|12 21:07:02|Planner link after restart. Port 8012 and refresh guidance.|
+|411|02:08:24|12 21:08:24|—|—|Input testing. Try typing first, then microphone and editable transcript or fallback.|
+|412|02:27:51|12 21:27:51|02:28:16|12 21:28:16|Guarantees. Cultural interests were being interpreted as hard constraints. Hours and tickets remained uncertain.|
+|413|05:47:05|13 00:47:05|05:47:11|13 00:47:11|Restart confirmation. Began Paris replay. Later reached confirmation with $500 per person, split $150 and $350.|
+|414|06:11:58|13 01:11:58|06:12:03|13 01:12:03|Next step. Check live dates, links and budget. Fuller days were subsequently suggested.|
+|415|06:13:48|13 01:13:48|07:08:35|13 02:08:35|Fuller days, requested stops, travel buffers and separate prices. Reported 18 focused passes with browser verification still open.|
+|416|21:33:26|13 16:33:26|21:39:14|13 16:39:14|Browser check. No reconnection required. Closed restaurant, Monday museum hours and unverified costs remained.|
+|417|21:40:49|13 16:40:49|22:06:20|13 17:06:20|Venue, hours and price improvements. Reported 55 tests and four Paris days with eight experiences and eight meals.|
+|418|22:08:40|13 17:08:40|22:19:47|13 17:19:47|Speech recognition failure. Local Whisper, volume indicator, 30-second recording, editable transcript and upload fallback. Live capture remained to verify.|
+|419|22:30:23|13 17:30:23|—|—|Microphone success is independently timed. The audit restores the advisor prompt summarized at 22:56:46 UTC. Timing of the entire combined prompt is unconfirmed. Count once.|
+|420|23:06:45|13 18:06:45|—|—|Server check. Existing audit reports a restart on 8023.|
+|421|23:09:35|13 18:09:35|—|—|Repeated Rome review question. Existing audit documents rigid confirmation logic. Similar wording in a separate chat is excluded.|
+|422|23:13:32|13 18:13:32|—|—|Code Generation status. Existing audit distinguishes prior code from investigation of typed confirmation.|
+|423|23:14:58|13 18:14:58|—|—|Audit coverage question that prompted recovery of missing inputs.|
+
+Records 410–413 were written at 23:18:35 UTC (18:18:35 Eastern) and 414–423 at 23:18:36 UTC (18:18:36 Eastern) on December 13. These are logging times only.
+
+### Other assistant evidence
+
+- December 12 UTC, December 11 Eastern, records 336–339. At 02:32:17 UTC (21:32:17 Eastern) the assistant explained a preview 503. At 02:32:57 it discussed direct local Ollama transport, at 02:46:40 an API success in about 21 seconds with browser delivery still unresolved, and at 02:57:00 a successful browser check. These support existing outcomes and are not counted as four additional unmatched exchanges.
+- December 14 at 17:17:22 UTC (12:17:22 Eastern), the final report described 213 passing tests and six restaurants in Split. Record 482 captures the outcome at 17:17:04 UTC. These are two evidence sources for the same work.
+- December 14 at 17:40:40 UTC (12:40:40 Eastern), the assistant said “I’ll read the newly attached text and check the current project state before making any changes.” The preceding 17:40:31 UTC result exposes only browser context. No user wording can be assigned to that time. The London text is preserved separately in record 483.
+
+### Six later supplements
+
+All six were recorded December 15 at 20:14:33 UTC (15:14:33 Eastern). Original times remain unknown. Their source is visible continuation history, not the capped conversation.
+
+| Record | Purpose |
+|---|---|
+|514|Restores “Uvicorn is running” before generation verification. Similar restart messages make uniqueness uncertain.|
+|515|Restores the request to verify AI itinerary generation before the Rome navigation review.|
+|516|Restores the question about beginning Increment 5 after Rome, paired with the scope discussion in 499.|
+|517|Restores the Step 4 identity question for 499. Live email and Gmail activation remained separate.|
+|518|Restores the Increment 5 question for 500, keeping map and generation corrections open and acceptance separate.|
+|519|Restores the earlier publication question for 512. Consent covered a limited sanitized release excluding raw audits.|
+
+Records 516–519 are question context for existing answers. They confer no additional permissions. Record 520 is the recovery request itself.
+
+
+## Interaction | U01 Step 8 | Chronological completeness review
+
+**Timestamp**: 2026-12-15T20:34:27Z (UTC recording time)
+
+**User Input**:
+```text
+Before we authorize publication, we want to verify that the
+recovered audit includes our entire original Construction
+conversation that reached its maximum conversation length.
+
+We completed substantial implementation work between December
+10 and December 14. We are concerned that some of this history
+may have been omitted during recovery.
+
+Our previously uploaded latestaudit.md contains records from
+this period, including:
+
+- NFR and Infrastructure Design approvals.
+- Code Generation planning.
+- Ollama and Qwen integration.
+- Tavily configuration.
+- Live browser testing.
+- Venue extraction and validation.
+- Pricing and opening-hour improvements.
+- Microphone implementation.
+- Conversational interview improvements.
+- Inline trip summaries.
+- Frontend development.
+
+Please conduct a chronological completeness comparison between:
+
+1. The original Construction conversation, where accessible.
+2. The original local project audit.
+3. The uploaded latestaudit.md containing 482 entries.
+4. The recovered private audit containing 513 entries.
+5. The proposed public audit containing 520 entries.
+
+Normalize UTC and Eastern timestamps for comparison without
+altering the original historical records.
+
+Provide a daily breakdown for December 10, 11, 12, 13, 14
+and 15 showing:
+
+- Number of original user messages recorded.
+- Number of assistant responses recorded.
+- Number of approvals recorded.
+- Number of reconstructed or backfilled entries.
+- Major implementation activities.
+- Earliest and latest timestamps.
+- Missing or unverifiable interactions.
+
+Specifically verify that every substantive entry from
+latestaudit.md is retained in the proposed public audit,
+subject only to necessary privacy redactions.
+
+Explain all backfilled entries and distinguish original
+interaction timestamps from later reconstruction timestamps.
+
+Do not assume that a larger total entry count establishes
+historical completeness.
+
+Do not fabricate missing interactions, approvals or timestamps.
+
+If authentic records are missing from the proposed package,
+recover them from available evidence and identify their source.
+
+Do not publish or merge anything yet.
+
+We want to verify chronological completeness before approving
+the corrected documentation package.
+```
+
+**AI Response**: Verified all 482 uploaded entries against the frozen 520 candidate. Two unlogged questions and supporting reply evidence are preserved in the preceding supplement. The complete original transcript was unavailable. No publication, merge or advancement.
+
+**Context**: U01 Step 8 | Chronological completeness review
+
+<!-- audit-event chronological-comparison-dec15 -->
+
+---
+
+
+## Original chat review · Additional evidence
+
+Recorded 2026-12-15T21:08:45Z for private review. This is the date of recovery. It does not date the historical messages.
+
+Source — the signed-in ChatGPT web conversation “Summarize design planning” in the INFO 5940 project. The reviewer reached the original project intake and the final attachment acknowledgment. The interface loads only sections of the chat and repeats later messages beside earlier sections. The excerpts below were visible directly. No full transcript export was obtained. The list is a lower bound and its numbers are local reference numbers only.
+
+The table preserves visible user wording including typos. Adjacent assistant responses are paraphrased. Record ranges identify nearby events in the original audit, with closer placement uncertain for two preview messages. Screenshots, hidden attachment contents and exact send times are not reconstructed. The dates of nearby entries cannot substitute for the original send times. Numbers 9 and 10 corroborate earlier recoveries. Count each only once. The other 19 are newly identified user turns. No new stage approval was identified.
+
+| Ref | Audit context | User wording | Assistant summary |
+|---|---|---|---|
+| 1 | 330 → 331 | What's next | The assistant checked the existing browser work and proposed connecting the local form to trip rules and data. |
+| 2 | 330 → 331 | Ok just let me know what to do | Leave Ollama open. No additional installation or Terminal work was needed at that point. |
+| 3 | 330 → 331 | and you'll let me know when it's ready? is something running on my computer right now | Ollama responded locally. The trip planner was not running at the time of the check. |
+| 4 | 330 → 331 | so what is the next step of our project? | Build and test the first browser-based trip flow. |
+| 5 | 331 → 332 | What do I do now | The planner was still refusing connections. The assistant checked readiness. |
+| 6 | 331 → 332 | Once what starts? | The assistant meant the local web server serving the trip planner. |
+| 7 | 331 → 332 | SO what do I do now | The assistant gave manual Terminal startup instructions after the planner remained unreachable. |
+| 8 | 331 → 332 | Did i do something wrong | The command was correct and Python was listening on port 8001. |
+| 9 | 332 → 333 | How do we do that | The assistant checked test progress and explained the Qwen connection. See the full answer below. |
+| 10 | 333 → 334 | How do we do step 6 | The assistant described live planning, source and currency checks and preview failure handling. See below. |
+| 11 | 335 → 336 | What next | Check server startup, then verify a Qwen preview and save. |
+| 12 | 335 → 336 | how can I make it respond | The assistant checked port 8002, explained that refreshing could not start the server and described changes to Ollama library loading. |
+| 13 | 335 → 336 | what does this mean | The assistant interpreted the original port 8001 sample log and explained the successful HTTP 201 result. |
+| 14 | 335 → 336 | I clicked preview with qwen | The form reloaded the page instead of sending the expected Qwen request. The assistant reported updating the handling. |
+| 15 | 335 → 336 | It says this: The local model is unavailable or busy. Try again. | The assistant found Ollama responsive and suspected its pending diagnostic preview was occupying the single available slot. |
+| 16 | 337 → 338 | Terminal is taking so long | The assistant interpreted a screenshot as the old server waiting for an outstanding request before shutdown. |
+| 17 | 338 → 339 | So what do I do | The assistant advised leaving Ollama open and paused further Terminal work while checking page readiness. |
+| 18 | Preview before 339 | It shows this when I click preview with qwen | The assistant reported that the JavaScript file arrived empty on port 8005 and the form submitted directly. |
+| 19 | Preview before 339 | Yes it said waiting for local qwen then said trip details confirmed review the saple plan below | The assistant interpreted the waiting indicator followed by the sample plan as a successful Qwen preview. |
+| 20 | 339 → 340 | We will continue tomorrow. What are the next phases until construction is over | The assistant described the remaining work from Step 6 and reported that the demo used local Qwen. |
+| 21 | 339 → 340 | time estimate of this? | The assistant estimated 12–24 hours of active work over roughly two to three focused days. This was an estimate only. |
+
+The comparison in browser-check.csv uses lowercased alphanumeric text with punctuation folded to spaces. Common phrases can occur in unrelated steps or inside a longer sentence. In particular, the later “what's next” at 367 follows live venue work. Here the question follows the timeout investigation and precedes the first browser build request. The preview incidents correspond to some existing screenshot and context summaries. Restoring the user text does not imply a separate technical incident for each message.
+
+### Original assistant text for the previously recovered questions
+
+Visible text transcribed from the conversation with paragraph spacing restored. The times for these two user messages come from the earlier timestamped conversation search. The browser confirmed the wording. The study did not independently establish a send time for every assistant progress update.
+
+**9 · How do we do that** — December 11 at 21:09:38 Eastern, December 12 at 02:09:38 UTC
+
+> I’ll check whether the automated test has finished and explain how we’ll connect Qwen to the working browser flow.
+
+> You don’t need to change anything in Terminal. Leave Ollama open. Connecting it to the planner is a code change.
+>
+> Connect the planner to Qwen. The planner sends the confirmed trip details to Ollama on your Mac and asks for a structured itinerary.
+>
+> Check the itinerary before showing it. The planner verifies the dates, budget, and source references. If Qwen times out or returns an invalid response, the planner shows an error and leaves the saved plan intact.
+>
+> Try it in the browser. I’ll verify the browser route, then you’ll try the same Confirm details and preview → Accept and save flow with a Qwen-generated itinerary.
+>
+> The sample save already worked. The new automated route test hasn’t returned a result yet, and Qwen is still only connected to the standalone benchmark.
+
+**10 · How do we do step 6** — December 11 at 21:13:07 Eastern, December 12 at 02:13:07 UTC
+
+> Step 6 connects the working browser flow to live planning. It’s already covered by the approved Code Generation plan.
+>
+> Connect the app to Ollama. Send confirmed trip details and candidate sources to Qwen. Use the structured response format that passed the ten-day benchmark, and enforce the existing time limits.
+>
+> Add live source and currency lookups. The app gathers sources before asking Qwen to draft. Then it checks that the itinerary cites those sources and fits the confirmed dates and budget.
+>
+> Verify the browser flow. Test a live preview and save, plus what happens if Ollama times out or returns an invalid plan. A failed preview should leave the saved plan intact.
+>
+> For you right now: Leave Ollama open. There’s nothing to type in Terminal. The first coding task is the Qwen connection, which we can build and test locally before wiring in the other providers.
+
+### Remaining limitations
+
+The file-to-file preservation finding still holds. These exchanges were missing as distinct user turns from the underlying record before publication preparation. The earlier records remain intact. The audit counts measure logged records. They cannot be treated as complete chat counts. Direct browser review also showed FD03 and FD08 in the original chat, consistent with audit records 261 and 268. A complete, ordered conversation export with attachment references would enable the remaining one-to-one verification. No publication or acceptance decision is recorded here.
+
+## Final reconciliation of the original Construction conversation
+
+Recorded 2026-12-15T21:31:16Z. The team authorized documentation review only. The table supersedes earlier uncertainty about the times of the 21 browser recoveries. References 1–21 point to the original wording and responses immediately above. References 9 and 10 also appear in the first recovery supplement. References 22 and 23 are new, between 17 and 18 in the original chat. These references identify 23 distinct user turns in total. They do not represent 23 new approvals.
+
+The signed-in chat supplied the text. Targeted conversation search supplied interaction times. Search times are secondary evidence and were checked against the surrounding order. All user UTC times below fall on December 12, 2026. The Eastern column is December 11, 2026 (UTC−05:00). The last column gives a matching assistant excerpt time where supported, not a completion time for the entire reply. A dash means no separate time established.
+
+| Ref | User UTC | User Eastern | User wording | Assistant UTC |
+|---|---|---|---|---|
+| 1 | 01:52:34 | 20:52:34 | What's next | 01:52:49 |
+| 2 | 01:54:10 | 20:54:10 | Ok just let me know what to do | — |
+| 3 | 01:54:49 | 20:54:49 | and you'll let me know when it's ready? is something running on my computer right now | 01:54:57 |
+| 4 | 01:55:58 | 20:55:58 | so what is the next step of our project? | — |
+| 5 | 02:02:45 | 21:02:45 | What do I do now | 02:03:04 |
+| 6 | 02:03:28 | 21:03:28 | Once what starts? | 02:03:32 |
+| 7 | 02:04:21 | 21:04:21 | SO what do I do now | — |
+| 8 | 02:06:05 | 21:06:05 | Did i do something wrong | — |
+| 9 | 02:09:38 | 21:09:38 | How do we do that | 02:09:51 |
+| 10 | 02:13:07 | 21:13:07 | How do we do step 6 | 02:13:11 |
+| 11 | 02:18:47 | 21:18:47 | What next | — |
+| 12 | 02:19:49 | 21:19:49 | how can I make it respond | — |
+| 13 | 02:22:03 | 21:22:03 | what does this mean | — |
+| 14 | 02:28:36 | 21:28:36 | I clicked preview with qwen | — |
+| 15 | 02:30:12 | 21:30:12 | It says this: The local model is unavailable or busy. Try again. | — |
+| 16 | 02:39:34 | 21:39:34 | Terminal is taking so long | — |
+| 17 | 02:47:30 | 21:47:30 | So what do I do | — |
+| 22 | 02:49:43 | 21:49:43 | But didn't we disconnect the the port | — |
+| 23 | 02:50:10 | 21:50:10 | but the planner page isn't loading | — |
+| 18 | 02:51:22 | 21:51:22 | It shows this when I click preview with qwen | — |
+| 19 | 02:56:19 | 21:56:19 | Yes it said waiting for local qwen then said trip details confirmed review the saple plan below | — |
+| 20 | 02:59:14 | 21:59:14 | We will continue tomorrow. What are the next phases until construction is over | 02:59:18 |
+| 21 | 02:59:52 | 21:59:52 | time estimate of this? | 02:59:55 |
+
+### Two additional replies recovered in the final review
+
+- **22 · Assistant summary.** The old server on port 8004 had stopped. The assistant tried to restart the updated server there and had not confirmed availability.
+- **23 · Assistant summary.** The assistant checked port 8004 again, reported it offline, verified the full page on port 8005 and directed the team to try Preview with Qwen there.
+
+### Documentation review continuation
+
+These three messages come from the later review conversation. Their exact send times were unavailable. The replies below summarize the historical exchange. They are outside the original Construction chat and excluded from the 23.
+
+| User wording | Reply summary |
+|---|---|
+| Why can't we certify that every original conversatoin message has been accounted for | Prior recovery could establish preservation of the files and gates. It lacked an ordered export of the original conversation. |
+| Is it not available locally? | Local searches found the audits. The available history database ended before the original project conversation. |
+| Yes we can still open the original "Summarize design planning" chat and scroll through the messages | Direct browser review confirmed the two original omissions and identified 19 additional ones. The team received a separate review copy. |
+
+See the [reconciliation report](construction/reconciliation.md) for methods and outstanding limits.
+
+
+## Interaction | U01 Step 8 | Final historical review only
+
+**Timestamp**: 2026-12-15T21:31:16Z (UTC recording time)
+
+**User Input**:
+```text
+We appreciate the additional recovery work. We want to complete
+the reconciliation of our original Construction conversation
+without indefinitely delaying implementation.
+
+We approve one final comprehensive reconciliation of the
+original “Summarize design planning” conversation.
+
+1. REVIEW THE ORIGINAL CONVERSATION
+
+Use the accessible original conversation to review the remaining
+historical messages systematically.
+
+Where technically possible, review consecutive sections with
+overlapping messages to establish continuity despite dynamic
+loading and unloading.
+
+Check whether a complete conversation export or another
+authorized source of the original messages is available.
+
+2. VERIFY SUBSTANTIVE COMPLETENESS
+
+Prioritize confirming that the recovered audit includes:
+
+- Every formal Construction approval.
+- Every numbered team answer and explanation.
+- Major design decisions and their rationale.
+- Requested implementation changes.
+- Technical investigations and their outcomes.
+- Architecture and provider decisions.
+- User testing feedback and corrections.
+- Changes to requirements and acceptance criteria.
+- Original questions and corresponding assistant responses.
+
+Also preserve routine troubleshooting interactions wherever
+authentic evidence is available.
+
+3. INCORPORATE THE 21 RECOVERED MESSAGES
+
+Include all 21 confirmed missing messages and available
+corresponding assistant responses in the corrected audit.
+
+Preserve original wording and timestamps wherever available.
+
+Clearly distinguish original historical records from
+subsequently recovered records.
+
+Do not fabricate timestamps, interactions, approvals or
+historical Git activity.
+
+4. COMPLETE THE PUBLICATION PACKAGE
+
+Prepare the final publication-safe audit and state files,
+together with all relevant Construction documentation.
+
+Preserve the original Inception history and previously
+verified Construction records.
+
+Apply narrowly targeted privacy redactions.
+
+Ensure the public version contains the substantive academic
+evidence required by our course rubric.
+
+5. PROVIDE A FINAL COMPLETENESS REPORT
+
+Report:
+
+- Total original audit entries preserved.
+- Total additional interactions recovered.
+- Total verified numbered team answers.
+- Total verified approval gates.
+- Remaining known omissions.
+- Any limitations preventing exhaustive verification.
+- Whether any missing information materially affects our
+  ability to demonstrate AI-DLC compliance.
+
+Distinguish between substantive workflow completeness and
+the inability to guarantee a verbatim transcript of every
+historical interaction.
+
+If exhaustive verification is technically impossible,
+document that limitation transparently and provide the most
+complete evidence-supported package available.
+
+Do not repeatedly restart the investigation without new
+evidence.
+
+Do not publish or merge yet. Present the final corrected
+package for our review and authorization.
+```
+
+**AI Response**: Verified all 42 numbered choices and explanations and five stage decisions. Preserved 23 original-chat recoveries including two additional page-loading turns. Prepared the review package without publishing, merging, changing application code or advancing any gate. Transcript coverage is partial. See the reconciliation report for the separate course risks.
+
+**Context**: U01 Step 8 | Final historical review only
+
+<!-- audit-event final-construction-reconciliation-review -->
+
+---

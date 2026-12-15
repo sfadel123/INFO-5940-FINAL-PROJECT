@@ -1,0 +1,2125 @@
+{
+  "scope": "Private Increment 2 review. Original browser observation, two TestClient runs with real local Ollama and temporary databases, then live HTTP via redesigned preview. A missing model object is not a model completion. No production save.",
+  "before": [
+    {
+      "traveler": "Plan a 3 day trip to Rome starting Jan 10. We are 3 girl who are studying abroad and we're on a budget. We've already booked an airbnb. We love museums and art and want to experience cultural immersion. We want to eat pizza and gelato and want to take a cooking class",
+      "planner": "I suggest adding a local market visit for fresh ingredients during the cooking class to enhance cultural immersion. Who’s coming along, or is this a solo trip?"
+    },
+    {
+      "traveler": "We are 3 girls. The local market visit during the cooking class does not make sense. Maybe after>",
+      "planner": "How many people should I plan for, including you?"
+    },
+    {
+      "traveler": "3",
+      "planner": "Here’s what I have in mind for Rome\nDates: January 10–12, 2027 · 3 days\nTravelers: 3 people\nBudget: Budget-conscious\nAccommodation: Already booked\nInterests: Museums and art, to experience cultural immersion\nMust-dos: Cooking class\nWould you like me to build the itinerary or change anything first?"
+    },
+    {
+      "action": "Build my itinerary",
+      "displayed_error": "network error"
+    }
+  ],
+  "early_local": [
+    {
+      "scenario": 0,
+      "message": "Plan a 3 day trip to Rome starting Jan 10. We are 3 girl who are studying abroad and we're on a budget. We've already booked an airbnb. We love museums and art and want to experience cultural immersion. We want to eat pizza and gelato and want to take a cooking class",
+      "model": {
+        "party_size": 3,
+        "party_quote": "We are 3 girl who are studying abroad",
+        "food_preferences": [
+          "pizza",
+          "gelato"
+        ],
+        "interests": [
+          "museums",
+          "art"
+        ],
+        "requested_activities": [
+          "cooking class"
+        ],
+        "context": [
+          "cultural immersion"
+        ],
+        "budget_style": "budget-conscious",
+        "intent": "ask",
+        "unsupported_requirements": []
+      },
+      "reply": {
+        "extraction": "model",
+        "topic": "review",
+        "summary": {
+          "title": "Here’s what I have in mind for Rome",
+          "rows": [
+            [
+              "Dates",
+              "January 10–12, 2027 · 3 days"
+            ],
+            [
+              "Travelers",
+              "3 people"
+            ],
+            [
+              "Budget",
+              "Budget-conscious"
+            ],
+            [
+              "Accommodation",
+              "Already booked"
+            ],
+            [
+              "Interests",
+              "Museums and art, cultural immersion"
+            ],
+            [
+              "Must-dos",
+              "Cooking class"
+            ],
+            [
+              "Foods to try",
+              "Pizza, gelato"
+            ],
+            [
+              "About your trip",
+              "Studying abroad"
+            ]
+          ],
+          "question": "Would you like me to build the itinerary or change anything first?"
+        },
+        "message": "Here’s what I have in mind for Rome\nDates: January 10–12, 2027 · 3 days\nTravelers: 3 people\nBudget: Budget-conscious\nAccommodation: Already booked\nInterests: Museums and art, cultural immersion\nMust-dos: Cooking class\nFoods to try: Pizza, gelato\nAbout your trip: Studying abroad\nWould you like me to build the itinerary or change anything first?",
+        "ready": true,
+        "facts": {
+          "mode": "mixed",
+          "currency": "USD",
+          "destination": "Rome",
+          "zone": "Europe/Rome",
+          "party_size": 3,
+          "start": "2027-01-10",
+          "duration_days": 3,
+          "end": "2027-01-12",
+          "lodging_booked": true,
+          "context": [
+            "studying abroad"
+          ],
+          "food_preferences": [
+            "pizza",
+            "gelato"
+          ],
+          "requested_activities": [
+            "cooking class"
+          ],
+          "interests": [
+            "museums and art",
+            "cultural immersion"
+          ],
+          "budget_style": "budget-conscious",
+          "budgets": {}
+        }
+      },
+      "seconds": 20.6
+    },
+    {
+      "scenario": 0,
+      "message": "We are 3 girls. The local market visit during the cooking class does not make sense. Maybe after?",
+      "model": {
+        "party_size": 3,
+        "party_quote": "We are 3 girls.",
+        "food_preferences": [
+          "pizza",
+          "gelato"
+        ],
+        "interests": [
+          "museums and art",
+          "cultural immersion"
+        ],
+        "requested_activities": [
+          "cooking class"
+        ],
+        "context": [
+          "studying abroad"
+        ],
+        "budget_style": "budget-conscious",
+        "lodging_booked": true,
+        "unsupported_requirements": [],
+        "withdrawn_requirements": [
+          {
+            "kind": "accessibility",
+            "quote": "The local market visit during the cooking class does not make sense. Maybe after?"
+          }
+        ]
+      },
+      "reply": {
+        "extraction": "model",
+        "topic": "review",
+        "summary": {
+          "title": "Here’s the updated plan for Rome",
+          "rows": [
+            [
+              "Dates",
+              "January 10–12, 2027 · 3 days"
+            ],
+            [
+              "Travelers",
+              "3 people"
+            ],
+            [
+              "Budget",
+              "Budget-conscious"
+            ],
+            [
+              "Accommodation",
+              "Already booked"
+            ],
+            [
+              "Interests",
+              "Museums and art, cultural immersion"
+            ],
+            [
+              "Must-dos",
+              "Cooking class"
+            ],
+            [
+              "Foods to try",
+              "Pizza, gelato"
+            ],
+            [
+              "Possibilities",
+              "Maybe after"
+            ],
+            [
+              "Suggestions declined",
+              "The local market visit during the cooking class does not make sense"
+            ],
+            [
+              "About your trip",
+              "Studying abroad"
+            ]
+          ],
+          "question": "Would you like me to build the itinerary or change anything first?"
+        },
+        "message": "Here’s the updated plan for Rome\nDates: January 10–12, 2027 · 3 days\nTravelers: 3 people\nBudget: Budget-conscious\nAccommodation: Already booked\nInterests: Museums and art, cultural immersion\nMust-dos: Cooking class\nFoods to try: Pizza, gelato\nPossibilities: Maybe after\nSuggestions declined: The local market visit during the cooking class does not make sense\nAbout your trip: Studying abroad\nWould you like me to build the itinerary or change anything first?",
+        "ready": true,
+        "facts": {
+          "mode": "mixed",
+          "currency": "USD",
+          "destination": "Rome",
+          "zone": "Europe/Rome",
+          "party_size": 3,
+          "start": "2027-01-10",
+          "duration_days": 3,
+          "end": "2027-01-12",
+          "lodging_booked": true,
+          "context": [
+            "studying abroad"
+          ],
+          "food_preferences": [
+            "pizza",
+            "gelato"
+          ],
+          "requested_activities": [
+            "cooking class"
+          ],
+          "interests": [
+            "museums and art",
+            "cultural immersion"
+          ],
+          "budget_style": "budget-conscious",
+          "budgets": {},
+          "rejected": [
+            "The local market visit during the cooking class does not make sense"
+          ],
+          "tentative": [
+            "Maybe after"
+          ]
+        }
+      },
+      "seconds": 13.8
+    },
+    {
+      "scenario": 0,
+      "message": "Actually, there will be four of us.",
+      "model": {
+        "party_size": 3,
+        "party_quote": "We are 3 girls. The local market visit during the cooking class does not make sense. Maybe after?",
+        "food_preferences": [
+          "pizza",
+          "gelato"
+        ],
+        "interests": [
+          "museums and art",
+          "cultural immersion"
+        ],
+        "requested_activities": [
+          "cooking class"
+        ],
+        "context": [
+          "studying abroad"
+        ],
+        "budget_style": "budget-conscious",
+        "lodging_booked": true,
+        "unsupported_requirements": [],
+        "withdrawn_requirements": []
+      },
+      "reply": {
+        "extraction": "model",
+        "topic": "review",
+        "summary": {
+          "title": "Here’s the updated plan for Rome",
+          "rows": [
+            [
+              "Dates",
+              "January 10–12, 2027 · 3 days"
+            ],
+            [
+              "Travelers",
+              "4 people"
+            ],
+            [
+              "Budget",
+              "Budget-conscious"
+            ],
+            [
+              "Accommodation",
+              "Already booked"
+            ],
+            [
+              "Interests",
+              "Museums and art, cultural immersion"
+            ],
+            [
+              "Must-dos",
+              "Cooking class"
+            ],
+            [
+              "Foods to try",
+              "Pizza, gelato"
+            ],
+            [
+              "Possibilities",
+              "Maybe after"
+            ],
+            [
+              "Suggestions declined",
+              "The local market visit during the cooking class does not make sense"
+            ],
+            [
+              "About your trip",
+              "Studying abroad"
+            ]
+          ],
+          "question": "Would you like me to build the itinerary or change anything first?"
+        },
+        "message": "Here’s the updated plan for Rome\nDates: January 10–12, 2027 · 3 days\nTravelers: 4 people\nBudget: Budget-conscious\nAccommodation: Already booked\nInterests: Museums and art, cultural immersion\nMust-dos: Cooking class\nFoods to try: Pizza, gelato\nPossibilities: Maybe after\nSuggestions declined: The local market visit during the cooking class does not make sense\nAbout your trip: Studying abroad\nWould you like me to build the itinerary or change anything first?",
+        "ready": true,
+        "facts": {
+          "mode": "mixed",
+          "currency": "USD",
+          "destination": "Rome",
+          "zone": "Europe/Rome",
+          "party_size": 4,
+          "start": "2027-01-10",
+          "duration_days": 3,
+          "end": "2027-01-12",
+          "lodging_booked": true,
+          "context": [
+            "studying abroad"
+          ],
+          "food_preferences": [
+            "pizza",
+            "gelato"
+          ],
+          "requested_activities": [
+            "cooking class"
+          ],
+          "interests": [
+            "museums and art",
+            "cultural immersion"
+          ],
+          "budget_style": "budget-conscious",
+          "budgets": {},
+          "rejected": [
+            "The local market visit during the cooking class does not make sense"
+          ],
+          "tentative": [
+            "Maybe after"
+          ]
+        }
+      },
+      "seconds": 14.5
+    },
+    {
+      "scenario": 0,
+      "message": "Drop gelato and add a pottery workshop.",
+      "model": {
+        "party_size": 4,
+        "party_quote": "Actually, there will be four of us.",
+        "food_preferences": [
+          "pizza"
+        ],
+        "interests": [
+          "museums and art",
+          "cultural immersion"
+        ],
+        "requested_activities": [
+          "cooking class"
+        ],
+        "context": [
+          "studying abroad"
+        ],
+        "budget_style": "budget-conscious",
+        "lodging_booked": true,
+        "unsupported_requirements": [],
+        "withdrawn_requirements": []
+      },
+      "reply": {
+        "extraction": "model",
+        "topic": "review",
+        "summary": {
+          "title": "Here’s the updated plan for Rome",
+          "rows": [
+            [
+              "Dates",
+              "January 10–12, 2027 · 3 days"
+            ],
+            [
+              "Travelers",
+              "4 people"
+            ],
+            [
+              "Budget",
+              "Budget-conscious"
+            ],
+            [
+              "Accommodation",
+              "Already booked"
+            ],
+            [
+              "Interests",
+              "Museums, art, cultural immersion"
+            ],
+            [
+              "Must-dos",
+              "Cooking class, pottery workshop"
+            ],
+            [
+              "Foods to try",
+              "Pizza"
+            ],
+            [
+              "Possibilities",
+              "Maybe after"
+            ],
+            [
+              "Suggestions declined",
+              "The local market visit during the cooking class does not make sense"
+            ],
+            [
+              "Leave out",
+              "Gelato"
+            ],
+            [
+              "About your trip",
+              "Studying abroad"
+            ]
+          ],
+          "question": "Would you like me to build the itinerary or change anything first?"
+        },
+        "message": "Here’s the updated plan for Rome\nDates: January 10–12, 2027 · 3 days\nTravelers: 4 people\nBudget: Budget-conscious\nAccommodation: Already booked\nInterests: Museums, art, cultural immersion\nMust-dos: Cooking class, pottery workshop\nFoods to try: Pizza\nPossibilities: Maybe after\nSuggestions declined: The local market visit during the cooking class does not make sense\nLeave out: Gelato\nAbout your trip: Studying abroad\nWould you like me to build the itinerary or change anything first?",
+        "ready": true,
+        "facts": {
+          "mode": "mixed",
+          "currency": "USD",
+          "destination": "Rome",
+          "zone": "Europe/Rome",
+          "party_size": 4,
+          "start": "2027-01-10",
+          "duration_days": 3,
+          "end": "2027-01-12",
+          "lodging_booked": true,
+          "context": [
+            "studying abroad"
+          ],
+          "food_preferences": [
+            "pizza"
+          ],
+          "requested_activities": [
+            "cooking class",
+            "pottery workshop"
+          ],
+          "interests": [
+            "museums",
+            "art",
+            "cultural immersion"
+          ],
+          "budget_style": "budget-conscious",
+          "budgets": {},
+          "rejected": [
+            "The local market visit during the cooking class does not make sense"
+          ],
+          "tentative": [
+            "Maybe after"
+          ],
+          "avoid": [
+            "gelato"
+          ]
+        }
+      },
+      "seconds": 22.9
+    },
+    {
+      "scenario": 1,
+      "message": "Plan a 3 day trip to Rome starting Jan 10. We are 3 girl who are studying abroad and we're on a budget. We've already booked an airbnb. We love museums and art and want to experience cultural immersion. We want to eat pizza and gelato and want to take a cooking class",
+      "model": {
+        "party_size": 3,
+        "party_quote": "We are 3 girl who are studying abroad",
+        "food_preferences": [
+          "pizza",
+          "gelato"
+        ],
+        "interests": [
+          "museums",
+          "art",
+          "cultural immersion"
+        ],
+        "requested_activities": [
+          "cooking class"
+        ],
+        "context": [
+          "starting Jan 10",
+          "on a budget",
+          "already booked an airbnb"
+        ],
+        "unsupported_requirements": []
+      },
+      "reply": {
+        "extraction": "model",
+        "topic": "review",
+        "summary": {
+          "title": "Here’s what I have in mind for Rome",
+          "rows": [
+            [
+              "Dates",
+              "January 10–12, 2027 · 3 days"
+            ],
+            [
+              "Travelers",
+              "3 people"
+            ],
+            [
+              "Budget",
+              "Budget-conscious"
+            ],
+            [
+              "Accommodation",
+              "Already booked"
+            ],
+            [
+              "Interests",
+              "Museums and art, cultural immersion"
+            ],
+            [
+              "Must-dos",
+              "Cooking class"
+            ],
+            [
+              "Foods to try",
+              "Pizza, gelato"
+            ],
+            [
+              "About your trip",
+              "Studying abroad"
+            ]
+          ],
+          "question": "Would you like me to build the itinerary or change anything first?"
+        },
+        "message": "Here’s what I have in mind for Rome\nDates: January 10–12, 2027 · 3 days\nTravelers: 3 people\nBudget: Budget-conscious\nAccommodation: Already booked\nInterests: Museums and art, cultural immersion\nMust-dos: Cooking class\nFoods to try: Pizza, gelato\nAbout your trip: Studying abroad\nWould you like me to build the itinerary or change anything first?",
+        "ready": true,
+        "facts": {
+          "mode": "mixed",
+          "currency": "USD",
+          "destination": "Rome",
+          "zone": "Europe/Rome",
+          "party_size": 3,
+          "start": "2027-01-10",
+          "duration_days": 3,
+          "end": "2027-01-12",
+          "lodging_booked": true,
+          "context": [
+            "studying abroad"
+          ],
+          "food_preferences": [
+            "pizza",
+            "gelato"
+          ],
+          "requested_activities": [
+            "cooking class"
+          ],
+          "interests": [
+            "museums and art",
+            "cultural immersion"
+          ],
+          "budget_style": "budget-conscious",
+          "budgets": {}
+        }
+      },
+      "seconds": 30.9
+    },
+    {
+      "scenario": 2,
+      "message": "Plan a 3 day trip to Rome starting Jan 10. We are 3 girl who are studying abroad and we're on a budget. We've already booked an airbnb. We love museums and art and want to experience cultural immersion. We want to eat pizza and gelato and want to take a cooking class",
+      "model": {
+        "party_size": 3,
+        "party_quote": "We are 3 girl who are studying abroad",
+        "food_preferences": [
+          "pizza",
+          "gelato"
+        ],
+        "interests": [
+          "museums",
+          "art"
+        ],
+        "requested_activities": [
+          "cooking class"
+        ],
+        "context": [
+          "cultural immersion"
+        ],
+        "budget_quote": "We're on a budget",
+        "correction": "We've already booked an airbnb",
+        "budget_style": "budget-conscious",
+        "intent": "change",
+        "unsupported_requirements": []
+      },
+      "reply": {
+        "extraction": "model",
+        "topic": "review",
+        "summary": {
+          "title": "Here’s what I have in mind for Rome",
+          "rows": [
+            [
+              "Dates",
+              "January 10–12, 2027 · 3 days"
+            ],
+            [
+              "Travelers",
+              "3 people"
+            ],
+            [
+              "Budget",
+              "Budget-conscious"
+            ],
+            [
+              "Accommodation",
+              "Already booked"
+            ],
+            [
+              "Interests",
+              "Museums and art, cultural immersion"
+            ],
+            [
+              "Must-dos",
+              "Cooking class"
+            ],
+            [
+              "Foods to try",
+              "Pizza, gelato"
+            ],
+            [
+              "About your trip",
+              "Studying abroad"
+            ]
+          ],
+          "question": "Would you like me to build the itinerary or change anything first?"
+        },
+        "message": "Here’s what I have in mind for Rome\nDates: January 10–12, 2027 · 3 days\nTravelers: 3 people\nBudget: Budget-conscious\nAccommodation: Already booked\nInterests: Museums and art, cultural immersion\nMust-dos: Cooking class\nFoods to try: Pizza, gelato\nAbout your trip: Studying abroad\nWould you like me to build the itinerary or change anything first?",
+        "ready": true,
+        "facts": {
+          "mode": "mixed",
+          "currency": "USD",
+          "destination": "Rome",
+          "zone": "Europe/Rome",
+          "party_size": 3,
+          "start": "2027-01-10",
+          "duration_days": 3,
+          "end": "2027-01-12",
+          "lodging_booked": true,
+          "context": [
+            "studying abroad"
+          ],
+          "food_preferences": [
+            "pizza",
+            "gelato"
+          ],
+          "requested_activities": [
+            "cooking class"
+          ],
+          "interests": [
+            "museums and art",
+            "cultural immersion"
+          ],
+          "budget_style": "budget-conscious",
+          "budgets": {}
+        }
+      },
+      "seconds": 32.0
+    },
+    {
+      "scenario": 3,
+      "message": "Lisbon for 2 days starting March 3. We're 5 ceramicists on a shoestring. I'd love to sample custard tarts and grilled sardines. Maybe a boat trip.",
+      "model": {
+        "party_size": 5,
+        "party_quote": "We're 5 ceramicists",
+        "food_preferences": [
+          "custard tarts",
+          "grilled sardines"
+        ],
+        "interests": [
+          "boat trips"
+        ],
+        "requested_activities": [
+          "boat trip"
+        ],
+        "context": [
+          "Lisbon for 2 days starting March 3"
+        ],
+        "currency": "shoestring"
+      },
+      "reply": {
+        "extraction": "model",
+        "topic": "review",
+        "summary": {
+          "title": "Here’s what I have in mind for Lisbon",
+          "rows": [
+            [
+              "Dates",
+              "March 3–4, 2027 · 2 days"
+            ],
+            [
+              "Travelers",
+              "5 people"
+            ],
+            [
+              "Budget",
+              "Budget-conscious"
+            ],
+            [
+              "Accommodation",
+              "I’ll leave stays out unless you’d like suggestions"
+            ],
+            [
+              "Foods to try",
+              "Custard tarts, grilled sardines"
+            ],
+            [
+              "Possibilities",
+              "Maybe a boat trip"
+            ]
+          ],
+          "question": "Would you like me to build the itinerary or change anything first?"
+        },
+        "message": "Here’s what I have in mind for Lisbon\nDates: March 3–4, 2027 · 2 days\nTravelers: 5 people\nBudget: Budget-conscious\nAccommodation: I’ll leave stays out unless you’d like suggestions\nFoods to try: Custard tarts, grilled sardines\nPossibilities: Maybe a boat trip\nWould you like me to build the itinerary or change anything first?",
+        "ready": true,
+        "facts": {
+          "mode": "mixed",
+          "currency": "USD",
+          "destination": "Lisbon",
+          "zone": "Europe/Lisbon",
+          "party_size": 5,
+          "start": "2027-03-03",
+          "duration_days": 2,
+          "end": "2027-03-04",
+          "tentative": [
+            "Maybe a boat trip"
+          ],
+          "food_preferences": [
+            "custard tarts",
+            "grilled sardines"
+          ],
+          "budget_style": "budget-conscious",
+          "budgets": {}
+        }
+      },
+      "seconds": 16.9
+    },
+    {
+      "scenario": 3,
+      "message": "Actually just 4 of us. Skip the boat trip. Can we get around by tram?",
+      "model": {
+        "party_size": 4,
+        "party_quote": "Actually just 4 of us. Skip the boat trip. Can we get around by tram?",
+        "food_preferences": [
+          "custard tarts",
+          "grilled sardines"
+        ],
+        "interests": [
+          "ceramicists"
+        ],
+        "requested_activities": [
+          "boat trip"
+        ],
+        "context": [
+          "budget-conscious"
+        ],
+        "tentative": [
+          "boat trip"
+        ],
+        "start": "2027-03-03",
+        "end": "2027-03-04",
+        "duration_days": 2,
+        "budget_style": "budget-conscious",
+        "unsupported_requirements": [],
+        "withdrawn_requirements": [
+          {
+            "kind": "booked_activity",
+            "quote": "boat trip"
+          }
+        ]
+      },
+      "reply": {
+        "extraction": "model",
+        "topic": "review",
+        "summary": {
+          "title": "Here’s the updated plan for Lisbon",
+          "rows": [
+            [
+              "Dates",
+              "March 3–4, 2027 · 2 days"
+            ],
+            [
+              "Travelers",
+              "4 people"
+            ],
+            [
+              "Budget",
+              "Budget-conscious"
+            ],
+            [
+              "Accommodation",
+              "I’ll leave stays out unless you’d like suggestions"
+            ],
+            [
+              "Foods to try",
+              "Custard tarts, grilled sardines"
+            ],
+            [
+              "Possibilities",
+              "Maybe a boat trip, boat trip"
+            ],
+            [
+              "Leave out",
+              "Boat trip"
+            ]
+          ],
+          "question": "Would you like me to build the itinerary or change anything first?"
+        },
+        "message": "Here’s the updated plan for Lisbon\nDates: March 3–4, 2027 · 2 days\nTravelers: 4 people\nBudget: Budget-conscious\nAccommodation: I’ll leave stays out unless you’d like suggestions\nFoods to try: Custard tarts, grilled sardines\nPossibilities: Maybe a boat trip, boat trip\nLeave out: Boat trip\nWould you like me to build the itinerary or change anything first?",
+        "ready": true,
+        "facts": {
+          "mode": "mixed",
+          "currency": "USD",
+          "destination": "Lisbon",
+          "zone": "Europe/Lisbon",
+          "party_size": 4,
+          "start": "2027-03-03",
+          "duration_days": 2,
+          "end": "2027-03-04",
+          "tentative": [
+            "Maybe a boat trip",
+            "boat trip"
+          ],
+          "food_preferences": [
+            "custard tarts",
+            "grilled sardines"
+          ],
+          "budget_style": "budget-conscious",
+          "budgets": {},
+          "avoid": [
+            "boat trip"
+          ]
+        }
+      },
+      "seconds": 30.8
+    },
+    {
+      "scenario": 4,
+      "message": "We're heading to Kyoto for 4 days starting March 12. We have 2 rooms booked. Our daughter is 7 years old. $90 each per day. We enjoy printmaking.",
+      "reply": {
+        "extraction": "unavailable",
+        "topic": "destination",
+        "summary": null,
+        "message": "I’ll make room for printmaking. Where are you thinking of going?",
+        "ready": false,
+        "facts": {
+          "mode": "mixed",
+          "currency": "USD",
+          "start": "2027-03-12",
+          "duration_days": 4,
+          "end": "2027-03-15",
+          "interests": [
+            "printmaking"
+          ],
+          "budgets": {},
+          "daily_limits": {
+            "overall": "90"
+          },
+          "total_budget_per_person": "360"
+        }
+      },
+      "seconds": 35.5
+    },
+    {
+      "scenario": 4,
+      "message": "It's 3 or 4 of us.",
+      "model": {
+        "party_size": 4,
+        "party_quote": "It's 3 or 4 of us.",
+        "food_preferences": [],
+        "interests": [
+          "printmaking"
+        ],
+        "requested_activities": [],
+        "context": [
+          "Kyoto"
+        ],
+        "budget_quote": "$90 each per day",
+        "budget_style": "budget-conscious",
+        "unsupported_requirements": [],
+        "withdrawn_requirements": []
+      },
+      "reply": {
+        "extraction": "model",
+        "topic": "destination",
+        "summary": null,
+        "message": "Where are you thinking of going?",
+        "ready": false,
+        "facts": {
+          "mode": "mixed",
+          "currency": "USD",
+          "start": "2027-03-12",
+          "duration_days": 4,
+          "end": "2027-03-15",
+          "interests": [
+            "printmaking"
+          ],
+          "budgets": {},
+          "daily_limits": {
+            "overall": "90"
+          },
+          "total_budget_per_person": "360"
+        }
+      },
+      "seconds": 19.0
+    },
+    {
+      "scenario": 4,
+      "message": "Four of us. We'd love to eat soba.",
+      "model": {
+        "party_size": 4,
+        "party_quote": "Four of us.",
+        "food_preferences": [
+          "soba"
+        ],
+        "interests": [
+          "printmaking"
+        ],
+        "requested_activities": [],
+        "context": [
+          "Kyoto",
+          "3 or 4 of us",
+          "2 rooms booked",
+          "daughter 7 years old",
+          "$90 each per day",
+          "printmaking"
+        ],
+        "rejected": [],
+        "tentative": []
+      },
+      "reply": {
+        "extraction": "model",
+        "topic": "destination",
+        "summary": null,
+        "message": "Where are you thinking of going?",
+        "ready": false,
+        "facts": {
+          "mode": "mixed",
+          "currency": "USD",
+          "start": "2027-03-12",
+          "duration_days": 4,
+          "end": "2027-03-15",
+          "interests": [
+            "printmaking"
+          ],
+          "budgets": {},
+          "party_size": 4,
+          "food_preferences": [
+            "soba"
+          ],
+          "daily_limits": {
+            "overall": "90"
+          },
+          "total_budget_per_person": "360"
+        }
+      },
+      "seconds": 22.8
+    },
+    {
+      "scenario": 5,
+      "message": "Going to Porto for three days starting May 1. There are four of us. Flexible budget. We like tiles. We love photography. We'd like to try a river cruise.",
+      "model": {
+        "party_size": 4,
+        "party_quote": "Going to Porto for three days starting May 1",
+        "food_preferences": [],
+        "interests": [
+          "photography"
+        ],
+        "requested_activities": [
+          "river cruise"
+        ],
+        "context": [
+          "Porto"
+        ],
+        "rejected": [],
+        "tentative": []
+      },
+      "reply": {
+        "extraction": "model",
+        "topic": "destination",
+        "summary": null,
+        "message": "I’ll focus on what you enjoy and keep an eye on value. Where are you thinking of going?",
+        "ready": false,
+        "facts": {
+          "mode": "mixed",
+          "currency": "USD",
+          "party_size": 4,
+          "start": "2027-05-01",
+          "duration_days": 3,
+          "end": "2027-05-03",
+          "context": [
+            "Porto"
+          ],
+          "requested_activities": [
+            "to try a river cruise"
+          ],
+          "interests": [
+            "tiles",
+            "photography"
+          ],
+          "budget_style": "flexible",
+          "budgets": {}
+        }
+      },
+      "seconds": 14.4
+    },
+    {
+      "scenario": 5,
+      "message": "Actually, we are two. No more photography. Perhaps a concert.",
+      "reply": {
+        "extraction": "unavailable",
+        "topic": "destination",
+        "summary": null,
+        "message": "I’ll make room for tiles. Where are you thinking of going?",
+        "ready": false,
+        "facts": {
+          "mode": "mixed",
+          "currency": "USD",
+          "party_size": 2,
+          "start": "2027-05-01",
+          "duration_days": 3,
+          "end": "2027-05-03",
+          "context": [
+            "Porto"
+          ],
+          "requested_activities": [
+            "to try a river cruise"
+          ],
+          "interests": [
+            "tiles"
+          ],
+          "budget_style": "flexible",
+          "budgets": {},
+          "tentative": [
+            "Perhaps a concert"
+          ],
+          "avoid": [
+            "photography"
+          ]
+        }
+      },
+      "seconds": 35.6
+    }
+  ],
+  "final_local": [
+    {
+      "scenario": 0,
+      "message": "Plan a 3 day trip to Rome starting Jan 10. We are 3 girl who are studying abroad and we're on a budget. We've already booked an airbnb. We love museums and art and want to experience cultural immersion. We want to eat pizza and gelato and want to take a cooking class",
+      "reply": {
+        "extraction": "unavailable",
+        "topic": "review",
+        "summary": {
+          "title": "Here’s what I have in mind for Rome",
+          "rows": [
+            [
+              "Dates",
+              "January 10–12, 2027 · 3 days"
+            ],
+            [
+              "Travelers",
+              "3 people"
+            ],
+            [
+              "Budget",
+              "Budget-conscious"
+            ],
+            [
+              "Accommodation",
+              "Already booked"
+            ],
+            [
+              "Interests",
+              "Museums and art, cultural immersion"
+            ],
+            [
+              "Must-dos",
+              "Cooking class"
+            ],
+            [
+              "Foods to try",
+              "Pizza, gelato"
+            ],
+            [
+              "About your trip",
+              "Studying abroad"
+            ]
+          ],
+          "question": "I could only process part of that message. Does this look right, or would you like to change anything?"
+        },
+        "message": "Here’s what I have in mind for Rome\nDates: January 10–12, 2027 · 3 days\nTravelers: 3 people\nBudget: Budget-conscious\nAccommodation: Already booked\nInterests: Museums and art, cultural immersion\nMust-dos: Cooking class\nFoods to try: Pizza, gelato\nAbout your trip: Studying abroad\nI could only process part of that message. Does this look right, or would you like to change anything?",
+        "ready": true,
+        "facts": {
+          "mode": "mixed",
+          "currency": "USD",
+          "destination": "Rome",
+          "zone": "Europe/Rome",
+          "party_size": 3,
+          "start": "2027-01-10",
+          "duration_days": 3,
+          "end": "2027-01-12",
+          "lodging_booked": true,
+          "context": [
+            "studying abroad"
+          ],
+          "food_preferences": [
+            "pizza",
+            "gelato"
+          ],
+          "requested_activities": [
+            "cooking class"
+          ],
+          "interests": [
+            "museums and art",
+            "cultural immersion"
+          ],
+          "budget_style": "budget-conscious",
+          "budgets": {}
+        }
+      },
+      "seconds": 35.9
+    },
+    {
+      "scenario": 0,
+      "message": "We are 3 girls. The local market visit during the cooking class does not make sense. Maybe after?",
+      "model": {
+        "party_size": 3,
+        "party_quote": "We are 3 girls",
+        "food_preferences": [
+          "pizza",
+          "gelato"
+        ],
+        "interests": [
+          "museums and art",
+          "cultural immersion"
+        ],
+        "requested_activities": [
+          "cooking class"
+        ],
+        "context": [
+          "studying abroad"
+        ],
+        "destination": "Rome",
+        "zone": "Europe/Rome",
+        "start": "2027-01-10",
+        "end": "2027-01-12",
+        "duration_days": 3,
+        "budget_style": "budget-conscious",
+        "lodging_booked": true,
+        "unsupported_requirements": [],
+        "withdrawn_requirements": [
+          {
+            "kind": "dietary",
+            "quote": "The local market visit during the cooking class does not make sense. Maybe after?"
+          }
+        ]
+      },
+      "reply": {
+        "extraction": "model",
+        "topic": "review",
+        "summary": {
+          "title": "Here’s the updated plan for Rome",
+          "rows": [
+            [
+              "Dates",
+              "January 10–12, 2027 · 3 days"
+            ],
+            [
+              "Travelers",
+              "3 people"
+            ],
+            [
+              "Budget",
+              "Budget-conscious"
+            ],
+            [
+              "Accommodation",
+              "Already booked"
+            ],
+            [
+              "Interests",
+              "Museums and art, cultural immersion"
+            ],
+            [
+              "Must-dos",
+              "Cooking class"
+            ],
+            [
+              "Foods to try",
+              "Pizza, gelato"
+            ],
+            [
+              "Possibilities",
+              "Maybe after"
+            ],
+            [
+              "Suggestions declined",
+              "The local market visit during the cooking class does not make sense"
+            ],
+            [
+              "About your trip",
+              "Studying abroad"
+            ]
+          ],
+          "question": "Would you like me to build the itinerary or change anything first?"
+        },
+        "message": "Here’s the updated plan for Rome\nDates: January 10–12, 2027 · 3 days\nTravelers: 3 people\nBudget: Budget-conscious\nAccommodation: Already booked\nInterests: Museums and art, cultural immersion\nMust-dos: Cooking class\nFoods to try: Pizza, gelato\nPossibilities: Maybe after\nSuggestions declined: The local market visit during the cooking class does not make sense\nAbout your trip: Studying abroad\nWould you like me to build the itinerary or change anything first?",
+        "ready": true,
+        "facts": {
+          "mode": "mixed",
+          "currency": "USD",
+          "destination": "Rome",
+          "zone": "Europe/Rome",
+          "party_size": 3,
+          "start": "2027-01-10",
+          "duration_days": 3,
+          "end": "2027-01-12",
+          "lodging_booked": true,
+          "context": [
+            "studying abroad"
+          ],
+          "food_preferences": [
+            "pizza",
+            "gelato"
+          ],
+          "requested_activities": [
+            "cooking class"
+          ],
+          "interests": [
+            "museums and art",
+            "cultural immersion"
+          ],
+          "budget_style": "budget-conscious",
+          "budgets": {},
+          "rejected": [
+            "The local market visit during the cooking class does not make sense"
+          ],
+          "tentative": [
+            "Maybe after"
+          ]
+        }
+      },
+      "seconds": 29.5
+    },
+    {
+      "scenario": 0,
+      "message": "Actually, there will be four of us.",
+      "reply": {
+        "extraction": "unavailable",
+        "topic": "review",
+        "summary": {
+          "title": "Here’s the updated plan for Rome",
+          "rows": [
+            [
+              "Dates",
+              "January 10–12, 2027 · 3 days"
+            ],
+            [
+              "Travelers",
+              "4 people"
+            ],
+            [
+              "Budget",
+              "Budget-conscious"
+            ],
+            [
+              "Accommodation",
+              "Already booked"
+            ],
+            [
+              "Interests",
+              "Museums and art, cultural immersion"
+            ],
+            [
+              "Must-dos",
+              "Cooking class"
+            ],
+            [
+              "Foods to try",
+              "Pizza, gelato"
+            ],
+            [
+              "Possibilities",
+              "Maybe after"
+            ],
+            [
+              "Suggestions declined",
+              "The local market visit during the cooking class does not make sense"
+            ],
+            [
+              "About your trip",
+              "Studying abroad"
+            ]
+          ],
+          "question": "I could only process part of that message. Does this look right, or would you like to change anything?"
+        },
+        "message": "Here’s the updated plan for Rome\nDates: January 10–12, 2027 · 3 days\nTravelers: 4 people\nBudget: Budget-conscious\nAccommodation: Already booked\nInterests: Museums and art, cultural immersion\nMust-dos: Cooking class\nFoods to try: Pizza, gelato\nPossibilities: Maybe after\nSuggestions declined: The local market visit during the cooking class does not make sense\nAbout your trip: Studying abroad\nI could only process part of that message. Does this look right, or would you like to change anything?",
+        "ready": true,
+        "facts": {
+          "mode": "mixed",
+          "currency": "USD",
+          "destination": "Rome",
+          "zone": "Europe/Rome",
+          "party_size": 4,
+          "start": "2027-01-10",
+          "duration_days": 3,
+          "end": "2027-01-12",
+          "lodging_booked": true,
+          "context": [
+            "studying abroad"
+          ],
+          "food_preferences": [
+            "pizza",
+            "gelato"
+          ],
+          "requested_activities": [
+            "cooking class"
+          ],
+          "interests": [
+            "museums and art",
+            "cultural immersion"
+          ],
+          "budget_style": "budget-conscious",
+          "budgets": {},
+          "rejected": [
+            "The local market visit during the cooking class does not make sense"
+          ],
+          "tentative": [
+            "Maybe after"
+          ]
+        }
+      },
+      "seconds": 36.8
+    },
+    {
+      "scenario": 0,
+      "message": "Drop gelato and add a pottery workshop.",
+      "model": {
+        "party_size": 4,
+        "party_quote": "Actually, there will be four of us.",
+        "food_preferences": [
+          "pizza"
+        ],
+        "interests": [
+          "museums and art",
+          "cultural immersion"
+        ],
+        "requested_activities": [
+          "cooking class"
+        ],
+        "context": [
+          "studying abroad"
+        ],
+        "destination": "Rome",
+        "zone": "Europe/Rome",
+        "start": "2027-01-10",
+        "end": "2027-01-12",
+        "duration_days": 3,
+        "budget_style": "budget-conscious",
+        "lodging_booked": true,
+        "unsupported_requirements": [],
+        "withdrawn_requirements": [
+          {
+            "kind": "dietary",
+            "quote": "The local market visit during the cooking class does not make sense"
+          }
+        ]
+      },
+      "reply": {
+        "extraction": "model",
+        "topic": "review",
+        "summary": {
+          "title": "Here’s the updated plan for Rome",
+          "rows": [
+            [
+              "Dates",
+              "January 10–12, 2027 · 3 days"
+            ],
+            [
+              "Travelers",
+              "4 people"
+            ],
+            [
+              "Budget",
+              "Budget-conscious"
+            ],
+            [
+              "Accommodation",
+              "Already booked"
+            ],
+            [
+              "Interests",
+              "Museums, art, cultural immersion"
+            ],
+            [
+              "Must-dos",
+              "Cooking class, pottery workshop"
+            ],
+            [
+              "Foods to try",
+              "Pizza"
+            ],
+            [
+              "Possibilities",
+              "Maybe after"
+            ],
+            [
+              "Suggestions declined",
+              "The local market visit during the cooking class does not make sense"
+            ],
+            [
+              "Leave out",
+              "Gelato"
+            ],
+            [
+              "About your trip",
+              "Studying abroad"
+            ]
+          ],
+          "question": "Would you like me to build the itinerary or change anything first?"
+        },
+        "message": "Here’s the updated plan for Rome\nDates: January 10–12, 2027 · 3 days\nTravelers: 4 people\nBudget: Budget-conscious\nAccommodation: Already booked\nInterests: Museums, art, cultural immersion\nMust-dos: Cooking class, pottery workshop\nFoods to try: Pizza\nPossibilities: Maybe after\nSuggestions declined: The local market visit during the cooking class does not make sense\nLeave out: Gelato\nAbout your trip: Studying abroad\nWould you like me to build the itinerary or change anything first?",
+        "ready": true,
+        "facts": {
+          "mode": "mixed",
+          "currency": "USD",
+          "destination": "Rome",
+          "zone": "Europe/Rome",
+          "party_size": 4,
+          "start": "2027-01-10",
+          "duration_days": 3,
+          "end": "2027-01-12",
+          "lodging_booked": true,
+          "context": [
+            "studying abroad"
+          ],
+          "food_preferences": [
+            "pizza"
+          ],
+          "requested_activities": [
+            "cooking class",
+            "pottery workshop"
+          ],
+          "interests": [
+            "museums",
+            "art",
+            "cultural immersion"
+          ],
+          "budget_style": "budget-conscious",
+          "budgets": {},
+          "rejected": [
+            "The local market visit during the cooking class does not make sense"
+          ],
+          "tentative": [
+            "Maybe after"
+          ],
+          "avoid": [
+            "gelato"
+          ]
+        }
+      },
+      "seconds": 32.3
+    },
+    {
+      "scenario": 3,
+      "message": "Lisbon for 2 days starting March 3. We're 5 ceramicists on a shoestring. I'd love to sample custard tarts and grilled sardines. Maybe a boat trip.",
+      "model": {
+        "party_size": 5,
+        "party_quote": "We're 5 ceramicists on a shoestring",
+        "food_preferences": [
+          "custard tarts",
+          "grilled sardines"
+        ],
+        "interests": [
+          "ceramicists"
+        ],
+        "requested_activities": [
+          "boat trip"
+        ],
+        "context": [
+          "Lisbon for 2 days starting March 3"
+        ],
+        "destination": "Lisbon",
+        "zone": "Europe/Paris",
+        "start": "2026-03-03T00:00:00Z",
+        "end": "2100-01-01T00:00:00Z",
+        "duration_days": 2,
+        "budget_style": "budget-conscious",
+        "unsupported_requirements": [],
+        "withdrawn_requirements": []
+      },
+      "reply": {
+        "extraction": "model",
+        "topic": "review",
+        "summary": {
+          "title": "Here’s what I have in mind for Lisbon",
+          "rows": [
+            [
+              "Dates",
+              "March 3–4, 2027 · 2 days"
+            ],
+            [
+              "Travelers",
+              "5 people"
+            ],
+            [
+              "Budget",
+              "Budget-conscious"
+            ],
+            [
+              "Accommodation",
+              "I’ll leave stays out unless you’d like suggestions"
+            ],
+            [
+              "Interests",
+              "Ceramicists"
+            ],
+            [
+              "Foods to try",
+              "Custard tarts, grilled sardines"
+            ],
+            [
+              "Possibilities",
+              "Maybe a boat trip"
+            ]
+          ],
+          "question": "Would you like me to build the itinerary or change anything first?"
+        },
+        "message": "Here’s what I have in mind for Lisbon\nDates: March 3–4, 2027 · 2 days\nTravelers: 5 people\nBudget: Budget-conscious\nAccommodation: I’ll leave stays out unless you’d like suggestions\nInterests: Ceramicists\nFoods to try: Custard tarts, grilled sardines\nPossibilities: Maybe a boat trip\nWould you like me to build the itinerary or change anything first?",
+        "ready": true,
+        "facts": {
+          "mode": "mixed",
+          "currency": "USD",
+          "destination": "Lisbon",
+          "zone": "Europe/Lisbon",
+          "party_size": 5,
+          "start": "2027-03-03",
+          "duration_days": 2,
+          "end": "2027-03-04",
+          "tentative": [
+            "Maybe a boat trip"
+          ],
+          "food_preferences": [
+            "custard tarts",
+            "grilled sardines"
+          ],
+          "interests": [
+            "ceramicists"
+          ],
+          "budget_style": "budget-conscious",
+          "budgets": {}
+        }
+      },
+      "seconds": 29.3
+    },
+    {
+      "scenario": 3,
+      "message": "Actually just 4 of us. Skip the boat trip. Can we get around by tram?",
+      "reply": {
+        "extraction": "unavailable",
+        "topic": "review",
+        "summary": null,
+        "message": "I’d group stops by neighborhood and use public transit for the longer stretches. Check routes and fares for your dates.",
+        "ready": true,
+        "facts": {
+          "mode": "mixed",
+          "currency": "USD",
+          "destination": "Lisbon",
+          "zone": "Europe/Lisbon",
+          "party_size": 4,
+          "start": "2027-03-03",
+          "duration_days": 2,
+          "end": "2027-03-04",
+          "tentative": [],
+          "food_preferences": [
+            "custard tarts",
+            "grilled sardines"
+          ],
+          "interests": [
+            "ceramicists"
+          ],
+          "budget_style": "budget-conscious",
+          "budgets": {},
+          "avoid": [
+            "boat trip"
+          ]
+        }
+      },
+      "seconds": 35.3
+    },
+    {
+      "scenario": 4,
+      "message": "We're heading to Kyoto for 4 days starting March 12. We have 2 rooms booked. Our daughter is 7 years old. $90 each per day. We enjoy printmaking.",
+      "model": {
+        "party_size": 4,
+        "party_quote": "We're heading to Kyoto for 4 days starting March 12. We have 2 rooms booked. Our daughter is 7 years old. $90 each per day. We enjoy printmaking.",
+        "food_preferences": [],
+        "interests": [
+          "printmaking"
+        ],
+        "requested_activities": [],
+        "context": [
+          "Kyoto"
+        ],
+        "destination": "Kyoto",
+        "zone": "Asia/Kyoto",
+        "start": "2026-03-12",
+        "end": "2100-03-15",
+        "duration_days": 4,
+        "budget_style": "budget-conscious",
+        "unsupported_requirements": [],
+        "withdrawn_requirements": []
+      },
+      "reply": {
+        "extraction": "model",
+        "topic": "zone",
+        "summary": null,
+        "message": "Let’s plan around Kyoto. Which country or region is Kyoto in? That’ll help me plan around local hours.",
+        "ready": false,
+        "facts": {
+          "mode": "mixed",
+          "currency": "USD",
+          "destination": "Kyoto",
+          "start": "2027-03-12",
+          "duration_days": 4,
+          "end": "2027-03-15",
+          "interests": [
+            "printmaking"
+          ],
+          "budgets": {},
+          "daily_limits": {
+            "overall": "90"
+          },
+          "total_budget_per_person": "360"
+        }
+      },
+      "seconds": 28.4
+    },
+    {
+      "scenario": 4,
+      "message": "It's 3 or 4 of us.",
+      "model": {
+        "party_size": 3,
+        "party_quote": "It's 3 or 4 of us.",
+        "food_preferences": [],
+        "interests": [
+          "printmaking"
+        ],
+        "requested_activities": [],
+        "context": [],
+        "destination": "Kyoto",
+        "zone": "Asia/Tokyo",
+        "start": "2027-03-12",
+        "end": "2:00:00",
+        "duration_days": 4,
+        "budget_style": "budget-conscious",
+        "unsupported_requirements": [],
+        "withdrawn_requirements": []
+      },
+      "reply": {
+        "extraction": "model",
+        "topic": "party",
+        "summary": null,
+        "message": "I heard two possible group sizes. How many people should I include in total?",
+        "ready": false,
+        "facts": {
+          "mode": "mixed",
+          "currency": "USD",
+          "destination": "Kyoto",
+          "start": "2027-03-12",
+          "duration_days": 4,
+          "end": "2027-03-15",
+          "interests": [
+            "printmaking"
+          ],
+          "budgets": {},
+          "zone": "Asia/Tokyo",
+          "daily_limits": {
+            "overall": "90"
+          },
+          "total_budget_per_person": "360"
+        }
+      },
+      "seconds": 18.8
+    },
+    {
+      "scenario": 4,
+      "message": "Four of us. We'd love to eat soba.",
+      "reply": {
+        "extraction": "unavailable",
+        "topic": "review",
+        "summary": {
+          "title": "Here’s what I have in mind for Kyoto",
+          "rows": [
+            [
+              "Dates",
+              "March 12–15, 2027 · 4 days"
+            ],
+            [
+              "Travelers",
+              "4 people"
+            ],
+            [
+              "Budget",
+              "USD 90.00 per person per day"
+            ],
+            [
+              "Accommodation",
+              "I’ll leave stays out unless you’d like suggestions"
+            ],
+            [
+              "Interests",
+              "Printmaking"
+            ],
+            [
+              "Foods to try",
+              "Soba"
+            ]
+          ],
+          "question": "I could only process part of that message. Does this look right, or would you like to change anything?"
+        },
+        "message": "Here’s what I have in mind for Kyoto\nDates: March 12–15, 2027 · 4 days\nTravelers: 4 people\nBudget: USD 90.00 per person per day\nAccommodation: I’ll leave stays out unless you’d like suggestions\nInterests: Printmaking\nFoods to try: Soba\nI could only process part of that message. Does this look right, or would you like to change anything?",
+        "ready": true,
+        "facts": {
+          "mode": "mixed",
+          "currency": "USD",
+          "destination": "Kyoto",
+          "start": "2027-03-12",
+          "duration_days": 4,
+          "end": "2027-03-15",
+          "interests": [
+            "printmaking"
+          ],
+          "budgets": {},
+          "zone": "Asia/Tokyo",
+          "party_size": 4,
+          "food_preferences": [
+            "soba"
+          ],
+          "daily_limits": {
+            "overall": "90"
+          },
+          "total_budget_per_person": "360"
+        }
+      },
+      "seconds": 35.6
+    },
+    {
+      "scenario": 5,
+      "message": "Going to Porto for three days starting May 1. There are four of us. Flexible budget. We like tiles. We love photography. We'd like to try a river cruise.",
+      "model": {
+        "party_size": 4,
+        "party_quote": "There are four of us",
+        "food_preferences": [],
+        "interests": [
+          "photography"
+        ],
+        "requested_activities": [
+          "river cruise"
+        ],
+        "context": [
+          "Porto",
+          "three days",
+          "starting May 1"
+        ],
+        "destination": "Porto",
+        "zone": "Europe/Porto",
+        "start": "2026-05-01T00:00:00Z",
+        "end": "2... (not complete)",
+        "budget_quote": "Flexible budget"
+      },
+      "reply": {
+        "extraction": "model",
+        "topic": "zone",
+        "summary": null,
+        "message": "I’ll focus on what you enjoy and keep an eye on value. Which country or region is Porto in? That’ll help me plan around local hours.",
+        "ready": false,
+        "facts": {
+          "mode": "mixed",
+          "currency": "USD",
+          "destination": "Porto",
+          "party_size": 4,
+          "start": "2027-05-01",
+          "duration_days": 3,
+          "end": "2027-05-03",
+          "context": [
+            "three days"
+          ],
+          "requested_activities": [
+            "river cruise"
+          ],
+          "interests": [
+            "tiles",
+            "photography"
+          ],
+          "budget_style": "flexible",
+          "budgets": {}
+        }
+      },
+      "seconds": 26.9
+    },
+    {
+      "scenario": 5,
+      "message": "Actually, we are two. No more photography. Perhaps a concert.",
+      "model": {
+        "party_size": 2,
+        "party_quote": "Actually, we are two. No more photography. Perhaps a concert.",
+        "food_preferences": [],
+        "interests": [
+          "tiles"
+        ],
+        "requested_activities": [
+          "concert"
+        ],
+        "context": [
+          "two days"
+        ],
+        "destination": "Porto",
+        "zone": "Europe/Porto",
+        "start": "2027-05-01",
+        "end": "2027-05-03",
+        "duration_days": 3,
+        "budget_style": "flexible",
+        "unsupported_requirements": [],
+        "withdrawn_requirements": [
+          {
+            "kind": "booked_activity",
+            "quote": "We'd like to try a river cruise."
+          },
+          {
+            "kind": "booked_activity",
+            "quote": "We love photography."
+          }
+        ]
+      },
+      "reply": {
+        "extraction": "model",
+        "topic": "zone",
+        "summary": null,
+        "message": "I’ll make room for tiles. Which country or region is Porto in? That’ll help me plan around local hours.",
+        "ready": false,
+        "facts": {
+          "mode": "mixed",
+          "currency": "USD",
+          "destination": "Porto",
+          "party_size": 2,
+          "start": "2027-05-01",
+          "duration_days": 3,
+          "end": "2027-05-03",
+          "context": [
+            "three days"
+          ],
+          "requested_activities": [
+            "river cruise"
+          ],
+          "interests": [
+            "tiles"
+          ],
+          "budget_style": "flexible",
+          "budgets": {},
+          "tentative": [
+            "Perhaps a concert"
+          ],
+          "avoid": [
+            "photography"
+          ]
+        }
+      },
+      "seconds": 24.1
+    }
+  ],
+  "preview_http": [
+    {
+      "request": {
+        "message": "Plan a 3 day trip to Rome starting Jan 10. We are 3 girl who are studying abroad and we're on a budget. We've already booked an airbnb. We love museums and art and want to experience cultural immersion. We want to eat pizza and gelato and want to take a cooking class"
+      },
+      "response": {
+        "extraction": "model",
+        "topic": "review",
+        "summary": {
+          "title": "Here’s what I have in mind for Rome",
+          "rows": [
+            [
+              "Dates",
+              "January 10–12, 2027 · 3 days"
+            ],
+            [
+              "Travelers",
+              "3 people"
+            ],
+            [
+              "Budget",
+              "Budget-conscious"
+            ],
+            [
+              "Accommodation",
+              "Already booked"
+            ],
+            [
+              "Interests",
+              "Museums and art, cultural immersion"
+            ],
+            [
+              "Must-dos",
+              "Cooking class"
+            ],
+            [
+              "Foods to try",
+              "Pizza, gelato"
+            ],
+            [
+              "About your trip",
+              "Studying abroad"
+            ]
+          ],
+          "question": "Would you like me to build the itinerary or change anything first?"
+        },
+        "message": "Here’s what I have in mind for Rome\nDates: January 10–12, 2027 · 3 days\nTravelers: 3 people\nBudget: Budget-conscious\nAccommodation: Already booked\nInterests: Museums and art, cultural immersion\nMust-dos: Cooking class\nFoods to try: Pizza, gelato\nAbout your trip: Studying abroad\nWould you like me to build the itinerary or change anything first?",
+        "ready": true,
+        "facts": {
+          "mode": "mixed",
+          "currency": "USD",
+          "destination": "Rome",
+          "zone": "Europe/Rome",
+          "party_size": 3,
+          "start": "2027-01-10",
+          "duration_days": 3,
+          "end": "2027-01-12",
+          "lodging_booked": true,
+          "context": [
+            "studying abroad"
+          ],
+          "food_preferences": [
+            "pizza",
+            "gelato"
+          ],
+          "requested_activities": [
+            "cooking class"
+          ],
+          "interests": [
+            "museums and art",
+            "cultural immersion"
+          ],
+          "budget_style": "budget-conscious",
+          "budgets": {}
+        }
+      }
+    },
+    {
+      "request": {
+        "message": "That looks good"
+      },
+      "response": {
+        "message": "I’ll put together your Rome itinerary now.",
+        "action": "preview",
+        "topic": "review",
+        "ready": true,
+        "facts": {
+          "mode": "mixed",
+          "currency": "USD",
+          "destination": "Rome",
+          "zone": "Europe/Rome",
+          "party_size": 3,
+          "start": "2027-01-10",
+          "duration_days": 3,
+          "end": "2027-01-12",
+          "lodging_booked": true,
+          "context": [
+            "studying abroad"
+          ],
+          "food_preferences": [
+            "pizza",
+            "gelato"
+          ],
+          "requested_activities": [
+            "cooking class"
+          ],
+          "interests": [
+            "museums and art",
+            "cultural immersion"
+          ],
+          "budget_style": "budget-conscious",
+          "budgets": {}
+        }
+      }
+    }
+  ],
+  "generation_events": [
+    "0.0 ack ",
+    "0.0 phase Checking destination sources…",
+    "3.0 phase Finding venues and admission prices…",
+    "4.9 phase Checking requested experiences…",
+    "5.6 phase Finding restaurants and menu prices…",
+    "6.9 phase Checking requested experiences…",
+    "9.1 phase Finding restaurants and menu prices…",
+    "11.7 phase Finding restaurants and menu prices…",
+    "13.2 phase Selecting requested experiences, cultural stops and meals…",
+    "13.2 phase Comparing cultural venues…",
+    "28.2 phase Still waiting for the planner…",
+    "28.3 phase Still waiting for the planner…",
+    "44.2 phase Still waiting for the planner…",
+    "44.3 phase Still waiting for the planner…",
+    "50.6 phase Matching restaurants to the food budget…",
+    "65.6 phase Still waiting for the planner…",
+    "65.7 phase Still waiting for the planner…",
+    "80.9 phase Still waiting for the planner…",
+    "81.1 phase Still waiting for the planner…",
+    "96.1 phase Still waiting for the planner…",
+    "96.5 phase Still waiting for the planner…",
+    "110.7 phase Retrying local Qwen…",
+    "126.6 phase Still waiting for the planner…",
+    "126.6 phase Still waiting for the planner…",
+    "141.6 phase Still waiting for the planner…",
+    "141.6 phase Still waiting for the planner…",
+    "145.3 phase Comparing cultural venues…",
+    "160.3 phase Still waiting for the planner…",
+    "160.4 phase Still waiting for the planner…",
+    "175.5 phase Still waiting for the planner…",
+    "175.5 phase Still waiting for the planner…",
+    "190.5 phase Still waiting for the planner…",
+    "190.6 phase Still waiting for the planner…",
+    "195.5 phase Matching restaurants to the food budget…",
+    "210.5 phase Still waiting for the planner…",
+    "210.6 phase Still waiting for the planner…",
+    "225.6 phase Still waiting for the planner…",
+    "225.7 phase Still waiting for the planner…",
+    "232.9 phase Comparing cultural venues…",
+    "247.9 phase Still waiting for the planner…",
+    "248.0 phase Still waiting for the planner…",
+    "259.5 phase Matching restaurants to the food budget…",
+    "265.0 phase Checking named listings directly…",
+    "265.1 phase Matching restaurants to the food budget…",
+    "265.1 phase Checking named listings directly…",
+    "265.1 phase Checking citations and opening hours…",
+    "265.2 phase Checking ECB exchange rates…",
+    "265.6 phase Checking the whole trip for timing, meals and recovery…",
+    "280.6 phase Still waiting for the planner…",
+    "280.7 phase Still waiting for the planner…",
+    "288.8 phase Preparing your preview…",
+    "288.8 phase Checking direct venue pages…",
+    "293.7 result "
+  ],
+  "plan": {
+    "research_stats": {
+      "tavily_attempts": 7,
+      "model_selections": 7,
+      "web_checks": 7,
+      "seconds": 293.52
+    },
+    "note": "Experiences: 7. Meals: 5. Times and durations are estimates. Check opening hours and availability. Location information available for 4 of 12 stops. Check travel times between visits. Some model selections were unavailable. I used the named listings I could check. Meal slots covered or likely covered by experiences: 1. I couldn’t verify these foods at the selected restaurants: gelato. Unverified costs are excluded from subtotals. Total spending is uncertain. 10 stops lack a checked venue page. Expand research sources for background.",
+    "food_preferences": [
+      "pizza",
+      "gelato"
+    ],
+    "activities": [
+      {
+        "title": "5.National Gallery of Ancient Art of Barberini Palace",
+        "matched_requests": []
+      },
+      {
+        "title": "Forno Campo de’ Fiori",
+        "food_matches": [
+          "pizza"
+        ],
+        "matched_requests": []
+      },
+      {
+        "title": "Spritz, Fettuccine & Tiramisù cooking class in Rome",
+        "matched_requests": [
+          "cooking class"
+        ]
+      },
+      {
+        "title": "1.Vatican Museum",
+        "matched_requests": []
+      },
+      {
+        "title": "Pizzeria Ostiense 10",
+        "food_matches": [
+          "pizza"
+        ],
+        "matched_requests": []
+      },
+      {
+        "title": "3.MAXXI Museum",
+        "matched_requests": []
+      },
+      {
+        "title": "Doria Pamphilj Gallery",
+        "matched_requests": []
+      },
+      {
+        "title": "About This Menu",
+        "food_matches": [
+          "pizza"
+        ],
+        "matched_requests": []
+      },
+      {
+        "title": "National Roman Museum",
+        "matched_requests": []
+      },
+      {
+        "title": "Da Emilio",
+        "food_matches": [],
+        "matched_requests": []
+      },
+      {
+        "title": "Centrale Montemartini",
+        "matched_requests": []
+      },
+      {
+        "title": "Pizzeria Ostiense",
+        "food_matches": [
+          "pizza"
+        ],
+        "matched_requests": []
+      }
+    ],
+    "seconds": 293.7
+  }
+}

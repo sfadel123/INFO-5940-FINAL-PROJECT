@@ -1,0 +1,18 @@
+# U01 Tech Stack Decisions
+
+**Status:** Approved at 2026-12-10T20:28:38Z (UTC recording time). [NFR requirements](nfr-requirements.md), [technical environment](../../../../tech-env.md).
+
+| Boundary | Retained approach and evidence due before reliance |
+| --- | --- |
+| Runtime | Python 3.12, pip/venv, FastAPI, Pydantic v2, Uvicorn, Jinja2 and browser HTML/CSS/JavaScript. Check compatibility, document dependency purposes and pin tested versions. |
+| Model | Local Ollama/qwen3:4b through the OpenAI Python client. Arrange reference-laptop setup early and record model/runtime versions and actual qualification evidence before dependent implementation. qwen3:8b remains conditional on an available higher-memory laptop and verified results. |
+| Providers | Tavily, structured ECB rates, Leaflet/OSM/Nominatim, Open-Meteo and conditional browser speech. Check access, license/usage terms, attribution, quotas/costs and integration behavior before use. No provider substitution selected. |
+| Identity and persistence | SQLite behind repository interfaces and planned Gmail authenticated SMTP/TLS. Address credential/session/deletion and storage recovery mechanics in NFR Design. Verify sender access and delivery separately. |
+| Exports and evaluation | Static sanitized HTML, .ics and allowlisted anonymous JSONL. Verify safe fields, calendar version/time zones, final-once behavior and cleanup. |
+| Tests | pytest, FastAPI TestClient/HTTPX and Hypothesis. Verify dependency compatibility and pin a tested release before code/test execution. |
+
+## Hypothesis
+
+NR06 selects Hypothesis as a development dependency for partial PBT. It supports pytest, strategies, shrinking and replay. Its upstream source carries MPL 2.0. In Code Generation document verified package version/license and use synthetic generators for dates, preferences, amounts, budgets, schedules, geography, anonymous projections and typed serialization. Keep shrinking enabled and configure a fixed or logged seed and minimized failure output in CI. Preserve explicit example and boundary tests. [pytest integration](https://hypothesis.readthedocs.io/en/latest/reference/integrations.html) · [Failure replay](https://hypothesis.readthedocs.io/en/latest/tutorial/replaying-failures.html) · [Source license notice](https://hypothesis.readthedocs.io/en/latest/_modules/hypothesis/strategies/_internal/core.html)
+
+PBT-09 selection is addressed; configuration and evidence are pending DEF-05. PBT-02/03/07/08 implementation checks are N/A at this gate. PBT-01 was addressed as advisory in Functional Design; PBT-04/05/06/10 remain advisory. Security and Resiliency Baselines stay disabled. Product privacy, authorization and bounded failures continue to apply. No setup or runtime results are claimed.

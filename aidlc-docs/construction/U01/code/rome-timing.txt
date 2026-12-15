@@ -1,0 +1,17 @@
+slot   load_model: id  0 | task -1 | new slot, n_ctx = 4096
+slot init_sampler: id  0 | task 0 | init sampler, took 1.69 ms, tokens: text = 516, total = 516
+slot print_timing: id  0 | task 0 | prompt eval time =    2598.54 ms /   516 tokens (    5.04 ms per token,   198.57 tokens per second)
+slot print_timing: id  0 | task 0 |        eval time =    3319.34 ms /    91 tokens (   36.88 ms per token,    27.11 tokens per second)
+slot      release: id  0 | task 0 | stop processing: n_tokens = 606, truncated = 0
+[GIN] 2026/12/13 - 19:10:21 | 200 |   12.27s |       127.0.0.1 | POST     "/v1/chat/completions"
+slot init_sampler: id  0 | task 93 | init sampler, took 0.49 ms, tokens: text = 3782, total = 3782
+slot   operator(): id  0 | task 93 | slot context shift, n_keep = 4, n_left = 4091, n_discard = 2045
+slot print_timing: id  0 | task 93 | prompt eval time =   17288.48 ms /  3779 tokens (    4.57 ms per token,   218.58 tokens per second)
+slot print_timing: id  0 | task 93 |        eval time =   18507.61 ms /   433 tokens (   42.84 ms per token,    23.34 tokens per second)
+slot      release: id  0 | task 93 | stop processing: n_tokens = 2169, truncated = 1
+[GIN] 2026/12/13 - 19:11:13 | 200 |   36.48s |       127.0.0.1 | POST     "/v1/chat/completions"
+slot init_sampler: id  0 | task 534 | init sampler, took 0.41 ms, tokens: text = 3103, total = 3103
+slot print_timing: id  0 | task 534 | prompt eval time =   13807.06 ms /  3100 tokens (    4.45 ms per token,   224.52 tokens per second)
+slot print_timing: id  0 | task 534 |        eval time =   41258.51 ms /   940 tokens (   43.94 ms per token,    22.76 tokens per second)
+slot      release: id  0 | task 534 | stop processing: n_tokens = 4042, truncated = 0
+[GIN] 2026/12/13 - 19:12:08 | 200 |   55.25s |       127.0.0.1 | POST     "/v1/chat/completions"
