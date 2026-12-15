@@ -249,3 +249,23 @@ All paths relative to repository root. Follow the [U01 mapping](../../inception/
 - [ ] **8.7 Separately gated pilot**. Only after offline review, explicit live authorization and verified existing credits, use the 8.5 harness and update the 8.6 verification record, plan, audit and state. Apply the USD 1 pilot and USD 0.30 per-city limits. Report incomplete cases. Stop before any optimization, expanded exposure, default change or acceptance. Reopen the plan for changed paths or material scope.
 
 [Approval record](U01-hosted-inference-questions.md) · Keep the public branch documentation synchronized at required gates. Verify the remote and remind the team to reset context. Never merge PR #1 as part of this plan.
+
+### Step 8.7 amendment · December 15, 2026
+
+The attached Step 8.7 instruction in audit event u01-87-authorized-1215 authorizes the live comparison and supersedes the former financial and activation limits. Earlier entries remain historical. Use existing provider, coordinator, ledger, API and comparison paths from 8.1–8.6. Add scripts/configure_openai.py, scripts/live_comparison.py and a Step 8.7 verification record. No default switch or merge.
+
+- [x] Verify working checkout and synchronize reviewed 0cf8f58 changes via the existing public branch. Public checkpoint 44a7d07.
+- [x] Verify official rates and active promotional coverage privately. Recheck before spending.
+- [x] Test persistent private credentials, new ceilings, admission and accounting before allowing live dispatch.
+- [x] Diagnose Busan and preserve comparable evidence for all three destinations.
+- [x] Run matched live replays, and one representative authenticated browser journey. Keep metrics and attribution separate.
+- [x] Only after baseline, evaluate isolated optimizations and document the recommendation.
+- [ ] Publish reviewed changes and verify PR head and evidence. Retain outstanding checks.
+
+- [x] Isolated Mendoza browser check on 8079. Two edits persisted after reopening and refresh. No park, no confirmed prices, zero of three locations matched. Account checks remain separate.
+
+#### Step 8.7 evidence recovery
+
+- [x] Reconcile original receipts and compare saved outputs with transport results.
+- [x] Capture complete private schedules, stage timing and transport outcomes on repeat runs. Retain one-use admission and the original limits.
+- [x] Compare interest coverage, pricing and geographic evidence. Record gaps separately from confirmed causes.

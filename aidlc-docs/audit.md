@@ -42406,3 +42406,763 @@ Maintain complete AI-DLC records throughout implementation.
 **Context**: [Verification and preflight](construction/U01/code/inference-verification.md). Partial PBT enforced. Security and Resiliency skipped as disabled. Qwen remains default. USD 0 spent. Step 8.7 remains locked pending separate approval, credit isolation, evidence review, input bounds and transport work. No code acceptance or stage change.
 
 ---
+
+
+## Interaction | U01 Code Generation Step 8.7 | Live comparison authorized
+
+**Timestamp**: 2026-12-15T22:43:43Z (UTC recording time)
+
+**User Input**:
+```text
+# Step 8.7 — Live OpenAI Integration and Performance Comparison
+
+We approve proceeding with Step 8.7, the controlled live
+performance comparison between our existing Qwen3:4b model
+and GPT-5.4 mini.
+
+We have reviewed the successful offline implementation of
+Steps 8.1–8.6, including the 299 passing regression tests.
+
+Our objective is to determine whether hosted inference
+meaningfully improves generation speed, conversational
+intelligence, research interpretation, itinerary quality
+and overall user experience.
+
+We want to preserve the existing working application while
+evaluating the new provider through measurable, representative
+end-to-end testing.
+
+## 1. REVISED EXPENDITURE AUTHORIZATION
+
+We authorize a revision to our previously approved expenditure
+limits given our available OpenAI promotional API credits.
+
+Our revised expenditure limits are:
+
+- $30 maximum total project expenditure.
+- $15 for development, integration and debugging.
+- $5 for formal testing and evaluation.
+- $5 for presentations and demonstrations.
+- $5 safety reserve.
+
+For the initial live comparison:
+
+- $3 maximum total comparison expenditure.
+- $1 maximum per destination.
+- The comparison expenditure is included within the
+  development allocation.
+
+These amounts are maximum allowances, not spending targets.
+
+Use our existing promotional API credits exclusively.
+
+Do not purchase additional credits, enable automatic recharge,
+or authorize out-of-pocket expenditure without our explicit
+approval.
+
+Verify the available promotional credit balance and expiration
+before initiating live testing.
+
+Update the existing expenditure safeguards and applicable
+AI-DLC documentation to reflect these revised limits.
+
+Preserve our original budget decision in the historical audit
+and document the subsequent revision.
+
+Do not publish our personal promotional credit balance or
+other private billing information.
+
+## 2. GITHUB SYNCHRONIZATION
+
+The latest reported implementation checkpoint, 0cf8f58,
+is committed locally but remote synchronization remains
+unverified.
+
+Before proceeding with substantial additional implementation:
+
+- Verify the active working repository and development branch.
+- Preserve existing Git history and uncommitted work.
+- Synchronize the reviewed, publication-safe implementation
+  and documentation with our existing public branch:
+
+  frontend/trotters-mvp-public
+
+- Verify that pull request #1 is updated.
+- Verify the remote commit and published files.
+- Preserve the complete publication-safe Construction audit
+  and accurate workflow state.
+
+Ensure that credentials, private development history,
+unredacted sensitive records and recovery bundles remain
+excluded from public publication.
+
+Do not force-push, overwrite teammate contributions, create
+unnecessary branches or merge pull request #1.
+
+If GitHub connectivity is temporarily unavailable, preserve
+a recoverable local checkpoint and continue independent
+authorized work. Explicitly report outstanding synchronization.
+
+## 3. SECURE OPENAI API CONFIGURATION
+
+Provide clear, step-by-step instructions for securely
+configuring our OpenAI API key through Terminal or an
+appropriate local environment configuration.
+
+Do not ask us to paste the API key into this conversation.
+
+Implement or verify:
+
+- Secure backend-only credential loading.
+- Persistent configuration across application restarts.
+- Consistent configuration across authorized testing servers.
+- Appropriate .gitignore protection.
+- Safe .env.example placeholders.
+- No exposure through frontend code or browser responses.
+- No exposure through logs, screenshots, Git history or
+  AI-DLC documentation.
+
+Preserve our existing authenticated Tavily configuration.
+
+Clearly distinguish missing credentials, invalid credentials,
+rate limits, unavailable credits and network failures.
+
+Do not silently revert to another provider when testing
+GPT-5.4 mini.
+
+Minimize the personal information transmitted to external
+services.
+
+## 4. ACTIVATE LIVE EXPENDITURE SAFEGUARDS
+
+Before enabling the currently disabled OpenAI network
+transport, verify the revised expenditure controls.
+
+Ensure that the application:
+
+- Tracks actual input and output token consumption.
+- Tracks expenditure per request and itinerary.
+- Maintains persistent cumulative expenditure records.
+- Enforces the $30 overall project maximum.
+- Enforces the $3 initial comparison maximum.
+- Enforces the $1 per-destination comparison maximum.
+- Accounts for outstanding and concurrent requests.
+- Reserves the maximum potential request cost before execution.
+- Applies appropriate input and output token bounds.
+- Prevents uncontrolled retries.
+- Prevents accidental paid requests during ordinary
+  automated regression testing.
+- Preserves expenditure records across application restarts.
+
+Verify current official OpenAI pricing before calculating
+request expenditure.
+
+If promotional credit availability cannot be established
+automatically, request confirmation of the available balance
+through a safe method before initiating paid requests.
+
+Do not interpret an available project budget as authorization
+to exceed the initial comparison allowance.
+
+## 5. INVESTIGATE BUSAN DISCOVERY FAILURE
+
+The previous offline verification reported that Busan lacked
+sufficient discovery evidence.
+
+Determine whether this originated from:
+
+- Missing test fixtures.
+- Missing cached research.
+- Tavily retrieval limitations.
+- Search query construction.
+- Language or geographic interpretation.
+- Candidate extraction failures.
+- Overly restrictive evidence validation.
+- Provider availability or rate limits.
+
+Where permitted, retrieve fresh authenticated evidence to
+establish a meaningful comparison.
+
+Do not classify a missing research dataset as a language
+model failure.
+
+Avoid hardcoding corrections specific to Busan.
+
+## 6. CONDUCT A CONTROLLED MODEL COMPARISON
+
+Compare:
+
+A. Existing Qwen3:4b through Ollama.
+B. GPT-5.4 mini through the OpenAI Responses API.
+
+Use Tromsø, Busan and Mendoza as the initial comparison
+destinations.
+
+For the controlled comparison, use identical research evidence,
+traveler preferences and equivalent evaluation criteria.
+
+Initially preserve equivalent evidence and processing conditions
+so we can determine which improvements result specifically
+from changing the language model.
+
+Then conduct representative live end-to-end testing using
+authenticated Tavily and the actual application interface,
+within the approved expenditure limits.
+
+Clearly distinguish:
+
+- Controlled evidence replays.
+- Fresh authenticated web research.
+- Actual OpenAI API responses.
+- Actual Qwen responses.
+- Simulated or mocked responses.
+
+Do not substitute simulated responses for live verification.
+
+## 7. EVALUATE CONVERSATIONAL INTELLIGENCE
+
+Test both providers' ability to:
+
+- Understand multiple preferences in one message.
+- Interpret implicit travel preferences.
+- Understand spelling mistakes and informal language.
+- Recognize negations.
+- Interpret accommodation status accurately.
+- Understand numerical budget ranges and shorthand.
+- Distinguish group and individual budgets.
+- Recognize qualitative spending preferences.
+- Retain information across multiple conversational turns.
+- Avoid redundant questions.
+- Respond naturally to clarification requests.
+- Interpret conversational confirmations.
+- Correct existing trip summaries.
+- Handle multiple simultaneous modifications.
+- Remove, replace and reschedule activities.
+
+Include previously encountered difficult examples alongside
+unfamiliar inputs.
+
+Verify whether any remaining failures originate from model
+interpretation or deterministic application logic that
+overrides or prevents the model's interpretation.
+
+## 8. EVALUATE ITINERARY QUALITY
+
+Compare both providers' ability to generate travel plans
+that are useful, realistic, personalized and geographically
+coherent.
+
+Evaluate:
+
+- Alignment with traveler interests.
+- Coverage of requested experiences.
+- Identification of genuine establishments.
+- Restaurant suitability and cuisine information.
+- Budget appropriateness.
+- Meaningful activity descriptions.
+- Duplicate prevention.
+- Activity variety.
+- Balanced daily scheduling.
+- Realistic activity durations.
+- Geographic proximity.
+- Travel buffers.
+- Meal timing.
+- Activities that include meals.
+- Excessive unexplained free time.
+- Opening-hour compatibility where supported.
+- Seasonal appropriateness.
+- Overall itinerary coherence.
+
+Evaluate the itinerary as a complete travel experience.
+
+An itinerary should demonstrate the reasoning and
+personalization expected from a knowledgeable travel advisor.
+
+Preserve factual accuracy and transparent uncertainty.
+
+Do not invent establishments, prices, addresses, availability,
+opening hours, meeting points or booking information.
+
+## 9. EVALUATE PRICING AND GEOGRAPHIC ACCURACY
+
+Specifically evaluate whether GPT-5.4 mini improves:
+
+- Identification of international currencies.
+- Extraction of venue-specific prices.
+- Recognition of price ranges and starting prices.
+- Adult, child, student and group pricing.
+- Association of prices with the correct establishment.
+- Extraction of physical addresses.
+- Recognition of tour meeting points.
+- Identification of alternative venue names.
+- Geographic disambiguation.
+
+Keep numerical calculations, currency conversion, geographic
+verification and factual constraint enforcement within the
+existing validated application logic.
+
+Identify information that was:
+
+- Never retrieved.
+- Retrieved but excluded from the model input.
+- Correctly interpreted by the model.
+- Incorrectly interpreted by the model.
+- Discarded by downstream validation.
+- Retained in the backend but missing from the interface.
+
+Evaluate whether remaining pricing and map failures require
+independent application-level corrections.
+
+## 10. EVALUATE HOSTED MODEL OPTIMIZATION
+
+Our existing implementation was designed around the limitations
+of a small local language model running on an 8GB laptop.
+
+After establishing the controlled comparison baseline, evaluate
+whether GPT-5.4 mini can benefit from:
+
+- Larger relevant research inputs.
+- Adaptive evidence selection.
+- Fewer sequential model calls.
+- Consolidated candidate evaluation.
+- Improved cross-source reasoning.
+- Structured outputs.
+- Improved cross-batch visibility.
+- More comprehensive final itinerary review.
+- Reduced unnecessary deterministic linguistic restrictions.
+
+Review the existing application limits, including:
+
+- 500-character evidence excerpts.
+- 2,900-byte research batches.
+- 155-character final review excerpts.
+- Repeated sequential candidate selection.
+
+Determine whether these restrictions unnecessarily limit
+the hosted model's effectiveness.
+
+Keep any experimental configuration isolated and reversible.
+
+Do not indiscriminately increase token usage or remove
+essential factual safeguards.
+
+Do not introduce OpenAI's paid web search tool during this
+initial comparison. Preserve Tavily so we can isolate the
+effect of changing the inference provider.
+
+## 11. PERFORMANCE TARGETS
+
+Our aspirational performance targets are:
+
+- Standard itinerary generation within 60–90 seconds.
+- Faster conversational responses.
+- Zero unintended duplicate establishments in tested cases.
+- Meaningful improvement in pricing evidence retention.
+- Meaningful improvement in geographic coverage.
+- Reliable conversational itinerary modifications.
+- Successful generation for previously problematic
+  destinations.
+- Preferably under $0.15 in inference expenditure per
+  standard itinerary.
+
+These are evaluation targets and do not authorize weakening
+validation or exceeding approved expenditure limits.
+
+## 12. END-TO-END BROWSER VERIFICATION
+
+Test the actual user-facing application through the browser.
+
+Complete representative user journeys:
+
+- Start a new conversation.
+- Provide multiple travel preferences.
+- Review the generated summary.
+- Correct information conversationally.
+- Generate the itinerary.
+- Inspect the itinerary, map and budget.
+- Remove or reschedule an activity.
+- Save the itinerary.
+- Reopen it through My Trips.
+- Refresh the browser.
+- Verify that changes persist.
+
+Confirm that the intended provider actually handled the
+relevant requests.
+
+Ensure the existing Figma-based interface, microphone
+functionality, authentication functionality and saved-trip
+experience remain operational.
+
+Do not expose legacy development interfaces or technical
+provider information to ordinary travelers.
+
+## 13. PROVIDE A SIDE-BY-SIDE COMPARISON REPORT
+
+Provide a clear results table comparing Qwen and GPT-5.4 mini
+for each destination.
+
+Include:
+
+- Total generation time.
+- Model inference time.
+- Number of model calls.
+- Input and output tokens.
+- Failed requests and retries.
+- Successful itinerary generation.
+- Relevant establishments identified.
+- Duplicate recommendations.
+- Incorrectly accepted venues.
+- Supported prices retained.
+- Correct currency conversions.
+- Correctly resolved geographic locations.
+- Incorrect geographic matches.
+- Requested experiences fulfilled.
+- Successful conversational modifications.
+- Final itinerary review completion.
+- Estimated and recorded API expenditure.
+
+Include representative examples of the generated itineraries
+so we can evaluate qualitative differences ourselves.
+
+Report all remaining limitations honestly.
+
+Distinguish measured improvements from anticipated improvements.
+
+Do not declare the integration successful solely because
+the API responds or automated regression tests pass.
+
+## 14. PRESERVE EXISTING FUNCTIONALITY
+
+Keep Qwen available as a local alternative and retain it as
+the default provider until we review the comparison results.
+
+Preserve:
+
+- Existing authenticated Tavily integration.
+- Existing frontend and Figma implementation.
+- Conversational trip planning.
+- Existing account functionality.
+- Microphone and voice input.
+- Saved trips and user data.
+- Existing geographic services.
+- Pricing and currency conversion.
+- Weather functionality.
+- Existing regression tests.
+
+Do not remove working functionality to simplify the comparison.
+
+Avoid unrelated architectural changes or new external providers.
+
+## 15. AI-DLC COMPLIANCE AND VERSION CONTROL
+
+Continue within our existing AI-DLC Construction workflow.
+
+Update the applicable:
+
+- Requirements and design documents.
+- Implementation plan.
+- Technical decisions.
+- Expenditure safeguards.
+- Verification reports.
+- audit.md.
+- aidlc-state.md.
+
+Maintain a complete, authentic chronological record of our
+team's decisions, implementation changes and verification
+results.
+
+Maintain recoverable Git checkpoints and publication-safe
+GitHub synchronization.
+
+Verify that the appropriate implementation and documentation
+changes appear on our existing public development branch and
+pull request #1.
+
+Do not merge the pull request.
+
+Do not advance through generated-code approval or formal
+Build and Test approval without our explicit authorization.
+
+## 16. FINAL RECOMMENDATION
+
+Following the live comparison, provide an evidence-based
+recommendation on whether we should:
+
+A. Retain Qwen as the default provider.
+
+B. Adopt GPT-5.4 mini as the default provider while preserving
+   Qwen as a local alternative.
+
+C. Use different providers for different application tasks,
+   if justified by measured results.
+
+D. Address remaining application-level limitations before
+   making a permanent provider decision.
+
+Explain the expected improvements, implementation implications,
+remaining limitations and projected operating costs.
+
+We authorize Step 8.7 within the revised expenditure limits
+and existing approved implementation scope.
+
+Proceed with the required configuration, safeguards, live
+comparison and verification.
+
+If our API key requires manual configuration, provide the
+necessary secure setup instructions and continue any independent
+work that can be completed in the meantime.
+```
+
+**AI Response**: Recorded revised promotional-only caps. Published the offline implementation via GitHub Desktop at 44a7d07 from public parent a75fd1c. Verified the grant covers the pilot and is unexpired. No personal billing details recorded. No hosted requests. Security and Resiliency disabled, partial PBT retained. Preparing hidden key setup and budget verification. Scope is limited to the comparison, with no merge or stage advance.
+
+**Context**: U01 Code Generation Step 8.7 | Live comparison authorized
+
+<!-- audit-event u01-87-authorized-1215 -->
+
+---
+
+
+## Interaction | U01 8.7 | User setup confirmation
+
+**Timestamp**: 2026-12-15T22:48:00Z (UTC recording time)
+
+**User Input**:
+```text
+configured
+```
+
+**AI Response**: User reported configuration. Check private credential presence without output, verify remaining prerequisites independently. No key or account details recorded.
+
+**Context**: U01 8.7 | User setup confirmation
+
+<!-- audit-event u01-87-key-confirmation -->
+
+---
+
+## Step 8.7 | Operator preflight
+
+**Timestamp**: 2026-12-15T22:53:49Z
+
+**AI Response**: The configured key and authenticated Tavily file passed local checks. The current execution sandbox denies loopback and remote API connections. Request the authorized operator to run the isolated comparison from Terminal. Its local CONFIRM check covers the dedicated unused project, matching organization, promotional isolation, rates and sanitized fixtures. Never provide a secret or personal balance in chat. This is a runtime check under existing approval.
+
+---
+
+
+## Interaction | U01 8.7 | Live operator result
+
+**Timestamp**: 2026-12-15T22:55:54Z (UTC recording time)
+
+**User Input**:
+```text
+Type CONFIRM to run: CONFIRM
+
+Private run [identifier withheld]
+
+Preparing tromso
+
+tromso openai 2 dialogue ['ok', 'invalid']
+
+Stopped for reconciliation. Do not retry.
+```
+
+**AI Response**: Confirmed two settled hosted responses, 3280 input including 1408 cached and 709 output, 4700100 nano-USD. No hold. First result accepted by adapter, second invalid. No raw output retained. Investigate strict schema and independently reconcile before any new attempt.
+
+**Context**: U01 8.7 | Live operator result
+
+<!-- audit-event u01-87-run1 -->
+
+---
+
+## Step 8.7 | Settled receipt check
+
+**Timestamp**: 2026-12-15T22:57:58Z
+
+**AI Response**: Two settled calls reconcile exactly with the local receipt and official per-token rates, no outstanding holds. Prepared one-use continuation bound to the reviewed ledger rows. Operator preflight retains credit isolation. Separate dialogue from fixed generation, reject contradictory states by construction, and record sanitized validation classes. Ask the operator to start the revised comparison once in Terminal because the shell cannot reach the services.
+
+---
+
+## Step 8.7 | Isolated browser setup
+
+**Timestamp**: 2026-12-15T23:01:48Z
+
+**AI Response**: The three hosted replays have returned. The local side is running. Prepare an isolated Mendoza browser journey on localhost port 8079 using scripts/browser_comparison.py, owner-only temporary data, scripted messages, one generation and the existing ledger. Terminal startup is necessary because sandbox socket binding is denied. The ordinary 8040 server stays local.
+
+---
+
+
+## Interaction | Construction U01 Step 8.7
+
+**Timestamp**: 2026-12-15T23:16:43Z (UTC recording time)
+
+**User Input**:
+````text
+I just entered this in the terminal:&#x20;
+```
+cd ~/Desktop/INFO-5940-FINAL-PROJECT/.runtime/Trotters-Local.nosync/working
+PYTHONPATH=.runtime/preview-deps:src:. python3.12 scripts/browser_comparison.py
+```
+````
+
+**AI Response**: Verified operator server in Chrome. One Mendoza generation, four corrected to two after extra region prompt, moved museum to 10 and removed lunch. Saved, reopened and refreshed successfully. No park, zero of three map matches and no confirmed prices. Six successful hosted calls estimated $0.01212675. Temporary storage only. Broader comparison open. Security and Resiliency skipped per configuration.
+
+**Context**: Construction U01 Step 8.7
+
+<!-- audit-event 20261215-mendoza-8079-browser -->
+
+---
+
+
+## Interaction | Construction U01 Step 8.7
+
+**Timestamp**: 2026-12-15T23:22:17Z (UTC recording time)
+
+**User Input**:
+```text
+We are encouraged by the successful live OpenAI integration
+and the low estimated expenditure of the Mendoza browser test.
+
+Please continue and complete the previously authorized Step 8.7
+performance comparison.
+
+We want to establish whether GPT-5.4 mini meaningfully improves
+the application and identify the remaining limitations that
+are independent of the language model.
+
+## 1. REPORT GENERATION PERFORMANCE
+
+The Mendoza test did not include generation timing.
+
+Please provide:
+
+- Total itinerary generation time.
+- Time spent on OpenAI inference.
+- Time spent on Tavily research.
+- Time spent on application processing and validation.
+- Number of OpenAI requests.
+- Input and output token consumption.
+- Estimated expenditure.
+- Any retries or timeouts.
+
+Compare against the equivalent Qwen implementation using
+the same research evidence and trip requirements.
+
+## 2. COMPLETE THE REMAINING COMPARISON
+
+Complete the controlled comparison for:
+
+- Tromsø
+- Mendoza
+- Busan
+
+Use identical research evidence when comparing the models,
+followed by representative authenticated live testing where
+approved resources permit.
+
+Provide actual generated itineraries from both providers
+for qualitative comparison.
+
+## 3. INVESTIGATE THE PERSISTENT PRICING AND MAP FAILURES
+
+The Mendoza test generated zero confirmed prices and zero
+successfully mapped locations despite successful OpenAI
+integration.
+
+We want to determine exactly where this information is
+being lost.
+
+For each recommended stop, trace:
+
+- Original Tavily research evidence.
+- Available pricing and address information.
+- Evidence supplied to GPT-5.4 mini.
+- Information extracted by GPT-5.4 mini.
+- Information accepted or rejected by Python.
+- Geographic queries and responses.
+- Information retained in the final itinerary.
+- Information displayed in the interface.
+
+Provide a table identifying the failure point for each stop.
+
+Determine whether the remaining limitations originate from:
+
+- Insufficient research retrieval.
+- Evidence truncation.
+- Model interpretation.
+- Overly restrictive Python validation.
+- Geographic lookup failures.
+- Currency conversion failures.
+- Missing integration between backend and frontend.
+
+## 4. INVESTIGATE PERSONALIZATION
+
+Determine why the user's interest in parks was omitted.
+
+Identify whether the preference was correctly recorded,
+used during research, represented in candidate selection
+and considered during scheduling.
+
+Verify that traveler preferences meaningfully influence
+the generated itinerary.
+
+## 5. EVALUATE WHETHER EXISTING RESTRICTIONS REMAIN NECESSARY
+
+Our current research and recommendation pipeline was
+originally designed around a small local language model.
+
+Determine whether GPT-5.4 mini is still operating under
+restrictions originally introduced to accommodate Qwen.
+
+Specifically investigate:
+
+- Artificially shortened research excerpts.
+- Small candidate batches.
+- Limited cross-source visibility.
+- Excessive deterministic filtering.
+- Insufficient final itinerary review context.
+- Application logic overriding valid model outputs.
+
+We want to ensure that we are actually utilizing the
+capabilities of the hosted model.
+
+## 6. FINAL PROVIDER RECOMMENDATION
+
+Provide a side-by-side comparison of Qwen and GPT-5.4 mini.
+
+Recommend whether we should adopt GPT-5.4 mini as our
+default provider while retaining Qwen as an alternative.
+
+Identify the highest-impact application-wide corrections
+required after the comparison.
+
+Preserve the existing authorized expenditure limits,
+AI-DLC documentation and GitHub synchronization requirements.
+
+Do not permanently change the default provider or advance
+formal approval gates without our authorization.
+
+Proceed with the remaining authorized comparison.
+```
+
+**AI Response**: Resume matched comparison. Investigate partial local run, trace source and UI gaps, verify settlement and preserve gates. Security and Resiliency disabled. Partial PBT retained.
+
+**Context**: Construction U01 Step 8.7
+
+<!-- audit-event 20261215-87-complete-comparison -->
+
+---
+
+## U01 Step 8.7 | Operator instruction backfill and evidence recovery
+
+**Timestamp**: 2026-12-15T23:27:01Z
+
+**AI Response**: Backfill recorded now. The exact earlier prompt time is unavailable. Requested one Terminal start of scripts/trace_comparison.py because the shell denies local sockets. The script requires interactive confirmation of the same isolated promotional funding and pricing before any optional hosted attempts. No additional approval gate. Observed the operator run, two new settled generation groups, fresh authenticated Mendoza diagnostics and the local series underway. No manual confirmation text inferred. Verified PR #1 draft at 44a7d07 in Chrome. The original Busan file contained baseline only. The shared recovered snapshot has ten discovery records. Earlier local server errors preclude attributing that fallback draft to Qwen.
+
+---
+
+## Step 8.7 | Performance comparison evidence
+
+**Timestamp**: 2026-12-15T23:32:44Z
+
+**AI Response**: Recorded schedules, stage times, offer and location traces, isolated park classification test and limitations in [the comparison](construction/U01/code/step-8-7-comparison.md). GPT generation 6.59, 5.34 and 15.84 seconds versus Qwen application 73.58, 83.99 and 276.63 for Mendoza, Busan and Tromsø. Three local timeouts and two retries in Tromsø. Fresh Mendoza 10.745 seconds, price evidence absent and zero of three mapped. All 48 hosted calls settled at USD 0.08970210. Public checkout lacked the local preview bridge. Restored the reviewed script and verified 311 tests, 84% coverage. Recommend GPT for speed upon approval, keep Qwen available. No default change, formal gate or PR merge. Public synchronization to be verified separately.
+
+---

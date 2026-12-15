@@ -743,3 +743,12 @@ Use existing credits only. USD 15 maximum, USD 12 application ceiling including 
 
 - [x] 8.1–8.6 offline implementation and [verification](construction/U01/code/inference-verification.md) recorded. Clean starting checkpoint fbc0d40. Qwen remains local. SDK networking is locked. 299 tests passed with 84% package coverage. Partial PBT passed with seed 5940. Security and Resiliency remain disabled.
 - [ ] 8.7 requires separate live approval, verified isolated credits, payload and token-bound review and a reviewed network transport. No spend. Busan discovery, dialogue discrepancies, real model quality, validation and other previously open work remain unresolved. No stage transition or merge.
+
+### 2026-12-15T23:16:43Z · U01 Step 8.7 in progress
+
+- [x] Live authorization supersedes the earlier hold (audit event u01-87-authorized-1215). Isolated Mendoza browser walkthrough completed. Six successful hosted calls, estimated $0.01212675. Map, prices, interest coverage and broader comparison remain open. No default change.
+
+### 2026-12-15T23:32:44Z · U01 Code Generation · Step 8.7
+
+- [x] [Comparison evidence](construction/U01/code/step-8-7-comparison.md) recorded for three matched fixtures, one isolated browser walkthrough and one fresh instrumented diagnostic. GPT-5.4 mini is faster. Local Tromsø timed out on three attempts. No blanket quality gain. All 48 hosted calls settled at an estimated USD 0.08970210. Public suite 311 passed, 84% coverage.
+- [ ] Team decision on provider and separate corrections pending. Qwen remains default. No stage approval or merge. Preserve remaining limitations in the report.
