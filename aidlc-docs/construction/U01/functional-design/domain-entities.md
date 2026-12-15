@@ -34,3 +34,9 @@
 - Anonymous activity indices are dense within the final displayed snapshot, assigned by date/time and stable item order. Each link index occurs once; ratings are sparse and use the same indices. Counts are nonnegative, activity count at most 40, overlap and local counts cannot exceed activity count and their sum cannot exceed it. Indices contain no private or durable trip identifiers.
 
 See [business rules](business-rules.md) for computation and [business logic](business-logic-model.md) for transitions.
+
+## December 15, 2026 · Optional inference pilot
+
+A usage attempt belongs to an anonymous run and itinerary with phase, rate, maximum cost and status. Pending becomes settled, uncertain or proven unsent. Reconcile uncertain attempts exactly once. Keep these records separate from traveler budgets and trip deletion.
+
+[Amended design](../nfr-design/hosted-inference.md) · [U01 implementation approval pending](../../plans/U01-code-generation-plan.md#step-8-amendment)

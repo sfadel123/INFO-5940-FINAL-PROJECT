@@ -46,3 +46,9 @@ These are routing decisions for review. They preserve the user-visible outcomes 
 The interview retains the lower and upper budget bounds, basis, period and strictness in server-held limits. The upper endpoint drives existing Decimal limit checks. The lower endpoint describes the requested range and never forces spending. Recompute equivalents from original bounds after edits. Request missing scope and currency before generation. Keep unresolved questions separate from consent. Preserve the same specification in preferences_json as budget_specs. For legacy saves without scope metadata, retain their stored per-person values.
 
 The model proposes grounded changes, intent and a response. Validate quotes against the latest message and keep prior facts absent an explicit change. The stay decision is needed, booked, excluded or unknown. Only needed activates lodging discovery. The existing nullable booking flag remains for compatibility. A hotel preference does not establish a reservation. Apply corrections to this trip only. Rebuilding from a saved trip creates a separate preview and keeps the original.
+
+## December 15, 2026 · Optional inference pilot
+
+For approved synthetic runs only, check identity and replay, prepare and reserve, dispatch once, settle usage independently of result validity, then validate the proposal. Keep the accepted itinerary through interruption.
+
+[Amended design](../nfr-design/hosted-inference.md) · [U01 implementation approval pending](../../plans/U01-code-generation-plan.md#step-8-amendment)

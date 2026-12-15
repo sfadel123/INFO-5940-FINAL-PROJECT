@@ -716,3 +716,19 @@ U01 Step 8 remains in progress. See [Tromsø evidence](construction/U01/code/tro
 ### December 15, 2026 · Final conversation reconciliation
 
 The [evidence review](construction/reconciliation.md) confirms 42 numbered answers with their explanations, five stage decisions and 23 recovered user turns. It does not establish an exhaustive transcript. The private audit and prior package remain preserved. No new design or delivery approval was given. Publication and merge remain on hold. Continue within U01 Step 8. Retain the pending checks, Step 9, generated-code review and formal Build and Test gates listed above.
+
+### 2026-12-15T21:39:44Z · Publication verified
+
+Historical recovery closed. The reviewed documentation was published at 0aeb7f107514ff4ab6a383a6a8b528dd11b43a01 on frontend/trotters-mvp-public. PR #1 was open and unmerged. Resume U01 Code Generation Step 8. No gate advanced. Preserve the publication-safe audit and state alongside implementation. At each required approval gate, record the decision, commit and push the approved changes, verify GitHub synchronization and remind the team to reset context.
+
+### December 15, 2026 · Context measurement
+
+[Measured context, retrieval and replay results](construction/U01/code/context-measurement.md). U01 Step 8 remains open. No change to configuration or providers.
+
+### December 15, 2026 · Optional hosted inference assessment
+
+Construction → U01 → Code Generation → Step 8 remains open. Team requested reconsideration of PRE10 and local-only inference. Targeted design amendment pending team authorization. Existing approved plan remains in force. No paid testing, provider change or gate advancement.
+
+### December 15, 2026 · Option A authorized design revisions
+
+Construction → U01 → Code Generation → Step 8 remains open. The team authorized design revisions using existing credits within USD 15 total. [Design](construction/U01/nfr-design/hosted-inference.md) and [amended plan](construction/plans/U01-code-generation-plan.md#step-8-amendment) prepared. [Implementation decision](construction/plans/U01-hosted-inference-questions.md) pending. No code changes, grant verification, paid pilot, default switch, acceptance or Build and Test approval. Preserve earlier decisions and partial PBT enforcement.

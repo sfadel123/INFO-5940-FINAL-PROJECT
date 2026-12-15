@@ -203,3 +203,9 @@ New resource contracts cover registration/email verification, sign-out/deletion,
 Invalid shapes/values retain 422; missing valid authentication uses 401; unknown or unauthorized private resources use a non-disclosing 404. Retain 410 for an unknown/expired temporary-session reference, 409 for stale/reused-conflicting requests or concurrent mutation, and 502/504 distinctions for bad upstream response/timeout. Rate/verification throttling uses 429; a provider unavailable for other reasons may use 503 with a safe action. Expected product outcomes such as insufficient evidence, missing conversion or a preview use typed OperationResult states. These mappings are presented for DA1 review and are not implemented API behavior.
 
 Never return stack traces, secrets or raw source instructions as error text. Unavailable weather/maps/voice have their explicit fallbacks; unavailable baseline or budget conversion stops the dependent generation. All accepted content, consumed attempts and appropriate evidence survive operation failure.
+
+## December 15, 2026 · Optional inference pilot
+
+C03 obtains a prepared immutable request and bound from C04, reserves via C14, invokes C04 once and settles usage via C14. Missing usage remains reserved. The existing local generate interface stays compatible.
+
+[Amended design](../../construction/U01/nfr-design/hosted-inference.md) · [U01 implementation approval pending](../../construction/plans/U01-code-generation-plan.md#step-8-amendment)

@@ -135,3 +135,9 @@ Previews and saved trips share the same introduction under each stop title. Exac
 To expand coverage, add a licensed JPEG under `src/travel_planner/static`, record its creator, license and Commons source in `photos.json`, and register the city, aliases and description. Check that unrelated venues with similar names still show examples. No external photo requests are needed during planning.
 
 For a local Mac demo, run `scripts/start-planner.command` from the project. Keep that Terminal window open. It defaults to port 8040 and uses the project virtual environment. It checks the shared per-user configuration before starting live discovery. Keyless access requires explicit opt-in. An optional local file at `.runtime/preview-directory` can specify the existing preview working directory containing the saved demo database. This path stays local.
+
+## December 15, 2026 · Optional inference pilot
+
+Design status only. The proposed evaluation is disabled and needs separate implementation and live approvals. Existing setup is unchanged. No OpenAI key is required to run the current application. Never submit keys in chat, commits or browser code.
+
+[Amended design](aidlc-docs/construction/U01/nfr-design/hosted-inference.md) · [U01 implementation approval pending](aidlc-docs/construction/plans/U01-code-generation-plan.md#step-8-amendment)

@@ -16,3 +16,9 @@
 NR06 selects Hypothesis as a development dependency for partial PBT. It supports pytest, strategies, shrinking and replay. Its upstream source carries MPL 2.0. In Code Generation document verified package version/license and use synthetic generators for dates, preferences, amounts, budgets, schedules, geography, anonymous projections and typed serialization. Keep shrinking enabled and configure a fixed or logged seed and minimized failure output in CI. Preserve explicit example and boundary tests. [pytest integration](https://hypothesis.readthedocs.io/en/latest/reference/integrations.html) · [Failure replay](https://hypothesis.readthedocs.io/en/latest/tutorial/replaying-failures.html) · [Source license notice](https://hypothesis.readthedocs.io/en/latest/_modules/hypothesis/strategies/_internal/core.html)
 
 PBT-09 selection is addressed; configuration and evidence are pending DEF-05. PBT-02/03/07/08 implementation checks are N/A at this gate. PBT-01 was addressed as advisory in Functional Design; PBT-04/05/06/10 remain advisory. Security and Resiliency Baselines stay disabled. Product privacy, authorization and bounded failures continue to apply. No setup or runtime results are claimed.
+
+## December 15, 2026 · Optional inference pilot
+
+Retain Python, SQLite, Hypothesis, Qwen and Tavily. Verify the existing OpenAI Python SDK dependency against Responses and pin a tested version after checking license and access. Proposed snapshot gpt-5.4-mini-2026-03-17. No agent framework or new search tool.
+
+[Amended design](../nfr-design/hosted-inference.md) · [U01 implementation approval pending](../../plans/U01-code-generation-plan.md#step-8-amendment)

@@ -41952,3 +41952,359 @@ package for our review and authorization.
 <!-- audit-event final-construction-reconciliation-review -->
 
 ---
+
+
+## Interaction | U01 Step 8 | Documentation publication only
+
+**Timestamp**: 2026-12-15T21:39:44Z (UTC recording time)
+
+**User Input**:
+```text
+We approve the final reconciled Construction documentation
+package for publication.
+
+Please commit and push the corrected documentation to our
+existing GitHub branch, frontend/trotters-mvp-public, so that
+it automatically updates pull request #1.
+
+Include:
+
+- Corrected audit.md.
+- Corrected aidlc-state.md.
+- All recovered Construction artifacts.
+- Construction navigation and answer index.
+- Historical recovery appendices.
+- Reconciliation report documenting the recovery process
+  and remaining limitations.
+
+Preserve authentic historical records, original timestamps,
+team answers, approvals and existing Inception documentation.
+
+Maintain all necessary privacy redactions. Do not publish
+credentials, private recovery bundles or unrelated personal
+information.
+
+Before publication, confirm that the staged changes correspond
+to the reviewed documentation package and that no application
+source files have been modified.
+
+After publication, independently verify directly against GitHub:
+
+- The new remote commit hash.
+- Pull request #1 has been updated.
+- All 42 numbered answers are accessible.
+- All five completed Construction approvals are accessible.
+- All 49 original Construction artifacts are present.
+- audit.md includes the recovered Construction history.
+- aidlc-state.md reflects our current workflow position.
+- Existing Inception documentation remains preserved.
+
+Provide direct GitHub links to the published audit, state file,
+Construction directory and reconciliation report.
+
+Do not merge pull request #1 or advance any approval gates.
+
+We authorize closing the historical recovery investigation
+after successful publication and verification.
+
+Going forward, maintain the complete publication-safe audit
+and workflow state alongside all subsequent implementation
+changes. Commit and push at every required approval gate,
+verify remote synchronization and remind us to reset context
+at each gate in accordance with our course instructions.
+
+After verification, we will resume product development within
+Construction → U01 → Code Generation → Step 8.
+```
+
+**AI Response**: Published 0aeb7f107514ff4ab6a383a6a8b528dd11b43a01. Fresh anonymous GitHub fetch matched all 53 package files, 49 original artifacts, 42 answers with explanations, five decisions, 522 headers and 23 recovered turns. Inception unchanged. GitHub API confirmed PR #1 open and unmerged. Closed historical recovery. No application change or workflow advancement.
+
+**Context**: U01 Step 8 | Documentation publication only
+
+<!-- audit-event construction-publication-dec15 -->
+
+---
+
+
+## Interaction | U01 Step 8 | Qwen context measurement
+
+**Timestamp**: 2026-12-15T21:52:52Z (UTC recording time)
+
+**User Input**:
+```text
+We want to understand whether Qwen's context window is
+limiting our itinerary generation and research capabilities.
+
+Please verify:
+
+1. Qwen3:4b's maximum supported context window.
+2. Our actual configured Ollama context window, including
+   any application-level num_ctx overrides.
+3. The context currently allocated, using ollama ps while
+   the model is running.
+4. Actual token consumption during itinerary generation.
+5. How much research evidence Tavily returns versus how
+   much is ultimately passed to Qwen.
+6. Whether the previously identified 500-character
+   truncation still exists.
+7. Whether our application is unnecessarily restricting
+   Qwen's available context.
+8. Whether increasing the context window is feasible on
+   our current hardware without substantially increasing
+   latency or causing memory problems.
+
+Distinguish between model limitations, hardware constraints,
+Tavily retrieval limitations and restrictions introduced
+by our own implementation.
+
+Do not change the configuration or switch providers yet.
+Report measured findings and your recommendation.
+```
+
+**AI Response**: Measured 4096 active tokens and 2183 peak on the prior authenticated Tromsø generation. One authenticated basic search reproduced the five aurora snippets. The selection excerpt limit remains 500 characters. Local replay had timeouts and partial selection. Retain current settings pending further testing. No provider, configuration or gate changes.
+
+**Context**: U01 Step 8 | Qwen context measurement
+
+<!-- audit-event context-measurement-dec15 -->
+
+---
+
+
+## Interaction | U01 Step 8 | Optional OpenAI assessment only
+
+**Timestamp**: 2026-12-15T22:05:46Z (UTC recording time)
+
+**User Input**:
+```text
+We have reviewed the Qwen context window and performance
+investigation and have decided to evaluate introducing the
+OpenAI API into our application.
+
+We are willing to allocate a maximum total project budget
+of $15 USD for OpenAI API usage, including development,
+testing and demonstrations.
+
+Our current local inference performance is creating significant
+limitations. The authenticated Tromsø generation required
+267 seconds, approximately 79% of which was spent on Qwen
+inference.
+
+We want to determine whether hosted inference can improve
+generation speed, conversational intelligence, research
+interpretation and itinerary quality.
+
+## 1. AI-DLC CHANGE MANAGEMENT
+
+We explicitly request reconsideration of our previous
+free-access and exclusively local inference decisions.
+
+Review the existing approved requirements, technical
+environment, architecture and implementation plans.
+
+Identify the minimum necessary documentation and approval
+changes required to introduce an optional hosted LLM provider.
+
+Preserve the existing AI-DLC workflow and historical decisions.
+
+Document the rationale for the proposed change, including
+our measured performance limitations and hardware constraints.
+
+Do not restart Construction.
+
+Present any required approval decisions before proceeding
+beyond the relevant approval gate.
+
+## 2. PROPOSED MODEL INTEGRATION
+
+Evaluate GPT-5.4 mini through the OpenAI Responses API as
+our proposed hosted inference model.
+
+Introduce a configurable model provider within our existing
+architecture.
+
+Preserve our existing Qwen/Ollama implementation as an
+available local alternative.
+
+We should be able to select the inference provider without
+rewriting the application.
+
+Preserve:
+
+- Existing authenticated Tavily integration.
+- Existing frontend and Figma implementation.
+- Conversational interface.
+- Microphone functionality.
+- Saved trips.
+- Account functionality.
+- Map and weather integration.
+- Existing pricing and currency conversion.
+- Existing validation and scheduling functionality.
+
+Do not replace Tavily during the initial comparison.
+
+## 3. COST MANAGEMENT
+
+Our absolute maximum project budget is $15 USD.
+
+Implement appropriate application-level safeguards:
+
+- Track input and output token consumption.
+- Track estimated expenditure per itinerary.
+- Track cumulative expenditure persistently.
+- Limit output tokens appropriately.
+- Bound retries and repeated requests.
+- Prevent uncontrolled API call loops.
+- Avoid paid API calls during ordinary automated regression
+  testing.
+- Require explicit activation of live paid integration tests.
+- Reserve sufficient funds for demonstrations.
+
+Configure a conservative application spending ceiling below
+$15, accounting for outstanding requests and potential
+billing delays.
+
+Before initiating paid testing, provide an estimated cost
+and establish the approved spending controls.
+
+## 4. SECURE API CONFIGURATION
+
+Implement secure backend-only API credential loading.
+
+- Use an appropriate environment variable.
+- Never expose the API key in frontend code.
+- Never commit credentials to GitHub.
+- Never print credentials in logs or audit records.
+- Update .env.example using placeholders.
+- Document secure configuration for other team members.
+- Minimize personal information transmitted externally.
+
+Provide clear instructions for configuring our API key
+without requiring us to paste it into the conversation.
+
+## 5. UTILIZE THE MODEL'S CAPABILITIES
+
+Review existing restrictions introduced to accommodate the
+local model's memory and context limitations.
+
+Evaluate whether the hosted provider can improve:
+
+- Natural conversational interactions.
+- Preference extraction and corrections.
+- Understanding of negations.
+- Budget interpretation.
+- Venue identification.
+- Cross-source research interpretation.
+- International price extraction.
+- Geographic evidence extraction.
+- Duplicate recognition.
+- Holistic itinerary planning.
+- Conversational itinerary revisions.
+
+Review arbitrary evidence truncation, small research batches
+and unnecessary sequential model calls.
+
+Use structured outputs where appropriate.
+
+Preserve deterministic calculations, factual validation and
+constraint enforcement.
+
+Do not allow the hosted model to invent venue facts, prices,
+geographic coordinates, availability or exchange rates.
+
+## 6. CONTROLLED PERFORMANCE COMPARISON
+
+Before permanently changing the default model, compare
+Qwen and GPT-5.4 mini using identical previously retrieved
+research evidence and traveler preferences.
+
+Include Tromsø, Busan and another unfamiliar destination.
+
+Measure:
+
+- Total generation time.
+- Inference time.
+- Number of model calls.
+- Successful itinerary generation.
+- Conversational accuracy.
+- Relevant venue identification.
+- Duplicate recommendations.
+- Pricing evidence retained.
+- Geographic information retained.
+- Personalization.
+- Itinerary coherence.
+- Token consumption.
+- Estimated API expenditure.
+
+Initially isolate the model change so that we can attribute
+measured differences to the provider.
+
+Then evaluate additional optimizations enabled by the
+hosted model.
+
+## 7. IMPLEMENTATION APPROACH
+
+Create a recoverable Git checkpoint before introducing
+changes.
+
+Keep the integration modular and reversible.
+
+Our objective is to significantly improve itinerary quality
+and responsiveness while minimizing disruption to our
+existing application.
+
+Our aspirational target is itinerary generation within
+60–90 seconds, preferably faster, while preserving accuracy.
+
+Maintain our AI-DLC documentation, complete audit history
+and publication-safe GitHub workflow.
+
+Do not merge our existing pull request or advance unrelated
+approval gates.
+
+Proceed with the required change assessment and present
+any necessary AI-DLC approvals so we can begin implementation.
+```
+
+**AI Response**: Assessed optional Responses inference against PRE10 and aidlc-docs/construction/plans/U01-code-generation-plan.md. The approved plan excludes paid providers and requires renewed approval. Measured Tromsø inference was 211.67 of 267.07 seconds. Proposed a separate adapter, preserved validation, a persistent reservation ledger, offline checks and paired evidence replay with Busan discovery evidence outstanding. Illustrative three-case estimate $0.099, capped token scenario $0.8874. No implementation, provider change, paid requests or gate advancement. Separate amended plan and live activation decisions remain required. Pending design question — Do you approve revising the affected design and upstream documents and preparing an amended U01 file plan for optional GPT-5.4 mini, with Qwen as default, synthetic and sanitized pilot inputs only, a $12 lifetime application ceiling ($8 development and testing including a $1 first comparison, $4 reserved for demonstrations), and $3 unallocated under the $15 project maximum?
+
+**Context**: U01 Step 8 | Optional OpenAI assessment only
+
+<!-- audit-event hosted-inference-assessment-dec15 -->
+
+---
+
+
+## Interaction | U01 Step 8 | Hosted inference change control
+
+**Timestamp**: 2026-12-15T22:11:48Z (UTC recording time)
+
+**User Input**:
+```text
+I realized that I get [personal credit balance redacted] worth of API credits with my subscription, so it shouldn't be an issue
+```
+
+**AI Response**: Explained subscription API credit applicability, expiration and illustrative costs. The reported balance was not verified. Recommended preserving the USD 15 maximum. Asked “Do you approve Option A from the previous assessment, keeping the $15 project maximum and using your existing subscription API credits?”
+
+**Context**: U01 Step 8 | Hosted inference change control
+
+<!-- audit-event u01-credit-context -->
+
+---
+
+
+## Interaction | U01 Step 8 | Hosted inference change control
+
+**Timestamp**: 2026-12-15T22:11:48Z (UTC recording time)
+
+**User Input**:
+```text
+Yes, we approve Option A. Keep the $15 project maximum and use my existing API credits. Proceed with the AI-DLC design revisions and present the amended implementation plan for approval.
+```
+
+**AI Response**: Recorded Option A as approval to revise designs only. Preserved PRE10 history. Updated upstream requirements, acceptance checks, architecture, functional, NFR and infrastructure records. The USD 12 application cap includes USD 8 development and testing with USD 1 for the pilot and USD 4 reserved for demos. Existing credits only. No code, paid requests or default change. Complete plan at aidlc-docs/construction/plans/U01-code-generation-plan.md, pending question in aidlc-docs/construction/plans/U01-hosted-inference-questions.md. Do you approve the revised U01 hosted inference design and the complete amended U01 Code Generation plan, including all listed paths and the ordered Step 8 sequence, authorizing only offline implementation and verification through 8.6 while retaining separate approval for 8.7?
+
+**Context**: U01 Step 8 | Hosted inference change control
+
+<!-- audit-event u01-option-a-design -->
+
+---

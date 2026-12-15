@@ -16,3 +16,9 @@
 Keep 120 seconds/model call, 30 seconds/search or rate call, 300 seconds/generation or update, twelve model calls including retries, and the 8,192-output-token and 64 KiB structured-response ceilings. Discovery remains min(2 × confirmed days, 10) and up to five results per attempt with separate baseline. Measure the integrated large case with up to three suitable hotel variants, evidence verification and dated costs. Record actual workload, model calls, output quality and resource usage and which caps held. Review any limit or product change through DEF-15 before dependent code. No hosted uptime or physical-mobile acceptance target has been selected.
 
 DEF-04/08/09 carry session, auth, recovery and speech mechanics to NFR Design. DEF-05 configuration follows framework selection. DEF-06 calls for early real model checks. DEF-02/07, DEF-10/11 and DEF-15 retain verification of provider access, parsers, freshness and finite provider/operation costs and bounds. Use the Functional Design ceilings as workload inputs. Build and Test records actual results, ratings and failures. No measured performance or test results are asserted.
+
+## December 15, 2026 · Optional inference pilot
+
+Preserve existing deadlines, partial property testing and local operation. Gate every hosted call on credit isolation, a verified reservation, minimized content and explicit activation. Measure 60–90 seconds as an aspiration only.
+
+[Amended design](../nfr-design/hosted-inference.md) · [U01 implementation approval pending](../../plans/U01-code-generation-plan.md#step-8-amendment)

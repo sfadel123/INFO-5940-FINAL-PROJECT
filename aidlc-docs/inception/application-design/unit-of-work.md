@@ -123,3 +123,9 @@ No applicable document-stage extension blocker. This is a planning/coverage asse
 UGR1 approved the plan and organization; the separate actual UA1=A now approves this [unit definition](unit-of-work.md), [dependencies](unit-of-work-dependency.md), [story map](unit-of-work-story-map.md), allocations and disclosed status updates.
 
 Final consistency is complete; see the [completion review](../plans/inception-revision-completion-review.md). Revised Inception is complete and work stopped before Construction. No code, runtime tests, setup, provider actions, new chat, commit or push.
+
+## December 15, 2026 · Optional inference pilot
+
+Keep the optional provider, credit accounting and evaluation harness in U01 Step 8. No new unit or deployment.
+
+[Amended design](../../construction/U01/nfr-design/hosted-inference.md) · [U01 implementation approval pending](../../construction/plans/U01-code-generation-plan.md#step-8-amendment)

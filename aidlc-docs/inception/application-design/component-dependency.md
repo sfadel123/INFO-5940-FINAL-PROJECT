@@ -139,3 +139,9 @@ This diagram shows a generation/revision proposal flow; cached-only updates skip
 ## Integration-order implications
 
 Later unit planning should preserve this dependency order: shared types/pure rules; repositories/temporary contexts and identity; provider adapters; focused application services; UI/export/evaluation integration. This is a dependency implication, not a new unit count, coding sequence approval or teammate assignment. Units Generation must reconcile the old U01/nine-module documents after DA1 approval.
+
+## December 15, 2026 · Optional inference pilot
+
+Reuse C03 → C04 and C03 → C14. Neither adapter invokes another component. The approved 25 internal edges remain unchanged.
+
+[Amended design](../../construction/U01/nfr-design/hosted-inference.md) · [U01 implementation approval pending](../../construction/plans/U01-code-generation-plan.md#step-8-amendment)

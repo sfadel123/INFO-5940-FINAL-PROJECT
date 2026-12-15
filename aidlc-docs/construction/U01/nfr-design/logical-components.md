@@ -14,3 +14,9 @@
 Use the existing fourteen-module matrix and intentional intra-process responsibilities. Separate infrastructure choices (runtime paths, ports, test hosts, provider credentials availability and CI) in focused local Infrastructure Design. PRE01–PRE16 are advance planning inputs. Resolve them before the applicable later approval; NFR Design documents the known design without treating those replies as required for this review.
 
 DEF-04, DEF-08, DEF-09, DEF-10 and DEF-11 retain implementation verification of transactions, auth/deletion, browser speech, provider/cache policy and fetch controls. DEF-15 retains the current approved budgets pending actual workload evidence. DEF-06 remains open until the model benchmark runs, and PBT-09 framework selection remains Hypothesis, with configuration still DEF-05. PBT-02/03/07/08 implementation checks are N/A at this design gate; PBT-01/04/05/06/10 remain advisory. Security and Resiliency extension baselines are disabled. Existing product protections continue. No requirement or story change was identified.
+
+## December 15, 2026 · Optional inference pilot
+
+The C03 coordinator controls a shared attempt budget across interview, generation, review and revision. C04 returns typed output plus usage. C14 keeps an independent ledger. Existing domain validation remains authoritative.
+
+[Amended design](hosted-inference.md) · [U01 implementation approval pending](../../plans/U01-code-generation-plan.md#step-8-amendment)

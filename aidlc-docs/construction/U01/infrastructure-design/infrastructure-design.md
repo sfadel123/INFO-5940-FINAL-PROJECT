@@ -15,3 +15,9 @@
 Before creating runtime data, verify Git ignore rules for private paths, evaluation output, journals and local secret configuration. A named teammate should verify cleanup of both demo and evaluation profiles. The coordinating reviewer and fresh-laptop tester remain to be named. Keep the final assignment's each-teammate run and fresh-laptop README setup checks.
 
 PBT-09 framework selection remains Hypothesis; versions, generators, seed replay, shrinking and CI execution remain later implementation/test work. PBT-02/03/07/08 verification is N/A here; PBT-01/04/05/06/10 are advisory. Security and Resiliency Baselines remain disabled. Product protections continue. No FR or story change identified.
+
+## December 15, 2026 · Optional inference pilot
+
+Use one restricted project credential from the backend environment and an owner-only persistent ledger shared across checkouts. Fail closed on lost state or unverified credits. Exclude test stores, evidence, billing details and secrets from Git and logs.
+
+[Amended design](../nfr-design/hosted-inference.md) · [U01 implementation approval pending](../../plans/U01-code-generation-plan.md#step-8-amendment)

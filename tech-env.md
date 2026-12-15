@@ -333,3 +333,9 @@ The project remains a locally run greenfield product with only an existing illus
 The RA1 baseline incorporated actual R1/RC/RF/RV decisions and was approved with requirements.md, vision.md, README.md and its itemized register at 2026-12-09T21:58:03Z. Subsequent SA1/WA1 approvals cover revised stories/workflow. ADR1–ADR7 select the providers/storage/export routes now reflected here; DA1 now approves the generated design and these reconciliations. The revised unit mapping received separate UA1=A generated-artifact approval at 2026-12-10T19:08:08Z; the final consistency checkpoint completes revised Inception.
 
 The final assignment requires eventual Construction through Build and Test, runnable code, real results and complete setup documentation. This design/input review starts none of that work. Construction remains on hold. See the [generated Application Design](aidlc-docs/inception/application-design/application-design.md) and [itemized review](aidlc-docs/inception/plans/inception-revision-application-design-review.md); UGR1 approves the [current Units plan](aidlc-docs/inception/plans/unit-of-work-plan.md); its generated artifacts are approved through [UA1](aidlc-docs/inception/plans/inception-revision-units-approval-questions.md). See the [completion review and handoff](aidlc-docs/inception/plans/inception-revision-completion-review.md); Construction still requires separate authorization.
+
+## December 15, 2026 · Optional inference pilot
+
+Keep the loopback app and Ollama default. Permit the OpenAI Responses service only for an explicitly activated, isolated pilot on one backend. Use a restricted process-only OPENAI_API_KEY and an external persistent ledger. No new hosting, search service, frontend key or automated paid traffic.
+
+[Amended design](aidlc-docs/construction/U01/nfr-design/hosted-inference.md) · [U01 implementation approval pending](aidlc-docs/construction/plans/U01-code-generation-plan.md#step-8-amendment)

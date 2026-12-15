@@ -115,3 +115,9 @@ The [revised requirements](aidlc-docs/inception/requirements/requirements.md), [
 ## Future Scope
 
 Explore social-media recommendations/media, direct bookings/payment handling, calendar synchronization, collaborative editing and live transport-disruption information through future scope/access reviews. The team also hopes to relax the MVP search constraints later; that does not authorize unlimited usage or bypass provider limits now.
+
+## December 15, 2026 · Optional inference pilot
+
+The team authorized design of a credit-funded comparison to address latency on the reference laptop. Preserve the free local experience and existing traveler goals. Success requires measured speed and grounded recommendations.
+
+[Amended design](aidlc-docs/construction/U01/nfr-design/hosted-inference.md) · [U01 implementation approval pending](aidlc-docs/construction/plans/U01-code-generation-plan.md#step-8-amendment)

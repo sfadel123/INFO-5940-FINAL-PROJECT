@@ -883,3 +883,13 @@ No applicable extension blocker was identified in this document review. This doe
 The team approved these 41 stories/176 scenarios, personas and accompanying review through [SA1](../plans/inception-revision-user-stories-approval-questions.md); exact answer and approved-content fingerprints recorded at 2026-12-09T22:29:55Z in audit.md. This completes the revised User Stories stage and authorizes Workflow Planning revision.
 
 The revised execution plan, Application Design and Units received their own actual approvals through WA1, ADR1–ADR7/DA1 and UGR1/UA1. Final consistency completes revised Inception. Construction remains on hold and requires separate permission; no commit or push is authorized by these approvals.
+
+## December 15, 2026 · Optional inference pilot
+
+Apply these additional checks to the mapped criteria without renumbering the 41 stories.
+
+- US-01/02/09–11/21/30. Given a scripted correction, preserve omitted and protected facts, distinguish removal and require confirmation. Keep raw audio local to existing speech handling.
+- US-03–07/22–27/41. Given incomplete evidence, retain provenance, show unknowns and reject unsupported values under either provider.
+- US-12/13/18–20/35. Given denial, cancellation, duplicate submission or reopening, preserve authorized saved state. No automatic repeat charge, profile disclosure or change of provider.
+
+[Amended design](../../construction/U01/nfr-design/hosted-inference.md) · [U01 implementation approval pending](../../construction/plans/U01-code-generation-plan.md#step-8-amendment)

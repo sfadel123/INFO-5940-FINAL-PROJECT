@@ -23,3 +23,9 @@
 Reuse matching public geocodes and weather only within the Functional Design freshness windows and applicable provider policy. On expired/missing data after refresh failure, show unavailable for current results. A matching last-known result can appear separately with source and age when meaningful and permitted. Historical weather never renders as the current observation or forecast for the requested dates. If policy requires discard, omit the historical value. Never send a private coordinate to refresh a public cache. Surface text/map fallback and keep the accepted itinerary unchanged.
 
 Qualify Qwen on the reference laptop before relying on model-dependent code, using both approved small and large synthetic cases. Collect actual typed-output, time, memory and failure evidence. Carry provider access, cost, policy and bounded workload verification forward. Proposed lifetime, send-cap and dependency choices above are part of this review, not measured behavior. No code or benchmark ran.
+
+## December 15, 2026 · Optional inference pilot
+
+Use atomic reservation, idempotent settlement, explicit failure and reconciliation after ambiguous outcomes. Disable hosted retries. Preserve one active model operation and all tighter deadlines. Enforce offline ordinary tests.
+
+[Amended design](hosted-inference.md) · [U01 implementation approval pending](../../plans/U01-code-generation-plan.md#step-8-amendment)

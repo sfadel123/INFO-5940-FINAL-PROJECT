@@ -117,3 +117,9 @@ The unit matrix has one unit and no inter-unit edges. The internal matrix matche
 All six NFRs and fifteen DEF obligations are allocated in [the story map](unit-of-work-story-map.md). Disabled extensions remain skipped; individual partial-PBT applicability is in [the unit definition](unit-of-work.md). No applicable document-stage blocker.
 
 All three artifacts are approved through actual [UA1](../plans/inception-revision-units-approval-questions.md)=A. The [final consistency and handoff](../plans/inception-revision-completion-review.md) completes revised Inception. Work stopped before Construction; no code, runtime tests, provider actions, setup, commit or push.
+
+## December 15, 2026 · Optional inference pilot
+
+No additional internal permission or application unit. C04 alone owns the external model transport. C03 separately calls C14 for ledger operations.
+
+[Amended design](../../construction/U01/nfr-design/hosted-inference.md) · [U01 implementation approval pending](../../construction/plans/U01-code-generation-plan.md#step-8-amendment)

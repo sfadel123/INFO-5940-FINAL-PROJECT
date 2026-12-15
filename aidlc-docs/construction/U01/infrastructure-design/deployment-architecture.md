@@ -18,3 +18,9 @@
 - Run the approved integrated checks, then record each teammate's run and the fresh-laptop README walkthrough. If the reference Mac is the sole device available for the full project, surface the assignment evidence gap before the Build and Test gate.
 
 This stage mapped the infrastructure. No install, provider call, model run, or application code was performed.
+
+## December 15, 2026 · Optional inference pilot
+
+Only an isolated operator session on the designated laptop may enable the pilot. Permit HTTPS to api.openai.com for Responses only. Keep other machines and CI local. Roll back by disabling hosted mode, restarting locally and preserving unsettled reservations.
+
+[Amended design](../nfr-design/hosted-inference.md) · [U01 implementation approval pending](../../plans/U01-code-generation-plan.md#step-8-amendment)

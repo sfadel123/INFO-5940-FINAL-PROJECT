@@ -49,3 +49,9 @@ Model and source outputs are untrusted proposals. C04 receives only relevant bou
 - Retain planned Qwen/Ollama/OpenAI client, Tavily, ECB, English conditional browser speech, one destination/1–10 days, party/category budgets and all 41 approved stories. No feature is silently removed.
 
 Provider controls, data lifecycles, limits and remaining decisions are consolidated in [application-design.md](application-design.md). Application code stays at the repository root during later authorized Construction. This package changes documentation only.
+
+## December 15, 2026 · Optional inference pilot
+
+C03 owns provider policy and operation identity. C04 owns local and hosted transports. C14 owns durable usage reservations. These remain internal responsibilities within the fourteen modules.
+
+[Amended design](../../construction/U01/nfr-design/hosted-inference.md) · [U01 implementation approval pending](../../construction/plans/U01-code-generation-plan.md#step-8-amendment)
