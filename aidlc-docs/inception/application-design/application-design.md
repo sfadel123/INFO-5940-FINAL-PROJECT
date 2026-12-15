@@ -360,3 +360,9 @@ The team explicitly selected A in [DA1](../plans/inception-revision-application-
 One loopback application with one optional HTTPS inference path. C03 admits and accounts for requests, C04 interprets and C07 validates independently.
 
 [Amended design](../../construction/U01/nfr-design/hosted-inference.md) · [U01 implementation approval pending](../../construction/plans/U01-code-generation-plan.md#step-8-amendment)
+
+## Step 8.8 · Option C design direction · 15 December 2026
+
+For the proposed hosted path, amend ADR1 sequencing within the existing U01 boundary. C04 proposes research and planning actions. C03 controls permissions, dispatch, validation and persistence. C05 supplies authenticated Tavily. C06, C07 and C12 provide checked results. There is no model-accessible save or account operation. Retain the existing fourteen components and current local route.
+
+[Proposed planning architecture and acceptance checks](../../construction/U01/nfr-design/option-c-planning.md) · Implementation pending explicit approval.

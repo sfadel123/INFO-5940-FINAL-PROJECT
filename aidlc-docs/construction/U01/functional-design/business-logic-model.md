@@ -52,3 +52,9 @@ The model proposes grounded changes, intent and a response. Validate quotes agai
 For approved synthetic runs only, check identity and replay, prepare and reserve, dispatch once, settle usage independently of result validity, then validate the proposal. Keep the accepted itinerary through interruption.
 
 [Amended design](../nfr-design/hosted-inference.md) · [U01 implementation approval pending](../../plans/U01-code-generation-plan.md#step-8-amendment)
+
+## Step 8.8 · Option C design direction · 15 December 2026
+
+A traveler turn can request information, clarify a fact, generate a draft or propose a targeted revision. The planner may request evidence and suggest corrections. Keep confirmed facts, tentative suggestions, exclusions and locked stops distinct. C03 revalidates any complete proposal against current evidence and trip version. Conflicts require correction or traveler review. Only explicit acceptance commits a validated change.
+
+[Proposed planning architecture and acceptance checks](../nfr-design/option-c-planning.md) · Implementation pending explicit approval.

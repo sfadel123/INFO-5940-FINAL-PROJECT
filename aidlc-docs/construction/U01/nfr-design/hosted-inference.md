@@ -51,3 +51,9 @@ Require zero unsupported accepted facts, no protected or hard-constraint regress
 The team revised the original caps in audit event u01-87-authorized-1215. The current maximum is USD 30. Development has USD 15, formal testing USD 5, presentations USD 5 and an untouched USD 5 safety reserve. The initial comparison is part of development, with USD 3 total and USD 1 per city. Only the comparison is enabled. The previous USD 15 / 1 / 0.30 policy remains historical. Existing promotional credits only. No recharge, purchased credit or out-of-pocket payment.
 
 The ledger aggregates all comparison runs. Each city permits up to three distinct itinerary IDs with twelve generation and five dialogue/edit slots each. The reviewed CLI runs one pair per city and blocks a new start after any recorded attempt. Later legs need explicit reconciliation. No public browser inference selection. The one-use transport verifies the payload hash, disables redirects and retries, counts the full structured input with the Responses input token endpoint after reservation, then enforces the 16,000 limit before generation. Never retry a held attempt. The official standard rates checked December 15 remain 750/75/4500 nano-USD per uncached/cached/output token. The operator must check project identity, available isolated grant and rate validity before use.
+
+## Step 8.8 · Option C design direction · 15 December 2026
+
+The Step 8.7 transport is an isolated comparison baseline. The proposed extension needs explicit handling for function-call outputs, request continuity, server-side authorization, cumulative limits and final structured proposals. Preserve the existing ledger, prior receipts and provider isolation. An approved design direction alone cannot enable live dispatch.
+
+[Proposed planning architecture and acceptance checks](../nfr-design/option-c-planning.md) · Implementation pending explicit approval.

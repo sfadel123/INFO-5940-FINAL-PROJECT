@@ -43174,3 +43174,33 @@ Proceed with the remaining authorized comparison.
 **AI Response**: Verified public commits 6fa08ad and 0a01b40 on draft PR #1, the published report, the 276.63-second result and the USD 0.08970210 ledger total. The shell could not resolve GitHub, so GitHub Desktop performed a normal push. Recording this verification in a documentation-only follow-up. Qwen remains the default. No merge or stage advance.
 
 ---
+
+
+## Interaction | Construction U01 Step 8.8 | Design direction approved
+
+**Timestamp**: 2026-12-15T23:54:12Z (UTC recording time)
+
+**User Input**:
+```text
+We approve Option C, starting with GPT-5.4 mini as the central planning agent and Tavily as a callable tool. Proceed with Step 8.8 and update the necessary AI-DLC documents. Wait for our approval before implementation.
+```
+
+**AI Response**: Record Option C design only. Prepare the GPT-5.4 mini planner, callable authenticated Tavily and Python execution boundaries for review. Keep implementation, new spending, OpenAI web search, default change and stage transitions on hold. Prior read-only consultation excluded from document updates as requested. Security and Resiliency extensions skipped per configuration. Partial property testing retained.
+
+**Context**: Construction U01 Step 8.8 | Design direction approved
+
+<!-- audit-event u01-88-option-c-1215 -->
+
+---
+
+## Step 8.8 | Design review and implementation hold
+
+**Timestamp**: 2026-12-15T23:56:24Z
+
+**AI Response**: Prepared [Option C](construction/U01/nfr-design/option-c-planning.md), six controlled tools and the [complete U01 sequence](construction/plans/U01-code-generation-plan.md). Checked paths and table structure. The first punctuation check misread lettered options and was corrected before writing. Partial PBT design obligations recorded. Implementation and execution remain paused.
+
+**Approval prompt**: Do you approve the Step 8.8 design and proposed Steps 8.9–8.14 sequence, authorizing only offline implementation through Step 8.12?
+
+A) Request Changes. B) Continue to Next Stage, starting at 8.9 only after explicit approval. [Pending answer](construction/plans/U01-option-c-questions.md). No paid calls, integrated web search, merge, provider switch or formal acceptance.
+
+---

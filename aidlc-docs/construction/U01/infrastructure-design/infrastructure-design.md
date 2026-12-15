@@ -21,3 +21,9 @@ PBT-09 framework selection remains Hypothesis; versions, generators, seed replay
 Use one restricted project credential from the backend environment and an owner-only persistent ledger shared across checkouts. Fail closed on lost state or unverified credits. Exclude test stores, evidence, billing details and secrets from Git and logs.
 
 [Amended design](../nfr-design/hosted-inference.md) · [U01 implementation approval pending](../../plans/U01-code-generation-plan.md#step-8-amendment)
+
+## Step 8.8 · Option C design direction · 15 December 2026
+
+Keep the current single local FastAPI process, browser, SQLite storage, local Ollama option and backend credential locations. The proposed orchestrator runs inside C03. No public tool endpoints, new infrastructure or new provider are introduced. Use a separate temporary store and blocked networking for offline evaluation. Restore the previous configuration without rewriting saved trips.
+
+[Proposed planning architecture and acceptance checks](../nfr-design/option-c-planning.md) · Implementation pending explicit approval.

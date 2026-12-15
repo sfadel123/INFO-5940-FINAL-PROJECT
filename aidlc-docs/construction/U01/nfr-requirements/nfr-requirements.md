@@ -22,3 +22,9 @@ DEF-04/08/09 carry session, auth, recovery and speech mechanics to NFR Design. D
 Preserve existing deadlines, partial property testing and local operation. Gate every hosted call on credit isolation, a verified reservation, minimized content and explicit activation. Measure 60–90 seconds as an aspiration only.
 
 [Amended design](../nfr-design/hosted-inference.md) · [U01 implementation approval pending](../../plans/U01-code-generation-plan.md#step-8-amendment)
+
+## Step 8.8 · Option C design direction · 15 December 2026
+
+Measure latency and cost across all turns and tool calls. Report omitted interests, unsupported claims, rejected matches, false pins and fallback use separately. Design targets include no unsupported confirmed facts, no unauthorized writes, no unaccounted charges and a bounded 90-second generation attempt. Test privacy, cancellation, prior-state recovery and compatibility with the existing local planner. Targets remain unverified.
+
+[Proposed planning architecture and acceptance checks](../nfr-design/option-c-planning.md) · Implementation pending explicit approval.

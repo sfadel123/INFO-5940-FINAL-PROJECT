@@ -269,3 +269,22 @@ The attached Step 8.7 instruction in audit event u01-87-authorized-1215 authoriz
 - [x] Reconcile original receipts and compare saved outputs with transport results.
 - [x] Capture complete private schedules, stage timing and transport outcomes on repeat runs. Retain one-use admission and the original limits.
 - [x] Compare interest coverage, pricing and geographic evidence. Record gaps separately from confirmed causes.
+
+### Step 8.8 · Option C
+
+The team approved the direction and design work only. The [planning and tool design](../U01/nfr-design/option-c-planning.md) and [approval question](U01-option-c-questions.md) govern this amendment. Existing Step 8 findings remain open. No user stories are newly accepted.
+
+- [x] 8.8 Review measured failures and record planner responsibilities, six contracts, evidence lifecycle, limits, recovery, verification and rollback.
+- [x] Align requirements, application and unit designs, technical decisions, infrastructure boundaries and workflow state.
+- [ ] Obtain the team's explicit implementation decision before touching code.
+
+#### Proposed sequence pending approval
+
+Paths below are relative to src/travel_planner unless explicitly marked as repository paths. Each increment requires tests and evidence before proceeding. Only the offline portions of 8.9–8.12 are proposed for the next authorization.
+
+- [ ] 8.9 Define typed tool and proposal contracts in contracts.py and application/planning_tools.py. Extend adapters/openai_responses.py and application/inference.py behind a disabled evaluation setting in config.py. Exercise tool results, refusals, strict parsing and final responses with synthetic transports. Deny real dispatch. Test unknown fields, unauthorized operations, loop limits and redaction.
+- [ ] 8.10 Connect application/research.py, venue_record.py, venue_quality.py, adapters/search.py, currency and geography through C03. Use injected fixtures for all external services. Preserve source boundaries, aliases, pricing units and consent. Test multilingual names, missing rates, ambiguous locations and discovery permits.
+- [ ] 8.11 Add structured planning and correction in coordinator.py and application/planning.py. Reuse day_plan.py, day_review.py and timing.py validators. Test changing interests, duplicate branches, included meals, impossible schedules and a failed second repair. Keep the accepted plan intact.
+- [ ] 8.12 Integrate draft-only conversational revisions in application/advisor.py, working.py, revisions.py and web/routes.py using existing repository version checks and UI contracts. Verify save/reopen, interruption, protected stops, voice fallback and local rollback. Extend repository tests under tests/unit, tests/integration, tests/api and tests/property. Record offline results under aidlc-docs/construction/U01/code. Stop for review.
+- [ ] 8.13 Separate approval required for live evaluation and any changes to application/inference_budget.py or repositories/inference_ledger.py. Reconcile prior spend, review city and itinerary limits, verify promotional coverage and reserve each operation. Compare original orchestration with GPT-led Tavily on matched fixtures, then authorized live research. Integrated OpenAI search requires its own approval before testing B or hybrid fallback. No automatic spending.
+- [ ] 8.14 Present measured quality, latency, cost, safety and rollback evidence. Obtain a separate team decision before switching the default, retiring any legacy path or proceeding to formal Code Generation acceptance or Build and Test. Keep PR #1 unmerged.

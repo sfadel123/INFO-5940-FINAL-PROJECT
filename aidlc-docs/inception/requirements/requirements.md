@@ -365,3 +365,9 @@ Option A permits designing a narrowly scoped exception to PRE10 for existing sub
 ### December 15 Step 8.7 revision
 
 Team authorization permits a controlled, synthetic comparison of local Qwen and optional GPT-5.4 mini. Preserve the free default, authenticated Tavily, application validation and existing data. Use promotional credits only. [Revised spending limits](../../construction/U01/nfr-design/hosted-inference.md#step-87-authorization--december-15-2026) supersede the earlier exception. No release approval or automatic provider switch.
+
+## Step 8.8 · Option C design direction · 15 December 2026
+
+The proposed hosted planner must use authenticated Tavily to research confirmed priorities and explain any unresolved request. Preserve voice, account and saved-trip behavior. A draft must separate sourced facts, estimates and missing evidence. Strict constraints, verified group arithmetic, geographic consent, change approval and protected stops remain mandatory. US-01–13, US-19, US-21–27, US-30 and US-41 keep their existing acceptance criteria.
+
+[Proposed planning architecture and acceptance checks](../../construction/U01/nfr-design/option-c-planning.md) · Implementation pending explicit approval.

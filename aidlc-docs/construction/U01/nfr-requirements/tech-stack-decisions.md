@@ -26,3 +26,9 @@ Retain Python, SQLite, Hypothesis, Qwen and Tavily. Verify the existing OpenAI P
 ### Step 8.7 decision
 
 Use the pinned OpenAI SDK, official Responses and input token counting, one backend-only project credential and the external ledger under the [revised limits](../nfr-design/hosted-inference.md). Qwen remains the default. Search, map, currency, microphone, authentication, trip data and UI dependencies are unchanged. Separate comparison runs from ordinary regression tests.
+
+## Step 8.8 · Option C design direction · 15 December 2026
+
+Use the existing Responses adapter with strict function calls and structured final proposals in the proposed isolated GPT-5.4 mini path. Authenticated Tavily remains the sole search provider. Keep existing Python validation, FastAPI, SQLite and Qwen3:4b. No new framework, hosted search provider or default activation is approved. Reconsider additional search only against measured gaps and cost.
+
+[Proposed planning architecture and acceptance checks](../nfr-design/option-c-planning.md) · Implementation pending explicit approval.
