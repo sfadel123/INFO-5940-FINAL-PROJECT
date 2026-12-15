@@ -752,3 +752,5 @@ Use existing credits only. USD 15 maximum, USD 12 application ceiling including 
 
 - [x] [Comparison evidence](construction/U01/code/step-8-7-comparison.md) recorded for three matched fixtures, one isolated browser walkthrough and one fresh instrumented diagnostic. GPT-5.4 mini is faster. Local Tromsø timed out on three attempts. No blanket quality gain. All 48 hosted calls settled at an estimated USD 0.08970210. Public suite 311 passed, 84% coverage.
 - [ ] Team decision on provider and separate corrections pending. Qwen remains default. No stage approval or merge. Preserve remaining limitations in the report.
+
+- [x] Step 8.7 report and public implementation verified at 0a01b40 on draft PR #1. Approval remains pending.

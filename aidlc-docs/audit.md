@@ -43166,3 +43166,11 @@ Proceed with the remaining authorized comparison.
 **AI Response**: Recorded schedules, stage times, offer and location traces, isolated park classification test and limitations in [the comparison](construction/U01/code/step-8-7-comparison.md). GPT generation 6.59, 5.34 and 15.84 seconds versus Qwen application 73.58, 83.99 and 276.63 for Mendoza, Busan and Tromsø. Three local timeouts and two retries in Tromsø. Fresh Mendoza 10.745 seconds, price evidence absent and zero of three mapped. All 48 hosted calls settled at USD 0.08970210. Public checkout lacked the local preview bridge. Restored the reviewed script and verified 311 tests, 84% coverage. Recommend GPT for speed upon approval, keep Qwen available. No default change, formal gate or PR merge. Public synchronization to be verified separately.
 
 ---
+
+## Step 8.7 | Publication verification
+
+**Timestamp**: 2026-12-15T23:33:23Z
+
+**AI Response**: Verified public commits 6fa08ad and 0a01b40 on draft PR #1, the published report, the 276.63-second result and the USD 0.08970210 ledger total. The shell could not resolve GitHub, so GitHub Desktop performed a normal push. Recording this verification in a documentation-only follow-up. Qwen remains the default. No merge or stage advance.
+
+---

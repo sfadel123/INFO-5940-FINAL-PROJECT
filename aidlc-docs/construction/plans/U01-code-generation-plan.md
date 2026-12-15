@@ -260,7 +260,7 @@ The attached Step 8.7 instruction in audit event u01-87-authorized-1215 authoriz
 - [x] Diagnose Busan and preserve comparable evidence for all three destinations.
 - [x] Run matched live replays, and one representative authenticated browser journey. Keep metrics and attribution separate.
 - [x] Only after baseline, evaluate isolated optimizations and document the recommendation.
-- [ ] Publish reviewed changes and verify PR head and evidence. Retain outstanding checks.
+- [x] Publish reviewed changes and verify PR head and evidence. Retain outstanding checks.
 
 - [x] Isolated Mendoza browser check on 8079. Two edits persisted after reopening and refresh. No park, no confirmed prices, zero of three locations matched. Account checks remain separate.
 
