@@ -11,10 +11,11 @@ from time import monotonic
 from uuid import uuid4
 from zoneinfo import ZoneInfo
 
+from .application.inference import invoke
 from .adapters.model import ModelResponseError
 from .adapters.search import AccessDenied, TavilySearch, ProviderUnavailable, SearchError, SearchRateLimited
 from .adapters.sources import collect_sources
-from .application.advisor import PROMPT
+from .application.advisor import PROMPT, pilot_prompt
 from .application.spending import budget_text
 from .application.day_review import review, annotate
 from .application.establishments import selection_sources, menu_terms, meal_gaps
@@ -48,6 +49,12 @@ SAMPLE_SELECTION_SCHEMA = {
 
 
 class SampleTrips:
+    replay_selection = False
+
+    @staticmethod
+    def now():
+        return datetime.now(timezone.utc)
+
     def __init__(self, repository, model=None, search=None, *, rates=fetch_snapshot, cached_only=False, require_live=False):
         self.repository = repository
         self.model = model
@@ -62,11 +69,12 @@ class SampleTrips:
         if self.model is None or not self.model_slot.acquire(blocking=False):
             raise ModelResponseError("The local model is unavailable or busy. Try again.")
         try:
-            return self.model.generate(
+            prompt = pilot_prompt() if self.replay_selection else PROMPT
+            return invoke(self.model,
                 [
-                    {"role": "system", "content": PROMPT},
+                    {"role": "system", "content": prompt},
                     {"role": "user", "content": json.dumps({
-                        "today_utc": datetime.now(timezone.utc).date().isoformat(),
+                        "today_utc": self.now().date().isoformat(),
                         "known_trip_details": facts, "known_unsupported_requirements": unsupported,
                         "recent_conversation": history, "previous_reply": previous_reply, "latest_reply": reply,
                     })},
@@ -93,7 +101,9 @@ class SampleTrips:
             if self.model is None or not self.model_slot.acquire(blocking=False):
                 raise ModelResponseError("The local model is unavailable or busy. Try again.")
             try:
-                selection = self.model.generate(
+                if getattr(self.model, "hosted", False) is True:
+                    raise ModelResponseError("Samples require a local model")
+                selection = invoke(self.model,
                     [
                         {"role": "system", "content": (
                             "Choose one supplied fictional activity ID based on the trip details. "
@@ -181,9 +191,9 @@ class SampleTrips:
                     phase("Retrying local Qwen…")
                 calls += 1
                 try:
-                    return self.model.generate(messages, remaining_seconds=min(60, remaining), **constraints)
+                    return invoke(self.model, messages, remaining_seconds=min(60, remaining), **constraints)
                 except ModelResponseError:
-                    if attempt:
+                    if attempt or getattr(self.model, 'hosted', False) is True:
                         raise
 
         destination = preferences.destination.strip()
@@ -201,7 +211,7 @@ class SampleTrips:
                     raise SearchError("Live search is offline and this browser has no saved sources for this destination. Your draft is still here.")
                 previous = cached["live_preview"]
                 retrieved_at = datetime.fromisoformat(previous["retrieved_at"])
-                now = datetime.now(timezone.utc)
+                now = self.now()
                 if not timedelta(0) <= now - retrieved_at <= timedelta(days=1):
                     if fallback:
                         raise fallback
@@ -387,7 +397,7 @@ class SampleTrips:
             limit = min(8, days * 5)
 
             def select_batch(group, task):
-                if cached:
+                if cached and not self.replay_selection:
                     return [{"source_id": stop["source_id"], "venue": stop["title"],
                              "price_quote": stop.get("price_quote"), "hours_quote": stop.get("hours_quote")}
                             for stop in previous["activities"] if stop["source_id"] in group]
@@ -460,7 +470,7 @@ class SampleTrips:
 
             activities = {k: v for k, v in by_id.items() if not k.startswith("meal-")}
             restaurants = {k:v for k,v in by_id.items() if k.startswith("meal-")}
-            if not cached:
+            if not cached or self.replay_selection:
                 restaurants = dict(selection_sources(restaurants))
             # Alternate categories so an exhausted budget cannot starve dining.
             tasks = ("Include varied culture and requested experiences.",
@@ -474,6 +484,8 @@ class SampleTrips:
                     try:
                         venues.extend(select_batch(group, tasks[index]))
                     except ModelResponseError:
+                        if getattr(self.model, 'hosted', False) is True:
+                            raise
                         partial_selection = True
                         phase("Checking named listings directly…")
             phase("Checking citations and opening hours…")
@@ -502,7 +514,7 @@ class SampleTrips:
                     reason += " Could not schedule: " + ", ".join(requests) + "."
                 raise ModelResponseError(reason + " Broaden your interests or review the budget.")
             report = {"status": "skipped", "findings": []}
-            if getattr(self.model, "direct_local", False) and calls < 12:
+            if getattr(self.model, "supports_review", False) is True and calls < 12:
                 phase("Checking the whole trip for timing, meals and recovery…")
                 report, edits = review(self.model, preferences, itinerary, by_id, deadline-monotonic()-5)
                 if edits:

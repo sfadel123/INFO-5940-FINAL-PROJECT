@@ -28,6 +28,9 @@ class OllamaModel:
         self.model = settings.model
         self.client = client
         self.direct_local = direct_local
+        self.supports_review = direct_local
+        self.output_limit = MODEL_OUTPUT_TOKENS
+        self.hosted = False
         self.base_url = f"{settings.ollama_url}/v1"
 
     def generate(
@@ -45,7 +48,7 @@ class OllamaModel:
             "model": self.model,
             "messages": list(messages),
             "reasoning_effort": "none",
-            "max_tokens": 400 if schema_name == "day_review" else MODEL_OUTPUT_TOKENS,
+            "max_tokens": 400 if schema_name == "day_review" else self.output_limit,
             "response_format": {
                 "type": "json_schema",
                 "json_schema": {"name": schema_name, "strict": True, "schema": schema},

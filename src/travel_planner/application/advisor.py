@@ -30,6 +30,12 @@ You may answer a question briefly or ask one useful question about an unknown es
 prices, inclusions or bookings. Skip advice and questions when ready to review. No technical terms."""
 
 
+def pilot_prompt():
+    return PROMPT.replace("Omit unknown fields.",
+        "For state fields, use unchanged with null when unknown. Use set with a value "
+        "for additions and remove with exact retractions only.")
+
+
 def extraction_schema():
     """Keep generation flat. Server-side validation uses the richer application types."""
     string = {"type": "string"}

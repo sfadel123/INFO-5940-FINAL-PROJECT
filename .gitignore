@@ -19,3 +19,7 @@ dist/
 
 # Never stage an accidentally copied local provider credential.
 tavily.key
+
+openai.key
+*.ledger
+inference-private/

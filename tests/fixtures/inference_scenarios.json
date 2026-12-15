@@ -1,0 +1,146 @@
+[
+  {
+    "city": "tromso",
+    "hash": "5515231c10973a73282a203607144b284e38eb213fec78f0037166cd0efc643f",
+    "preferences": {
+      "destination": "Tromsø, Norway",
+      "zone": "Europe/Oslo",
+      "start": "2027-02-12",
+      "end": "2027-02-15",
+      "party_size": 5,
+      "interests": [
+        "local culture and traditions"
+      ],
+      "currency": "USD",
+      "mode": "mixed",
+      "use_live_sources": true,
+      "lodging_booked": true,
+      "budget_style": "moderate",
+      "requested_activities": [
+        "aurora",
+        "reindeer"
+      ]
+    },
+    "turns": [
+      [
+        "Plan Tromsø, Norway for four people. We like musueums. No clubs.",
+        {
+          "party_size": 4
+        }
+      ],
+      [
+        "Actually five people, $1,000–$2,000 for all of us, no museums.",
+        {
+          "party_size": 5
+        }
+      ],
+      [
+        "Could we add a park?",
+        {
+          "party_size": 5
+        }
+      ],
+      [
+        "Yes, confirm the plan.",
+        {
+          "party_size": 5
+        }
+      ]
+    ],
+    "edit": "Keep stop 1. Don't remove it."
+  },
+  {
+    "city": "mendoza",
+    "hash": "b03afba209b802fcd031af0724895e83c22d4e819aed423b27dd8390d643875b",
+    "preferences": {
+      "destination": "Mendoza, Argentina",
+      "zone": "America/Argentina/Mendoza",
+      "start": "2027-04-09",
+      "end": "2027-04-09",
+      "party_size": 2,
+      "interests": [
+        "art and parks"
+      ],
+      "currency": "USD",
+      "mode": "mixed",
+      "use_live_sources": true,
+      "lodging_booked": true,
+      "budget_style": "moderate",
+      "requested_activities": []
+    },
+    "turns": [
+      [
+        "Plan Mendoza, Argentina for four people. We like musueums. No clubs.",
+        {
+          "party_size": 4
+        }
+      ],
+      [
+        "Actually two people, $1,000–$2,000 for all of us, no museums.",
+        {
+          "party_size": 2
+        }
+      ],
+      [
+        "Could we add a park?",
+        {
+          "party_size": 2
+        }
+      ],
+      [
+        "Yes, confirm the plan.",
+        {
+          "party_size": 2
+        }
+      ]
+    ],
+    "edit": "Keep stop 1. Don't remove it."
+  },
+  {
+    "city": "busan",
+    "hash": "930fc98155fa54cd821e041184e6907fde816fef39373ad083c3b9a49ba636bc",
+    "preferences": {
+      "destination": "Busan, South Korea",
+      "zone": "Asia/Seoul",
+      "start": "2027-04-09",
+      "end": "2027-04-09",
+      "party_size": 2,
+      "interests": [
+        "temples and the coast"
+      ],
+      "currency": "USD",
+      "mode": "mixed",
+      "use_live_sources": true,
+      "lodging_booked": true,
+      "budget_style": "moderate",
+      "requested_activities": []
+    },
+    "turns": [
+      [
+        "Plan Busan, South Korea for four people. We like musueums. No clubs.",
+        {
+          "party_size": 4
+        }
+      ],
+      [
+        "Actually two people, $1,000–$2,000 for all of us, no museums.",
+        {
+          "party_size": 2
+        }
+      ],
+      [
+        "Could we add a park?",
+        {
+          "party_size": 2
+        }
+      ],
+      [
+        "Yes, confirm the plan.",
+        {
+          "party_size": 2
+        }
+      ]
+    ],
+    "edit": "Keep stop 1. Don't remove it."
+  }
+]

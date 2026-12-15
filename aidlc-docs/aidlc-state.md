@@ -5,11 +5,11 @@
 - Project: Personalized Cultural Travel Planner
 - Requested methodology: AI-DLC v1.0.1, using installed AGENTS.md and .aidlc-rule-details
 - Start recording date: 2026-11-24T19:42:26Z
-- Last updated: 2026-12-15T21:31:16Z (documentation reconciliation only)
+- Last updated: 2026-12-15 (offline Step 8 verification)
 - Product type: Greenfield travel planner, with pre-existing standalone example code
 - Workspace routing: Brownfield = true under workspace-detection.md's existing-code rule; analysis limited to examples
 - Current stage: CONSTRUCTION — approved U01 Code Generation in progress
-- Next action: Continue Step 8 under the approved U01 plan. Review the documented changes to intake and voice, finish outstanding checks in the [reconciled plan](construction/plans/U01-code-generation-plan.md).
+- Next action: Hold Step 8.7 for separate authorization and the [preflight checks](construction/U01/code/inference-verification.md). Earlier open items in the [plan](construction/plans/U01-code-generation-plan.md) remain open.
 - Stop boundary: Generated code awaits separate approval after implementation and verification.
 
 ## Current checkpoint · December 15, 2026
@@ -738,3 +738,8 @@ Construction → U01 → Code Generation → Step 8 remains open. The team autho
 Construction → U01 → Code Generation → Step 8 remains open. Part 1 (Planning) for the amendment is complete. [Answer A](construction/plans/U01-hosted-inference-questions.md) approves the [design](construction/U01/nfr-design/hosted-inference.md) and [complete ordered plan and file paths](construction/plans/U01-code-generation-plan.md#step-8-amendment). Offline implementation and verification through 8.6 are authorized and unstarted. Reset context before starting 8.1 with offline test isolation. Preserve the Qwen/Ollama default and authenticated Tavily.
 
 Use existing credits only. USD 15 maximum, USD 12 application ceiling including USD 8 development and testing (USD 1 initial comparison) and USD 4 reserved for demonstrations, USD 3 untouched. Credit availability and controls remain unverified. Stop after 8.6 for separate Step 8.7 approval. No live trial, default switch, code acceptance, Build and Test or PR merge authorized.
+
+### 2026-12-15T22:30:26Z · Construction U01 Code Generation Step 8
+
+- [x] 8.1–8.6 offline implementation and [verification](construction/U01/code/inference-verification.md) recorded. Clean starting checkpoint fbc0d40. Qwen remains local. SDK networking is locked. 299 tests passed with 84% package coverage. Partial PBT passed with seed 5940. Security and Resiliency remain disabled.
+- [ ] 8.7 requires separate live approval, verified isolated credits, payload and token-bound review and a reviewed network transport. No spend. Busan discovery, dialogue discrepancies, real model quality, validation and other previously open work remain unresolved. No stage transition or merge.

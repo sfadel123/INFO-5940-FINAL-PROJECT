@@ -42355,3 +42355,54 @@ AI-DLC instructions before beginning implementation.
 <!-- audit-event u01-hosted-offline-approval -->
 
 ---
+
+
+## Interaction | Construction U01 Step 8 | Offline implementation
+
+**Timestamp**: 2026-12-15T22:21:24Z (UTC recording time)
+
+**User Input**:
+```text
+We are continuing our existing AI-DLC Construction workflow.
+
+We have reset context following approval of the amended
+Code Generation plan, in accordance with our course
+requirements.
+
+Read the existing AI-DLC documentation, audit.md,
+aidlc-state.md and approved implementation plan.
+
+Verify the active working repository and latest Git checkpoint.
+
+Proceed with the previously approved Steps 8.1–8.6 for
+the optional GPT-5.4 mini integration.
+
+Do not restart the workflow or repeat previously completed
+approval gates.
+
+Preserve all existing functionality and maintain the
+approved expenditure safeguards.
+
+Do not conduct live paid API testing until we separately
+authorize Step 8.7.
+
+Maintain complete AI-DLC records throughout implementation.
+```
+
+**AI Response**: Resumed clean working fbc0d40 after context reset. Public tracking checkpoint a75fd1c, GitHub DNS unavailable. Security and Resiliency disabled and skipped. Partial PBT active. Installed test isolation first and verified SDK 2.54.0 and six configuration tests. Continuing 8.2–8.6 offline. No live authorization.
+
+**Context**: Construction U01 Step 8 | Offline implementation
+
+<!-- audit-event u01-offline-resume-1215 -->
+
+---
+
+## Verification | Construction U01 Step 8 offline checkpoint
+
+**Timestamp**: 2026-12-15T22:30:26Z
+
+**AI Response**: Completed offline Steps 8.1–8.6 for event u01-offline-resume-1215. Confirmed the port 8040 working checkout at fbc0d40 and public tracking checkpoint a75fd1c. Remote DNS unavailable. Implemented isolation, pinned SDK, separate ledger, bounded schemas, scoped routing and a private matched replay. Added tests/property/__init__.py to resolve the same-named budget test modules. All 299 tests passed with one dependency warning, 84% package coverage and five seeded property tests with shrinking enabled. Two simulated pairs saved and reopened. All 21 artificial receipts settled. Busan lacked discovery evidence. Missed spelling, compound correction, question and confirmation checks remain visible. Local ASGI startup and rollback passed. Socket binding was denied. Existing demo unchanged. Verified exclusions. No paid API, live search, key use, production-store access, remote publication or merge.
+
+**Context**: [Verification and preflight](construction/U01/code/inference-verification.md). Partial PBT enforced. Security and Resiliency skipped as disabled. Qwen remains default. USD 0 spent. Step 8.7 remains locked pending separate approval, credit isolation, evidence review, input bounds and transport work. No code acceptance or stage change.
+
+---

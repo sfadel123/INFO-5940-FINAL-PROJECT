@@ -76,3 +76,24 @@ class ScheduledItem:
     start: datetime
     end: datetime
     category: Category
+
+@dataclass(frozen=True)
+class Usage:
+    inputs: int
+    cached: int
+    outputs: int
+
+
+@dataclass(frozen=True)
+class PreparedRequest:
+    operation: str
+    body: bytes = field(repr=False)
+    digest: str
+    output_limit: int
+
+
+@dataclass(frozen=True)
+class InferenceResult:
+    status: str
+    usage: Usage | None
+    content: bytes | None = field(default=None, repr=False)

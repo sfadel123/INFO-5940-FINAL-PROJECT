@@ -16,7 +16,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .adapters.model import OllamaModel
 from .adapters.search import TavilySearch
-from .config import Settings
+from .config import Settings, ProviderSettings
 from .coordinator import SampleTrips
 from .repositories.sqlite import TripRepository
 from .web.routes import sample_routes
@@ -26,6 +26,8 @@ def create_demo(
     database: Path | None = None, *, model: OllamaModel | None = None,
     search: TavilySearch | None = None, places=None, forecasts=None, routing=None,
 ) -> FastAPI:
+    if ProviderSettings.load().provider != "local" or getattr(model, "hosted", False) is True:
+        raise ValueError("Browser planning requires a local model")
     directory = Path(__file__).parent
     repository = TripRepository(database or Path(".runtime/demo/sample-trips.sqlite3"))
     repository.initialize()

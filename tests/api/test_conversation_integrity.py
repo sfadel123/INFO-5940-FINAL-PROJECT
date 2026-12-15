@@ -151,3 +151,18 @@ def test_contextual_scope_and_accommodation_followup():
 def test_duration_and_headcount_are_not_spending():
     f,_ = merge({}, {}, "We're around 5 people visiting Madrid for about 4 days. Mid-range.",{},[])
     assert not f.get("total_budget_per_person")
+
+
+def test_browser_cannot_opt_in(tmp_path,monkeypatch):
+    monkeypatch.setenv("TRAVEL_INFERENCE_PROVIDER","openai")
+    monkeypatch.setenv("TRAVEL_HOSTED_ENABLED","1")
+    monkeypatch.setenv("TRAVEL_HOSTED_LIVE_TEST","1")
+    monkeypatch.setenv("TRAVEL_PROFILE","evaluation")
+    monkeypatch.setenv("OPENAI_API_KEY","synthetic")
+    with pytest.raises(ValueError):
+        create_demo(tmp_path/"private.db")
+    monkeypatch.setenv("TRAVEL_INFERENCE_PROVIDER","local")
+    monkeypatch.setenv("TRAVEL_HOSTED_ENABLED","0")
+    monkeypatch.setenv("TRAVEL_HOSTED_LIVE_TEST","0")
+    with TestClient(create_demo(tmp_path/"local.db")) as client:
+        assert client.get("/?provider=openai").status_code == 200

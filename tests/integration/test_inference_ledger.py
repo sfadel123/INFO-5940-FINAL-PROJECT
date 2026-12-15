@@ -1,0 +1,113 @@
+import hashlib
+import time
+import pytest
+from travel_planner.application.inference_budget import (
+    Denied, RATE, Usage, reconcile, reserve, settle, report, USD)
+from travel_planner.contracts import PreparedRequest
+from travel_planner.repositories.inference_ledger import Ledger
+
+
+def ready(path, prior=0):
+    ledger = Ledger(path)
+    ledger.initialize("project")
+    reconcile(ledger,"project",prior,USD,int(time.time())+600,RATE,isolated=True)
+    return ledger
+
+
+def hold(ledger, step=0, phase="pilot"):
+    return reserve(ledger,"project","a"*32,"busan","b"*32,step,f"{step:032x}",
+                   PreparedRequest("live_venues",b"", hashlib.sha256(b"").hexdigest(),1200),phase)
+
+def test_recovery(tmp_path):
+    ledger = ready(tmp_path/"books")
+    amount = hold(ledger)
+    ledger = Ledger(ledger.root)
+    assert report(ledger)["held"] == amount
+    with pytest.raises(Denied):
+        hold(ledger,1)
+    settle(ledger,"0"*32,None)
+    for _ in range(2):
+        settle(ledger,"0"*32,Usage(3,1,2))
+    assert report(ledger)["settled"] == 10575
+    with pytest.raises(Denied):
+        hold(ledger)
+    with pytest.raises(Denied):
+        hold(ledger,1,"demo")
+    with pytest.raises(Denied):
+        settle(ledger,"0"*32,Usage(3,1,3))
+    assert report(ledger)["frozen"]
+
+
+def test_integrity(tmp_path):
+    ledger = ready(tmp_path/"ledger",8*USD)
+    with pytest.raises(Denied):
+        hold(ledger)
+    ledger.path.rename(tmp_path/"old")
+    with pytest.raises(Denied):
+        report(ledger)
+    ledger.path.touch(mode=0o600)
+    with pytest.raises(Denied):
+        report(ledger)
+    with pytest.raises(FileExistsError):
+        ledger.initialize("project")
+
+
+def race(path):
+    try:
+        return hold(Ledger(path))
+    except Denied:
+        return 0
+
+
+def test_processes(tmp_path):
+    import multiprocessing
+    ledger = ready(tmp_path/"ledger")
+    with multiprocessing.get_context("spawn").Pool(2) as pool:
+        assert sum(pool.map(race,[ledger.root]*2)) == 17_400_000
+
+
+def test_stale(tmp_path):
+    ledger = ready(tmp_path/"ledger")
+    with pytest.raises(Denied):
+        reconcile(ledger,"project",0,USD,1,RATE,isolated=True)
+    with pytest.raises(Denied):
+        reconcile(ledger,"project",0,USD,int(time.time())+600,"old",isolated=True)
+
+
+def test_caps_and_consistency(tmp_path):
+    ledger = ready(tmp_path/"books")
+    reconcile(ledger,"project",0,17_399_999,int(time.time())+90,RATE,isolated=True)
+    with pytest.raises(Denied):
+        hold(ledger)
+    reconcile(ledger,"project",0,USD,int(time.time())+90,RATE,isolated=True)
+    hold(ledger)
+    with pytest.raises(Denied):
+        settle(ledger,"0"*32,Usage(16001,0,0))
+    assert report(ledger)["frozen"] and report(ledger)["held"]==17_400_000
+    with pytest.raises(Denied):
+        hold(ledger,1)
+
+
+def test_unsent_and_stale(tmp_path,monkeypatch):
+    ledger = ready(tmp_path/"books")
+    hold(ledger)
+    settle(ledger,"0"*32,None,proven_unsent=True)
+    assert report(ledger)["held"] == report(ledger)["settled"] == 0
+    now = time.time()
+    monkeypatch.setattr(time,"time",lambda: now+1000)
+    with pytest.raises(Denied):
+        hold(ledger,1)
+
+
+def test_all_city_slots(tmp_path):
+    ledger = ready(tmp_path/"books")
+    for index,city in enumerate(("tromso","mendoza","busan")):
+        for step in range(17):
+            op = "live_venues" if step<12 else "interview_facts"
+            request = PreparedRequest(op,b"{}",hashlib.sha256(b"{}").hexdigest(),1200)
+            attempt = f"{index*17+step:032x}"
+            reserve(ledger,"project","a"*32,city,str(index)*32,step,attempt,request)
+            settle(ledger,attempt,Usage(16000,0,1200))
+        with pytest.raises(Denied):
+            reserve(ledger,"project","a"*32,city,str(index)*32,17,"f"*32,request)
+    assert report(ledger)["settled"] == 887_400_000

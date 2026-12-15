@@ -138,6 +138,8 @@ For a local Mac demo, run `scripts/start-planner.command` from the project. Keep
 
 ## December 15, 2026 · Optional inference pilot
 
-Design status only. The proposed evaluation is disabled and needs separate implementation and live approvals. Existing setup is unchanged. No OpenAI key is required to run the current application. Never submit keys in chat, commits or browser code.
+Qwen via Ollama remains the default. No OpenAI key is required. The offline comparison uses two simulated SDK transports. With project dependencies installed, run `PYTHONPATH=src python3.12 scripts/compare_inference.py` from this checkout. Only reviewed local fixtures are eligible. Missing snapshots are reported without fetching replacements. Timing and token totals from this command are synthetic.
 
-[Amended design](aidlc-docs/construction/U01/nfr-design/hosted-inference.md) · [U01 implementation approval pending](aidlc-docs/construction/plans/U01-code-generation-plan.md#step-8-amendment)
+The browser rejects hosted settings. Leave `TRAVEL_INFERENCE_PROVIDER=local`, `TRAVEL_HOSTED_ENABLED=0` and `TRAVEL_HOSTED_LIVE_TEST=0`. Never paste credentials into chat, commits or browser code. [Offline verification and live prerequisites](aidlc-docs/construction/U01/code/inference-verification.md).
+
+[Amended design](aidlc-docs/construction/U01/nfr-design/hosted-inference.md) · [U01 offline implementation plan](aidlc-docs/construction/plans/U01-code-generation-plan.md#step-8-amendment)

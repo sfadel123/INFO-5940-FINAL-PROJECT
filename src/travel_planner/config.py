@@ -40,3 +40,25 @@ class Settings:
             url.geturl().rstrip("/"),
             os.getenv("TRAVEL_MODEL", "qwen3:4b"),
         )
+
+HOSTED_MODEL = "gpt-5.4-mini-2026-03-17"
+
+
+@dataclass(frozen=True)
+class ProviderSettings:
+    provider: str = "local"
+
+    @classmethod
+    def load(cls):
+        provider = os.getenv("TRAVEL_INFERENCE_PROVIDER", "local")
+        flags = tuple(os.getenv("TRAVEL_HOSTED_" + key, "0")
+                      for key in ("ENABLED", "LIVE_TEST"))
+        if provider == "local" and flags == ("0", "0"):
+            return cls()
+        if (provider == "openai" and flags == ("1", "1")
+                and os.getenv("TRAVEL_PROFILE") == "evaluation"
+                and os.getenv("OPENAI_API_KEY", "").strip()
+                and not any(os.getenv("OPENAI_" + key) for key in
+                            ("BASE_URL", "LOG", "WEBHOOK_SECRET"))):
+            return cls(provider)
+        raise ValueError("Invalid or incomplete inference configuration")

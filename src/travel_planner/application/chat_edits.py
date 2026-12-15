@@ -3,6 +3,7 @@ from datetime import date, timedelta
 import re
 import unicodedata
 from ..currency.offers import CODES
+from .inference import invoke
 
 
 def words(text):
@@ -112,7 +113,7 @@ def semantic_edits(trips, message, rows):
         schema={"type":"object","properties":{"edits":{"type":"array","maxItems":5,"items":{
             "type":"object","properties":props,"required":list(props),"additionalProperties":False}}},
             "required":["edits"],"additionalProperties":False}
-        response=trips.model.generate([{"role":"system","content":
+        response=invoke(trips.model, [{"role":"system","content":
             "Parse explicit move or removal requests only. One-based stop numbers. Copy day and time verbatim from the user separately, or empty. Never guess. Return empty for ambiguity, questions about options, negation or unsupported actions."},
             {"role":"user","content":json.dumps(dict(message=message,stops=[
                 [i,a["title"],a["starts_at"][:16]] for i,a in enumerate(rows,1)]),ensure_ascii=False)}],
@@ -136,6 +137,8 @@ def semantic_edits(trips, message, rows):
                 return []
         return result
     except ModelResponseError:
+        if getattr(trips.model, 'hosted', False) is True:
+            raise
         return []
     finally:
         trips.model_slot.release()

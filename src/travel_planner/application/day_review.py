@@ -2,6 +2,7 @@
 import json
 from datetime import date, datetime, timedelta
 from .experience import KINDS
+from .inference import invoke
 from .research import section
 from .timing import day_bounds
 from ..adapters.model import ModelResponseError
@@ -42,9 +43,11 @@ def review(model, prefs, itinerary, sources, seconds):
         "inflated estimates, morning/afternoon for flexible timing, rest for recovery or check for "
         "uncertainty. Respect fixed times, requests, separate meals and source evidence. No invented facts.")
     try:
-        reply = model.generate([{"role": "system", "content": prompt}, {"role": "user", "content": content}],
+        reply = invoke(model, [{"role": "system", "content": prompt}, {"role": "user", "content": content}],
                                schema_name="day_review", schema=SCHEMA, remaining_seconds=min(25, seconds))
     except ModelResponseError:
+        if getattr(model, 'hosted', False) is True:
+            raise
         return {"status": "unavailable", "findings": []}, {}
     findings, edits = [], {}
     results = reply.get("findings") if isinstance(reply, dict) else None
