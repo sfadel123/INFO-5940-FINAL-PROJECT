@@ -44,6 +44,9 @@ def rehearsal(tmp_path, monkeypatch, turns=None):
     operations=[]
     def search(query):
         operations.append("search")
+        if "gnocchi di patate" in query and "restaurants" in query: operations.append("dish")
+        if "restaurants" in query and "gnocchi" not in query and "dumplings" not in query: operations.append("general")
+        assert "unapproved expansion" not in query
         if "textile ateliers" in query: operations.append("expanded")
         if "alternatives names" in query:
             assert "sculpture gallery" in query and "Research and add" not in query
@@ -324,3 +327,21 @@ def test_repeated_destination_does_not_retract_searches():
     state["public_searches"]=[q]
     coordinated_merge(facts,dict(destination="Leiden"),state,[])
     assert not state["public_searches"]
+
+
+def test_confirmed_dish_expansion_is_separate_from_general_dining(tmp_path,monkeypatch):
+    from fastapi.testclient import TestClient
+    turns=[dict(destination="Bristol",zone="Europe/London",start="2030-06-10",end="2030-06-12",
+                party_size=2,party_quote="Two adults",interests=["museums"],food_preferences=["potato dumplings"],
+                requested_activities=["weaving workshop"],budget_style="moderate",public_searches=[
+                    dict(topic="Bristol potato dumplings",terms="gnocchi di patate"),
+                    dict(topic="not confirmed",terms="unapproved expansion")])]
+    app,_,ops=rehearsal(tmp_path,monkeypatch,turns)
+    origin=f"http://127.0.0.1:{PORT}"
+    with TestClient(app,base_url=origin,headers={"origin":origin}) as client:
+        client.get("/sample/session")
+        intake=client.post("/sample/interview",json={"message":MESSAGE+" Try potato dumplings."}).json()
+        assert intake.get("ready"),intake
+        stream=client.post("/sample/interview/preview",json={"draft_id":intake["draft_id"]})
+        assert json.loads(stream.text.splitlines()[-1]).get("plan")
+        assert "dish" in ops and "general" in ops

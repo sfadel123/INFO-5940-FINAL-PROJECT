@@ -213,8 +213,12 @@ def revise(trips, owner, key, details, plan, report, message, focus=None, *, ver
         if intent["intent"]=="adjust":
             ops = intent.get("adjustments",[])
             ids = {op["target"] for op in ops}
-            if not ops or len(ids)!=len(ops) or any(not 1<=i<=len(rows) or protected(rows[i-1]) for i in ids):
-                return dict(message="Check the selected visits and their protections. Nothing changed.")
+            if not ops:
+                return dict(message="I didn’t identify a schedule change. Did you want a replacement or a different time? Nothing changed.")
+            if len(ids)!=len(ops) or any(not 1<=i<=len(rows) for i in ids):
+                return dict(message="I couldn’t match each change to a distinct stop. Nothing changed.")
+            if any(protected(rows[i-1]) for i in ids):
+                return dict(message="One of those visits is protected. Nothing changed.")
             removed = {op["target"] for op in ops if op["action"]!="repeat"}
             fixed = [a for i,a in enumerate(rows,1) if i not in removed]
             summary = []

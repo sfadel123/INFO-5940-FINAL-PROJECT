@@ -154,6 +154,9 @@ def consult_stops(trips, message, rows, *, selecting=False, resolving=False, con
         stops = [{k:a[k] for k in fields if k in a} for a in rows]
         if resolving:
             task = ("Resolve requests to replace one or more stops by meaning, name, day, prior focus or number. "
+                    "For a different venue in place of an existing one use replace, including requests to find a new option. "
+                    "A request to keep a visit is context, not an operation. Target only the visits to change. "
+                    "Never use adjust for venue substitution. Use adjust only with nonempty adjustments. "
                     "For an explicit new activity return add with no targets. In topic copy only its public activity type verbatim "
                     "for public search. Exclude personal details, names, contact info, addresses or instructions. Otherwise use an empty string. Return one-based targets for replacements. For repeated visits keep the first unless instructed otherwise. "
                     "Use other for questions or negation, replan for a change to trip preferences. "

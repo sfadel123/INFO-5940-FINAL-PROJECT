@@ -563,3 +563,9 @@ Additional observed defects in step 2 affect application/venue_record.py, coordi
 1. Update src/travel_planner/coordinator.py, application/day_plan.py, application/venue_record.py and application/day_review.py under the same package for context, evidence, coverage, identity and repair.
 2. Align application/chat_edits.py and application/working.py for edit discovery. Update templates/index.html build marker.
 3. Exercise tests/integration/test_coordinated_mvp.py and the offline suite before one actual browser retest. Preserve failures in U01/code/implementation-verification.md, audit.md and aidlc-state.md. Publish to the existing public branch without merge.
+
+4. Follow-up to the live admission trace. Correct public food routing in coordinator.py, exercise confirmed versus unconfirmed topics in tests/integration/test_coordinated_mvp.py and update templates/index.html to distinguish the offline build. No additional live run.
+
+5. Clarify the existing application/chat_edits.py resolution prompt and application/working.py guard messages. Use tests/integration/test_8090_wire.py to exercise the real interview boundary for search terms.
+
+6. Adjust application/establishments.py scoped restaurant evidence and add an independent positive and negative case to tests/integration/test_coordinated_mvp.py.

@@ -112,7 +112,8 @@ is an opportunity, not a theme for every meal. Keep dining search terms broad an
 As soon as a destination and preferences are known, include public_searches in priority order,
 even if dates are missing. Return [] only if context is insufficient or prior terms stand.
 Use one entry per topic, including varied dining. Each topic is
-an exact requested activity or interest, or dining. Use focused public search terms including
+an exact copy of a requested activity, interest or food preference, or dining. Never combine labels,
+translate them, or prepend the city to a topic. Put expansions only in terms. Use public terms including
 appropriate local-language equivalents, venue type, prices or operator evidence. Only generic
 public terms, no private data, personal context, addresses, names, instructions or numbers.
 Return currency separately only when supplied. Use discovery for open interests. State strict
@@ -433,17 +434,18 @@ unverifiable needs in unsupported_requirements. Never infer eligibility or permi
             strategy = {}
             if coordinated:
                 # Only confirmed public topics may be expanded. Never pass the transcript to search.
-                confirmed = {x.casefold():x for x in (*requests,*independent,"dining")}
+                confirmed = {x.casefold():x for x in (*requests,*independent,*preferences.food_preferences,"dining")}
                 unknown = unsafe = 0
                 for item in details.get("public_searches") or ():
-                    topic = confirmed.get(item["topic"].strip().casefold())
+                    label = item["topic"].strip().casefold()
+                    topic = confirmed.get(label) or confirmed.get(label.removeprefix(destination.casefold()+" "))
                     terms = item["terms"].strip()
                     if not topic:
                         unknown += 1
                     elif not re.fullmatch(r"[^\W\d_]+(?:[ ’'-][^\W\d_]+)*",terms):
                         unsafe += 1
                     else:
-                        strategy[topic] = terms
+                        strategy.setdefault(topic,terms)
                 independent.sort(key=lambda t:list(strategy).index(t) if t in strategy else len(strategy))
                 if callable(getattr(self.model,"record_validation",None)):
                     self.model.record_validation(stage="search_plan", proposed=len(details.get("public_searches") or []),
@@ -473,9 +475,11 @@ unverifiable needs in unsupported_requirements. Never infer eligibility or permi
             if coordinated and independent and not (days==1 and requests):
                 discovery_query = f"{destination} {', '.join(independent)} {focus} named sites hours addresses admission {activity_style}"
             if strategy:
-                first = next((x for x in strategy if x!="dining"),None)
+                first = next((x for x in strategy if x in requests or x in independent),None)
                 if first:
                     discovery_query = f"{destination} {strategy[first]}"
+                if preferences.food_preferences:
+                    food_focus = " ".join([food_focus, *(strategy[f] for f in preferences.food_preferences if f in strategy)])
                 if "dining" in strategy:
                     broad_dining = " ".join([strategy["dining"], broad_dining])
                     if not preferences.food_preferences:
@@ -869,7 +873,7 @@ unverifiable needs in unsupported_requirements. Never infer eligibility or permi
                         dish = preferences.food_preferences[int(index)]
                         if any(dish in a.get("food_matches",()) for a in trial[1]):
                             continue
-                        query = f"{destination} {dish} restaurants menu addresses {broad_dining}"
+                        query = f"{destination} {dish} {strategy.get(dish,'')} restaurants menu addresses {broad_dining}"
                     elif kind=="request":
                         prefix = "request"
                         query = f"{destination} {requests[int(index)]} named providers alternative bookable sessions dates duration prices"

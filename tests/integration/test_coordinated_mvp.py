@@ -610,3 +610,15 @@ def test_local_menu_match_requires_venue_evidence():
         return candidates_from([row],sources,[],prefs,[],nominated_only=True)[0]["food_matches"]
     assert matches(quote)==["potato dumplings"]
     assert matches("Unrelated menu from elsewhere")==[]
+
+
+def test_named_dining_section_without_address_needs_its_own_evidence():
+    detail="Our chef serves a seasonal harvest menu."
+    def candidates(text):
+        sources={"meal-1":dict(title="Regional dining",url="https://example.org/guide",
+                               snippet="## Copper Finch\n"+text+"\n## Willow Room\n"+detail)}
+        entry=dict(venue="Copper Finch",source_id="meal-1",detail_quote=detail)
+        return candidates_from([entry],sources,[],SampleTrips._preferences(trip()),[],nominated_only=True)
+    assert candidates("Copper Finch opened in the old mill. "+detail)
+    assert not candidates("Copper Finch opened in the old mill.")
+    assert not candidates("")

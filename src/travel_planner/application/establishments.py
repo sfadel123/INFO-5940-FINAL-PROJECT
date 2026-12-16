@@ -119,8 +119,15 @@ def identify(name, source, city, body, kind, entry, sources, *, nominated=False)
             other_body, other_kind = section(name, other)
             if other_kind in ("listing","heading","title") and (address(other_body) or SIGNAL.search(other_body)):
                 return body,kind
-    if nominated and kind == "heading" and not supported_heading(name,body,source):
-        return None
+    if nominated and kind == "heading":
+        if not supported_heading(name,body,source):
+            return None
+        # A dedicated listing may describe its cooking without a street or price.
+        from ..adapters.sources import source_excerpt
+        prose = body.partition("\n")[2]
+        if (f" {label} " in f" {normalized(prose)} " and SIGNAL.search(prose)
+                and source_excerpt(entry.get("detail_quote"),prose)):
+            return body,kind
     if kind == 'title' and TYPE.search(source['title']) and SIGNAL.search(body) and (
             normalized(source['title']) == label+' restaurant'):
         return body,kind
