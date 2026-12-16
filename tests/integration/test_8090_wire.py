@@ -78,6 +78,11 @@ def rehearsal(tmp_path, monkeypatch, turns=None):
             request=json.loads(body["input"][1]["content"])["request"]
             data=dict(answer="The gallery is on the working itinerary.",resolution=dict(intent="add",targets=[],topic="sculpture gallery",fresh=True),
                       choices=[dict(index=i,quote="Harbor Gallery displays local sculpture") for i,a in enumerate(stops,1) if a["title"]=="Harbor Gallery"][:1])
+            if request=="Swap River Museum and Beacon Museum on day 2.":
+                assert [s["stop_in_day"] for s in stops if s["starts_at"].startswith("2030-06-11")][0]==1
+                pair=[s["target_id"] for s in stops if s["slot"]=="Experience" and s["starts_at"].startswith("2030-06-11")][:2]
+                assert len(pair)==2
+                data["resolution"]=dict(intent="swap",targets=pair,topic="",fresh=False,adjustments=[])
             if request=="Which gallery is included?":
                 data["resolution"]=dict(intent="other",targets=[],topic="",fresh=False)
             if request=="Remove the first two stops.":
@@ -102,9 +107,17 @@ def rehearsal(tmp_path, monkeypatch, turns=None):
 def test_guest_journey(tmp_path,monkeypatch):
     from fastapi.testclient import TestClient
     app,model,ops=rehearsal(tmp_path,monkeypatch)
+    events=[]
+    record=model.record_validation
+    def capture(**event):
+        record(**event)
+        events.append(event)
+    monkeypatch.setattr(model,"record_validation",capture)
     origin=f"http://127.0.0.1:{PORT}"
     with TestClient(app,base_url=origin,headers={"origin":origin}) as client:
-        assert 'data-planner="coordinated"' in client.get("/").text
+        page=client.get("/").text
+        assert 'data-planner="coordinated"' in page
+        assert "Live Tavily research" not in page and "Maps automatically check" not in page
         client.get("/sample/session")
         intake=client.post("/sample/interview",json={"message":MESSAGE}).json()
         assert intake.get("ready"),intake
@@ -121,8 +134,26 @@ def test_guest_journey(tmp_path,monkeypatch):
             geo=client.post(path+"/geography",json=dict(request_id="map",expected_version=0,page=0)).json()
             assert geo["resolved"]==1 and geo["weather"]==[] and "lookup" in ops
         before=ops.count("search")
+        swap=client.post(path+"/draft",json=dict(message="Swap River Museum and Beacon Museum on day 2.",
+                         request_id="exchange",expected_version=0)).json()
+        assert "plan" in swap,swap
+        initial=result["plan"]["activities"]
+        expected=[a["event_uid"] for a in initial]
+        i,j=[i for i,a in enumerate(initial) if a["slot"]=="Experience" and a["starts_at"].startswith("2030-06-11")][:2]
+        expected[i],expected[j]=expected[j],expected[i]
+        assert [a["event_uid"] for a in swap["plan"]["activities"]]==expected
+        assert ops.count("search")==before
         draft=client.post(path+"/draft",json=dict(message="Research and add a sculpture gallery.",
                     request_id="fresh",expected_version=0)).json()
+        stages={e["stage"]:e for e in events}
+        nominations=stages["nomination_filter"]["nominations"]
+        assert nominations and [v["index"] for v in nominations]==list(range(len(nominations)))
+        assert any(c["result"]=="scheduled" for c in stages["initial_schedule"]["choices"])
+        final=stages["final_schedule"]["ranks"]
+        assert len(final)==len(result["plan"]["activities"])
+        assert set(final)<=set(stages["nomination_filter"]["eligible_ranks"])
+        assert stages["edit_intent"]["action"]=="add" and stages["edit_proposed"]
+        assert "Harbor Gallery" not in json.dumps(events) and MESSAGE not in json.dumps(events)
         assert "plan" in draft,draft
         assert ops.count("search")==before+1
         assert any(a["title"]=="Harbor Gallery" for a in draft["plan"]["activities"])
@@ -216,7 +247,7 @@ if __name__ == "__main__":
                 response.headers["set-cookie"]=response.headers["set-cookie"].replace("trotters_gpt=","trotters_fixture=")
             if request.url.path=="/":
                 content=b"".join([part async for part in response.body_iterator])
-                return HTMLResponse(content.replace(b"GPT-5.4 mini &middot; Live Tavily research",b"OFFLINE SIMULATION"),
+                return HTMLResponse(content.replace(b"<main",b"<p>OFFLINE SIMULATION</p><main",1),
                     headers={"Content-Security-Policy":"default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:"})
             return response
 

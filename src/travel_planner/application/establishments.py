@@ -120,14 +120,16 @@ def identify(name, source, city, body, kind, entry, sources, *, nominated=False)
             if other_kind in ("listing","heading","title") and (address(other_body) or SIGNAL.search(other_body)):
                 return body,kind
     if nominated and kind == "heading":
-        if not supported_heading(name,body,source):
-            return None
-        # A dedicated listing may describe its cooking without a street or price.
+        # Scoped menu evidence can identify a restaurant without a suffix or address.
         from ..adapters.sources import source_excerpt
         prose = body.partition("\n")[2]
-        if (f" {label} " in f" {normalized(prose)} " and SIGNAL.search(prose)
-                and source_excerpt(entry.get("detail_quote"),prose)):
+        cited = source_excerpt(entry.get("detail_quote"),prose)
+        if cited and (SIGNAL.search(prose) or PRICE.search(prose)) and (
+                f" {label} " in f" {normalized(prose)} " or
+                (PRICE.search(prose) and SIGNAL.search(prose) and TYPE.search(cited))):
             return body,kind
+        if not supported_heading(name,body,source):
+            return None
     if kind == 'title' and TYPE.search(source['title']) and SIGNAL.search(body) and (
             normalized(source['title']) == label+' restaurant'):
         return body,kind

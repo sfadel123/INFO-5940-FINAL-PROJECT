@@ -115,8 +115,15 @@ def revise(trips, owner, key, details, plan, report, message, focus=None, *, ver
     listed = details.get("nominations") or [
         dict(source_id=a["source_id"],venue=a["title"],
              hours_quote=a.get("hours_quote"),price_quote=a.get("price_quote")) for a in rows]
-    candidates = candidates_from(listed,sources,details["baseline"],prefs,requested,
-                                 nominated_only=coordinated, verify_headings=coordinated)
+    trace = getattr(trips.model,"record_validation",None) if coordinated else None
+    def screened(entries):
+        decisions = [] if trace else None
+        pool = candidates_from(entries,sources,details["baseline"],prefs,requested,
+                              nominated_only=coordinated, verify_headings=coordinated,decisions=decisions)
+        if trace:
+            trace(stage="edit_pool",nominations=decisions,eligible_ranks=[a["_rank"] for a in pool])
+        return pool
+    candidates = screened(listed)
     if coordinated:
         candidates.sort(key=lambda a:a["_rank"])
     used = {venue_key(a["title"]) for a in rows}
@@ -190,6 +197,8 @@ def revise(trips, owner, key, details, plan, report, message, focus=None, *, ver
             empty = [day for day,n in visit_counts(prefs,updated).items() if not n]
         if empty:
             result["note"] += " No visits on "+", ".join(empty)+"."
+        if trace:
+            trace(stage="edit_proposed",before=len(rows),after=len(updated))
         return dict(plan=result,message=summary+" This draft is unsaved.",focus=target and target["event_uid"])
 
     if coordinated:
@@ -199,9 +208,12 @@ def revise(trips, owner, key, details, plan, report, message, focus=None, *, ver
             return [{k:a.get(k) for k in ("title","aliases","venue_address","venue_detail","food_matches") if a.get(k)}
                     for a in visits]
         selected = next((i for i,a in enumerate(rows,1) if a["event_uid"]==focus),None)
-        intent = consult_stops(trips,message,rows,resolving=True,context={"focused_stop":selected})
+        intent = consult_stops(trips,message,rows,resolving=True,context={"focused_stop":selected,"trip_start":str(prefs.start)})
         if not intent:
             return dict(message="The planner is busy. Please try again shortly.")
+        if trace:
+            trace(stage="edit_intent",action=intent["intent"] if intent["intent"] in ("other","add","replace","replan","adjust","clarify","swap") else "unknown",
+                  targets=len(intent.get("targets",[])), adjustments=len(intent.get("adjustments",[])))
         if intent["intent"]=="other":
             return dict(message=consult_stops(trips,message,rows,context={"focused_stop":selected}))
         if intent["intent"]=="clarify":
@@ -210,6 +222,47 @@ def revise(trips, owner, key, details, plan, report, message, focus=None, *, ver
             if any(protected(a) for a in rows):
                 return dict(message="A full rebuild could change protected stops. Please request specific edits.")
             return dict(replan=True)
+        if intent["intent"]=="swap":
+            targets = intent["targets"]
+            if len(targets)!=2 or len(set(targets))!=2 or intent.get("adjustments"):
+                return dict(message="Which two visits should trade places? Nothing changed.")
+            left,right = sorted(i-1 for i in targets)
+            if left < 0 or right >= len(rows):
+                return dict(message="I couldn’t locate both visits. Nothing changed.")
+            if protected(rows[left]) or protected(rows[right]):
+                return dict(message="One of those visits is protected. Nothing changed.")
+            order = list(rows)
+            order[left],order[right] = rows[right],rows[left]
+            def clock(a):
+                t = datetime.fromisoformat(a["starts_at"])
+                return t.hour*60+t.minute
+            # Prefer exact starts, then permit flexible intervening stops to slide.
+            attempts = [[left,right]]
+            if day_of(rows[left])==day_of(rows[right]):
+                attempts.append([i for i in range(left,right+1) if not protected(rows[i])])
+            for attempt, moving in enumerate(attempts):
+                fixed = [a for i,a in enumerate(rows) if i not in moving]
+                changes = []
+                for i in moving:
+                    old = order[i]
+                    minute = clock(rows[i])
+                    new = relocate(dict(old,_exchange=True),fixed,day_of(rows[i]),
+                                   earliest=minute,exact=None if attempt else minute)
+                    if not new:
+                        break
+                    new.pop("_exchange",None)
+                    if new["starts_at"]!=old["starts_at"]:
+                        changes.append(f'{old["title"]} → {new["starts_at"][:10]} {new["starts_at"][11:16]}')
+                    else:
+                        new = old
+                    fixed.append(new)
+                else:
+                    fixed.sort(key=lambda a:a["starts_at"])
+                    if [a["event_uid"] for a in fixed]==[a["event_uid"] for a in order]:
+                        return finish(fixed,"Proposed swap · "+" · ".join(changes))
+            if trace:
+                trace(stage="edit_blocked",reason="swap_infeasible")
+            return dict(message="I couldn’t fit that order around the existing times, hours and travel gaps. Nothing changed.")
         if intent["intent"]=="adjust":
             ops = intent.get("adjustments",[])
             ids = {op["target"] for op in ops}
@@ -265,8 +318,7 @@ def revise(trips, owner, key, details, plan, report, message, focus=None, *, ver
                     if not extra:
                         break
                     details.setdefault("nominations",list(listed)).extend(extra)
-                    pool = candidates_from(extra,sources,details["baseline"],prefs,requested,
-                                           nominated_only=True,verify_headings=True)
+                    pool = screened(extra)
                 options = []
                 for c in pool:
                     if c.get("provider_unconfirmed") or (c["category"]=="food") != (slot!="Experience") or any(overlaps(c,a) for a in rows):
@@ -285,7 +337,7 @@ def revise(trips, owner, key, details, plan, report, message, focus=None, *, ver
         if intent["intent"] != "other":
             targets = list(dict.fromkeys(intent["targets"]))
             if intent["intent"] != "replace" or not targets or any(type(i)!=int or not 1<=i<=len(rows) for i in targets):
-                return dict(message="Which visits should I replace? You can use names, days or stop numbers.")
+                return dict(message="Which visits should I replace? Use names or a day and stop number.")
             updated = list(rows)
             changes = []
             if any(protected(rows[i-1]) for i in targets):
@@ -300,8 +352,7 @@ def revise(trips, owner, key, details, plan, report, message, focus=None, *, ver
                         if not extra:
                             break
                         details.setdefault("nominations",list(listed)).extend(extra)
-                    pool = candidates_from(extra,sources,details["baseline"],prefs,requested,
-                                           nominated_only=True,verify_headings=True) if fresh else candidates
+                    pool = screened(extra) if fresh else candidates
                     options = []
                     for c in pool:
                         if c.get("provider_unconfirmed") or c["category"]!=old["category"] or any(overlaps(c,a) for a in rows+fixed):

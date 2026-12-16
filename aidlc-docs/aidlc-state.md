@@ -975,3 +975,15 @@ U01 Step 8 · dec16-dining-identity approved. Module 52 standalone retest supers
 U01 Step 8 · module 53 implemented and verified offline (502 passed, one dependency warning). Focused live verification pending. Formal approval and Build and Test remain open.
 
 U01 Step 8 · module 53 partial live test. Correct summary, dining repetition, missed requests, interrupted map and failed replacement. Module 54 follow-up offline only. See verification for failures and rerun. No approval or stage change.
+
+Step 8 · 8090 evidence coverage and map controls follow-up. Offline only. Preserve prior partial outcomes.
+
+Module 55 corrections local. Two focused coverage tests passed. Property test timing unresolved. No live trial or gate advancement.
+
+U01 Step 8 · authority-evidence-56. P1–P3 checkmarks record prior implementation and offline scope only. Reopened decision fidelity including nomination, review and edit outcomes. Module 53 running, 54 committed, 55 local at start.
+
+U01 Step 8 · Module 56 local offline verification passed (507, one warning). Live decision fidelity open. No formal acceptance or Build and Test.
+
+U01 Step 8 · Module 57 working tree. Offline revision and display checks complete. Live 8090 still on module 56 pending restart and swap verification. No gate advancement.
+
+U01 Step 8 · Module 57 activated and frontend verified. User-led run failed during supplemental venue selection after a corrected traveler count. Live swap, recovery and accounting remain open. See U01/code/implementation-verification.md. Code Generation continues without formal acceptance.

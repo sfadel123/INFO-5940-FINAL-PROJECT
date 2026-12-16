@@ -153,7 +153,16 @@ def consult_stops(trips, message, rows, *, selecting=False, resolving=False, con
         fields = ("title","slot","starts_at","ends_at","intro","venue_detail","operator_quote","planning_price","matched_requests","notes","food_matches","aliases","venue_address")
         stops = [{k:a[k] for k in fields if k in a} for a in rows]
         if resolving:
-            task = ("Resolve requests to replace one or more stops by meaning, name, day, prior focus or number. "
+            counts = {}
+            for index,stop in enumerate(stops,1):
+                day = stop.get("starts_at","")[:10]
+                counts[day] = counts.get(day,0)+1
+                stop.update(target_id=index,stop_in_day=counts[day])
+            task = ("Resolve edits by meaning, name, day, prior focus or number. "
+                    "Displayed numbers restart each day. Use stop_in_day and trip start to interpret them, "
+                    "clarify ambiguous references, and return target_id values for targets and operations. "
+                    "To exchange the order of two existing visits use swap with exactly those two targets "
+                    "and empty adjustments. This keeps both venues. "
                     "For a different venue in place of an existing one use replace, including requests to find a new option. "
                     "A request to keep a visit is context, not an operation. Target only the visits to change. "
                     "Never use adjust for venue substitution. Use adjust only with nonempty adjustments. "
@@ -165,7 +174,7 @@ def consult_stops(trips, message, rows, *, selecting=False, resolving=False, con
                     "Use clarify with a focused question if ambiguous or unable to cover all clauses. "
                     "Include the requested slot and date for an addition if specified. "
                     "Do not silently split mixed actions. Set fresh for explicit new research.")
-            fields = dict(intent=dict(type="string",enum=["replace","add","clarify","other","adjust","replan"]),
+            fields = dict(intent=dict(type="string",enum=["replace","add","clarify","other","adjust","replan","swap"]),
                           targets=dict(type="array",items=dict(type="integer",minimum=1,maximum=len(rows))),
                           fresh=dict(type="boolean"),topic=dict(type="string",maxLength=80))
             required = list(fields)
@@ -201,6 +210,10 @@ def consult_stops(trips, message, rows, *, selecting=False, resolving=False, con
                 quote = choice["quote"].strip().casefold()
                 if quote and any(quote in (row.get(field) or "").casefold() for field in ("title","venue_detail")):
                     supported.append(row)
+            trace = getattr(trips.model,"record_validation",None)
+            if trace:
+                trace(stage="edit_selection",options=len(rows),proposed=[c["index"] for c in result[key]],
+                      supported=[i for i,row in enumerate(rows,1) if row in supported])
             return supported
         if selecting:
             return [rows[i-1] for i in dict.fromkeys(result[key]) if 1<=i<=len(rows)]

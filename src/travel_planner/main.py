@@ -157,8 +157,7 @@ def _assemble(database,model,search,places,forecasts,routing,*,offline=None):
     html = (directory / "templates/index.html").read_bytes()
     if coordinated:
         html = html.replace(b"<body", b'<body data-planner="coordinated"',1)
-        html = html.replace(b"<!-- source-status -->", b"<p>GPT-5.4 mini &middot; Live Tavily research &middot; Guest workspace</p>"
-                            b"<small>Maps automatically check public venue websites and look up public names and addresses on OpenStreetMap. Your location stays private.</small>")
+        html = html.replace(b"<!-- source-status -->", b"")
     if agent:
         html = html.replace(b"<body", b'<body data-planner="agent"', 1)
         html = html.replace(b"<!-- source-status -->",b"<p>GPT-5.4 mini planning agent &middot; Live Tavily tools &middot; Guest</p>")

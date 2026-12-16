@@ -182,7 +182,7 @@ def options(day, zone, row, service, duration, items, placed, relaxed, target, b
     elif period in ("breakfast", "brunch", "lunch"):
         first = max(first, {"breakfast": 540, "brunch": 600, "lunch": 660}[period])
         last = min(last, {"breakfast": 690, "brunch": 840, "lunch": 930}[period])
-    elif kind == "market" and not row.get("hours_quote") and not row.get("session_times"):
+    elif kind == "market" and not row.get("_exchange") and not row.get("hours_quote") and not row.get("session_times"):
         last = min(last, 840)
     elif period == "daytime" and not row.get("hours_quote") and not row.get("session_times"):
         last = min(last, 1080)
@@ -265,4 +265,6 @@ def options(day, zone, row, service, duration, items, placed, relaxed, target, b
             # Treat accumulated sightseeing time as part of the workload.
             minutes = sum(a["duration_minutes"] for _, a in same if a["category"] == "activities")
             load = .6 * load + .4 * minutes / 100
-        yield (load, penalty, day, start), start, end
+        # During an exchange keep the earliest feasible start at or after
+        # the requested position instead of optimizing for a typical visit.
+        yield (load, 0 if row.get("_exchange") else penalty, day, start), start, end

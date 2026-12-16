@@ -25,6 +25,16 @@ def visit_counts(prefs, rows):
     return counts
 
 
+def review_detail(stop, source):
+    """Only expand the introduction of a dedicated listing for semantic review."""
+    name = stop["title"]
+    body, kind = section(name,source)
+    if kind=="heading" and body.strip()=="# "+name and source["title"].split(" - ")[0].strip()==name:
+        body = source["snippet"].partition("# "+name)[2].strip()
+        body = body.partition("\n#")[0]
+    return body[:800] or stop.get("venue_detail") or ""
+
+
 def review(model, prefs, itinerary, sources, seconds, *, requests=(), choices=(), target=None, searches=0, screening=None):
     rows = sorted(itinerary, key=lambda a: a["starts_at"])
     data = dict(destination=prefs.destination, dates=[prefs.start, prefs.end], pace=prefs.pace,
@@ -59,6 +69,14 @@ def review(model, prefs, itinerary, sources, seconds, *, requests=(), choices=()
                               type="array",maxItems=searches,items=dict(type="string",enum=list(options)))))
     data["requests"] = requests
     data["missing"] = [r for r in requests if not any(r in a["matched_requests"] for a in rows)]
+    if target and rows and data["missing"]:
+        matches = dict(type="array", items=dict(type="object",additionalProperties=False,
+            required=["index","request","quote"],properties=dict(
+                index=dict(type="integer",minimum=0,maximum=len(rows)-1),
+                request=dict(type="string",enum=list(data["missing"])),
+                quote=dict(type="string",minLength=8,maxLength=320))))
+        schema = dict(schema,properties=dict(schema["properties"],matches=matches),
+                      required=[*schema["required"],"matches"])
     selected = {(a["source_id"], a["title"]) for a in rows}
     alternatives = [a for a in choices if (a["source_id"],a["title"]) not in selected]
     data["alternatives"] = [[i, a["title"], a["category"], a["matched_requests"], a.get("venue_address"),
@@ -70,11 +88,13 @@ def review(model, prefs, itinerary, sources, seconds, *, requests=(), choices=()
                               a["replaces"], a["matched_requests"], a["price_quote"] or [o["evidence"][:95] for o in a.get("offers",[])[:2]],
                               dict(foods=a.get("food_matches"), interest=a.get("fit_interest"), aliases=a.get("aliases"), identity=a.get("venue_key"), address=a.get("meeting_address") or a.get("venue_address"), source=a["source_id"],
                                    listing=sources[a["source_id"]]["title"], fixed=bool(a.get("session_times")),
-                                   detail=a.get("venue_detail") or section(a["title"], sources[a["source_id"]])[0][:300])])
+                                   detail=review_detail(a,sources[a["source_id"]]) if target and data["missing"] else a.get("venue_detail") or section(a["title"], sources[a["source_id"]])[0][:300])])
     content = json.dumps(data, default=str, ensure_ascii=False, separators=(",",":"))
     # Keep every day and the complete request list. Compress evidence before
     # dropping optional alternatives on unusually long trips.
-    if len(content.encode()) > 32000:
+    before_compression = len(alternatives)
+    compressed = len(content.encode()) > 32000
+    if compressed:
         for stop in data["stops"]:
             stop[-1]["detail"] = stop[-1]["detail"][:90]
             stop[-1]["listing"] = stop[-1]["listing"][:80]
@@ -114,6 +134,11 @@ def review(model, prefs, itinerary, sources, seconds, *, requests=(), choices=()
                    "Check breakfast plans, included meals, missing restaurants, repeated cuisine, wrong towns, "
                    "umbrella names and missing meeting points. Request meal research for large dining gaps. "
                    "Replace invalid sites and favor varied eligible alternatives. Respect short travel days.")
+        if data["missing"] and rows:
+            prompt += (" For matches, check whether a scheduled activity actually fulfills a missing request "
+                       "even when worded differently. Copy the exact request and a verbatim passage from its detail "
+                       "showing what the visitor experiences. Never credit a mere mention or nearby attraction. "
+                       "Return [] if unsupported. Seek alternatives for remaining requests.")
         if options:
             prompt += (" Return research option keys in priority order for important gaps requiring new evidence. "
                        "Balance the largest gaps against actual traveler priorities. Use site keys for public "
@@ -131,6 +156,16 @@ def review(model, prefs, itinerary, sources, seconds, *, requests=(), choices=()
     results = reply.get("findings") if isinstance(reply, dict) else None
     if not isinstance(results, list):
         return {"status": "invalid", "findings": []}, {}
+    for match in reply.get("matches",[]) if "matches" in schema["properties"] else []:
+        i, request, quote = match["index"], match["request"], match["quote"].strip()
+        if (not 0 <= i < len(rows) or request not in data["missing"] or len(quote)<8
+                or quote not in data["stops"][i][-1]["detail"] or rows[i]["category"]!="activities"):
+            continue
+        for row in [rows[i], *choices]:
+            if (row["source_id"],row["title"]) == (rows[i]["source_id"],rows[i]["title"]):
+                if request not in row["matched_requests"]:
+                    row["matched_requests"].append(request)
+                row.setdefault("request_evidence",{})[request] = quote
     for f in results[:SCHEMA["properties"]["findings"]["maxItems"]]:
         if not isinstance(f, dict) or type(f.get("index")) is not int or not 0 <= f["index"] < len(rows) + len(alternatives):
             continue
@@ -184,6 +219,19 @@ def review(model, prefs, itinerary, sources, seconds, *, requests=(), choices=()
         report["duplicate_keys"] = [list(k) for k in sorted(duplicates) if edits.get(k)=="replace"]
     if options:
         report["research"] = list(dict.fromkeys(v for v in reply.get("research",[]) if v in options))[:searches]
+    trace = getattr(model,"record_validation",None)
+    if trace and target:
+        actions = []
+        for f in results:
+            i = f.get("index")
+            if type(i) is int and 0 <= i < len(rows)+len(alternatives) and f.get("action") in ACTIONS:
+                a = (rows+alternatives)[i]
+                actions.append(dict(index=i,action=f["action"],forwarded=edits.get((a["source_id"],a["title"]))==f["action"]))
+        trace(stage="review_decisions",proposed=len(results),actions=actions,
+              compressed=compressed, omitted_alternatives=before_compression-len(alternatives),
+              detail_lengths=[len(stop[-1]["detail"]) for stop in data["stops"]],
+              matches=[0<=m["index"]<len(rows) and m["request"] in rows[m["index"]]["matched_requests"]
+                       for m in reply.get("matches",[])],research=len(report.get("research",[])))
     return report, edits
 
 

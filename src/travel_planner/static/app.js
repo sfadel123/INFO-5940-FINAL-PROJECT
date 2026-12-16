@@ -435,7 +435,7 @@ async function buildInterview() {
         const missing=result.plan.unmatched_requests || [];
         const checks=result.plan.day_review?.final_schedule;
         const concerns=checks && (checks.duplicates || checks.empty_days || checks.outstanding);
-        chatLine("Planner", autoMap && !missing.length && concerns ? "I made a partial itinerary. Some visits or gaps still need review. You can ask me to revise it." : autoMap && missing.length ? "I made a partial itinerary. I couldn’t schedule "+missing.join(", ")+". You can ask me to look again." : result.plan.assessment ? [result.plan.assessment.status,...result.plan.assessment.issues,"Keep chatting to change your trip. Save whenever you’re ready."].join(" · ") : "Your itinerary is ready. Want a slower pace or a different activity? Tell me here and we can adjust it.");
+        chatLine("Planner", autoMap && !missing.length && concerns ? "I made a partial itinerary. Some visits or gaps still need review. You can ask me to revise it." : autoMap && missing.length ? "I couldn’t confirm coverage for "+missing.join(", ")+". You can ask me to look again." : result.plan.assessment ? [result.plan.assessment.status,...result.plan.assessment.issues,"Keep chatting to change your trip. Save whenever you’re ready."].join(" · ") : "Your itinerary is ready. Want a slower pace or a different activity? Tell me here and we can adjust it.");
         confirmInterview.hidden = true;
     } catch (error) {
         if (revision !== tripRevision) return;
@@ -814,7 +814,9 @@ async function editSaved(trip, message) {
             const pick = trip.options.find(name => answer.includes(name.toLowerCase()));
             if (!pick) return chatLine("Planner","Which of the listed places would you like?");
             const index = trip.plan.activities.findIndex(a => a.event_uid === trip.focus);
-            message = "Replace stop " + (index+1) + " with " + pick;
+            const stop=trip.plan.activities[index];
+            message = autoMap && stop ? "Replace "+stop.title+" on "+stop.starts_at.slice(0,10)+" with "+pick :
+                "Replace stop " + (index+1) + " with " + pick;
         }
         const result = await exchange(path+"draft", {request_id:crypto.randomUUID(),expected_version:trip.version,
             token:trip.token, message, focus:trip.focus});
@@ -1416,6 +1418,13 @@ function milesBetween(a, b) {
 const lookupPermissions = new Set(), pausedMaps = new Set();
 function addGeography(card, trip, endpoint) {
     const active = card.id === "saved-map";
+    const counts = new Map();
+    const numbers = trip.plan.activities.map((a,index)=>{
+        const day=a.starts_at.slice(0,10);
+        counts.set(day,(counts.get(day)||0)+1);
+        return autoMap ? counts.get(day) : index+1;
+    });
+    const mapLabel = n => autoMap ? pretty(trip.plan.activities[n-1].starts_at.slice(0,10))+" · "+numbers[n-1] : String(n);
     const current = active ? board : null;
     historyElement("h3", autoMap?"Map and transfers":"Map, transfers and weather", card);
     historyElement("p", autoMap?"Only verified public locations are pinned.": "Look up public venues and addresses on OpenStreetMap, check listed venue websites and send public coordinates to Open-Meteo. Your own location stays private. Loading enables updates as you edit or reopen this trip in this tab.", card);
@@ -1425,10 +1434,16 @@ function addGeography(card, trip, endpoint) {
     const output = historyElement("div", "", card);
     output.setAttribute("aria-live", "polite");
     let map;
-    const cancel=historyElement("button","Stop lookup",card);
+    const options = autoMap ? historyElement("details","",card) : null;
+    if (options) {
+        options.hidden=true;
+        historyElement("summary","Map options",options);
+        historyElement("p","Automatic lookups check public venue websites and share venue names and addresses with OpenStreetMap. Your location stays private.",options);
+    }
+    const cancel=historyElement("button","Stop lookup",options || card);
     button.dataset.testid="map-load-venues";
     cancel.dataset.testid="map-stop-lookup";
-    output.before(cancel);
+    output.before(options || cancel);
     cancel.hidden=true;
     let controller;
     const version=trip.version, token=trip.token;
@@ -1449,6 +1464,7 @@ function addGeography(card, trip, endpoint) {
         map?.remove();
         controller=new AbortController();
         cancel.hidden=false;
+        if (options) options.hidden=false;
         page=0;
         checks.clear();
         map = undefined;
@@ -1504,7 +1520,7 @@ function addGeography(card, trip, endpoint) {
             historyElement("summary", "Venue links · unlocated or unchecked stops", fallback);
             for (const name of result.unknown) {
                 const number=parseInt(name,10);
-                const line=historyElement("p",name+" · "+(checks.get(number)||"No public source"),fallback);
+                const line=historyElement("p",(numbers[number-1]?name.replace(/^\d+/,mapLabel(number)):name)+" · "+(checks.get(number)||"No public source"),fallback);
                 const a=trip.plan.activities[number-1];
                 if(a?.venue_url) historyLink(" · Venue page",a.venue_url,line);
             }
@@ -1522,7 +1538,7 @@ function addGeography(card, trip, endpoint) {
                     historyLink(" · Get directions","https://www.openstreetmap.org/directions?to="+
                         encodeURIComponent(place.latitude+","+place.longitude),holder);
                 }
-                historyLink(place.number + ". " + place.name + (place.meeting_address ? " · Meeting point at "+place.meeting_address : place.precision==="address"?" · Street address only, venue unverified":" · approximate location on OpenStreetMap"),
+                historyLink(mapLabel(place.number) + ". " + place.name + (place.meeting_address ? " · Meeting point at "+place.meeting_address : place.precision==="address"?" · Street address only, venue unverified":" · approximate location on OpenStreetMap"),
                     "https://www.openstreetmap.org/?mlat=" + place.latitude +
                     "&mlon=" + place.longitude + "#map=15/" + place.latitude + "/" + place.longitude,
                     historyElement("p", "", fallback));
@@ -1663,7 +1679,7 @@ function addGeography(card, trip, endpoint) {
                         const pin=document.createElement("span");
                         pin.dataset.kind=kind;
                         pin.append(symbol(kind));
-                        el("b",String(place.number),pin);
+                        el("b",String(numbers[place.number-1]),pin);
                         const icon=L.divIcon({className:"ws-pin",iconSize:[36,36],html:pin});
                         const marker=L.marker(point,{icon,title:place.name,alt:place.name}).addTo(markers).bindPopup(label);
                         if(current?.selected===place.number) chosen=marker;
@@ -1691,6 +1707,7 @@ function addGeography(card, trip, endpoint) {
             button.textContent="Resume lookup";
         } finally {
             cancel.hidden=true;
+            if (options) options.hidden=true;
             button.disabled = false;
         }
     };
@@ -1883,8 +1900,9 @@ function workspace(trip) {
             else image?.remove();
             const copy=el("div","",head);
             el("small",time+(a.duration_minutes?" · "+a.duration_minutes+" min":""),copy);
-            title.textContent=(j+1)+". "+a.title;
-            title.setAttribute("aria-label","Discuss stop "+(j+1)+" "+a.title+" in chat");
+            const localNumber=autoMap ? stops.indexOf(a)+1 : j+1;
+            title.textContent=localNumber+". "+a.title;
+            title.setAttribute("aria-label","Discuss day "+(i+1)+" stop "+localNumber+" "+a.title+" in chat");
             copy.append(title);
             const desc=intro?.querySelector("p");
             if(desc) copy.append(desc);

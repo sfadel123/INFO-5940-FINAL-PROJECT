@@ -314,6 +314,7 @@ unverifiable needs in unsupported_requirements. Never infer eligibility or permi
                 raise ModelResponseError("Planning timed out. Try again.")
 
         coordinated = getattr(self.model, "current_intake", False) is True and not self.interactive_agent
+        trace = getattr(self.model,"record_validation",None) if coordinated else None
         # One trip-wide ceiling, including the baseline. Never a search target.
         search_cap = COORDINATED_SEARCH_CAP if coordinated else discovery_cap(preferences.start, preferences.end)
         selection_cap = search_cap if coordinated else 12
@@ -436,20 +437,24 @@ unverifiable needs in unsupported_requirements. Never infer eligibility or permi
                 # Only confirmed public topics may be expanded. Never pass the transcript to search.
                 confirmed = {x.casefold():x for x in (*requests,*independent,*preferences.food_preferences,"dining")}
                 unknown = unsafe = 0
+                outcomes = []
                 for item in details.get("public_searches") or ():
                     label = item["topic"].strip().casefold()
                     topic = confirmed.get(label) or confirmed.get(label.removeprefix(destination.casefold()+" "))
                     terms = item["terms"].strip()
                     if not topic:
+                        outcomes.append("unknown_topic")
                         unknown += 1
                     elif not re.fullmatch(r"[^\W\d_]+(?:[ ’'-][^\W\d_]+)*",terms):
                         unsafe += 1
+                        outcomes.append("format_rejected")
                     else:
+                        outcomes.append("duplicate_topic" if topic in strategy else "admitted")
                         strategy.setdefault(topic,terms)
                 independent.sort(key=lambda t:list(strategy).index(t) if t in strategy else len(strategy))
                 if callable(getattr(self.model,"record_validation",None)):
                     self.model.record_validation(stage="search_plan", proposed=len(details.get("public_searches") or []),
-                        admitted_topics=len(strategy), unknown_topic=unknown, format_rejected=unsafe, default_queries=not bool(strategy))
+                        outcomes=outcomes, admitted_topics=len(strategy), unknown_topic=unknown, format_rejected=unsafe, default_queries=not bool(strategy))
             ideas = []
             if "student" in profile and styles["activities"] == "budget-conscious":
                 ideas.append("student rates where eligible and free activities")
@@ -750,7 +755,7 @@ unverifiable needs in unsupported_requirements. Never infer eligibility or permi
                 restaurants = dict(selection_sources(restaurants))
             # Alternate categories so an exhausted budget cannot starve dining.
             tasks = ("Include varied culture and requested experiences.",
-                     "Select named restaurants and cafes only. " + dining_target)
+                     "Select named restaurants and cafes only. For each copy a short detail_quote from its own section showing menu, cuisine or service. Include independently named restaurants in guides even without a price or address. " + dining_target)
             venues = []
             def evidence_batches(group):
                 return batches(group, full=coordinated)
@@ -775,12 +780,24 @@ unverifiable needs in unsupported_requirements. Never infer eligibility or permi
             if not cached:
                 retrieved_at = datetime.now(timezone.utc)
             screening = {}
+            reviewed_matches = {}
             def eligible():
+                decisions = [] if trace else None
                 pool = candidates_from(venues, by_id, baseline, preferences, requests,
-                                       verify_headings=getattr(self.model, "current_intake", False) is True, nominated_only=coordinated)
+                                       verify_headings=getattr(self.model, "current_intake", False) is True, nominated_only=coordinated, decisions=decisions)
+                for c in pool:
+                    evidence = reviewed_matches.get((c["source_id"],c["title"]))
+                    if evidence:
+                        c["request_evidence"] = evidence
+                        c["matched_requests"] = list(dict.fromkeys([*c["matched_requests"],*evidence]))
                 screened = len(pool)
+                unconfirmed = [a.get("_rank") for a in pool if a.get("provider_unconfirmed")]
                 if isinstance(self.search, TavilySearch) or cached:
                     pool = [c for c in pool if not c.get("provider_unconfirmed")]
+                if trace:
+                    trace(stage="nomination_filter", nominations=decisions,
+                          operator_veto=unconfirmed if screened>len(pool) else [],
+                          eligible_ranks=[a["_rank"] for a in pool])
                 screening.update(unverified_or_combined=max(0,len(venues)-screened),
                                  unconfirmed_provider=screened-len(pool))
                 return pool
@@ -800,9 +817,12 @@ unverifiable needs in unsupported_requirements. Never infer eligibility or permi
             from .currency.offers import price_record
             for hotel in lodging:
                 price_record(hotel,rates,rate_day,preferences.currency,budget_rate)
+            initial_layout = [] if trace else None
             items, itinerary, flags, evidence, costs, target = layout(
                 preferences, choices, by_id, owner, trip_id, retrieved_at, rates, rate_day, budget_rate, self.cached_place,
-            )
+                decisions=initial_layout)
+            if trace:
+                trace(stage="initial_schedule",choices=initial_layout)
             def requests_met(rows):
                 return {r for a in rows for r in a["matched_requests"]}
 
@@ -820,14 +840,20 @@ unverifiable needs in unsupported_requirements. Never infer eligibility or permi
                 return a["source_id"], a["title"]
 
             duplicates = {tuple(k) for k in report.get("duplicate_keys",())} if coordinated else set()
+            reviewed_matches.update({key(a):a["request_evidence"] for a in itinerary if a.get("request_evidence")})
             excluded = {k for k,v in edits.items() if v == "replace"}
             invalid = {f["title"] for f in report["findings"] if f["action"]=="replace"
                        and any(title==f["title"] for _,title in excluded)
                        and f["issue"] in ("identity","repetition","duplicate")}
             def reschedule():
                 revised = [dict(a, _suggestion=edits.get(key(a))) for a in choices if key(a) not in excluded and key(a) not in duplicates]
-                return layout(preferences, revised, by_id, owner, trip_id, retrieved_at,
-                              rates, rate_day, budget_rate, self.cached_place)
+                attempt = [] if trace else None
+                result = layout(preferences, revised, by_id, owner, trip_id, retrieved_at,
+                              rates, rate_day, budget_rate, self.cached_place, decisions=attempt)
+                if trace:
+                    trace(stage="repair_schedule",choices=attempt,
+                          excluded=[a["_rank"] for a in choices if key(a) in excluded|duplicates])
+                return result
 
             original = items, itinerary, flags, evidence, costs, target
             trial = reschedule() if edits else original
@@ -868,6 +894,8 @@ unverifiable needs in unsupported_requirements. Never infer eligibility or permi
                         break
                     kind, _, index = option.partition("-")
                     prefix = "culture"
+                    if kind=="request" and requests[int(index)] in requests_met(trial[1]):
+                        continue
                     if kind=="food":
                         prefix = "meal"
                         dish = preferences.food_preferences[int(index)]
@@ -888,7 +916,7 @@ unverifiable needs in unsupported_requirements. Never infer eligibility or permi
                         query = f"{destination} {' '.join(periods)} restaurants independent official websites menu hours {food_focus}"
                     elif kind=="meals":
                         prefix = "meal"
-                        query = f"{destination} {food_focus} different local lunch dinner venues menus addresses"
+                        query = f"{destination} {food_focus} independent restaurants official website menu lunch dinner street address reservations"
                     else:
                         topic = preferences.interests[int(index)] if kind=="interest" else ", ".join(independent)
                         query = f"{destination} {topic} distinct {focus} public sites local names addresses visiting hours"
@@ -980,7 +1008,8 @@ unverifiable needs in unsupported_requirements. Never infer eligibility or permi
                                           {k: v or [None] for k, v in trial[4].items()}, trial[2],
                                           budget_rate=budget_rate,coordinated=coordinated)
                     except ValueError:
-                        pass
+                        if trace:
+                            trace(stage="repair_rejected",reason="proposal_validation")
                     else:
                         items, itinerary, flags, evidence, costs, target = trial
                         report["rescheduled"] = True
@@ -994,6 +1023,11 @@ unverifiable needs in unsupported_requirements. Never infer eligibility or permi
                     items,itinerary,flags,evidence,costs,target = layout(
                         preferences, [], by_id, owner, trip_id, retrieved_at, rates, rate_day, budget_rate,
                         self.cached_place, fixed=kept)
+            if trace:
+                positions = {key(a):a["_rank"] for a in choices}
+                trace(stage="final_schedule", ranks=[positions.get(key(a)) for a in itinerary],
+                      review=report.get("status"), rescheduled=report.get("rescheduled",False),
+                      removed=report.get("duplicates_removed_without_swap",0))
             if not flags:
                 reason = "No sourced experiences fit the dates, mode and activity budget."
                 if requests:

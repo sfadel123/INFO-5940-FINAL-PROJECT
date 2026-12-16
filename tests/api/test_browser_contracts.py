@@ -36,7 +36,9 @@ def test_home_and_interview_share_live_controls(tmp_path):
         script = client.get("/static/app.js").text
         for path in ("/sample/interview", "/sample/interview/preview", "/sample/voice"):
             assert path in script
-        assert '"Discuss stop "+(j+1)' in script and 'title.textContent=(j+1)' in script
+        assert 'autoMap ? stops.indexOf(a)+1' in script
+        assert '"Discuss day "+(i+1)+" stop "+localNumber' in script
+        assert 'title.textContent=localNumber+' in script
 
 
 def test_dedicated_navigation_and_saved_selection(tmp_path):

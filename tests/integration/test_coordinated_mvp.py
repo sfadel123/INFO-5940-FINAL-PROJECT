@@ -622,3 +622,55 @@ def test_named_dining_section_without_address_needs_its_own_evidence():
     assert candidates("Copper Finch opened in the old mill. "+detail)
     assert not candidates("Copper Finch opened in the old mill.")
     assert not candidates("")
+
+
+def test_review_can_credit_an_equivalent_experience_only_with_scoped_quote():
+    from travel_planner.application.day_review import review
+    from travel_planner.adapters.model_schema import closed,validate
+    prefs=SampleTrips._preferences(trip())
+    title="Harbour trail"
+    quote="Explore the lighthouse and its historic signal tower."
+    source=dict(title=title+" - Day Trips",snippet="# "+title+"\n## Highlights\n"+quote+"\n## Other tours\nExplore the ruins.")
+    row=dict(source_id="x",title=title,starts_at=str(prefs.start)+"T10:00",ends_at=str(prefs.start)+"T12:00",
+             slot="Experience",category="activities",matched_requests=[],replaces=[],price_quote=None,
+             characteristics=dict(subtype="visit",intensity="low",meal=False))
+    class Reviewer:
+        def generate(self,messages,schema_name,**kw):
+            detail=json.loads(messages[1]["content"])["stops"][0][-1]["detail"]
+            assert quote in detail and "ruins" not in detail
+            result=dict(findings=[],matches=[dict(index=0,request="maritime history",quote=self.citation)])
+            validate(closed(kw["schema"]),result)
+            return result
+    model=Reviewer()
+    for text in ("Explore the ruins.",quote):
+        model.citation=text
+        review(model,prefs,[row],{"x":source},20,requests=["maritime history"],target=2)
+        assert bool(row["matched_requests"]) == (text==quote)
+
+
+def test_scoped_menu_supports_name_without_address_or_english_business_suffix():
+    detail="A farm to fork bistro serving seasonal produce."
+    entry=dict(venue="Snowdrop",source_id="meal-1",detail_quote=detail)
+    def pool(body):
+        sources={"meal-1":dict(title="Dining round-up",url="https://example.org/guide",
+                                snippet="### Snowdrop\n"+body+"\n### Other venue\n"+detail)}
+        return candidates_from([entry],sources,[],SampleTrips._preferences(trip()),[],nominated_only=True)
+    assert pool("£25 lunch menu\n"+detail)
+    assert not pool("£25 lunch menu")
+
+
+def test_nominated_listings_keep_supported_choices_and_explain_rejection():
+    prefs = SampleTrips._preferences(trip())
+    facts = [("Atelier Nacre","Découvrez les gravures de nos artisans et leurs techniques."),
+             ("Harbor Museum for Children","This museum exhibits modern art and tapestries.")]
+    sources = {str(i):dict(title=n,snippet=n+" "+q,url=f"https://example.org/{i}")
+               for i,(n,q) in enumerate(facts)}
+    nominations = [dict(venue=n,source_id=str(i),detail_quote=q) for i,(n,q) in enumerate(facts)]
+    nominations.append(dict(venue="Unsupported Hall",source_id="0"))
+    decisions=[]
+    pool=candidates_from(nominations,sources,[],prefs,[],nominated_only=True,
+                         verify_headings=True,decisions=decisions)
+    assert {a["title"] for a in pool}=={n for n,q in facts}
+    assert [d["evidence"] for d in decisions]==["eligible","eligible","missing_name_in_source"]
+    assert all("_decision" not in row for row in pool+nominations)
+    assert "Nacre" not in json.dumps(decisions)

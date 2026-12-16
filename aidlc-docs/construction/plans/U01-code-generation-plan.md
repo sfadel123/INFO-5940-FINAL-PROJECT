@@ -569,3 +569,21 @@ Additional observed defects in step 2 affect application/venue_record.py, coordi
 5. Clarify the existing application/chat_edits.py resolution prompt and application/working.py guard messages. Use tests/integration/test_8090_wire.py to exercise the real interview boundary for search terms.
 
 6. Adjust application/establishments.py scoped restaurant evidence and add an independent positive and negative case to tests/integration/test_coordinated_mvp.py.
+
+### 8090 coverage correction
+1. Update src/travel_planner/application/establishments.py, application/day_review.py and coordinator.py for venue evidence, follow-up research and request attribution.
+2. Update static/app.js and templates/index.html for map control placement and accurate status.
+3. Check tests/integration/test_coordinated_mvp.py and offline suite. Record results in U01/code/implementation-verification.md, audit.md and aidlc-state.md. No paid retest.
+
+### 8090 P1–P3 decision fidelity follow-up
+1. Review active module, approval history, requirements, stories and existing overrides. Preserve module 55. No changes to financial controls.
+2. Update src/travel_planner/coordinator.py, application/day_plan.py, application/establishments.py, application/day_review.py, application/working.py, application/chat_edits.py and templates/index.html. Isolate unsupported heuristics and record outcomes through the existing validation channel.
+3. Compare identical inputs before/after and exercise tests/integration/test_coordinated_mvp.py and tests/integration/test_8090_wire.py including privacy and real adapter decoding. Run regression suite. Check one focused live journey only after verified restart and credit checks.
+4. Record results, limits and any remaining uncertainty in U01/code/implementation-verification.md, audit.md and aidlc-state.md. No stage change.
+
+### Module 57 · coordinated order correction
+1. Update src/travel_planner/application/chat_edits.py, working.py and timing.py for explicit exchanges, day references and existing feasibility checks.
+2. Update src/travel_planner/main.py, static/app.js and templates/index.html for daily labels and header cleanup.
+3. Check tests/integration/test_8090_wire.py, offline London replay and regression suite. Record outcomes in U01/code/implementation-verification.md, audit.md and aidlc-state.md. No stage advancement.
+
+4. Update tests/api/test_browser_contracts.py for day-aware accessibility labels after the old global-index assertion failed. Align the offline request text with the two actual museum stops.
