@@ -40,11 +40,11 @@ class DevelopmentBudget(EvaluationBudget):
     def reserve(self,operation,payload,inputs=0,outputs=0):
         agent = self.slot.arm=="agent"
         limits = {**OUTPUT,"interview_facts":LIMITS["interview_facts"]} if agent else LIMITS
-        check(type(payload) is bytes and 0<len(payload)<=(512000 if agent else 131072))
+        check(type(payload) is bytes and 0<len(payload)<=131072)
         if operation=="research":
             check(inputs==outputs==0)
         else:
-            check(operation in limits and outputs==limits[operation] and 0<inputs<=(80000 if agent else 16000))
+            check(operation in limits and outputs==limits[operation] and 0<inputs<=(24000 if agent else 16000))
         amount = cost(Usage(inputs,0,outputs))
         ticket = uuid4().hex
         with self.ledger.transaction() as db:

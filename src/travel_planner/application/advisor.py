@@ -871,6 +871,9 @@ def agent_preferences(facts, model, reply, state):
         superseded = retract | (positive-negative if key in ("avoid","rejected","tentative") else set())
         prior = [v for v in facts.get(key,[]) if fold(v) not in superseded]
         values = [v for v in cited(key) if fold(v) not in retract]
+        if key=="food_preferences":
+            activities = {fold(v) for v in facts.get("requested_activities",[])}
+            values = [v for v in values if fold(v) not in activities]
         if key=="dietary":
             values.extend(v for v in cited("food_preferences") if fold(v) not in retract
                           and re.fullmatch(CONSTRAINT_EVIDENCE["dietary"][1],v,re.I))

@@ -182,6 +182,35 @@ class DiscoveryTools(FixtureTools):
             raise ValueError("Wrong destination")
         return row
 
+    def research_gaps(self):
+        """Identify missing choices without prescribing a venue, query or time."""
+        from .venue_record import same
+        message = self.context.get("message")
+        if message:
+            if isinstance(message,dict) and message.get("action")=="add":
+                prior = {v["candidate"] for v in self.context["schedule"]["visits"]}
+                if not any(key not in prior and any(c["source"] in self.fresh_sources
+                           for c in self.venue(key)["claims"]) for key in self.known):
+                    return ["Research and register the newly requested stop"]
+            return []
+        distinct = []
+        for key in sorted(self.known):
+            row = self.venue(key)
+            if not any(same(row,other) for other in distinct):
+                distinct.append(row)
+        days = (self.prefs.end-self.prefs.start).days+1
+        activities = sum(row["category"]=="activities" for row in distinct)
+        meals = len(distinct)-activities
+        gaps = []
+        if activities<days:
+            gaps.append(f"Only {activities} distinct activities for {days} days. Find more.")
+        if meals<days:
+            gaps.append(f"Only {meals} restaurants for {days} days. Find distinct dining options.")
+        for activity in self.context["preferences"].get("requested_activities",[]):
+            if not any(activity in row["topics"] for row in distinct):
+                gaps.append("Find evidence for "+activity)
+        return gaps
+
     def working_state(self, draft):
         return dict(eligible=self.registry(), draft=draft, searches_left=self.remaining,
                     pages=list(self.search_log.values()), places=self.points,
@@ -317,6 +346,9 @@ class DiscoveryTools(FixtureTools):
             self.projection = None
         else:
             result = super().validate_itinerary(proposal)
+        if "duplicates a venue" in result.get("issue",""):
+            result["action"] = ("Use each venue just once across the whole trip. Research other distinct venues "
+                                "if necessary. Leave a gap rather than repeating any stop.")
         self.trace.append(dict(operation="validation",status=result["status"],issue=result.get("issue"),
                                candidates=[v.candidate for v in proposal.visits]))
         if self.projection:

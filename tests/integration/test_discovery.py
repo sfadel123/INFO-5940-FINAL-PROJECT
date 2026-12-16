@@ -164,3 +164,29 @@ def test_fresh_evidence_needs_destination_and_keeps_unpriced_identity(agent_case
     result=tools.inspect_venue(nomination(item))
     assert result["eligible"] and tools.quote(result["candidate"]) is None
     assert not tools.venue(result["candidate"]).get("hours")
+
+
+def test_short_registry_triggers_discovery_before_repeating(agent_case):
+    tools,claim=discover(agent_case)
+    from datetime import timedelta
+    from dataclasses import replace
+    tools.prefs=replace(tools.prefs,end=tools.prefs.start+timedelta(days=3))
+    for hours in [None,"unsupported"]:
+        assert tools.inspect_venue(nomination(dict(claim,hours=hours)))["eligible"]
+    gaps=tools.research_gaps()
+    assert any("1 distinct activities for 4 days" in g for g in gaps)
+    assert any("0 restaurants" in g for g in gaps)
+
+
+def test_addition_requires_current_research_even_with_prior_catalog(agent_case):
+    tools,claim=discover(agent_case)
+    entry=tools.inspect_venue(nomination(claim))
+    day=agent_case.details["start"]
+    proposal=Proposal(visits=[dict(candidate=entry["candidate"],day=day,start="10:00",minutes=65,meal="None")])
+    tools.context.update(message={"action":"add"},schedule={"visits":[]})
+    tools.fresh_sources.clear()
+    assert tools.research_gaps()
+    assert tools.validate_itinerary(proposal)["status"]=="conflict"
+    tools.research(Lookup(query="parques",language="es",purpose="activity",page=0))
+    assert not tools.research_gaps()
+    assert tools.validate_itinerary(proposal)["status"]=="ok"

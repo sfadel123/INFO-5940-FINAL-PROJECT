@@ -130,6 +130,10 @@ def plan_offline(adapter, tools, context, progress=None, *, clock=time.monotonic
             "gaps, travel constraints, costs and alternatives. Return the validated proposal or repair it.")
     if interactive:
         history[0]["content"] += (
+            " Research with 1-2 queries at a time. Search independently for missing priorities and meals. "
+            "For each batch register multiple distinct real options in parallel, citing the exact spelling "
+            "from destination-specific sources. Never reuse a venue ID even on different days. "
+            "All local times must fall within 09:00 to 22:00. Never force a repeated stop to fill gaps. "
             " Cover EVERY requested date, include specific restaurants and address all priorities. "
             "Use a baseline search and focused searches. Register several distinct venues in parallel "
             "immediately after each research batch. Use null evidence and exact source names. "
@@ -158,17 +162,30 @@ def plan_offline(adapter, tools, context, progress=None, *, clock=time.monotonic
         if dynamic:
             state = tools.working_state(last_proposal)
             state["turns_left"] = 16 - turn
+            available = schema_tools(tools)
+            required = not tools.known
             if interactive:
                 state["tools_left"] = 32-len(seen)
+                gaps = tools.research_gaps()
+                state["missing_choices"] = gaps
+                if tools.known and (review or turn>=12 or len(seen)>=27):
+                    phase, available = "proposal", []
+                    state["next_action"] = "Compose the best supported schedule now. Include every day possible. No repeats."
+                elif gaps and tools.remaining and turn<11 and len(seen)<25:
+                    # Do not spend corrections on fitting too few venues into a longer trip.
+                    # The model still owns each research question and every nomination.
+                    found = any(e.get("name") in ("research","read_source") for e in latest)
+                    names = {"register_venue","read_source","research"} if found else {"research"}
+                    state["next_action"] = ("Register several different options from the latest results. "
+                        "Use exact source names." if found else "Search for the missing choices using new targeted queries.")
+                    available = [t for t in available if t["name"] in names]
+                    required = True
+                elif tools.known and not gaps:
+                    state["next_action"] = "Validate a complete schedule now. Keep visits unique."
             history = [*base, *([dict(role="user",content=json.dumps(state,ensure_ascii=False))]
-                                if latest or tools.known else []), *latest]
-            if interactive and tools.known and (review or turn>=13 or len(seen)>=28):
-                phase = "proposal"
-                available = []
-            else:
-                available = schema_tools(tools)
+                                if interactive or latest or tools.known else []), *latest]
             output = adapter.structured(history,bound_schema(Proposal,tools.known),phase,
-                                        deadline-clock(),available,require_tool=not tools.known)
+                                        deadline-clock(),available,require_tool=required)
             latest = []
             batch_sources = set()
         else:
@@ -181,6 +198,8 @@ def plan_offline(adapter, tools, context, progress=None, *, clock=time.monotonic
                     raise ValueError
                 proposal = Proposal.model_validate_json(part["text"])
                 result = tools.validate_itinerary(proposal)
+                if interactive:
+                    tools.events.append(("final",result["status"],result.get("issue","")[:160]))
                 last_proposal = proposal.model_dump()
                 checkpoint()
                 if result["status"] == "ok":
@@ -190,6 +209,8 @@ def plan_offline(adapter, tools, context, progress=None, *, clock=time.monotonic
                     phase = "proposal"
                     latest = [dict(role="user",content="Review and confirm or repair: "+json.dumps(result))]
                     continue
+                if interactive:
+                    review = None
                 if dynamic:
                     latest = [dict(role="user",content=json.dumps(result,default=str))]
                     phase = "review"
