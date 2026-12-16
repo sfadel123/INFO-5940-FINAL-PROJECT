@@ -95,3 +95,30 @@ def test_v1_launch_is_inert_and_records_are_separate(tmp_path,monkeypatch):
     runner.record("study","test")
     assert (tmp_path/"study.jsonl").read_text()=="original"
     assert json.loads((tmp_path/"v2-study.jsonl").read_text())["version"]=="v2"
+
+
+def test_supplemental_is_unique_and_limited_to_tromso(tmp_path):
+    from dataclasses import replace
+    from travel_planner.application.evaluation_budget import EvaluationBudget
+    from travel_planner.contracts import Usage
+    b = budget(tmp_path)
+    slot = replace(b.slot,city="tromso",condition="supplemental")
+    for bad in (replace(slot,city="busan"),replace(slot,arm="legacy")):
+        with pytest.raises(Denied):
+            bad.validate()
+    extra = EvaluationBudget(b.ledger,b.project,slot)
+    extra.settle(extra.reserve("research",b"fresh"),b"fresh",Usage(0,0,0))
+    with pytest.raises(Denied):
+        EvaluationBudget(b.ledger,b.project,replace(slot,session="3"*32)).preflight()
+    EvaluationBudget(b.ledger,b.project,replace(slot,session="4"*32,condition="fresh")).preflight()
+
+
+def test_natural_turns_are_separate():
+    from scripts.evaluate_813 import BROWSER, browser_turns
+    from types import SimpleNamespace
+    for city in BROWSER:
+        study = SimpleNamespace(cases=[(city,{},["technical"])],index=0,natural=True)
+        turns = browser_turns(study)
+        assert turns[-1]=="Yes" and len(turns)==len(set(turns))
+        assert all(word not in " ".join(turns) for word in
+                   ("technical","Time zone","/","USD","EUR","IDR"))

@@ -24,7 +24,9 @@ class Slot:
 
     def validate(self):
         check(self.city in DAYS and self.arm in ("legacy","agent"))
-        check(self.condition in ("matched","fresh") and re.fullmatch("[a-f0-9]{32}",self.session))
+        check(self.condition in ("matched","fresh") or
+              (self.city,self.arm,self.condition)==("tromso","agent","supplemental"))
+        check(re.fullmatch("[a-f0-9]{32}",self.session))
 
     @property
     def searches(self):
@@ -81,7 +83,7 @@ class EvaluationBudget:
         search = operation=="research"
         check(type(inputs) is int and type(outputs) is int)
         if search:
-            check(inputs==outputs==0 and s.condition=="fresh")
+            check(inputs==outputs==0 and s.condition in ("fresh","supplemental"))
         else:
             from .inference_budget import LIMITS
             limits = LIMITS if s.arm=="legacy" else OUTPUT
@@ -117,7 +119,10 @@ class EvaluationBudget:
                     selection = {"live_venues","day_review"}
                     check(sum((r["operation"] in selection)==(operation in selection) for r in models)
                           < (12 if operation in selection else 5))
-            check(amount+sum(r["amount"] for r in calls)<=(300_000_000 if s.arm=="agent" else 100_000_000))
+            limit = 300_000_000 if s.arm=="agent" else 100_000_000
+            if s.condition=="supplemental":
+                limit = 500_000_000
+            check(amount+sum(r["amount"] for r in calls)<=limit)
             check(amount+sum(r["amount"] for r in all_calls if r["city"]==s.city)<=800_000_000)
             check(amount+sum(r["amount"] for r in all_calls)<=min(CEILING,EVALUATION))
             check(amount<=p["available"])

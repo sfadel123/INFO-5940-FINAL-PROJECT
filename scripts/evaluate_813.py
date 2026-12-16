@@ -64,6 +64,42 @@ def cases():
                       f"{p['start']} to {p['end']}. {final}", "Yes"]
 
 
+# Browser input is kept separate from the immutable v1 technical fixtures.
+# Only send a clarification if the planner actually asks for that fact.
+BROWSER = {
+    "tromso": [
+        "Plan a trip to Tromsø, Norway from February 12 to 15, 2027 for six people. We love local culture and traditions and want to see the northern lights and reindeer. We can splurge and need a hotel.",
+        "Actually there are five of us. Our hotel is already booked, so please skip lodging. We want to spend a moderate amount.",
+        "Tromsø is in Norway.", "We'd like a mix of sights and local experiences.",
+        "Show prices in US dollars.", "February 12 through February 15, 2027."],
+    "busan": [
+        "Plan a trip to Busan, South Korea for three people on April 9, 2027. We want to visit temples and see the coast. We can splurge and need a hotel.",
+        "Actually it's just two of us. We already booked a hotel. Let's keep spending moderate.",
+        "Busan in South Korea.", "A mix of local spots and popular sights.",
+        "Show prices in US dollars.", "Just April 9, 2027."],
+    "tbilisi": [
+        "We're visiting Tbilisi, Georgia from December 21 to 22, 2026. Three of us love architecture and want great vegetarian food. We need a hotel and can splurge.",
+        "Actually there are two of us and we've booked a hotel. We can spend 140 euros each for the whole trip. We're vegetarian and can't walk very far.",
+        "Tbilisi in the country of Georgia.", "We like a mix of local spots and popular sights.",
+        "That's 140 euros per person for both days together.", "December 21 through 22, 2026."],
+    "yogyakarta": [
+        "Plan a trip to Yogyakarta, Indonesia from December 23 to 25, 2026 for four people. We'd love to learn about local crafts and history. We need lodging and can splurge.",
+        "Correction, there are three of us, two adults and an eight-year-old. Our hotel is booked. We have 1,500,000 Indonesian rupiah each for the trip. Keep things relaxed with midday breaks.",
+        "Yogyakarta in Indonesia.", "A mix of local experiences and famous sights.",
+        "That's 1,500,000 rupiah per person for all three days.", "December 23 through 25, 2026."],
+    "kaohsiung": [
+        "Plan a trip to Kaohsiung, Taiwan for two people from December 20 to 21, 2026. We love public art, cycling and night markets. We need a hotel and can splurge.",
+        "Actually I'm going solo. I'm an adult student and my hotel is booked. I have 85 US dollars total for the trip. I'd like to use public transit.",
+        "Kaohsiung in Taiwan.", "I'd like a mix of popular sights and local experiences.",
+        "That's 85 US dollars for both days together.", "December 20 through 21, 2026."],
+}
+
+
+def browser_turns(study):
+    city,_,turns = study.cases[study.index]
+    return BROWSER[city]+["Yes"] if study.natural else turns
+
+
 def digest(data):
     return sha256(json.dumps(data,sort_keys=True,default=str).encode()).hexdigest()
 
@@ -86,6 +122,7 @@ class Study:
         self.failed = False
         self.seen = set()
         self.geo = {}
+        self.natural = False
 
     def application(self,city,arm,condition):
         label = "-".join([city,arm,condition])
@@ -186,6 +223,15 @@ class Study:
         if self.current:
             city,p,turns = self.cases[self.index]
             self.current[1].budget.preflight()
+            if self.current[1].budget.slot.condition=="supplemental":
+                self.current[1].record("accounting",totals=self.current[1].budget.totals())
+                self.index = 1
+                for arm in ("legacy","agent"):
+                    self.control(*self.cases[1],arm,"matched")
+                self.index = 2
+                self.current = self.application("busan","legacy","fresh")
+                self.seen.clear()
+                return
             if self.current[1].budget.slot.arm=="legacy":
                 groups = self.current[1].groups
                 if groups and groups[0]:
@@ -227,7 +273,7 @@ def server(study):
                 if path=="/sample/interview" or path.endswith(("/draft","/chat-preview")):
                     body = await request.json()
                     msg = body.get("message")
-                    allowed = study.cases[study.index][2] if path=="/sample/interview" else EDITS
+                    allowed = browser_turns(study) if path=="/sample/interview" else EDITS
                     if msg not in allowed or msg in study.seen or body.get("saved_trip_id"):
                         return Response(status_code=403)
                     study.seen.add(msg)
@@ -260,7 +306,7 @@ def server(study):
         if not study.current:
             return "End of recorded cases."
         city,p,turns = study.cases[study.index]
-        items = "".join("<li>"+escape(t)+"</li>" for t in turns+list(EDITS))
+        items = "".join("<li>"+escape(t)+"</li>" for t in browser_turns(study)+list(EDITS))
         return (f"<h1>{VERSION} · {city} · {study.current[1].budget.slot.arm}</h1><a href='/'>Open planner</a><ol>{items}</ol>"
                 f"<form method='post' action='/advance?case={city}'><button>Close this case and run controls</button></form>")
 
@@ -322,18 +368,15 @@ def continue_unused(ledger,project,available,*,reviewed=False):
         check(not db.execute("SELECT frozen FROM trial_policy").fetchone()[0])
         check(db.execute("UPDATE policy SET expires=? WHERE frozen=0 AND project=?",
                          (int(time.time())+3600,project)).rowcount==1)
-    study.current = study.application("busan","legacy","fresh")
+    study.natural = True
+    study.current = study.application("tromso","agent","supplemental")
     record("study","resume",available=available,packet=digest(groups),original=manifest,
-           case_hash=before["hash"],model=HOSTED_MODEL)
-    study.index = 1
-    for arm in ("legacy","agent"):
-        study.control(*study.cases[1],arm,"matched")
-    study.index = 2
+           case_hash=before["hash"],browser_hash=digest(BROWSER),model=HOSTED_MODEL)
     return study
 
 
 def run():
-    if sys.argv[1:]!=["--continue-unused","--reviewed-v2"]:
+    if sys.argv[1:]!=["--continue-unused","--reviewed-v2","--supplemental-tromso"]:
         raise SystemExit("Step 8.13 is paused. Review v2 before continuing the original ledger.")
     check(sys.stdin.isatty() and "pytest" not in sys.modules and not any(os.getenv(k) for k in
           ("CI","PYTEST_CURRENT_TEST","OPENAI_API_KEY","OPENAI_LOG","OPENAI_BASE_URL",

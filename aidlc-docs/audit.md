@@ -43956,3 +43956,184 @@ Do not execute additional paid evaluation sessions until these corrections have 
 **Context**: Hold for team review of the runner and versioned comparison protocol. Four agent failures preclude the original 11/12 target. No architectural change, provider switch, merge or Step 8.14 authorization.
 
 ---
+
+
+## Interaction | Construction U01 | Step 8.13 v2 live authorization
+
+**Timestamp**: 2026-12-16T01:38:10Z (UTC recording time)
+
+**User Input**:
+```text
+### Step 8.13 v2 — Live evaluation authorization and product stabilization
+
+We approve the Step 8.13 v2 corrective implementation and proposed reporting amendment.
+
+
+
+We authorize resuming the remaining 17 controlled live evaluation sessions, along with one supplemental Tromsø evaluation, subject to the existing expenditure safeguards and renewed provider verification.
+
+### 1. Preserve evaluation integrity
+
+- Preserve all seven original v1 observations, including failures.
+- Record subsequent evaluation results separately as v2.
+- Retain the original acceptance criteria and transparently document unmet targets.
+- Compare equivalent results wherever possible.
+- Do not retroactively modify results or lower acceptance criteria.
+
+### 2. Realistic end-to-end testing
+
+We have noticed that time zones are explicitly mentioned during itinerary testing. We want to ensure our evaluation accurately reflects how ordinary travelers interact with Trotters.
+
+
+
+The application should automatically determine the destination's local time zone and use it internally for scheduling, opening hours, weather and calendar exports.
+
+
+
+Travelers should not ordinarily need to provide technical information.
+
+
+
+Ensure natural-language browser evaluations avoid artificially supplying:
+
+- Technical time zone identifiers.
+- Geographic coordinates.
+- Preselected establishments.
+- Structured interest categories.
+- Predefined activity schedules.
+- Currency codes the traveler has not provided.
+- Information the application is responsible for discovering.
+
+Allow GPT to ask relevant clarification questions when information is genuinely ambiguous.
+
+
+
+Distinguish controlled technical comparisons from genuine end-to-end browser evaluations. Document any information supplied by the testing framework that the production application would otherwise need to obtain independently.
+
+### 3. Supplemental Tromsø evaluation
+
+We authorize a fresh Tromsø v2 evaluation using the original traveler requirements and conversational corrections wherever possible.
+
+
+
+Specifically verify:
+
+- Successful itinerary completion.
+- Correct interpretation of updated traveler preferences.
+- Independent establishment discovery.
+- Successful establishment registration and scheduling.
+- Recovery from invalid tool references.
+- International pricing and currency conversion.
+- Accurate map locations.
+- Personalized activity descriptions.
+- Duplicate prevention.
+- Conversational editing, saving and reopening.
+
+Record this separately without replacing the original observations.
+
+### 4. Expenditure authorization
+
+Preserve the $30 project ceiling and $5 evaluation allocation.
+
+
+
+We authorize:
+
+- Up to $3.30 for the remaining 17 sessions.
+- Up to $0.50 for the supplemental Tromsø evaluation.
+
+Maintain persistent expenditure tracking, promotional credit verification, authenticated Tavily usage and existing execution safeguards.
+
+### 5. Evaluate actual product quality
+
+Provide the actual generated itineraries alongside the quantitative evaluation results.
+
+
+
+For each destination, assess:
+
+- Fulfillment of traveler preferences.
+- Genuine, identifiable establishments.
+- Informative and personalized descriptions.
+- Realistic activity durations and balanced daily schedules.
+- Geographic coherence.
+- Restaurant suitability.
+- Pricing and currency conversion accuracy.
+- Map and weather functionality.
+- Conversational modifications.
+- Saving and reopening functionality.
+
+Include browser screenshots of completed itineraries, maps and budget views where available.
+
+### 6. Measure architectural performance
+
+Compare the corrected implementation against previous equivalent results, including:
+
+- Successful itinerary completion.
+- Total generation time.
+- GPT requests and tool calls.
+- Input and output token consumption.
+- Research completeness.
+- Correction attempts and recovery.
+- Pricing and geographic coverage.
+- Actual expenditure per itinerary.
+
+Identify whether remaining limitations originate from GPT, Tavily, Python validation, external services or frontend integration.
+
+### 7. Product stabilization and completion
+
+We are now prioritizing product stabilization and completion of our approved requirements.
+
+
+
+Avoid unnecessary architectural expansion, prolonged investigations and additional optional features.
+
+
+
+Following evaluation, classify remaining work into three categories:
+
+- **Critical blockers** preventing reliable application usage.
+- **Mandatory outstanding requirements** from our approved acceptance criteria and course rubric.
+- **Optional improvements** that can be deferred.
+
+Recommend the shortest technically sound path toward completing Code Generation, formal Build and Test, and our remaining AI-DLC obligations.
+
+
+
+Do not silently reduce approved requirements or bypass approval gates.
+
+### 8. AI-DLC and GitHub compliance
+
+- Record our authorization and evaluation results in the appropriate AI-DLC documentation.
+- Update `audit.md` and `aidlc-state.md`.
+- Maintain recoverable Git checkpoints.
+- Commit, publish and verify appropriate changes through `frontend/trotters-mvp-public`.
+- Verify PR #1 synchronization and keep it unmerged.
+- Protect credentials and private information.
+- Preserve the existing primary application during testing.
+
+Execute the authorized evaluation autonomously wherever technically possible. If local Terminal execution is genuinely required, provide the exact updated command.
+
+### 9. Final recommendation
+
+Upon completion, provide an evidence-based recommendation regarding whether GPT-5.4 mini should become our primary planning agent, whether Tavily adequately supports our research requirements and whether we are ready for Step 8.14.
+
+
+
+Do not permanently change the default provider, remove Qwen, advance formal acceptance or begin Step 8.14 without separate approval.
+```
+
+**AI Response**: Approved reporting amendment, 17 unused slots plus separate Tromsø. Verify safeguards and natural browser intake before dispatch. Security and Resiliency disabled and skipped. Partial PBT active. Primary unchanged.
+
+**Context**: Construction U01 | Step 8.13 v2 live authorization
+
+<!-- audit-event u01-813-v2-go-1215 -->
+
+---
+
+## Construction U01 · Step 8.13 v2 operator launch
+**Timestamp**: 2026-12-16T01:39:50Z
+
+**AI Response**: Refreshed grants cover the run through January 13, 2027. Rounded usage matches the ledger. The restricted shell cannot bind localhost or resolve provider hosts. Requested one operator launch with --continue-unused --reviewed-v2 --supplemental-tromso and a dedicated-project confirmation. No credential disclosure.
+
+---

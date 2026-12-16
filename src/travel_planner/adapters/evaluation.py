@@ -135,7 +135,7 @@ class ComparisonSearch:
         self.first = True
 
     def search(self,query,*,limit,timeout):
-        if self.adapter.budget.slot.condition=="fresh":
+        if self.adapter.budget.slot.condition in ("fresh","supplemental"):
             return self.adapter.research(query,"auto",timeout,limit)
         if self.first:
             self.first = False
