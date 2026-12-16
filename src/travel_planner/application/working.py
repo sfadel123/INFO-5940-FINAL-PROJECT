@@ -194,7 +194,10 @@ def revise(trips, owner, key, details, plan, report, message, focus=None, *, ver
 
     if coordinated:
         from .chat_edits import consult_stops, research_alternatives
-        from .venue_record import same
+        from .day_plan import overlaps
+        def visit_context(visits):
+            return [{k:a.get(k) for k in ("title","aliases","venue_address","venue_detail","food_matches") if a.get(k)}
+                    for a in visits]
         selected = next((i for i,a in enumerate(rows,1) if a["event_uid"]==focus),None)
         intent = consult_stops(trips,message,rows,resolving=True,context={"focused_stop":selected})
         if not intent:
@@ -254,7 +257,7 @@ def revise(trips, owner, key, details, plan, report, message, focus=None, *, ver
                         missing = [topic]
                     target = dict(category="activities" if slot=="Experience" else "food",title=slot,matched_requests=missing)
                     extra = research_alternatives(trips,owner,key,version,prefs,target,message,
-                                                  [a["title"] for a in rows],sources)
+                                                  visit_context(rows),sources)
                     if not extra:
                         break
                     details.setdefault("nominations",list(listed)).extend(extra)
@@ -262,7 +265,7 @@ def revise(trips, owner, key, details, plan, report, message, focus=None, *, ver
                                            nominated_only=True,verify_headings=True)
                 options = []
                 for c in pool:
-                    if c.get("provider_unconfirmed") or (c["category"]=="food") != (slot!="Experience") or any(same(c,a) for a in rows):
+                    if c.get("provider_unconfirmed") or (c["category"]=="food") != (slot!="Experience") or any(overlaps(c,a) for a in rows):
                         continue
                     for day in days:
                         new = place(rows,c,day,slot)
@@ -270,7 +273,7 @@ def revise(trips, owner, key, details, plan, report, message, focus=None, *, ver
                             options.append(new)
                 if options:
                     ranked = consult_stops(trips,message,options,selecting=True,context=dict(
-                        addition=True,existing=[a["title"] for a in rows],interests=prefs.interests,avoid=prefs.avoid))
+                        addition=True,existing=visit_context(rows),foods=prefs.food_preferences,routine=prefs.context,interests=prefs.interests,avoid=prefs.avoid))
                     if ranked:
                         new = ranked[0]
                         return finish([*rows,new],"Proposed addition: "+new["title"]+" on "+str(day_of(new))+".",new)
@@ -289,7 +292,7 @@ def revise(trips, owner, key, details, plan, report, message, focus=None, *, ver
                 for fresh in ([True] if intent["fresh"] else [False,True]):
                     if fresh:
                         extra = research_alternatives(trips,owner,key,version,prefs,old,message,
-                                                      [a["title"] for a in rows+updated],sources)
+                                                      visit_context(rows+updated),sources)
                         if not extra:
                             break
                         details.setdefault("nominations",list(listed)).extend(extra)
@@ -297,7 +300,7 @@ def revise(trips, owner, key, details, plan, report, message, focus=None, *, ver
                                            nominated_only=True,verify_headings=True) if fresh else candidates
                     options = []
                     for c in pool:
-                        if c.get("provider_unconfirmed") or c["category"]!=old["category"] or any(same(c,a) for a in rows+fixed):
+                        if c.get("provider_unconfirmed") or c["category"]!=old["category"] or any(overlaps(c,a) for a in rows+fixed):
                             continue
                         if not set(old["matched_requests"]) <= set(c["matched_requests"]):
                             continue
@@ -308,7 +311,7 @@ def revise(trips, owner, key, details, plan, report, message, focus=None, *, ver
                     if options:
                         ranked = consult_stops(trips,message,options,selecting=True,context=dict(
                             replacing=i,original=old["title"],day=old["starts_at"][:10],
-                            other_visits=[a["title"] for a in fixed],interests=prefs.interests,
+                            other_visits=visit_context(fixed),foods=prefs.food_preferences,routine=prefs.context,interests=prefs.interests,
                             dietary=prefs.dietary,avoid=prefs.avoid,original_price=old.get("planning_price")))
                         if ranked:
                             updated[i-1] = ranked[0]

@@ -106,6 +106,9 @@ from duration alone. For monetary limits supply limits with decimal strings, sco
 (unknown if ambiguous), daily and strict flags. Use clear_limits for retracted categories.
 Distinguish broad interests from specific bookable or requested experiences. Use each concept
 in only one group. Do not restate a general theme as an experience.
+Keep dishes and cuisines in food_preferences, restrictions in dietary. Preserve the traveler's
+frequency and emphasis in routine, including recurring requests and corrections. A dish to try
+is an opportunity, not a theme for every meal. Keep dining search terms broad and varied.
 As soon as a destination and preferences are known, include public_searches in priority order,
 even if dates are missing. Return [] only if context is insufficient or prior terms stand.
 Use one entry per topic, including varied dining. Each topic is
@@ -474,7 +477,9 @@ unverifiable needs in unsupported_requirements. Never infer eligibility or permi
                 if first:
                     discovery_query = f"{destination} {strategy[first]}"
                 if "dining" in strategy:
-                    food_focus = " ".join([strategy["dining"], *preferences.dietary])
+                    broad_dining = " ".join([strategy["dining"], broad_dining])
+                    if not preferences.food_preferences:
+                        food_focus = broad_dining
             if cached:
                 by_id = cached["evidence"]
             else:
@@ -552,7 +557,7 @@ unverifiable needs in unsupported_requirements. Never infer eligibility or permi
                 food_focus = broad_dining
                 # Leave unused permits for the review, including dining and address gaps.
                 reserve = 0
-                if dining and days > 1 and remaining_searches > 2:
+                if dining and (days > 1 or preferences.food_preferences) and remaining_searches > 2:
                     supplement(f"{destination} {food_focus} local dinner restaurants diverse neighborhoods evening menus addresses", "meal")
                 for topic in independent:
                     if remaining_searches <= min(2,days):
@@ -622,6 +627,7 @@ unverifiable needs in unsupported_requirements. Never infer eligibility or permi
             phase("Selecting requested experiences, cultural stops and meals…")
             limit = min(10 if coordinated else 8, days * 5)
 
+            trial = None
             def select_batch(group, task, *, target_site=None):
                 if cached and not self.replay_selection:
                     return [{"source_id": stop["source_id"], "venue": stop["title"],
@@ -640,6 +646,11 @@ unverifiable needs in unsupported_requirements. Never infer eligibility or permi
                             "in context, specifying meal_period where supported. A lesson alone does not imply a meal. "
                             "For an explicit request use its exact wording in fit_interest and quote supporting evidence in detail_quote. "
                             "Cover each interest across the trip. Avoid repeating brands across branches unless requested. Distinguish trying a dish from ongoing dietary needs. "
+                            "For a food to try, nominate a supported restaurant with fit_interest equal to the food "
+                            "and detail_quote showing it on offer, including local equivalents. Compare prior nominations "
+                            "and scheduled coverage. Once covered, prioritize complementary options, not more specialists, "
+                            "unless the traveler wants repetition. Keep broad preferences influential and honor restrictions throughout. "
+                            "Consider alternate addresses, translations and nested visits before nominating another site. "
                             "Choose diverse meals and distinct physical sites, not umbrella institutions or page headings. "
                             "Check destination against the actual town and address, not a street named after it. "
                             "For public_address copy only a verbatim street address belonging to this venue, never a private pickup. "
@@ -678,7 +689,11 @@ unverifiable needs in unsupported_requirements. Never infer eligibility or permi
                         )},
                         {"role": "user", "content": json.dumps({
                             "destination": destination, "interests": interests,
-                            "already_nominated": list(dict.fromkeys(v.get("venue") for v in venues)) if coordinated else [],
+                            **({"already_nominated": [[v.get("venue"),v.get("public_address"),v.get("fit_interest"),
+                                                  v.get("detail_quote") if str(v.get("source_id")).startswith("meal-") else None]
+                                                  for v in venues],
+                                "scheduled": [[a["title"],a.get("food_matches",[])] for a in trial[1]] if trial else []}
+                               if coordinated else {}),
                             "mode": preferences.mode.value, "pace": preferences.pace,
                             "dates": [str(preferences.start), str(preferences.end)], "people": preferences.party_size,
                             "styles": styles, "contextual_ideas": ideas, "transportation": transport,
@@ -800,12 +815,13 @@ unverifiable needs in unsupported_requirements. Never infer eligibility or permi
             def key(a):
                 return a["source_id"], a["title"]
 
+            duplicates = {tuple(k) for k in report.get("duplicate_keys",())} if coordinated else set()
             excluded = {k for k,v in edits.items() if v == "replace"}
             invalid = {f["title"] for f in report["findings"] if f["action"]=="replace"
                        and any(title==f["title"] for _,title in excluded)
-                       and f["issue"] in ("identity","repetition")}
+                       and f["issue"] in ("identity","repetition","duplicate")}
             def reschedule():
-                revised = [dict(a, _suggestion=edits.get(key(a))) for a in choices if key(a) not in excluded]
+                revised = [dict(a, _suggestion=edits.get(key(a))) for a in choices if key(a) not in excluded and key(a) not in duplicates]
                 return layout(preferences, revised, by_id, owner, trip_id, retrieved_at,
                               rates, rate_day, budget_rate, self.cached_place)
 
@@ -816,6 +832,9 @@ unverifiable needs in unsupported_requirements. Never infer eligibility or permi
                 # GPT orders the research needs. Keep explicit and daily gaps visible
                 # even when the reviewer overlooked them.
                 research = list(report.get("research",()))
+                if dining:
+                    research.extend(f"food-{i}" for i,food in enumerate(preferences.food_preferences)
+                                    if not any(food in a.get("food_matches",()) for a in trial[1]))
                 research.extend(f"request-{i}" for i,r in enumerate(requests) if r not in requests_met(trial[1]))
                 counts = visit_counts(preferences,trial[1])
                 if min(counts.values()) < target:
@@ -845,7 +864,13 @@ unverifiable needs in unsupported_requirements. Never infer eligibility or permi
                         break
                     kind, _, index = option.partition("-")
                     prefix = "culture"
-                    if kind=="request":
+                    if kind=="food":
+                        prefix = "meal"
+                        dish = preferences.food_preferences[int(index)]
+                        if any(dish in a.get("food_matches",()) for a in trial[1]):
+                            continue
+                        query = f"{destination} {dish} restaurants menu addresses {broad_dining}"
+                    elif kind=="request":
                         prefix = "request"
                         query = f"{destination} {requests[int(index)]} named providers alternative bookable sessions dates duration prices"
                     elif kind=="site":
@@ -884,6 +909,10 @@ unverifiable needs in unsupported_requirements. Never infer eligibility or permi
                                     "The target is identified in the user data.")
                         venues.extend(select_batch(group,task,target_site=stop["title"] if kind=="site" else None))
                     choices = eligible()
+                    if kind == "food":
+                        match = next((c for c in choices if dish in c.get("food_matches",())),None)
+                        if match:
+                            edits.setdefault(key(match),"prefer")
                     if kind == "interest":
                         # When days are already full, let the requested repair compete for a slot.
                         for candidate in choices:
@@ -900,6 +929,7 @@ unverifiable needs in unsupported_requirements. Never infer eligibility or permi
                 check, corrections = review(self.model, preferences, trial[1], by_id, deadline-monotonic()-5,
                                            requests=requests, choices=choices, target=target, screening=screening)
                 report["final_check"] = check
+                duplicates.update(tuple(k) for k in check.get("duplicate_keys",()))
                 if corrections:
                     from .application.day_review import acceptable_repair
                     def apply_review(batch):
@@ -911,7 +941,7 @@ unverifiable needs in unsupported_requirements. Never infer eligibility or permi
                         prior = edits, excluded, invalid
                         edits = edits | batch
                         excluded = excluded | replacements
-                        invalid = invalid | {f["title"] for f in findings if f["issue"] in ("identity","repetition")}
+                        invalid = invalid | {f["title"] for f in findings if f["issue"] in ("identity","repetition","duplicate")}
                         candidate = reschedule()
                         required = requests_met([a for a in trial[1] if a["title"] not in identities])
                         if (required <= requests_met(candidate[1])
@@ -950,6 +980,16 @@ unverifiable needs in unsupported_requirements. Never infer eligibility or permi
                     else:
                         items, itinerary, flags, evidence, costs, target = trial
                         report["rescheduled"] = True
+            # Optional repairs can be deferred. A confirmed duplicate cannot be restored
+            # simply to meet a count. Recompute costs and evidence with retained stops fixed.
+            if duplicates:
+                kept = [a for a in itinerary if key(a) not in duplicates or any(
+                    a.get(k) for k in ("session_times","locked","booked","completed","_repeat"))]
+                report["duplicates_removed_without_swap"] = len(itinerary)-len(kept)
+                if len(kept) < len(itinerary):
+                    items,itinerary,flags,evidence,costs,target = layout(
+                        preferences, [], by_id, owner, trip_id, retrieved_at, rates, rate_day, budget_rate,
+                        self.cached_place, fixed=kept)
             if not flags:
                 reason = "No sourced experiences fit the dates, mode and activity budget."
                 if requests:
@@ -962,6 +1002,8 @@ unverifiable needs in unsupported_requirements. Never infer eligibility or permi
                      "Times and durations are estimates. Check opening hours and availability."]
             if coordinated:
                 from .application.day_review import audit_schedule
+                if report.get("duplicates_removed_without_swap"):
+                    notes.append("I removed a repeated visit and left the time open.")
                 report["screening"] = screening
                 report["final_schedule"] = audit_schedule(report,preferences,itinerary,requests)
                 if report["status"]=="skipped" and deadline-monotonic()<9:
@@ -1090,11 +1132,11 @@ unverifiable needs in unsupported_requirements. Never infer eligibility or permi
                 # Keep the verified shortlist server-side for subsequent edits.
                 details["nominations"] = [
                     dict(source_id=c["source_id"],venue=c["title"],price_quote=c.get("price_quote"),
-                         hours_quote=c.get("hours_quote"),detail_quote=c.get("venue_detail"),
+                         hours_quote=c.get("hours_quote"),detail_quote=c.get("food_evidence") or c.get("venue_detail"),
                          fit_interest=c.get("fit_interest"),estimate_minutes=c.get("estimate_minutes"),
                          operator_quote=c.get("operator_quote"),local_alias=c.get("local_alias"),same_as=c.get("same_as"),
                          public_address=c.get("venue_address"),meal_quote=c.get("meal_quote"),meal_period=c.get("meal_period"))
-                    for c in sorted(choices,key=lambda a:a["_rank"]) if c["title"] not in invalid
+                    for c in sorted(choices,key=lambda a:a["_rank"]) if c["title"] not in invalid and key(c) not in duplicates
                 ]
             self.repository.save_preview(owner, trip_id, json.dumps({
                 **details, "live_preview": proposal, "baseline": baseline, "evidence": by_id,

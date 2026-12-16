@@ -103,10 +103,16 @@ def incompatible(a,b):
         return True
     if {fold(n).rpartition(" ")[2] for n in titles} == {"museum","gallery"}:
         return True
+    linked = any(x.get("same_as") and fold(x["same_as"])==fold(y["title"]) for x,y in ((a,b),(b,a)))
     for k in ("venue_address","meeting_address","listed_by"):
         if k=="venue_address" and a.get(k) and b.get(k) and same_street(a[k],b[k]):
             continue
         if k=="venue_address" and a.get(k) and b.get(k):
+            if linked:
+                # Explicit alias evidence survives wording differences, not conflicting premises.
+                left,right = (set(re.findall(r"\b\d+[a-z]?\b",r[k].split(",")[0].casefold())) for r in (a,b))
+                if not (left and right and left.isdisjoint(right)):
+                    continue
             # District prefixes can move a complete street out of first position.
             if fold(titles[0]) == fold(titles[1]):
                 xparts, yparts = ([fold(s) for s in r[k].split(",")] for r in (a,b))

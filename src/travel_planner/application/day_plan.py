@@ -408,6 +408,12 @@ def candidates_from(entries, sources, baseline, preferences, requests, *, discov
                 row["local_alias"] = alias
             if entry.get("same_as") and normalized(entry["same_as"]) in ranks:
                 row["same_as"] = entry["same_as"]
+            if food and fit in preferences.food_preferences and evidence_text:
+                citation = source_excerpt(entry.get("detail_quote"),evidence_text)
+                if (citation and fit not in row["food_matches"] and
+                        not re.search(rf"\b(?:no|without|no longer serves)\s+{re.escape(fit)}\b", evidence_text, re.I)):
+                    row["food_matches"].append(fit)
+                    row["food_evidence"] = citation
             if food and entry.get("meal_period") in ("breakfast","lunch","dinner"):
                 row["meal_period"] = entry["meal_period"]
             meal = source_excerpt(entry.get("meal_quote"),local_text)
@@ -508,10 +514,10 @@ def anchors(title):
 
 
 def overlaps(candidate, previous):
-    if venue_record.incompatible(candidate, previous):
-        return False
     if venue_record.same(candidate, previous):
         return not candidate.get("_repeat")
+    if venue_record.incompatible(candidate, previous):
+        return False
     if candidate["category"] != previous["category"] or candidate["category"] == "food":
         return False
     if candidate.get("matched_requests") and previous.get("matched_requests") and (
@@ -605,6 +611,16 @@ def layout(preferences, candidates, sources, owner, trip_id, retrieved, rates, r
     if any("_rank" in a for a in ranked):
         ranked.sort(key=lambda a: (a.get("_suggestion")!="prefer", not a["matched_requests"],
                                    a.get("_rank",0)))
+        # Keep the model's strongest supported match for each wish ahead of general dining.
+        # Do not limit how many times it can schedule a cuisine.
+        anchors_by_food = {}
+        for a in ranked:
+            for food in a.get("food_matches",()):
+                anchors_by_food.setdefault(food,a)
+        if anchors_by_food:
+            meals = iter(sorted((a for a in ranked if a["category"]=="food"),
+                                key=lambda a: (a.get("_suggestion")!="prefer",a not in anchors_by_food.values())))
+            ranked = [next(meals) if a["category"]=="food" else a for a in ranked]
     else:
         # Anchor visits before choosing nearby meals. Keep explicit requests first.
         # Resolve multi-purpose experiences before committing restaurant costs.

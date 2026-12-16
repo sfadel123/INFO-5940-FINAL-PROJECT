@@ -562,3 +562,51 @@ def test_same_landmark_with_district_prefix_and_distinct_branches():
     assert overlaps(a,b) and overlaps(b,a)
     assert not overlaps(dict(a,venue_address="12, Plaza del Sol"),dict(b,venue_address="13, Plaza del Sol"))
     assert not overlaps(dict(a,coordinates=(41.0,2.0)),dict(b,coordinates=(42.0,2.0)))
+
+
+def test_explicit_alias_works_across_address_wording_but_not_conflicting_sites():
+    from travel_planner.application.day_plan import overlaps
+    a = dict(title="Harbour Archive",venue_address="7 Wharf Lane",category="activities")
+    b = dict(a,title="Port Collection",same_as=a["title"],venue_address="Quayside entrance, Wharf Ln 7")
+    assert overlaps(a,b) and overlaps(b,a)
+    assert not overlaps(a,dict(b,venue_address="9 Wharf Lane"))
+    assert not overlaps(dict(a,coordinates=(22,8)),dict(b,coordinates=(23,8)))
+    assert not overlaps(dict(b,_repeat=True),a)
+
+
+def test_review_duplicate_removal_even_if_optional_repair_declined(tmp_path,monkeypatch):
+    monkeypatch.setattr("travel_planner.application.venue_quality.verify",lambda *a,**kw:0)
+    monkeypatch.setattr("travel_planner.application.day_review.acceptable_repair",lambda *args:False)
+    monkeypatch.setattr("travel_planner.coordinator.batches",
+                        lambda group,**kw: [{k:v} for k,v in group.items()])
+    class Check(Reviewer):
+        def generate(self,messages,schema_name,**kw):
+            data=json.loads(messages[1]["content"])
+            if schema_name=="live_venues":
+                if data["already_nominated"]:
+                    self.context_seen=any(row[3] for row in data["already_nominated"])
+                return super().generate(messages,schema_name,**kw)
+            if hasattr(self,"marked"):
+                return dict(findings=[])
+            meal=next(a for a in data["stops"] if a[4]=="Dinner")
+            self.marked=meal[3]
+            return dict(findings=[dict(index=meal[0],issue="duplicate",action="replace")])
+    model=Check()
+    with TestClient(create_demo(tmp_path/"distinct.sqlite",model=model,search=Sources())) as client:
+        client.get("/sample/session")
+        result=json.loads(client.post("/sample/trips/stream",json=trip()).text.splitlines()[-1])
+        plan=result["plan"]
+        assert model.context_seen
+        assert model.marked not in [a["title"] for a in plan["activities"]]
+        assert plan["day_review"]["duplicates_removed_without_swap"]==1
+
+
+def test_local_menu_match_requires_venue_evidence():
+    prefs=SampleTrips._preferences(dict(trip(),food_preferences=["potato dumplings"]))
+    quote="Bistro Hazel serves gnocchi di patate for dinner."
+    sources={"meal-1":dict(title="Bistro Hazel",snippet=quote,url="https://example.org/hazel")}
+    def matches(detail):
+        row=dict(source_id="meal-1",venue="Bistro Hazel",fit_interest="potato dumplings",detail_quote=detail)
+        return candidates_from([row],sources,[],prefs,[],nominated_only=True)[0]["food_matches"]
+    assert matches(quote)==["potato dumplings"]
+    assert matches("Unrelated menu from elsewhere")==[]

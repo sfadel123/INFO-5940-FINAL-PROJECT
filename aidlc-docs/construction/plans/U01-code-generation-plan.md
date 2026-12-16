@@ -557,3 +557,9 @@ Step 2 also covers application/day_plan.py and application/day_review.py for sco
 
 Step 2 continued after module 51 live evidence. Use the same advisor, coordinator, routes, template and HTTP fixture files to remove reply ambiguity, separate readiness from inquiry intent, preserve applicable search terms and verify through the actual provider boundary. Retain failed observations.
 Additional observed defects in step 2 affect application/venue_record.py, coordinator.py and tests/integration/test_coordinated_mvp.py. Confirm identity and repair behavior offline before deploying.
+
+### Approved 8090 dining and identity correction · Step 8
+
+1. Update src/travel_planner/coordinator.py, application/day_plan.py, application/venue_record.py and application/day_review.py under the same package for context, evidence, coverage, identity and repair.
+2. Align application/chat_edits.py and application/working.py for edit discovery. Update templates/index.html build marker.
+3. Exercise tests/integration/test_coordinated_mvp.py and the offline suite before one actual browser retest. Preserve failures in U01/code/implementation-verification.md, audit.md and aidlc-state.md. Publish to the existing public branch without merge.

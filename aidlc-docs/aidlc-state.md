@@ -969,3 +969,7 @@ U01 Step 8 · module 50 live intake reached confirmation. Generation was partial
 Module 51 live retest showed an empty reply, hidden confirmation and a cleared GPT search plan. U01 Step 8 corrective work continues under dec16-diagnostic-approval.
 
 U01 Step 8 · module 51 partial live outcome and module 52 corrections documented in [verification](construction/U01/code/implementation-verification.md). Offline checks passed. Module 52 live retest outstanding. No formal stage advancement.
+
+U01 Step 8 · dec16-dining-identity approved. Module 52 standalone retest superseded by combined verification. No stage change.
+
+U01 Step 8 · module 53 implemented and verified offline (502 passed, one dependency warning). Focused live verification pending. Formal approval and Build and Test remain open.
