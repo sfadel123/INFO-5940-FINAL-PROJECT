@@ -125,3 +125,5 @@ The team authorized design of a credit-funded comparison to address latency on t
 ## Delivery checkpoint · 16 December 2026
 
 The team is prioritizing a usable, personalized, researched itinerary. The [interactive comparison](aidlc-docs/construction/U01/code/interactive-comparison.md) records which features were demonstrated, which fell short and why 8090 was selected for planning. The vision remains the target. This checkpoint does not reduce scope or assert acceptance.
+
+The 16 December 8090 follow-up supports the same vision through editable, distinct recommendations and clearer consent and cost coverage. Reliable live dining, mapping and price coverage remain product goals.

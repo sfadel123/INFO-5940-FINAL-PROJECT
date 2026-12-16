@@ -62,3 +62,11 @@ The current composer sends free text without classification. Keep explicit contr
 ## 16 December 2026 · 8090 local stabilization verification
 
 FR-07, 10, 17, 23, 29. Keep individual prices, sources and Budget. Omit spend from day headings. Show unmatched requests and open meals. Map consent starts successive batches for a trip in this tab. Show pending, verified and unresolved states. Stop prevents further batches, but an in-flight server lookup may finish. Refresh requires renewed consent.
+
+## 16 December 2026 · Coordinated itinerary and consent reconciliation
+
+US-05/09/14. Number visible stop titles and accessible discussion labels across days, using the current itinerary order. Preview a replacement group together before saving. Numbers are display references, never persistent visit identifiers.
+
+US-26/27. The confirmation checkbox starts unchecked. Explain public venue website, OpenStreetMap and Open-Meteo disclosures. With permission, start the existing lookup queue on render and reuse permission for this trip in this tab. Reset the checkbox after building and on a new conversation. Preserve manual lookup, cancellation and unresolved states. No device location is requested.
+
+US-07/24/41. Show priced stop counts, excluded stops with reasons, open meals and lodging exclusions. Keep category and party estimates distinct from verified spending. Map coverage and complete pricing remain unverified.

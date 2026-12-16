@@ -46,26 +46,27 @@ def account_uncertain(ledger,project,snapshot):
         return row["amount"]
 
 
-def activate(ledger,project,credits,*,coverage=LIMIT):
-    check(credits>0 and type(coverage) is int and coverage>0)
+def activate(ledger,project,credits,*,coverage=LIMIT, snapshot=None):
+    check(type(credits) is int and 0<credits<10**12 and type(coverage) is int and coverage>0)
     budget = DevelopmentBudget(ledger,project)
     expiry = int(time.time())+3600
     if not ledger.root.exists():
         ledger.initialize(project)
         reconcile(ledger,project,PRIOR,min(LIMIT,coverage),expiry,RATE,isolated=True)
-        budget.initialize(min(credits,100))
-    else:
-        with ledger.transaction() as db:
-            spent,pending,used = db.execute("""SELECT coalesce(sum(amount),0),count(*)-sum(settled),
-                count(case when operation='research' then 1 end) FROM trial_calls""").fetchone()
-            check(not pending and spent<LIMIT)
-            policy=db.execute("SELECT * FROM policy").fetchone()
-            check(policy["project"]==project and policy["rate"]==RATE and policy["prior"]==PRIOR
-                  and not policy["frozen"] and 0<=policy["available"]<=LIMIT-spent)
-            cap,frozen = db.execute("SELECT credits,frozen FROM trial_policy").fetchone()
-            check(not frozen and used<cap<=100)
-            db.execute("UPDATE trial_policy SET credits=?",(min(cap,used+credits),))
-            db.execute("UPDATE policy SET expires=?, available=?",(expiry,min(coverage,LIMIT-spent)))
+        budget.initialize(0)  # no searches until the verified balance is installed
+    with ledger.transaction() as db:
+        spent,pending,used = db.execute("""SELECT coalesce(sum(amount),0),count(*)-sum(settled),
+            count(case when operation='research' then 1 end) FROM trial_calls""").fetchone()
+        check(not pending and spent<LIMIT)
+        policy=db.execute("SELECT * FROM policy").fetchone()
+        check(policy["project"]==project and policy["rate"]==RATE and policy["prior"]==PRIOR
+              and not policy["frozen"] and 0<=policy["available"]<=LIMIT-spent)
+        cap,frozen = db.execute("SELECT credits,frozen FROM trial_policy").fetchone()
+        check(not frozen and used<=cap)
+        # A concurrent launcher or search must not reallocate the same balance.
+        check(snapshot is None or snapshot==ledger.fingerprint())
+        db.execute("UPDATE trial_policy SET credits=?",(used+credits,))
+        db.execute("UPDATE policy SET expires=?, available=?",(expiry,min(coverage,LIMIT-spent)))
     budget.preflight()
     return budget
 
@@ -107,20 +108,22 @@ def protect(app, *, port=PORT):
 def run():
     import uvicorn
     args = sys.argv[1:]
-    snapshot = args[2] if len(args)==3 and args[:2]==["--agent","--account-uncertain"] else None
-    agent = args==["--agent"] or snapshot is not None
-    check(agent or not args)
+    agent = args[:1]==["--agent"]
     if agent:
-        # Check before renewing the shared window or displaying a startup URL.
-        with socket.socket() as probe:
-            probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-            try:
-                probe.bind(("127.0.0.1", 8091))
-            except OSError as exc:
-                import errno
-                if exc.errno == errno.EADDRINUSE:
-                    sys.exit("8091 is already in use. Stop the old 8091 server with Control+C before restarting. Leave 8040 and 8090 running.")
-                raise
+        args = args[1:]
+    check(not args or (len(args)==2 and args[0]=="--account-uncertain"))
+    snapshot = args[1] if args else None
+    port = 8091 if agent else PORT
+    # Check before reconciling or renewing the shared window.
+    with socket.socket() as probe:
+        probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        try:
+            probe.bind(("127.0.0.1", port))
+        except OSError as exc:
+            import errno
+            if exc.errno == errno.EADDRINUSE:
+                sys.exit(f"{port} is already in use. Stop only the old {port} server with Control+C before restarting.")
+            raise
     check(sys.stdin.isatty() and "pytest" not in sys.modules and not any(os.getenv(k) for k in
           ("CI","PYTEST_CURRENT_TEST","OPENAI_API_KEY","OPENAI_LOG","OPENAI_BASE_URL",
            "TRAVEL_OFFLINE_AGENT","TRAVEL_CACHED_ONLY")))
@@ -147,8 +150,11 @@ def run():
     answer=input("Enter verified for USD 30 or more, or the smaller verified balance in whole USD: ").strip()
     coverage=LIMIT if answer=="verified" else int(answer)*USD
     check(coverage>0)
+    before=ledger.fingerprint() if ledger.root.exists() else None
     credits=remaining(TavilySearch()._key)
-    budget=activate(ledger,project,credits,coverage=coverage)
+    if credits==0:
+        sys.exit("No free authenticated Tavily searches remain. Paid search is disabled.")
+    budget=activate(ledger,project,credits,coverage=coverage,snapshot=before)
     with ledger.transaction() as db:
         available=budget.policy(db)["available"]
     print(f"Monetary settlement active. USD {available/USD:.9f} available. No pending calls. Tavily free capacity {credits}.")

@@ -15,6 +15,8 @@ from .application.inference import invoke
 from .adapters.model import ModelResponseError
 from .adapters.search import AccessDenied, TavilySearch, ProviderUnavailable, SearchError, SearchRateLimited
 from .adapters.sources import collect_sources
+
+COORDINATED_SEARCH_CAP = 40
 from .application.advisor import PROMPT, pilot_prompt
 from .application.spending import budget_text
 from .application.day_review import review, annotate, visit_counts
@@ -276,16 +278,24 @@ class SampleTrips:
                 raise ModelResponseError("Planning timed out. Try again.")
 
         coordinated = getattr(self.model, "current_intake", False) is True and not self.interactive_agent
-        search_cap = discovery_cap(preferences.start, preferences.end, agent=coordinated)
+        # One trip-wide ceiling, including the baseline. Never a search target.
+        search_cap = COORDINATED_SEARCH_CAP if coordinated else discovery_cap(preferences.start, preferences.end)
+        selection_cap = search_cap if coordinated else 12
+        queried = set()
         remaining_searches = search_cap
 
         def search_sources(query, *, baseline=False):
             nonlocal remaining_searches, attempts
             limit = 10 if baseline or coordinated else 5
-            for attempt in range(2):
+            if coordinated:
+                key = " ".join(query.casefold().split())
+                if key in queried:
+                    return []
+                queried.add(key)
+            for attempt in range(1 if coordinated else 2):
                 if attempt:
                     phase("Retrying source search…")
-                if not baseline:
+                if coordinated or not baseline:
                     if not remaining_searches:
                         raise SearchError("No search attempts remain for this trip")
                     remaining_searches -= 1
@@ -302,12 +312,12 @@ class SampleTrips:
                     attempts += 1
                     results = self.search.search(query, limit=limit, timeout=min(30, remaining))
                     sources = collect_sources(results[:limit])
-                    if sources or attempt:
+                    if coordinated or sources or attempt:
                         return sources
                 except (AccessDenied, SearchRateLimited):
                     raise
                 except SearchError:
-                    if self.require_live or attempt:
+                    if coordinated or self.require_live or attempt:
                         raise
 
         # Bound retries across every batch and reserve time for validation and rates.
@@ -318,7 +328,7 @@ class SampleTrips:
             nonlocal calls
             for attempt in range(2):
                 remaining = deadline - monotonic() - 35
-                if remaining < 5 or calls >= 12:
+                if remaining < 5 or calls >= selection_cap:
                     raise ModelResponseError("No selection time remains.")
                 if attempt:
                     phase("Retrying local Qwen…")
@@ -393,7 +403,7 @@ class SampleTrips:
                 AttractionMode.ICONIC: "landmark and iconic cultural venue",
                 AttractionMode.HIDDEN_GEMS: "independently owned cultural venue",
             }[preferences.mode]
-            # Short trips have only two attempts. Preserve a specific request there.
+            # Prioritize a specific experience on a short visit.
             primary = requests[0] if requests and days == 1 else "landmarks museums historic sites"
             activity_style = STYLE_HINTS[styles["activities"]].split(",")[0]
             discovery_query = f"{destination} {primary} {focus} official opening hours admission {activity_style}"
@@ -419,7 +429,7 @@ class SampleTrips:
                 except AccessDenied:
                     raise
                 except ProviderUnavailable as exc:
-                    if self.require_live:
+                    if self.require_live and not (coordinated and by_id):
                         raise
                     search_warning = str(exc)
                     remaining_searches = 0
@@ -446,7 +456,7 @@ class SampleTrips:
                 except AccessDenied:
                     raise
                 except ProviderUnavailable as exc:
-                    if self.require_live:
+                    if self.require_live and not (coordinated and by_id):
                         raise
                     search_warning = str(exc)
                     remaining_searches = 0
@@ -540,7 +550,7 @@ class SampleTrips:
             phase("Selecting requested experiences, cultural stops and meals…")
             limit = min(10 if coordinated else 8, days * 5)
 
-            def select_batch(group, task):
+            def select_batch(group, task, *, target_site=None):
                 if cached and not self.replay_selection:
                     return [{"source_id": stop["source_id"], "venue": stop["title"],
                              "price_quote": stop.get("price_quote"), "hours_quote": stop.get("hours_quote")}
@@ -571,7 +581,9 @@ class SampleTrips:
                             "In detail_quote copy a distinctive feature verbatim from that venue's own listing that fits this traveler's interests. "
                             "For estimate_minutes suggest the visit length for this activity and pace, excluding travel. Prefer listed durations. "
                             "Use fit_interest only for a supplied interest or request directly supported by that detail. "
-                            "Prefer official general admission and full meal prices with payer basis. "
+                            "Compare current standard admission, ticket categories and meal prices with payer basis. "
+                            "Cite the same venue again for corroborating price evidence, using its exact name and address. "
+                            "Keep discounts, packages and optional charges separate from regular rates. "
                             "Never invent sessions or availability. "
                             "If a pace is provided, favor activities that fit it. "
                             "Honor stated preferences before profile suggestions. Exclude avoided venues. "
@@ -601,6 +613,7 @@ class SampleTrips:
                             "overall_per_person": str(preferences.total_budget_per_person) if preferences.total_budget_per_person is not None else None,
                             "currency": preferences.currency,
                             "requests": requests, "days": days, "sources": group, "max_venues": limit,
+                            **({"target_site":target_site} if target_site else {}),
                         }, ensure_ascii=False)},
                     ],
                     schema_name="live_venues",
@@ -645,7 +658,7 @@ class SampleTrips:
                 for index, group in enumerate(pair):
                     if not group:
                         continue
-                    if coordinated and (calls >= 12 or deadline-monotonic() < 40):
+                    if coordinated and (calls >= selection_cap or deadline-monotonic() < 40):
                         partial_selection = True
                         break
                     phase("Matching restaurants to the food budget…" if index else "Comparing cultural venues…")
@@ -690,12 +703,12 @@ class SampleTrips:
             # One pass through the existing review. The original candidate set
             # remains evidence-bound and the scheduler still checks every change.
             report, edits = {"status": "skipped", "findings": []}, {}
-            if (itinerary or coordinated) and getattr(self.model, "supports_review", False) is True and calls < 12:
+            if (itinerary or coordinated) and getattr(self.model, "supports_review", False) is True and (coordinated or calls < selection_cap):
                 phase("Checking requests, variety, timing and meals…")
                 report, edits = review(self.model, preferences, itinerary, by_id, deadline-monotonic()-5,
                                        requests=requests, choices=choices if coordinated else (),
                                        target=target if coordinated else None,
-                                       searches=min(remaining_searches, 12-calls) if coordinated else 0)
+                                       searches=min(remaining_searches, selection_cap-calls) if coordinated else 0)
             def key(a):
                 return a["source_id"], a["title"]
 
@@ -720,16 +733,24 @@ class SampleTrips:
                     research.append("activities")
                 if dining and meal_gaps(preferences,trial[1]):
                     research.append("meals")
+                covered = {a.get("fit_interest") for a in trial[1]}
+                research.extend(f"interest-{i}" for i,topic in enumerate(preferences.interests)
+                                if topic not in covered and not any(topic in a.get("matched_requests",[]) for a in trial[1])
+                                and not any(a.get("fit_interest")==topic for a in choices))
                 report["before_visits"] = visit_counts(preferences,itinerary)
                 report["searched"] = []
                 reviewed = sorted(itinerary,key=lambda a:a["starts_at"])
+                if "meals" in research:
+                    research.append("dining")
                 for option in dict.fromkeys(research):
+                    if option=="dining" and not (dining and meal_gaps(preferences,trial[1])):
+                        continue
                     if option == "meals" and (not dining or not meal_gaps(preferences,trial[1]) and
                                               option not in report.get("research",())):
                         continue
                     if option == "activities" and option not in report.get("research",()) and min(visit_counts(preferences,trial[1]).values()) >= target:
                         continue
-                    if not remaining_searches or calls >= 12 or deadline-monotonic() <= 40:
+                    if not remaining_searches or calls >= selection_cap or deadline-monotonic() <= 40:
                         break
                     kind, _, index = option.partition("-")
                     prefix = "culture"
@@ -739,7 +760,12 @@ class SampleTrips:
                     elif kind=="site":
                         stop = reviewed[int(index)]
                         prefix = "meal" if stop["category"]=="food" else "culture"
-                        query = f"{destination} {stop['title']} official site public address meeting point local name"
+                        pricing = "menu prices" if prefix=="meal" else "admission ticket prices"
+                        query = f"{destination} {stop['title']} official site {pricing} public address meeting point local name"
+                    elif kind=="dining":
+                        prefix = "meal"
+                        periods = sorted({g["period"] for g in meal_gaps(preferences,trial[1])})
+                        query = f"{destination} {' '.join(periods)} restaurants independent official websites menu hours {food_focus}"
                     elif kind=="meals":
                         prefix = "meal"
                         query = f"{destination} {food_focus} different local lunch dinner venues menus addresses"
@@ -747,24 +773,46 @@ class SampleTrips:
                         topic = preferences.interests[int(index)] if kind=="interest" else ", ".join(independent)
                         query = f"{destination} {topic} distinct {focus} public sites local names addresses visiting hours"
                     before = set(by_id)
+                    prior_attempts = attempts
                     supplement(query,prefix)
-                    report["searched"].append(option)
+                    if search_warning:
+                        break
+                    if attempts > prior_attempts:
+                        report["searched"].append(option)
                     extra = {k:v for k,v in by_id.items() if k not in before}
                     if not extra:
                         continue
                     for group in evidence_batches(extra):
-                        if calls >= 12:
+                        if calls >= selection_cap or deadline-monotonic() <= 40:
                             break
-                        venues.extend(select_batch(group,tasks[int(prefix=="meal")]))
+                        task = tasks[int(prefix=="meal")]
+                        if kind=="site":
+                            task = ("Re-nominate the requested venue if supported, even if already selected. "
+                                    "Prioritize its sourced public location and applicable prices. "
+                                    "The target is identified in the user data.")
+                        venues.extend(select_batch(group,task,target_site=stop["title"] if kind=="site" else None))
                     choices = eligible()
                     if kind == "interest":
                         # When days are already full, let the requested repair compete for a slot.
                         for candidate in choices:
-                            if candidate["source_id"] in extra:
+                            if candidate["source_id"] in extra and candidate.get("fit_interest")==preferences.interests[int(index)]:
                                 edits.setdefault(key(candidate),"prefer")
                     if snapshot is None and needs_conversion(choices):
                         snapshot = self.rates(retrieved_at.date(), deadline - monotonic())
                         rate_day, rates = snapshot or (None,{})
+                    trial = reschedule()
+            if (coordinated and trial is not original and trial[1] and report.get("searched")
+                    and report.get("status")=="reviewed" and deadline-monotonic()>15
+                    and {key(a) for a in trial[1]} != {key(a) for a in itinerary}):
+                # One check of newly scheduled options. No further search loop.
+                check, corrections = review(self.model, preferences, trial[1], by_id, deadline-monotonic()-5,
+                                           requests=requests, choices=choices, target=target)
+                report["final_check"] = check
+                if corrections:
+                    edits.update(corrections)
+                    excluded.update(k for k,v in corrections.items() if v=="replace")
+                    invalid.update(f["title"] for f in check["findings"] if f["action"]=="replace"
+                                   and f["issue"] in ("identity","repetition"))
                     trial = reschedule()
             if trial is not original:
                 from .application.day_review import acceptable_repair
@@ -908,6 +956,9 @@ class SampleTrips:
                 proposal["cached_sources"] = True
                 proposal["note"] = f"Using sources from {retrieved_at.date()} without a live refresh. " + proposal["note"]
             if coordinated:
+                if search_warning:
+                    proposal["research_notice"] = "Some follow-up searches were unavailable. This plan uses the sources already retrieved."
+                proposal["research_stats"].update(search_ceiling=search_cap,selection_ceiling=selection_cap)
                 # Keep the verified shortlist server-side for subsequent edits.
                 details["nominations"] = [
                     dict(source_id=c["source_id"],venue=c["title"],price_quote=c.get("price_quote"),

@@ -62,7 +62,7 @@ def review(model, prefs, itinerary, sources, seconds, *, requests=(), choices=()
         data["stops"].append([i, a["starts_at"][:16], a["ends_at"][11:16], a["title"], a["slot"],
                               a.get("area"), a.get("coordinates"), c["subtype"], c["intensity"], c["meal"],
                               a["replaces"], a["matched_requests"], a["price_quote"] or [o["evidence"][:95] for o in a.get("offers",[])[:2]],
-                              dict(identity=a.get("venue_key"), address=a.get("meeting_address") or a.get("venue_address"), source=a["source_id"],
+                              dict(interest=a.get("fit_interest"), aliases=a.get("aliases"), identity=a.get("venue_key"), address=a.get("meeting_address") or a.get("venue_address"), source=a["source_id"],
                                    listing=sources[a["source_id"]]["title"], fixed=bool(a.get("session_times")),
                                    detail=a.get("venue_detail") or section(a["title"], sources[a["source_id"]])[0][:300])])
     content = json.dumps(data, default=str, ensure_ascii=False, separators=(",",":"))
@@ -94,6 +94,8 @@ def review(model, prefs, itinerary, sources, seconds, *, requests=(), choices=()
         "uncertainty. Respect fixed times, requests, separate meals and source evidence. No invented facts.")
     if target:
         prompt += (" Compare every day including empty days against every interest and the visit goal. "
+                   "Treat an exhibition inside an already scheduled institution as one visit unless a return was requested. "
+                   "Compare the whole trip for overrepresented themes. Replace weaker repeats and prefer uncovered interests. "
                    "Meals do not fill activity gaps. A class alone cannot cover unrelated interests. "
                    "Check breakfast plans, included meals, missing restaurants, repeated cuisine, wrong towns, "
                    "umbrella names and missing meeting points. Request meal research for large dining gaps. "
@@ -101,7 +103,9 @@ def review(model, prefs, itinerary, sources, seconds, *, requests=(), choices=()
         if options:
             prompt += (" Return research option keys in priority order for important gaps requiring new evidence. "
                        "Balance the largest gaps against actual traveler priorities. Use site keys for public "
-                       "address or meeting point research. Return an empty array if no research is needed.")
+                       "missing public addresses, meeting points, menu prices or admission rates. "
+                       "Request only useful follow-ups. Remaining searches are a ceiling, never a quota. "
+                       "Return an empty array if no research is needed.")
     try:
         reply = invoke(model, [{"role": "system", "content": prompt}, {"role": "user", "content": content}],
                                schema_name="day_review", schema=schema, remaining_seconds=min(45 if target else 25, seconds))

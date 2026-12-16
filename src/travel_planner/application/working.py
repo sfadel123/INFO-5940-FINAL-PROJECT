@@ -49,7 +49,7 @@ def identify(text, rows, prefs, focus):
     return choices
 
 
-def revise(trips, owner, key, details, plan, report, message, focus=None):
+def revise(trips, owner, key, details, plan, report, message, focus=None, *, version=0):
     if getattr(trips,"interactive_agent",False):
         from .conversation import revise_agent
         return revise_agent(trips, owner, key, details, plan, report, message, focus)
@@ -168,13 +168,17 @@ def revise(trips, owner, key, details, plan, report, message, focus=None):
         result["activities"] = updated
         result["meal_gaps"] = meal_gaps(prefs,updated)
         result.pop("day_review",None)
+        from ..currency.offers import price_record
+        for item in updated:
+            if item.get("offers"):
+                price_record(item,rates,rate_day,prefs.currency,rate)
         result["planning_ranges"] = outlook(prefs,updated,sources,rates,rate,candidate_price)
         result["cost_summary"] = breakdown(prefs,updated,rate)
         for category, field in (("food","known_food_total_usd"),("activities","known_activity_total_usd")):
             values = [Decimal(a["unrounded_cost_usd"]) for a in updated if a["category"]==category and a.get("unrounded_cost_usd")]
             result[field] = str(display_cents(sum(values))) if values else None
         result["unmatched_requests"] = [r for r in requested if not any(r in a["matched_requests"] for a in updated)]
-        result["note"] = "Revised using the trip’s original sources. Check availability, hours and travel times."
+        result["note"] = "Revised using the trip’s research. Check availability, hours and travel times."
         result["unmatched_food"] = [v for v in prefs.food_preferences
                                     if not any(v in a.get("food_matches", []) for a in updated)]
         if result["unmatched_food"]:
@@ -187,6 +191,56 @@ def revise(trips, owner, key, details, plan, report, message, focus=None):
         if empty:
             result["note"] += " No visits on "+", ".join(empty)+"."
         return dict(plan=result,message=summary+" This draft is unsaved.",focus=target and target["event_uid"])
+
+    if coordinated:
+        from .chat_edits import consult_stops, research_alternatives
+        from .venue_record import same
+        selected = next((i for i,a in enumerate(rows,1) if a["event_uid"]==focus),None)
+        intent = consult_stops(trips,message,rows,resolving=True,context={"focused_stop":selected})
+        if not intent:
+            return dict(message="The planner is busy. Please try again shortly.")
+        if intent["intent"] != "other":
+            targets = list(dict.fromkeys(intent["targets"]))
+            if intent["intent"] != "replace" or not targets or any(type(i)!=int or not 1<=i<=len(rows) for i in targets):
+                return dict(message="Which visits should I replace? You can use names, days or stop numbers.")
+            updated = list(rows)
+            changes = []
+            if any(protected(rows[i-1]) for i in targets):
+                return dict(message="One of those visits is protected. No changes were applied.")
+            for i in targets:
+                old = rows[i-1]
+                fixed = updated[:i-1]+updated[i:]
+                for fresh in ([True] if intent["fresh"] else [False,True]):
+                    if fresh:
+                        extra = research_alternatives(trips,owner,key,version,prefs,old,message,
+                                                      [a["title"] for a in rows+updated],sources)
+                        if not extra:
+                            break
+                        details.setdefault("nominations",list(listed)).extend(extra)
+                    pool = candidates_from(extra,sources,details["baseline"],prefs,requested,
+                                           nominated_only=True,verify_headings=True) if fresh else candidates
+                    options = []
+                    for c in pool:
+                        if c.get("provider_unconfirmed") or c["category"]!=old["category"] or any(same(c,a) for a in rows+fixed):
+                            continue
+                        if not set(old["matched_requests"]) <= set(c["matched_requests"]):
+                            continue
+                        new = place(fixed,c,day_of(old),old["slot"])
+                        if new and old["replaces"]==new["replaces"]:
+                            outlook(prefs,[new],sources,rates,rate,candidate_price)
+                            options.append(new)
+                    if options:
+                        ranked = consult_stops(trips,message,options,selecting=True,context=dict(
+                            replacing=i,original=old["title"],day=old["starts_at"][:10],
+                            other_visits=[a["title"] for a in fixed],interests=prefs.interests,
+                            dietary=prefs.dietary,avoid=prefs.avoid,original_price=old.get("planning_price")))
+                        if ranked:
+                            updated[i-1] = ranked[0]
+                            changes.append(old["title"]+" → "+ranked[0]["title"])
+                            break
+                if updated[i-1] is old:
+                    return dict(message=f"No verified alternative fit {old['title']} on that day. I kept the whole itinerary unchanged.")
+            return finish(updated,"Proposed replacements: "+" · ".join(changes))
 
     if re.search(r"\b(?:never|don.t|do not|instead of)\s+(?:move|remove|drop|delete|skip|shift|cancel)",text):
         return dict(message="I’ve kept the itinerary unchanged.")

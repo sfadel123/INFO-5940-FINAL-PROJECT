@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>trotters · Plan a trip</title>
 <link rel="stylesheet" href="/static/app.css?v=40">
-<script type="module" src="/static/app.js?module=45"></script>
+<script type="module" src="/static/app.js?module=47"></script>
 </head>
 <body>
 <nav class="topnav" aria-label="Planner">
@@ -31,6 +31,7 @@
   </div>
   <p id="thinking" role="status" hidden>Thinking about your trip…</p>
   <div id="build-actions" hidden>
+    <label><input type="checkbox" id="preload-venues" autocomplete="off"> Prepare map and weather automatically for this trip in this tab. Check public venue websites, share venue names and addresses with OpenStreetMap and public coordinates with Open-Meteo. Your location stays private.</label>
     <button type="button" class="button primary" id="confirm-interview" hidden>Build my itinerary <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 1.5 5.5L19 9l-5.5 1.5L12 16l-1.5-5.5L5 9l5.5-1.5zM19 16l.7 2.3L22 19l-2.3.7L19 22l-.7-2.3L16 19l2.3-.7z" /></svg></button>
     <button type="button" class="button ghost" id="make-changes">Make changes</button>
   </div>

@@ -10,9 +10,9 @@ from types import SimpleNamespace
 from uuid import uuid4
 from collections import deque
 
-from .live_trial import LiveTrial, public_rows
+from .live_trial import LiveTrial, public_rows, SEARCH
 from .model import ModelResponseError
-from .search import TavilySearch, SearchError
+from .search import TavilySearch, SearchError, SearchRateLimited, AccessDenied
 from ..application.evaluation_budget import EvaluationBudget, OUTPUT
 from ..application.inference_budget import check, cost, LIMITS, PROJECT
 from ..config import load_pilot_key, ProviderSettings, HOSTED_MODEL
@@ -63,7 +63,10 @@ class DevelopmentBudget(EvaluationBudget):
             # Never risk the last project or promotional funds on an estimate.
             maximum = cost(Usage(CONTEXT-outputs,0,outputs)) if operation!="research" else 0
             check(maximum<=min(LIMIT-spent,p["available"]))
-            check(operation!="research" or used<credits)
+            if operation=="research" and used>=credits:
+                if agent:
+                    raise Denied("No verified search capacity remains")
+                raise SearchRateLimited("Verified free search capacity is exhausted.")
             db.execute("INSERT INTO trial_calls VALUES(?,?,?,?,?,?,?,?,0,0,?)",
                        (ticket,self.slot.session,hashlib.sha256(payload).hexdigest(),operation,
                         inputs,0,outputs,amount,int(time.time())))
@@ -73,6 +76,7 @@ class DevelopmentBudget(EvaluationBudget):
 class InteractiveGPT(LiveTrial):
     hosted = True
     current_intake = True
+    diagnostics_file = "coordinated-transport.jsonl"
 
     def check_scope(self):
         check(sys.stdin.isatty() and "pytest" not in sys.modules and not os.getenv("CI"))
@@ -80,6 +84,24 @@ class InteractiveGPT(LiveTrial):
               and self.budget.ledger.root==ROOT and ProviderSettings.load().provider=="openai"
               and os.getenv("TRAVEL_REQUIRE_AUTHENTICATED")=="1"
               and hashlib.sha256(load_pilot_key().encode()).hexdigest()==self.budget.project)
+
+    def post(self,url,raw,end,ticket=None):
+        if url!=SEARCH or self.budget.slot.arm=="agent":
+            return super().post(url,raw,end,ticket)
+        try:
+            reply = super().post(url,raw,end,ticket)
+            if not isinstance(reply,dict) or not isinstance(reply.get("results"),list):
+                raise ValueError
+            return reply
+        except (httpx.HTTPError,ValueError,AttributeError) as exc:
+            if ticket not in self.used:
+                raise
+            # Count the dispatched Basic attempt in full, even without results.
+            # It has zero OpenAI tokens. Never settle an inference here.
+            self.budget.settle(ticket,raw,Usage(0,0,0))
+            if isinstance(exc,httpx.HTTPStatusError) and exc.response.status_code in (401,403):
+                raise AccessDenied("Tavily authentication failed.") from None
+            raise SearchRateLimited("Tavily could not complete the search.") from None
 
     def resolve_zone(self,destination):
         """Ask only for a missing city mapping. Keep ambiguous destinations unresolved."""
@@ -105,10 +127,11 @@ class InteractiveGPT(LiveTrial):
                   service_tier="default",reasoning={"effort":"none"},background=False,
                   max_output_tokens=INTERACTIVE_LIMITS[schema_name],truncation="disabled",
                   text={"format":dict(type="json_schema",name=schema_name,strict=True,schema=contract)})
+        output = self.responses(body,schema_name,remaining_seconds)
         try:
-            return decode(contract,self.message(self.responses(body,schema_name,remaining_seconds)))
-        except (ValueError,KeyError,TypeError):
-            raise ModelResponseError("Could not read the planner response.") from None
+            return decode(contract,self.message(output))
+        except (ModelResponseError,ValueError,KeyError,TypeError) as exc:
+            raise self.response_failure("structured_output","settled",schema_name,{},exc) from None
 
     def __init__(self,budget):
         # No wire content is persisted. The signed ledger records usage and request hashes.
@@ -116,12 +139,10 @@ class InteractiveGPT(LiveTrial):
         self.trace = deque(maxlen=64)
 
 
-class InteractiveAgent(InteractiveGPT):
-    """Live tool loop on the shared development ledger. No fixed study slots."""
     def record_validation(self, **event):
         # Callers supply schema paths, error codes and counters only.
         try:
-            with (ROOT/"agent-tools.jsonl").open("a") as out:
+            with (ROOT/self.diagnostics_file).open("a") as out:
                 print(json.dumps({"validation":event}),file=out)
         except OSError:
             self.trace.append(("validation_log_unavailable",event["stage"]))
@@ -166,7 +187,13 @@ class InteractiveAgent(InteractiveGPT):
                                at=int(time.time()), **counts)
         failure = ModelResponseError(f"{stage} — {reason}. Reservation status: {hold}.")
         failure.first_limit = f"{stage} {reason}"
+        failure.safe_detail = str(failure)
         return failure
+
+
+class InteractiveAgent(InteractiveGPT):
+    """Live tool loop on the shared development ledger. No fixed study slots."""
+    diagnostics_file = "agent-tools.jsonl"
 
     def planning_limits(self):
         """Operator may lower planning limits without changing financial enforcement."""
@@ -203,6 +230,6 @@ class InteractiveSearch(TavilySearch):
         try:
             results = self.model.research(query,"auto",timeout,limit)
         except ModelResponseError:
-            raise SearchError("Authenticated research unavailable. Check the development allowance.") from None
+            raise SearchError("Research stopped. Check session authorization and any outstanding reservations.") from None
         self.last_result = "authenticated"
         return list(public_rows(results))

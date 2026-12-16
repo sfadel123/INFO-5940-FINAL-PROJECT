@@ -425,6 +425,9 @@ async function buildInterview() {
         const result = await exchange("/sample/interview/preview", {draft_id: interviewDraft.draft_id});
         if (revision !== tripRevision) return;
         const {start, end} = interviewDraft.facts;
+        const consent = document.querySelector("#preload-venues");
+        if (consent.checked && result.trip_id && result.plan.activities) lookupPermissions.add(result.trip_id);
+        consent.checked=false;
         showPreview(result, new Map([["start", start], ["end", end], ["destination", interviewDraft.facts.destination], ["party_size", interviewDraft.facts.party_size]]));
         chatLine("Planner", result.plan.assessment ? [result.plan.assessment.status,...result.plan.assessment.issues,"Keep chatting to change your trip. Save whenever you’re ready."].join(" · ") : "Your itinerary is ready. Want a slower pace or a different activity? Tell me here and we can adjust it.");
         confirmInterview.hidden = true;
@@ -448,6 +451,7 @@ newConversation.addEventListener("click", () => {
     if (available() && canLeave()) resetPlanner();
 });
 function resetPlanner() {
+    document.querySelector("#preload-venues").checked=false;
     if (manualChanged) form.reset();
     manualChanged = profileChanged = false;
     panel("planner");
@@ -1866,8 +1870,8 @@ function workspace(trip) {
             else image?.remove();
             const copy=el("div","",head);
             el("small",time+(a.duration_minutes?" · "+a.duration_minutes+" min":""),copy);
-            title.textContent=a.title;
-            title.setAttribute("aria-label","Discuss "+a.title+" in chat");
+            title.textContent=(j+1)+". "+a.title;
+            title.setAttribute("aria-label","Discuss stop "+(j+1)+" "+a.title+" in chat");
             copy.append(title);
             const desc=intro?.querySelector("p");
             if(desc) copy.append(desc);
@@ -1897,6 +1901,7 @@ function workspace(trip) {
         const gaps=(plan.meal_gaps || []).filter(g=>g.day===day);
         if(gaps.length) el("p","Open for "+gaps.map(g=>g.period).join(" and ")+". No restaurant was confirmed for this time.",inside).className="open-period";
     });
+    if(plan.research_notice) el("p",plan.research_notice,hero);
     if(plan.unmatched_food?.length || plan.unmatched_requests?.length) {
         el("p","Still unconfirmed · "+[...(plan.unmatched_requests||[]),...(plan.unmatched_food||[])].join(", "),hero);
     }
@@ -1923,7 +1928,16 @@ function drawBudget(b,root,source,plan,people) {
         for(const a of assumed) el("p",a.title+" · Estimated using "+a.planning_price.kind+".",top);
         const qualified=assumed.length>0 || b.rows.some(a=>a.offers?.some(q=>q.kind==="from" || q.season || ["child","student","infant","family"].includes(q.unit)));
         if(qualified) el("p","Starting rates and ticket options vary. Check ages, dates and eligibility before booking.",top);
-        if(count<b.rows.length || qualified || groups.length>1) el("p","Partial estimate · We can’t confirm the full trip fits your budget.",top);
+        const needsLodging = plan.lodging_booked===false || Boolean(plan.lodging);
+        if(needsLodging) el("p","Lodging is excluded from these stop totals. Room rates are shown separately when available.",top);
+        if(plan.meal_gaps?.length) el("p","Open meals are excluded from the total.",top);
+        const excluded=b.rows.filter(a=>!a.planning_price);
+        if(excluded.length) {
+            const missing=el("details","",top);
+            el("summary",excluded.length+" stops excluded from this estimate",missing);
+            for(const a of excluded) el("p",a.title+" · "+(a.price_conflict?"Conflicting rates":a.offers?.length?"Check ticket type or eligibility":"No supported price"),missing);
+        }
+        if(count<b.rows.length || qualified || groups.length>1 || needsLodging || plan.meal_gaps?.length) el("p","Partial estimate · We can’t confirm the full trip fits your budget.",top);
         if(groups.length) el("p",count+" of "+b.rows.length+" stops priced · Excludes unknown expenses",top);
         for(const [unit,g] of groups) {
             const grid=el("div","",root);

@@ -2,7 +2,7 @@
 import re
 from urllib.parse import urlsplit
 
-from .research import normalized, section
+from .research import normalized, section, supported_heading
 from .venue_quality import direct, specific
 
 TYPE = re.compile(r"\b(?:restaurant|restoran|konoba|pizzeria|pizzéria|osteria|ristorante|trattoria|caff[eè]|caf[eé]|bistro|bistrot|brasserie|taverna|cantina|bakery|forno|gelateria|ćevabdžinica|bar|kitchen|eatery)\b", re.I)
@@ -75,7 +75,7 @@ def associate(entries,sources):
                 yield dict(source_id=other,venue=name)
 
 
-def identify(name, source, city, body, kind, entry, sources):
+def identify(name, source, city, body, kind, entry, sources, *, nominated=False):
     """Return an independently supported restaurant identity or no candidate."""
     # A priced line item is a claim, never the identity of its seller.
     if PRICE.search(name) or re.search(r"[:|]\s*(?:\d|[€£$])", name):
@@ -108,6 +108,18 @@ def identify(name, source, city, body, kind, entry, sources):
     if re.search(r"\s+[|–—-]\s+", name) and any(
             TYPE.search(part) and direct(part,city,source)
             for part in re.split(r"\s+[|–—-]\s+", name)):
+        return None
+    # A named dining listing corroborated by a second publisher need not
+    # contain an English business suffix. Keep only its own scoped evidence.
+    if nominated and kind in ("listing","heading","title") and (address(body) or SIGNAL.search(body)):
+        host = urlsplit(source["url"]).hostname
+        for ref, other in sources.items():
+            if not ref.startswith("meal-") or urlsplit(other["url"]).hostname == host:
+                continue
+            other_body, other_kind = section(name, other)
+            if other_kind in ("listing","heading","title") and (address(other_body) or SIGNAL.search(other_body)):
+                return body,kind
+    if nominated and kind == "heading" and not supported_heading(name,body,source):
         return None
     if kind == 'title' and TYPE.search(source['title']) and SIGNAL.search(body) and (
             normalized(source['title']) == label+' restaurant'):

@@ -207,3 +207,31 @@ The user reported improved conversation but insufficient dining variety, incompl
 462 offline tests passed with seed 5940, one Starlette test client deprecation warning. Frontend script parsed with async syntax. Covered full versus excluded meals and partial days, translated city recognition, exact numbered street fallback and rejection of mismatching numbers, conflicting ticket evidence and read-only question or shortlist handling. A city outage now stops before the first venue. Earlier test assumptions about a fixed translated city and venue count were updated. The saved pricing replay increased coverage from one to four stops. Standard admission assumptions remain separate from verified spend.
 
 No new live result. Verify GPT variety, exact venue coverage, latency and price applicability on a fresh trip. Breakfast is flexible, new chat suggestions draw on the stored shortlist, and ambiguous map results remain unresolved. No evidence for formal acceptance.
+
+16 December 2026 · Interactive research renewal verified locally. 467 offline tests passed with one test-client deprecation warning. Tested renewal through 100 attempts, stale snapshot rejection, exhausted and zero balances, 401/429/503 handling, strict initial failure and recovery at final review with a visible notice. Frontend syntax checked. No new live verification, publication or stage change.
+
+## 16 December 2026 · 8090 diagnostic verification
+
+474 offline tests passed with seed 5940 and one Starlette deprecation warning. Isolated HTTP responses covered count rejection, schema rejection, timeout, absent usage, overrun and structured decoding. Browser route tests checked safe error visibility. A disposable copy of the reviewed ledger retained the full reservation and rejected duplicate reconciliation. This rehearsal did not modify the live ledger or establish actual billing.
+
+Subsequent operator execution verified by read-only inspection of the actual ledger. Exactly one matching uncertainty entry retained the full reviewed amount. Zero pending reservations. No reset, receipt fabrication or adjustment of the USD 30 ceiling. Exact provider charge remains unknown.
+
+## 16 December 2026 · 8090 flexible discovery
+
+Under dec16-8090-flex-approved, the existing coordinated search function records all attempts, including the baseline, against 40. Identical queries after case and whitespace normalization are skipped. Ten results per call, one review, a separate ceiling of 40 venue selection calls, the existing deadline, free Basic capacity and the project monetary checks remain. Review can request targeted public addresses and prices for existing stops. The same nomination and evidence checks apply. No destination rules or new agent.
+
+475 offline tests passed with seed 5940 and one Starlette deprecation warning. The coordinated stream fixture exceeded 12 selections, exercised public location and price queries and matched persistent attempts to search calls. The test consumed the remaining permits directly through the repository and verified refusal of attempt 41. Earlier interruption and financial recovery regressions passed. These checks do not establish live reasoning, latency, pricing or map coverage.
+
+## 16 December 2026 · Quality follow-up and retrospective reconciliation
+
+The implementation approval and short P1/P2 plan preceded the quality edits. The detailed functional, UI and resource records and this file inventory followed them. The team asked for reconciliation after a read-only rubric review. This records a process deviation, not a historical design approval. The earlier missed gate pushes and unverified resets remain unresolved.
+
+- P1. The first full run had two failures. The old browser assertion prohibited visible numbers. The fresh-research fixture revealed reuse of old choices even with explicit fresh intent. The implementation restricted that selection to new evidence. After correcting the fixture to use the actual save-draft route, 22 targeted tests passed. An injected provider proposed two replacements, followed by explicit save. The code checks protected targets, version, ownership, draft expiry and changed visit reports. Mixed operations, live interpretation and retrieval remain open.
+- P2. The confirmation handler was parsed and exercised offline with simulated controls. Both unchecked and checked paths yielded the expected permission at render and cleared the checkbox. This was not a live browser or external geocoder check. An adult-rate example with an existing computed amount now counts as an estimate. Party calculations retain decimal precision until display.
+- Review. A changed schedule after research can receive one extra bounded review without another discovery round. Existing selection and spending checks remain in force. Where two scoped offers are incompatible, the application must not invent a payable price. The model compares source evidence during nomination. There is no general automatic resolution of conflicting rates.
+- Retained evidence replay. The repeated institution collapsed to one candidate with its street address. Its separate exhibition tested as overlapping. Recalculating the unchanged trip still included only two stops, one listed and one estimated. The partial total was unchanged. No claim of more prices, more meals or better map coverage is supported by that replay.
+- Recheck following design alignment. In an isolated home without provider credentials, Python 3.12 ran the full suite with pytest -q --hypothesis-seed=5940. 479 passed in 19.58 seconds with one Starlette TestClient deprecation warning. No fresh provider calls or service restart. This is interim Code Generation evidence only.
+
+Before requesting generated-code acceptance, obtain separate permission for a user-led live check, verify coverage and protection behavior and complete outstanding U01 work including Step 9 traceability. Run formal Build and Test only after its prerequisites. Operations is outside course scope.
+
+Public checkout recheck before publication. The same 479 tests passed in 17.31 seconds with the same warning, using the existing isolated preview dependencies. Added lines matched the working checkout, new document links resolved, and the reviewed delta excluded runtime files. A fresh installation remains unverified.

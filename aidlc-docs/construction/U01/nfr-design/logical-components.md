@@ -31,3 +31,9 @@ One trip state and planning agent coordinate the existing service boundaries. C0
 ## 16 December 2026 · 8090 local stabilization verification
 
 NFR-02, 06. Location processing is separate from generation. Keep version and owner checks, deduplicate, reuse positive and short-lived negative results and stop on provider interruption. PublicPlaces serializes default requests with a one-second spacing within a Python process. This does not synchronize independent preview processes. Avoid concurrent public lookup runs. Generation has an advisory 35-second objective for comparable three-day trips. Existing operation deadlines, paid call admission, promotional coverage and the shared USD 30 ceiling remain unchanged.
+
+## 16 December 2026 · Interactive coordination and resource boundaries
+
+The existing 8090 coordinator retains GPT-5.4 mini nominations and review, authenticated Basic search, Python scheduling and SQLite. The persistent trip counter covers up to 40 discovery attempts including baseline, retries and replacement searches. Generation also bounds selection calls at 40. After a changed researched schedule one additional review may run with sufficient remaining time. No recursive discovery. A requested replacement may require one search per target under the shared limit. Only public trip topics go to search. Rejected proposals do not refund provider consumption.
+
+Launcher renewal uses verified remaining free capacity and persistent usage. Preserve the shared USD 30 ceiling, promotional window, outstanding reservations, frozen state and single-settlement checks. Record transport stage without raw provider payloads. UI consent governs optional public lookups separately. No new service, infrastructure, performance waiver or permission for live calls.

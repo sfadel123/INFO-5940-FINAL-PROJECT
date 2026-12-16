@@ -66,6 +66,8 @@ class Reviewer:
             return dict(venues=[dict(source_id=k,venue=v["title"],detail_quote=v["snippet"])
                                 for k,v in data["sources"].items()])
         assert schema_name=="day_review"
+        if "research_options" not in data:
+            return dict(findings=[])
         assert data["requests"] and data["stops"]
         meals=[a for a in data["stops"] if a[4] in ("Lunch","Dinner")]
         self.replace=meals[-1][3]
@@ -244,6 +246,8 @@ def test_review_directs_activity_search_despite_fulfilled_request(tmp_path,monke
                 reply["venues"]=[v for v in reply["venues"] if v["venue"]!="Unselected Museum"]
                 return reply
             assert schema_name=="day_review"
+            if "research_options" not in data:
+                return dict(findings=[])
             assert not data["missing"] and 0 in data["daily_visits_excluding_meals"].values()
             assert data["research_options"]["interest-1"]=="photography"
             reply=dict(findings=[],research=["interest-1"])
@@ -262,9 +266,8 @@ def test_review_directs_activity_search_despite_fulfilled_request(tmp_path,monke
         assert review["searched"][0]=="interest-1" and review["rescheduled"]
         assert min(review["after_visits"].values())>=1
         assert any("Norwich photography distinct" in q for q in search.queries)
-        from travel_planner.coordinator import discovery_cap
-        prefs=SampleTrips._preferences(data)
-        assert len(search.queries)<=1+discovery_cap(prefs.start,prefs.end,agent=True)
+        assert len(search.queries)==len(set(search.queries))<=40
+        assert plan["research_stats"]["search_ceiling"]==40
         assert not plan["unmatched_requests"]
         url="/sample/trips/"+result["trip_id"]
         assert client.post(url+"/accept",json=dict(request_id="save",expected_version=0)).is_success
@@ -347,3 +350,148 @@ def test_full_meal_depends_on_evidence_and_travel_window():
         assert coverage(row,time(10),time(12,30))==expected
     gaps=meal_gaps(prefs,[])
     assert [g["period"] for g in gaps]==["dinner","lunch","dinner","lunch"]
+
+
+def test_optional_search_exhausted_after_review_keeps_plan(tmp_path,monkeypatch):
+    from travel_planner.adapters.search import TavilySearch, SearchRateLimited
+    monkeypatch.setenv("TRAVEL_REQUIRE_AUTHENTICATED","1")
+    monkeypatch.setattr("travel_planner.application.venue_quality.verify",lambda *a,**kw:0)
+    class Search(Sources,TavilySearch):
+        mode="authenticated"
+        def __init__(self):
+            self.reviewed=False
+            self.failed=0
+        def search(self,query,**kw):
+            if self.reviewed:
+                self.failed+=1
+                raise SearchRateLimited("Verified free search capacity is exhausted.")
+            return super().search(query,**kw)
+    search=Search()
+    class Review(Reviewer):
+        def generate(self,messages,schema_name,**kw):
+            if schema_name=="day_review":
+                search.reviewed=True
+                return dict(findings=[],research=["meals","activities"])
+            return super().generate(messages,schema_name,**kw)
+    with TestClient(create_demo(tmp_path/"trip.sqlite",model=Review(),search=search)) as client:
+        client.get("/sample/session")
+        out=client.post("/sample/trips/stream",json=trip())
+        result=json.loads(out.text.splitlines()[-1])
+        assert result["type"]=="result",result
+        plan=result["plan"]
+        assert search.failed==1 and plan["activities"] and not plan["unmatched_requests"]
+        assert "sources already retrieved" in plan["research_notice"]
+        assert "search capacity" in plan["note"] and plan["day_review"]["searched"]==[]
+        blocked=client.post("/sample/trips/stream",json=trip())
+        assert json.loads(blocked.text.splitlines()[-1])["type"]!="result"
+
+
+def test_coordinated_review_can_research_past_twelve_batches(tmp_path,monkeypatch):
+    import sqlite3
+    from travel_planner.repositories.sqlite import TripRepository, VersionConflict
+    import pytest
+    monkeypatch.setattr("travel_planner.application.venue_quality.verify",lambda *a,**kw:0)
+    queries=[]
+    class Research(Sources):
+        def search(self,query,**kw):
+            assert query not in queries and kw["limit"]==10
+            queries.append(query)
+            if "meeting point local name" in query:
+                return [dict(title="Public listing",content="Official opening hours and ticket information.",
+                             url=f"https://example.org/pricing/{len(queries)}")]
+            return super().search(query,**kw)
+    class Selection(Reviewer):
+        def generate(self,messages,schema_name,**kw):
+            data=json.loads(messages[1]["content"])
+            if schema_name=="day_review":
+                keys=[k for k in data["research_options"] if k.startswith("site-")]
+                return dict(findings=[],research=keys)
+            if data.get("target_site"):
+                return dict(venues=[])
+            return super().generate(messages,schema_name,**kw)
+    path=tmp_path/"budget.sqlite"
+    with TestClient(create_demo(path,model=Selection(),search=Research())) as client:
+        client.get("/sample/session")
+        res=client.post("/sample/trips/stream",json=trip())
+        result=json.loads(res.text.splitlines()[-1])
+        assert result["type"]=="result",result
+        stats=result["plan"]["research_stats"]
+        assert 12<stats["model_selections"]<=40
+        assert any("menu prices" in q for q in queries) and any("admission ticket prices" in q for q in queries)
+        with sqlite3.connect(path) as db:
+            owner,used=db.execute("select owner_id,attempts from trips where trip_id=?",(result["trip_id"],)).fetchone()
+        assert used==stats["tavily_attempts"]==len(queries)<=40
+        repo=TripRepository(path)
+        for _ in range(used,40):
+            repo.reserve_discovery(owner,result["trip_id"],stats["search_ceiling"])
+        with pytest.raises(VersionConflict):
+            repo.reserve_discovery(owner,result["trip_id"],stats["search_ceiling"])
+
+
+def test_city_label_and_exhibition_do_not_create_another_visit():
+    from travel_planner.application.day_plan import overlaps
+    from travel_planner.application.venue_record import bind
+    def visit(title, location):
+        row=dict(title=title,venue_address=location,category="activities",source_url="https://example.org")
+        bind(row,"Bern, Switzerland","",set())
+        return row
+    museum=visit("Bern Textile Museum","Market Street 11")
+    assert overlaps(museum,visit("Bern Textile Museum","Bern, Canton, Switzerland"))
+    assert overlaps(museum,visit("Design at the Textile Museum","Bern"))
+    assert not overlaps(museum,visit("Bern Textile Museum","Lake Street 24"))
+
+
+def test_plural_replacement_preview_and_research(tmp_path,monkeypatch):
+    monkeypatch.setattr("travel_planner.application.venue_quality.verify",lambda *a,**kw:0)
+    class Edit(Reviewer):
+        targets=[]
+        def generate(self,messages,schema_name,**kw):
+            if schema_name=="schedule_edits":
+                if "resolution" in kw["schema"]["properties"]:
+                    return dict(resolution=dict(intent="replace",targets=self.targets,fresh=True))
+                return dict(choices=[1])
+            return super().generate(messages,schema_name,**kw)
+    class Search(Sources):
+        def search(self,query,**kw):
+            if "alternatives names" in query:
+                assert "switch" not in query
+                return [dict(title="Bistro "+n,content="Bistro "+n+" serves lunch and dinner with seasonal vegetables.",
+                             url="https://example.org/"+n) for n in ["Pear","Apple"]]
+            return super().search(query,**kw)
+    model=Edit()
+    with TestClient(create_demo(tmp_path/"edit.sqlite",model=model,search=Search())) as client:
+        client.get("/sample/session")
+        result=json.loads(client.post("/sample/trips/stream",json=trip()).text.splitlines()[-1])
+        path="/sample/trips/"+result["trip_id"]
+        rows=result["plan"]["activities"]
+        model.targets=[i for i,a in enumerate(rows,1) if a["category"]=="food"][:2]
+        response=client.post(path+"/draft",json=dict(request_id="change",expected_version=0,
+            message="Can you switch the first two meals for new suggestions?"))
+        draft=response.json()
+        assert "plan" in draft,draft.get("message",response.text[:200])
+        assert {a["title"] for a in draft["plan"]["activities"]}-{a["title"] for a in rows}=={"Bistro Pear","Bistro Apple"}
+        assert client.post(path+"/save-draft",json=dict(request_id="save",expected_version=0,token=draft["token"])).is_success
+
+
+def test_adult_cost_already_computed_is_still_an_assumption():
+    from decimal import Decimal
+    from travel_planner.application.outlook import outlook
+    prefs=SampleTrips._preferences(trip())
+    url="https://example.org/rates"
+    adult=dict(source=url,unit="adult",low="14",high="14",currency="USD",kind="published",evidence="Adults USD 14")
+    row=dict(source_url=url,category="activities",offers=[adult],unrounded_cost_usd="28")
+    totals=outlook(prefs,[row],{}, {},Decimal(1),None)["USD"]["total"]
+    assert totals["party"]==["28.00"]*2 and totals["listed"]==0
+    assert row["planning_price"]["kind"]=="adult rate for each traveler"
+
+
+def test_map_opt_in_is_before_first_render_and_resets():
+    from pathlib import Path
+    root=Path(__file__).parents[2]/"src/travel_planner"
+    html=(root/"templates/index.html").read_text()
+    assert 'id="preload-venues" autocomplete="off">' in html
+    script=(root/"static/app.js").read_text()
+    build=script.split("async function buildInterview()",1)[1].split("function resetPlanner()",1)[0]
+    assert build.index("if (consent.checked")<build.index("lookupPermissions.add")<build.index("showPreview(")
+    assert 'document.querySelector("#preload-venues").checked=false' in script
+    assert "if (active && lookupPermissions.has(trip.trip_id)) button.click()" in script

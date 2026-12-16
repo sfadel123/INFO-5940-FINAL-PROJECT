@@ -236,18 +236,19 @@ def candidates_from(entries, sources, baseline, preferences, requests, *, discov
                         and normalized(name) in normalized(source["snippet"])):
                     local_text, kind = heading, "title"
                     break
-        if verify_headings and kind == "heading":
+        if verify_headings and kind == "heading" and not (food and nominated_only):
             from .research import supported_heading
             if not supported_heading(name, local_text, source):
                 continue
         if food:
-            evidence = identify(name, source, city, local_text, kind, entry, sources)
+            evidence = identify(name, source, city, local_text, kind, entry, sources, nominated=nominated_only)
             if not evidence:
                 continue
             local_text, kind = evidence
             # Dense directory bullets are leads. Require a separately supported
             # listing to schedule, using only that listing's own facts.
-            if not discovery and kind == "listing" and len(ADDRESS.findall(source["snippet"])) > 1:
+            if not discovery and kind == "listing" and len(ADDRESS.findall(source["snippet"])) > 1 and not (
+                    nominated_only and len(ADDRESS.findall(local_text)) == 1 and normalized(name) in normalized(local_text)):
                 continue
         if food and kind == "heading" and re.search(r"neighbou?rhood|by area|districts?",source["title"],re.I):
             # Area guides often put the restaurant on its own line below a district.
@@ -421,7 +422,7 @@ def candidates_from(entries, sources, baseline, preferences, requests, *, discov
 
     def priority(item):
         matches_request = item["matched_requests"]
-        return (not matches_request, nominated_only and not (item.get("venue_address") or item.get("meeting_address")),
+        return (not matches_request, nominated_only and not (item.get("meeting_address") or item.get("venue_address") and normalized(item["venue_address"].split(",")[0]) != normalized(city.split(",")[0])),
                 item["category"]=="food" and bool(re.search(r"\s+[–—|]\s+",item["title"])), not item.get("duration_quote"), not item["hours_quote"], not item["table_price"] if matches_request else False,
                 not item["source_id"].startswith("request-"), not item["meal_prices"], not (item["price_quote"] or item.get("offers")), not item["closed"])
 
@@ -492,7 +493,9 @@ def overlaps(candidate, previous):
     if candidate.get("matched_requests") and previous.get("matched_requests") and (
             set(candidate["matched_requests"]) - set(previous["matched_requests"])):
         return False
-    return bool(anchors(candidate["title"]) & anchors(previous["title"]))
+    def sites(row):
+        return set().union(*(anchors(name) for name in [row["title"], *row.get("aliases",[])]))
+    return bool(sites(candidate) & sites(previous))
 
 
 def identity(title):
@@ -591,6 +594,15 @@ def layout(preferences, candidates, sources, owner, trip_id, retrieved, rates, r
     ranked.sort(key=variety)
     ranked.sort(key=lambda a: (a["category"] == "food", not a["matched_requests"],
                                a.get("_suggestion") != "prefer", a.get("_rank",0)))
+    # Represent each nominated interest before repeating it at equal priority.
+    seen_interests = set()
+    def coverage_order(row):
+        topic = row.get("fit_interest")
+        repeated = bool(topic and topic in seen_interests)
+        seen_interests.add(topic)
+        return (row["category"]=="food", not row["matched_requests"],row.get("_suggestion")!="prefer",repeated)
+    if any(a.get("_rank") is not None for a in ranked):
+        ranked.sort(key=coverage_order)
     for candidate in ranked:
         if any(matches(term, candidate["title"]) for term in preferences.avoid):
             continue

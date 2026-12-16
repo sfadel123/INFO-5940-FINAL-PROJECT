@@ -450,12 +450,14 @@ def sample_routes(trips, *, places=None, forecasts=None, routing=None):
             proposed = usable_interview_facts(result)
             extraction = ("rules" if budget_split_only(turn.message) else
                           "model" if all(k in result for k in schema["required"]) else "partial")
-        except ModelResponseError:
+        except ModelResponseError as exc:
+            if getattr(exc,"safe_detail",None):
+                raise HTTPException(503,"Chat paused. Prior answers preserved. "+exc.safe_detail) from None
             proposed = {}
             extraction = "unavailable"
         if agent and extraction=="unavailable":
             if getattr(trips.model,"current_intake",False) is True:
-                raise HTTPException(503,"Chat paused. Check the launcher’s credit window or allowance. Prior answers are unchanged.")
+                raise HTTPException(503,"Chat paused during trip intake. Prior answers are unchanged.")
             raise HTTPException(503,"Evaluation interview interrupted. Prior answers are unchanged.")
         facts, unsupported = merge(current, proposed, turn.message, state, unsupported,agent=agent)
         if (getattr(trips.model,"current_intake",False) is True and facts.get("destination")
@@ -727,9 +729,10 @@ def sample_routes(trips, *, places=None, forecasts=None, routing=None):
                 entry = drafts.get((identity,trip_id,row["version"],command.token))
                 if not entry or entry[0] <= monotonic():
                     raise HTTPException(409,"This draft expired. Reopen the trip.")
+                if entry[3] != row.get("report"):
+                    raise HTTPException(409,"Visit protections changed. Reopen the trip.")
                 plan = deepcopy(entry[1])
-                if trips.interactive_agent:
-                    details = deepcopy(entry[2])
+                details = deepcopy(entry[2])
         elif row["accepted_json"]:
             plan = json.loads(row["accepted_json"])
         else:
@@ -759,13 +762,13 @@ def sample_routes(trips, *, places=None, forecasts=None, routing=None):
                     if expires > monotonic():
                         details["_pending"] = prompt
             result = revise(trips,identity,trip_id,details,plan,json.loads(row.get("report") or "{}"),
-                            change.message,change.focus)
+                            change.message,change.focus,version=row["version"])
         except VersionConflict as e:
             raise HTTPException(409,str(e))
         except ValueError as e:
             return {"message":str(e)}
-        except ModelResponseError:
-            return {"message":"No safe revision available. Your plan is unchanged."}
+        except ModelResponseError as exc:
+            return {"message":getattr(exc,"safe_detail","No safe revision available.")+" Your plan is unchanged."}
         if trips.interactive_agent:
             with draft_lock:
                 pending_questions.pop(question_key,None)
@@ -780,7 +783,7 @@ def sample_routes(trips, *, places=None, forecasts=None, routing=None):
                 if len(drafts)>=128:
                     del drafts[next(iter(drafts))]
                 result["token"] = token_urlsafe(24)
-                drafts[identity,trip_id,row["version"],result["token"]] = monotonic()+3600,result["plan"],details
+                drafts[identity,trip_id,row["version"],result["token"]] = monotonic()+3600,result["plan"],details,row.get("report")
         return result
 
     @routes.post("/trips/{trip_id}/save-draft")
@@ -809,7 +812,7 @@ def sample_routes(trips, *, places=None, forecasts=None, routing=None):
         details["live_preview"] = plan
         try:
             version = repo.accept(identity,trip_id,change.request_id,digest(change.model_dump_json()),
-                                  row["version"],json.dumps(plan),preferences_json=json.dumps(details),expected_report=row.get("report") if trips.interactive_agent else ...)
+                                  row["version"],json.dumps(plan),preferences_json=json.dumps(details),expected_report=row.get("report"))
         except VersionConflict as e:
             raise HTTPException(409,str(e))
         return dict(version=version,plan=plan)

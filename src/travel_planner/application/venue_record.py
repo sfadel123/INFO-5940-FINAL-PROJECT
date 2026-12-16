@@ -45,6 +45,8 @@ def local_name(name, destination):
 
 def bind(row, destination, body, labels):
     name = row["title"]
+    if row.get("venue_address") and fold(row["venue_address"].split(",")[0]) == fold(destination.split(",")[0]):
+        row.pop("venue_address")
     short = name if row.get("session_times") else local_name(name, destination)
     base = re.split(r"\s+[–—|]\s+", short)[0]
     # Only collapse a descriptive subtitle when an independent base name exists.
@@ -127,9 +129,11 @@ def merge(target, extra):
             if not target.get(k) and extra.get(k):
                 target[k] = extra[k]
     # Keep claims attached to their original evidence. No transfer on name alone.
-    if (target.get("venue_address") and extra.get("venue_address") and
-            fold(target["venue_address"]) == fold(extra["venue_address"]) and
-            fold(target["title"]) == fold(extra["title"])):
+    address_match = (target.get("venue_address") and extra.get("venue_address") and
+                     fold(target["venue_address"]) == fold(extra["venue_address"]))
+    same_listing = (target.get("source_url") and target["source_url"] == extra.get("source_url")
+                    and target.get("evidence_kind")==extra.get("evidence_kind")=="title")
+    if (address_match or same_listing) and fold(target["title"]) == fold(extra["title"]):
         for offer in extra.get("offers",[]):
             if offer not in target.get("offers",[]):
                 target.setdefault("offers",[]).append(offer)

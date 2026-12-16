@@ -48162,3 +48162,290 @@ OK, make the necessary changes based on the recommendations you gave in order to
 <!-- audit-event dec16-8090-offline-verified -->
 
 ---
+
+
+## Interaction | Construction U01 Code Generation · 8090 S1–S5 live handoff
+
+**Timestamp**: 2026-12-16T15:48:03Z (UTC recording time)
+
+**User Input**:
+```text
+Ok let's proceed with live verification. Please restart the corrected 8090 application and open it for me to test. I'll enter the traveler request myself.
+```
+
+**AI Response**: Public a0194ae synchronized and PR 1 verified open. User authorizes a user-led 8090 verification. Existing Mac process requires local restart and renewed promotional attestation. No traveler input or paid inference by assistant.
+
+**Context**: Construction U01 Code Generation · 8090 S1–S5 live handoff
+
+<!-- audit-event dec16-8090-s5-user-live -->
+
+---
+
+
+## Interaction | Construction U01 · user-led verification
+
+**Timestamp**: 2026-12-16T15:55:09Z (UTC recording time)
+
+**User Input**:
+```text
+It returned: Authenticated research unavailable. Check the development allowance.
+```
+
+**AI Response**: Restart verified with the corrected frontend. No assistant submission. The reported run consumed the last 13 local search permits, reaching 100 shared attempts. No pending holds. Provider balance not established by this failure.
+
+**Context**: Construction U01 · user-led verification
+
+<!-- audit-event dec16-8090-s5-limit -->
+
+---
+
+
+## Interaction | Construction U01 · research availability
+
+**Timestamp**: 2026-12-16T15:55:09Z (UTC recording time)
+
+**User Input**:
+```text
+Approved
+```
+
+**AI Response**: Approved replacing cumulative interactive search cap with verified free Tavily capacity, preserving per-trip limits and continuing from adequate authenticated evidence on optional search interruption. Offline verification only. Preserve financial, authentication and formal gates.
+
+**Context**: Construction U01 · research availability
+
+<!-- audit-event dec16-8090-s5-renew -->
+
+---
+
+## Verification | U01 Code Generation · research renewal
+
+**Timestamp**: 2026-12-16T15:57:27.576818+00:00
+
+16 December 2026 · Interactive research renewal verified locally. 467 offline tests passed with one test-client deprecation warning. Tested renewal through 100 attempts, stale snapshot rejection, exhausted and zero balances, 401/429/503 handling, strict initial failure and recovery at final review with a visible notice. Frontend syntax checked. No new live verification, publication or stage change.
+
+---
+
+
+## Interaction | Construction U01 · interactive research renewal
+
+**Timestamp**: 2026-12-16T15:59:11Z (UTC recording time)
+
+**User Input**:
+```text
+let's proceed with the live verification
+```
+
+**AI Response**: User-led live verification authorized. New 8090 listener, module 46 and renewed ledger with 1125 remaining research permits and no pending holds. No assistant traveler submission.
+
+**Context**: Construction U01 · interactive research renewal
+
+<!-- audit-event dec16-8090-renewal-live -->
+
+---
+
+
+## Interaction | Construction U01 · intake interruption
+
+**Timestamp**: 2026-12-16T16:02:05Z (UTC recording time)
+
+**User Input**:
+```text
+It returned this:
+Chat paused. Check the launcher’s credit window or allowance. Prior answers are unchanged.
+```
+
+**AI Response**: User reported a paused conversation. Active window and positive allowance, one unsettled intake reservation. Exact failure and provider billing unavailable.
+
+**Context**: Construction U01 · intake interruption
+
+<!-- audit-event dec16-8090-hold -->
+
+---
+
+
+## Interaction | Construction U01 · financial recovery and diagnostics
+
+**Timestamp**: 2026-12-16T16:02:05Z (UTC recording time)
+
+**User Input**:
+```text
+Approved. Please proceed with both corrections, preserve the existing financial safeguards and update the AI-DLC documentation. Let me know when 8090 is ready for me to test again.
+```
+
+**AI Response**: Authorization for one audited full-value reconciliation and reuse of 8091 transport diagnostics on 8090. Preserve all financial checks and use offline verification. No assistant traveler submission.
+
+**Context**: Construction U01 · financial recovery and diagnostics
+
+<!-- audit-event dec16-8090-hold-approved -->
+
+---
+
+## Verification | Construction U01 · 8090 recovery
+
+**Timestamp**: 2026-12-16T16:04:19Z
+
+**AI Response**: Shared transport diagnostics implemented. 474 offline tests passed. Duplicate rejection verified with temporary records. The live ledger independently confirmed one matching full-value uncertainty entry and zero pending holds. Original cause and actual charge unknown. No live traveler request submitted by the assistant.
+
+---
+
+
+## Interaction | Construction U01 · coordinated research and conversation
+
+**Timestamp**: 2026-12-16T16:11:19Z (UTC recording time)
+
+**User Input**:
+```text
+Approve steps 1 and 2
+```
+
+**AI Response**: Implement flexible 40-attempt total and relaxed selection for 8090, then verify startup for a user-led conversation. Keep spend controls, factual checks, free-only search and prior failures. No assistant request or broader evaluation.
+
+**Context**: Construction U01 · coordinated research and conversation
+
+<!-- audit-event dec16-8090-flex-approved -->
+
+---
+
+
+## Interaction | Construction U01 · user-led conversation
+
+**Timestamp**: 2026-12-16T16:16:17Z (UTC recording time)
+
+**User Input**:
+```text
+command run in terminal
+```
+
+**AI Response**: New 8090 listener in the corrected checkout after implementation. Module 46 matched. Authenticated search configured and window renewed without pending holds. No assistant traveler submission.
+
+**Context**: Construction U01 · user-led conversation
+
+<!-- audit-event dec16-8090-flex-restart -->
+
+---
+
+
+## Interaction | Construction U01 · 8090 quality
+
+**Timestamp**: 2026-12-16T16:30:48Z (UTC recording time)
+
+**User Input**:
+```text
+Approved. Proceed with P1 and P2. Make sure these changes are application-wide, not Tromsø-specific, and avoid overcomplicating the architecture. Follow AI-DLC, verify offline and wait for my approval before live testing. Publish documents to github correctly
+```
+
+**AI Response**: User reported duplicate visits, sparse dining, unclear edit targets, failed replacements, manual map startup and inaccurate totals. Implement P1 then P2 offline. Publication scope clarified separately.
+
+**Context**: Construction U01 · 8090 quality
+
+<!-- audit-event dec16-8090-quality -->
+
+---
+
+
+## Backfill | Construction U01 · checkpoint review
+
+**Timestamp**: 2026-12-16T16:44:28Z (UTC recording time)
+
+**User Input**:
+```text
+[Privacy-safe summary of prior traveler feedback] Repeated museum and church visits, only one restaurant, numbered references absent from the screen, unsuccessful multi-stop replacements, manual lookup and unreliable budget coverage.
+```
+
+**AI Response**: Reported before dec16-8090-quality. Prior authorization and work remain recorded in order of entry. No raw itinerary, chat payload or local database attached.
+
+**Context**: Construction U01 · checkpoint review Reconstructed from visible conversation order. Original time unavailable.
+
+<!-- audit-event dec16-u01-traveler-feedback -->
+
+---
+
+
+## Backfill | Construction U01 · checkpoint review
+
+**Timestamp**: 2026-12-16T16:44:28Z (UTC recording time)
+
+**User Input**:
+```text
+Which instructions gated it separatetly? Which follows the rubric of what needs to be in git?
+```
+
+**AI Response**: Earlier user directions gated source publication. The course expects matching implementation, evidence, design and README. Asked whether to include source and tests alongside documentation.
+
+**Context**: Construction U01 · checkpoint review Reconstructed from visible conversation order. Original time unavailable.
+
+<!-- audit-event dec16-u01-publication-question -->
+
+---
+
+
+## Backfill | Construction U01 · checkpoint review
+
+**Timestamp**: 2026-12-16T16:44:28Z (UTC recording time)
+
+**User Input**:
+```text
+This is from the rubric: [Reference excerpt summarized] Resume after approved Inception, check records, reset context and push at gates, log exploratory questions, answer deliberately and keep prompts focused.
+```
+
+**AI Response**: Confirmed this work is within U01 Code Generation. Recommended a single reproducible development checkpoint. No formal gate or merge.
+
+**Context**: Construction U01 · checkpoint review Reconstructed from visible conversation order. Original time unavailable.
+
+<!-- audit-event dec16-u01-rubric-step-one -->
+
+---
+
+
+## Backfill | Construction U01 · checkpoint review
+
+**Timestamp**: 2026-12-16T16:44:28Z (UTC recording time)
+
+**User Input**:
+```text
+Are the repository updates that have been made compliant with the rubric: [Reference material summarized] Steps 1–3 cover handoff, design and code approvals, design-first corrections, extensions, evidence, Build and Test and stopping before Operations.
+```
+
+**AI Response**: Read-only review found five prior stage decisions, missed early gate pushes, unverified context resets, 24 changed files including the pending quality work, incomplete design alignment and outstanding formal gates. Reported that code followed the short plan amendment before the detailed design update. Recommended reconciliation, offline recheck and publication together.
+
+**Context**: Construction U01 · checkpoint review Reconstructed from visible conversation order. Original time unavailable.
+
+<!-- audit-event dec16-u01-rubric-inspection -->
+
+---
+
+
+## Interaction | Construction U01 · controlled reconciliation
+
+**Timestamp**: 2026-12-16T16:44:28Z (UTC recording time)
+
+**User Input**:
+```text
+Let's do this reconciliation
+```
+
+**AI Response**: Proceed with the recommended design and evidence reconciliation and publication of reviewed code, tests and records together. Preserve chronology and privacy. Retain open PR 1, current provider and stage. No live verification.
+
+**Context**: Construction U01 · controlled reconciliation
+
+<!-- audit-event dec16-u01-reconcile -->
+
+---
+
+
+## Interaction | Construction U01 · offline verification
+
+**Timestamp**: 2026-12-16T16:45:25Z (UTC recording time)
+
+**User Input**:
+```text
+[Verification outcome linked to dec16-u01-reconcile. No additional user approval.]
+```
+
+**AI Response**: Updated design, UI behavior, resource boundaries, FR and US scope, README, vision, technical environment, plan inventory and state. Preserved design timing deviation, missed gate pushes and unverified resets. 479 offline checks passed with one warning. Replay still prices only two stops. Prepare reviewed public delta without private runtime data. No live run or stage advancement.
+
+**Context**: Construction U01 · offline verification
+
+<!-- audit-event dec16-u01-reconcile-results -->
+
+---

@@ -70,3 +70,25 @@ Audit dec16-8090-limits authorizes the presented recommendations. Reuse the coor
 - [x] S5. Verify offline, record limits, checkpoint and check publication authorization. No formal stage change.
 
 Completed locally on 16 December 2026. See the S1–S5 verification record. Publication permission applies to the reviewed public development branch only. No live run, merge or formal gate transition.
+
+## 16 December 2026 · Interactive research availability
+
+Under dec16-8090-s5-renew, replace the historical interactive lifetime search allocation with verified free Basic capacity at launch. Keep FR-03 and FR-04, shared accounting, strict authentication and the project ceiling. Check recovery from optional interruptions using current-trip evidence and test exhaustion, renewal and financial isolation offline. Preserve the original evaluation protocol.
+
+16 December 2026 · Interactive research renewal verified locally. 467 offline tests passed with one test-client deprecation warning. Tested renewal through 100 attempts, stale snapshot rejection, exhausted and zero balances, 401/429/503 handling, strict initial failure and recovery at final review with a visible notice. Frontend syntax checked. No new live verification, publication or stage change.
+
+## 16 December 2026 · Intake hold follow-up
+
+Under dec16-8090-hold-approved, reuse snapshot recovery and shared transport diagnostics. Verify stage reporting, redaction and retained holds offline. Check the operator's ledger and listener before user-led testing. No broader planner or policy change.
+
+### 16 December 2026 · Flexible research and user-led conversation
+
+1. Reuse the existing counter, selection batches and one review to prioritize requested experiences, meal gaps, price evidence and public addresses. Avoid repeating queries. Verify total and interruption handling offline.
+2. Check the corrected launcher, ledger, authenticated configuration and visible chat before the traveler enters a request. No automatic submissions or further evaluation.
+
+### 16 December 2026 · Follow-up approved under dec16-8090-quality
+
+- [x] P1. Display consistent stop numbers, resolve multi-stop requests in context, reuse research for replacements, check identity, meal coverage and final repairs. Verify proposals, protection and generation offline.
+- [x] P2. Offer optional lookup consent before generation, reconcile supported prices and expose incomplete coverage. Verify offline and stop before live testing.
+
+Checked for implementation and offline verification only. See [verification results and limitations](../U01/code/implementation-verification.md). Live evaluation, generated-code acceptance and Build and Test remain open.

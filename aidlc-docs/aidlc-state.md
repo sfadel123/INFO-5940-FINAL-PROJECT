@@ -9,7 +9,7 @@
 - Product type: Greenfield travel planner, with pre-existing standalone example code
 - Workspace routing: Brownfield = true under workspace-detection.md's existing-code rule; analysis limited to examples
 - Current stage: CONSTRUCTION — approved U01 Code Generation in progress
-- Next action: Review offline 8090 results. Publication authorized under dec16-8090-publish-approved. Await authorization for user-led live verification. Keep PR 1 open.
+- Next action: Review the reconciled 8090 checkpoint. Await explicit live authorization. Keep PR 1 open.
 - Stop boundary: Generated code awaits separate approval after implementation and verification.
 
 ## Current checkpoint · December 15, 2026
@@ -916,3 +916,17 @@ Audit dec16-8090-limits authorizes the presented recommendations. Reuse the coor
 - [x] S5. Verify offline, record limits, checkpoint and check publication authorization. No formal stage change.
 
 Completed locally on 16 December 2026. See the S1–S5 verification record. Publication permission applies to the reviewed public development branch only. No live run, merge or formal gate transition.
+
+16 December 2026 · Interactive research renewal verified locally. 467 offline tests passed with one test-client deprecation warning. Tested renewal through 100 attempts, stale snapshot rejection, exhausted and zero balances, 401/429/503 handling, strict initial failure and recovery at final review with a visible notice. Frontend syntax checked. No new live verification, publication or stage change.
+
+## 16 December 2026 · Intake recovery
+
+Free capacity renewed successfully. A later intake interruption left a monetary hold. The approved recovery retained the full amount once, independently verified in the live ledger. The operator reported a Denied exit with the recovery flag. The reviewed snapshot is now consumed and must not be reused. All three receipt fingerprints match. Stage diagnostics verified offline. Code Generation stays open.
+
+## 16 December 2026 · 8090 flexible discovery
+
+See dec16-8090-flex-approved and the coordinated FR-03/04 amendment. Step 1 implemented and verified offline. Step 2 authorized for a user-led conversational check. The original intake failure remains unattributed. No additional evaluation, acceptance or stage change.
+
+## 16 December 2026 · Reconciled quality checkpoint
+
+U01 Code Generation Step 8 remains active. See [plan and retrospective file inventory](construction/plans/U01-code-generation-plan.md), [observed regression](construction/U01/code/interactive-comparison.md) and [verification](construction/U01/code/implementation-verification.md). The prior live authorization ended with the user-led check. 479 offline tests passed after reconciliation. Detailed design alignment followed the approved quality edits. Preserve missed historical gate pushes and unknown reset history. No acceptance or stage advancement. Record publication using Git and the remote branch and PR heads.

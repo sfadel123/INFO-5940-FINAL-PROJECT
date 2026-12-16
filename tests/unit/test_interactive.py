@@ -21,7 +21,7 @@ def test_allocation_cannot_reset_or_overlap(tmp_path):
     renewed = activate(ledger,project,9)
     with ledger.transaction() as db:
         assert renewed.policy(db)["available"]==LIMIT-129000
-        assert db.execute("SELECT credits FROM trial_policy").fetchone()[0]==2
+        assert db.execute("SELECT credits FROM trial_policy").fetchone()[0]==9
         db.execute("UPDATE policy SET expires=0")
     with pytest.raises(Denied):
         renewed.reserve("research",payload)
@@ -316,3 +316,51 @@ def test_all_operations_use_money_and_bind_receipts(tmp_path):
         b.settle(t,payload,usage)
         b.settle(t,payload,usage)
         assert b.totals()["spent"]==i*cost(usage)
+
+
+def test_interactive_renewal_at_historical_limit(tmp_path):
+    from travel_planner.adapters.search import SearchRateLimited
+    ledger=Ledger(tmp_path/"guest")
+    project="b"*64
+    first=activate(ledger,project,100)
+    def search(b):
+        ticket=b.reserve("research",b"query")
+        b.settle(ticket,b"query",Usage(0,0,0))
+    for _ in range(100):
+        search(first)
+    with pytest.raises(SearchRateLimited):
+        search(first)
+    with pytest.raises(Denied):
+        activate(ledger,project,0)
+    snapshot=ledger.fingerprint()
+    renewed=activate(ledger,project,2,snapshot=snapshot)
+    search(renewed)
+    with pytest.raises(Denied):
+        activate(ledger,project,2,snapshot=snapshot)
+    search(first)
+    with pytest.raises(SearchRateLimited):
+        search(renewed)
+    assert renewed.totals()["searches"]==102
+    renewed.preflight()
+    fresh=activate(Ledger(tmp_path/"new"),project,301)
+    with fresh.ledger.transaction() as db:
+        assert db.execute("SELECT credits FROM trial_policy").fetchone()[0]==301
+
+
+@pytest.mark.parametrize("status",[401,429,503])
+def test_dispatched_basic_failure_counts_once_without_blocking_inference(tmp_path,monkeypatch,status):
+    import httpx
+    from travel_planner.adapters.interactive import InteractiveGPT, InteractiveSearch
+    from travel_planner.adapters.search import SearchRateLimited, AccessDenied
+    from travel_planner.adapters.live_trial import LiveTrial
+    budget=activate(Ledger(tmp_path/"guest"),"b"*64,3)
+    model=InteractiveGPT.__new__(InteractiveGPT)
+    model.budget,model.used,model.search_key=budget,set(),"offline"
+    def fail(self,url,raw,end,ticket):
+        self.admit(url,raw,ticket)
+        httpx.Response(status,request=httpx.Request("POST",url)).raise_for_status()
+    monkeypatch.setattr(LiveTrial,"post",fail)
+    with pytest.raises(AccessDenied if status==401 else SearchRateLimited):
+        InteractiveSearch(model).search("public museums",limit=5,timeout=10)
+    assert budget.totals()["searches"]==1
+    budget.preflight()

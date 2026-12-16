@@ -203,7 +203,7 @@ def outlook(preferences, itinerary, sources, rates, rate, get_price):
         # Display only. Do not turn ticket options into confirmed costs or
         # pass them back to the scheduler as proof of meeting a spending cap.
         assumption = None
-        if not offer and row["category"]=="activities" and row.get("unrounded_cost_usd") is None:
+        if not offer and row["category"]=="activities":
             standard = [q for q in row.get("offers",[]) if q["unit"] in ("adult","ticket")
                         and not q.get("season") and q["kind"]=="published" and Decimal(q["low"])>0
                         and not re.search(r"(?i)\b(?:under|only|weekdays?|weekends?|discount|student|senior|child|family|members?|residents?|concession|reduced|per hour)\b",q["evidence"])]
@@ -213,7 +213,7 @@ def outlook(preferences, itinerary, sources, rates, rate, get_price):
                               else "one ticket per traveler")
         if row.get("eligibility_needed") and not assumption:
             continue
-        if offer and row.get("unrounded_cost_usd") is None:
+        if assumption or (offer and row.get("unrounded_cost_usd") is None):
             unit = offer["currency"]
             scale = 1 if offer["unit"]=="group" else size
             low, high = (Decimal(offer[k])*scale for k in ("low","high"))
@@ -241,10 +241,18 @@ def outlook(preferences, itinerary, sources, rates, rate, get_price):
                                 if row.get("price_basis") and row.get("price_quote") else row):
             amount, unit, basis = price
             low = high = party_price(amount, basis, party_size=size)
+            factor = usd_per_unit(unit,rates)
+            if factor and rate:
+                unit = preferences.currency
+                low = high = low*factor/rate
         elif (value := band(row.get("price_quote") or "")) and (
                 row.get("table_price") or re.search(r"\bpp\b|per person|/person", row["price_quote"], re.I)):
             unit, low, high = value
             low, high = low * size, high * size
+            factor = usd_per_unit(unit,rates)
+            if factor and rate:
+                unit = preferences.currency
+                low,high = low*factor/rate,high*factor/rate
         else:
             if row.get("price_quote") or row.get("lesson") or row.get("assumed_usd_per_person"):
                 continue

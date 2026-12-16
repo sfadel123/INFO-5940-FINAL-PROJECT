@@ -383,3 +383,11 @@ FR-28 retains the seven-factor 0–100 score as advisory. GPT may explain a diff
 ### 16 December 2026 · FR-03 coordinated GPT scope
 
 Under dec16-8090-limits, the coordinated 8090 path now uses the same bounded D04 discovery allowance above, including the shared trip counter and separate FR-04 baseline. Historical runs and local Qwen limits are unchanged. No financial ceiling changes.
+
+### 16 December 2026 · FR-03 and FR-04, 8090 only
+
+Approval dec16-8090-flex-approved supersedes the trip-length formula on coordinated 8090 only. Allow up to 40 Basic attempts per trip including the baseline. Count every attempt in the existing persistent trip counter. Baseline results remain distinct from recommendations. Retain the ten-result maximum, strict authentication, free capacity, time and monetary limits. Historical studies and other implementations retain their limits.
+
+### 16 December 2026 · Coordinated quality trace
+
+For 8090 the FR-03/04 amendment above covers replacement discovery too. FR-07, FR-10, FR-22/23 and FR-28 retain their evidence, distinctness, coverage, expense and privacy requirements. The [U01 rules](../../construction/U01/functional-design/business-rules.md) and [frontend behavior](../../construction/U01/functional-design/frontend-components.md) describe the implementation. An estimate, an unsaved proposal or a lookup attempt alone cannot establish acceptance.

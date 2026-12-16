@@ -456,3 +456,57 @@ Audit dec16-8090-limits authorizes the presented recommendations. Reuse the coor
 - [x] S5. Verify offline, record limits, checkpoint and check publication authorization. No formal stage change.
 
 Completed locally on 16 December 2026. See the S1–S5 verification record. Publication permission applies to the reviewed public development branch only. No live run, merge or formal gate transition.
+
+16 December 2026 · Interactive research renewal verified locally. 467 offline tests passed with one test-client deprecation warning. Tested renewal through 100 attempts, stale snapshot rejection, exhausted and zero balances, 401/429/503 handling, strict initial failure and recovery at final review with a visible notice. Frontend syntax checked. No new live verification, publication or stage change.
+
+### 16 December 2026 · Coordinated transport follow-up
+
+Approved by dec16-8090-hold-approved. Shared diagnostic handling and coordinated recovery implemented and verified offline. The live ledger confirmed a single conservative reconciliation, with no unresolved hold. See the interactive GPT launch record. No live inference by the assistant or stage advancement.
+
+### 16 December 2026 · 8090 flexible allowance
+
+Approval dec16-8090-flex-approved covers the coordinated allowance amendment and one user-led conversational verification. The implementation and offline checks are complete. See the U01 stabilization plan and implementation verification record. Traveller submission and broader product evaluation remain distinct. No acceptance, merge or stage advancement.
+
+### 16 December 2026 · Follow-up approved under dec16-8090-quality
+
+- [x] P1. Display consistent stop numbers, resolve multi-stop requests in context, reuse research for replacements, check identity, meal coverage and final repairs. Verify proposals, protection and generation offline.
+- [x] P2. Offer optional lookup consent before generation, reconcile supported prices and expose incomplete coverage. Verify offline and stop before live testing.
+
+Checked for implementation and offline verification only. See [verification results and limitations](../U01/code/implementation-verification.md). Live evaluation, generated-code acceptance and Build and Test remain open.
+
+### File inventory for the reconciled 8090 checkpoint
+
+Recorded after implementation. This is the actual paths changed since the preceding checkpoint, including earlier interactive recovery, discovery changes, quality corrections and the reconciliation. It is not evidence of a prior file-by-file approval.
+
+1. `README.md`
+2. `aidlc-docs/aidlc-state.md`
+3. `aidlc-docs/audit.md`
+4. `aidlc-docs/construction/U01/code/implementation-verification.md`
+5. `aidlc-docs/construction/U01/code/interactive-comparison.md`
+6. `aidlc-docs/construction/U01/code/interactive-gpt.md`
+7. `aidlc-docs/construction/U01/functional-design/business-rules.md`
+8. `aidlc-docs/construction/U01/functional-design/frontend-components.md`
+9. `aidlc-docs/construction/U01/nfr-design/logical-components.md`
+10. `aidlc-docs/construction/plans/U01-8090-stabilization.md`
+11. `aidlc-docs/construction/plans/U01-code-generation-plan.md`
+12. `aidlc-docs/inception/requirements/requirements.md`
+13. `aidlc-docs/inception/user-stories/stories.md`
+14. `scripts/interactive_gpt.py`
+15. `src/travel_planner/adapters/interactive.py`
+16. `src/travel_planner/application/chat_edits.py`
+17. `src/travel_planner/application/day_plan.py`
+18. `src/travel_planner/application/day_review.py`
+19. `src/travel_planner/application/establishments.py`
+20. `src/travel_planner/application/outlook.py`
+21. `src/travel_planner/application/venue_record.py`
+22. `src/travel_planner/application/working.py`
+23. `src/travel_planner/coordinator.py`
+24. `src/travel_planner/static/app.js`
+25. `src/travel_planner/templates/index.html`
+26. `src/travel_planner/web/routes.py`
+27. `tech-env.md`
+28. `tests/api/test_browser_contracts.py`
+29. `tests/integration/test_8091_transport.py`
+30. `tests/integration/test_coordinated_mvp.py`
+31. `tests/unit/test_interactive.py`
+32. `vision.md`

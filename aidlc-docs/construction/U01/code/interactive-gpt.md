@@ -47,3 +47,21 @@ An offline check aligned source IDs in order with the 72 processed registration 
 1. Resolve critical reliability issues first. Verify the latest executable with one reviewed trip, reject editorial labels consistently, fill schedule gaps with supported alternatives and verify constraints through edits.
 2. Finish mandatory evidence and UI work. Check maps, pricing, conversion, sources, interest coverage and saved changes against the original acceptance criteria. Reconcile remaining Code Generation checklists and obtain the required gate decisions before formal Build and Test.
 3. Defer optional polish and provider promotion. Keep Step 8.14, legacy removal, formal acceptance and merging separately gated.
+
+## 16 December 2026 · Free search renewal
+
+The 8090 S1–S5 verification stopped after 13 searches brought the interactive ledger to its historical 100-attempt limit. This proves local exhaustion only. Approval dec16-8090-s5-renew supersedes the interactive search cap above. At launch, authenticated free plan and key headroom determine additional Basic attempts. Keep the cumulative attempt history and check the ledger snapshot across the usage probe. Both interactive modes share this balance. The controlled study stays separate. No change to FR-03/04, the time window, monetary holds or the USD 30 project ceiling.
+
+On 8090, a failed dispatched Basic attempt consumes its permit even if no results return. It carries zero GPT usage. An optional search interruption stops further discovery and lets selection or review use existing trip evidence, with a visible warning. Required evidence, credential failures and unresolved accounting remain blocking. No keyless replay or paid search fallback.
+
+## 16 December 2026 · Coordinated intake interruption
+
+The active window had time and funding left. One intake reservation remained open after the input count. The prior adapter recorded no request-level diagnostic that could distinguish transport failure, provider rejection, parsing and settlement. No charge or root cause is inferred. See dec16-8090-hold-approved.
+
+The coordinated adapter now inherits the same diagnostic implementation as the agent through their common base. It writes a separate private transport log with dispatch identifiers, timestamps, statuses, stage, hold, numeric usage and controlled failure labels. No keys, traveler text, URLs, raw bodies or arbitrary exception messages enter this log. The interview and revision handlers may show a safe stage and reservation state. Output decoding after settlement is distinguished from failures with an open hold. No automatic retries or releases.
+
+The launcher supports the existing operator-only account-uncertain operation on 8090 as well as 8091. Check the target port first. Bind recovery to one reviewed ledger fingerprint, exactly one hold and the same project. Keep the full amount against the allowance and mark usage unknown. Never use a new fingerprint to repeat a completed action. The ordinary launch command is unchanged.
+
+## 16 December 2026 · 8090 research allowance
+
+Coordinated trips now share 40 search attempts including the baseline. The separate venue selection limit is also 40. GPT can request targeted follow-ups through the existing review. Searches stop earlier when no follow-ups are needed or resources bind. See the current FR-03/04 amendment. The last recorded hold is already reconciled. Use ordinary launch without recovery flags.

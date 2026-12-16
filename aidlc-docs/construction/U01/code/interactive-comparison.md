@@ -44,3 +44,9 @@ The team subsequently approved the [8090 plan](../../plans/U01-8090-stabilizatio
 ## 16 December 2026 · Coordinated selection follow-up
 
 The subsequent user-led 8090 check failed itinerary quality despite a 31.067-second completion. The stored request retained all interests, no food preference and one class. Seven authenticated searches, five selection calls, two activities and five meals. Day two had only meals. Two map matches and five unresolved. One listing belonged to a different town. Final review made a revision without correcting the deficit. Stored evidence could produce all seven labels through automatic extraction alone. This establishes a bypass, not authorship of individual choices. Full provider nominations and geocoder responses were unavailable. The four later local corrections have no live result yet.
+
+## 16 December 2026 · Coordinated trip before the quality follow-up
+
+The traveler tested the 40-attempt build on 8090. The retained preview reported 93.44 seconds, 19 search attempts and 12 stops including one restaurant. Nine meal periods were open. Repetition included an institution with conflicting address detail and an exhibition there. Two similar religious visits appeared on one day. A requested interest was absent. The user reported failed plural replacements and missing visible reference numbers. The earlier single-target prompt did not establish that GPT had attempted a replacement.
+
+The manual lookup produced four venue matches and two address-only results, leaving six unresolved. Only two stops contributed to a partial budget. Three lodging alternatives had no supported price. These results predate dec16-8090-quality. The subsequent offline replay checks identity and price classification only. It does not replace this observation, demonstrate better retrieval or establish live success. Private prompts, itinerary payloads and accounting records remain outside Git.

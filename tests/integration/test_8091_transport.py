@@ -18,11 +18,12 @@ from travel_planner.contracts import TravelerTurn, Proposal
 from travel_planner.repositories.inference_ledger import Denied
 
 
-def wire(tmp_path, monkeypatch, case="ok"):
+def wire(tmp_path, monkeypatch, case="ok", adapter=InteractiveAgent):
     captured, events = [], []
-    model = object.__new__(InteractiveAgent)
+    model = object.__new__(adapter)
     model.budget = activate(Ledger(tmp_path/"isolated"),"a"*64,1)
-    model.budget.slot.arm = "agent"
+    if adapter is InteractiveAgent:
+        model.budget.slot.arm = "agent"
     model.used, model.trace = set(), []
     model.check_scope = lambda:None
     model.record = lambda *a,**k:None
@@ -139,3 +140,36 @@ def test_faults(tmp_path,monkeypatch,case,stage,reason,hold):
             trips.model.budget.preflight()
     else:
         trips.model.budget.preflight()
+
+
+@pytest.mark.parametrize("case,reason,pending",[
+    ("count","provider HTTP 429",0),("schema","schema rejected",1),
+    ("timeout","transport timeout",1),("usage","usage_parse",1),
+    ("overrun","output exceeded reservation",1),("ok","structured_output",0)])
+def test_coordinated_transport(tmp_path,monkeypatch,case,reason,pending):
+    from travel_planner.adapters.interactive import InteractiveGPT
+    trips,requests,events=wire(tmp_path,monkeypatch,case,InteractiveGPT)
+    with pytest.raises(ModelResponseError) as error:
+        trips.model.generate([dict(role="user",content="SECRET")],schema_name="interview_facts",
+            schema=dict(type="object",properties={},required=[],additionalProperties=False),
+            remaining_seconds=35)
+    assert reason in error.value.safe_detail
+    assert "SECRET" not in json.dumps(events)+str(error.value)
+    assert trips.model.budget.totals()["pending"]==pending
+    assert events[-1]["operation"]=="interview_facts"
+
+
+def test_coordinated_chat_only_exposes_safe_detail(tmp_path):
+    from fastapi.testclient import TestClient
+    from travel_planner.main import create_demo
+    class Model:
+        current_intake=True
+        def generate(self,*args,**kwargs):
+            error=ModelResponseError("SECRET")
+            error.safe_detail="create — transport timeout. Reservation status: reserved."
+            raise error
+    with TestClient(create_demo(tmp_path/"app.sqlite",model=Model())) as client:
+        client.get("/sample/session")
+        response=client.post("/sample/interview",json={"message":"A weekend in Dundee"})
+        assert response.status_code==503 and "transport timeout" in response.text
+        assert "SECRET" not in response.text

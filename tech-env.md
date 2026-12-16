@@ -345,3 +345,5 @@ The offline implementation pins openai 2.54.0. The only accepted Responses trans
 ## Implemented environments · 16 December 2026
 
 The offline-only statement above describes the original pilot. See [current local setup](README.md) and [configuration comparison](aidlc-docs/construction/U01/code/interactive-comparison.md). Qwen3:4b via Ollama remains the default. The two opt-in hosted launch modes use authenticated research, private local accounting and GPT-5.4 mini. They share monetary enforcement and differ in planning control. Never include credentials, local databases, private messages or runtime evidence in the repository. Formal clean installation and final environment reconciliation remain open.
+
+8090 checkpoint, 16 December 2026. The shared interactive launcher verifies remaining free search capacity. Coordinated generation and edits share the trip allowance defined by [FR-03/04](aidlc-docs/inception/requirements/requirements.md). Optional venue lookup uses existing integrations. No dependency, provider or infrastructure change.
