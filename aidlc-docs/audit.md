@@ -43238,3 +43238,321 @@ A) Request Changes. B) Continue to Next Stage for Step 8.13 planning and spendin
 [Answer]: Pending
 
 ---
+
+
+## Interaction | Construction U01 | 8.13 planning approval and attached brief
+
+**Timestamp**: 2026-12-16T00:22:33Z (UTC recording time)
+
+**User Input**:
+```text
+We approve **Option B — Continue to Step 8.13 planning and expenditure review.**
+
+We accept Steps 8.9–8.12 as completed for offline implementation and verification, acknowledging that live performance, research quality and end-to-end functionality remain unverified.
+
+Please prepare the controlled live evaluation protocol and review the remaining expenditure allowances.
+
+Before authorizing live execution, we want to ensure the revised architecture fulfills our intended vision of GPT-5.4 mini functioning as the central intelligent planning agent, with Python providing controlled tools and Tavily providing authenticated research.
+
+### 1. Architectural verification
+
+We are concerned that our previous implementation relied too heavily on deterministic Python rules, limiting the language model's ability to interpret information, exercise judgment and generate personalized recommendations.
+
+Please verify that the revised architecture genuinely addresses this concern.
+
+**GPT should be responsible for:**
+
+- Understanding conversational requests and corrections.
+- Determining what information requires additional research.
+- Formulating personalized search queries.
+- Interpreting retrieved research and factual evidence.
+- Identifying and evaluating individual establishments.
+- Selecting activities, restaurants and experiences.
+- Determining appropriate visit durations and daily pacing.
+- Organizing geographically coherent itineraries.
+- Interpreting pricing information and requesting calculations.
+- Reviewing and revising its recommendations.
+- Explaining recommendations naturally to travelers.
+
+**Python should be responsible for:**
+
+- Executing authorized tools and external API requests.
+- Maintaining application and conversational state.
+- Performing mathematical calculations and currency conversions.
+- Verifying geographic information.
+- Enforcing explicit user constraints.
+- Validating factual evidence and detecting conflicts.
+- Managing authentication, persistence and security.
+- Enforcing expenditure and execution limits.
+
+Identify any remaining legacy Python logic that unnecessarily overrides GPT's judgment, prematurely eliminates legitimate candidates or restricts semantic understanding.
+
+Do not remove necessary validation or introduce additional rigid rules to accommodate individual test failures.
+
+### 2. Autonomous activity discovery and selection
+
+The offline verification report states that synthetic Tavily passages were matched against host-provided listings and that unseen candidates were unavailable.
+
+We want to establish whether this limitation is exclusive to the offline testing environment or also affects the intended live implementation.
+
+During live evaluation, GPT must be capable of discovering previously unseen establishments through authenticated Tavily research.
+
+Verify that GPT can:
+
+- Determine which activities are appropriate for each traveler.
+- Discover specific restaurants, cafés, museums, attractions and experiences.
+- Interpret information from paragraphs, articles, lists, individual websites and local-language sources.
+- Conduct targeted follow-up research when evidence is insufficient.
+- Identify relevant establishments across multiple sources.
+- Select recommendations according to interests, budget, location and traveler characteristics.
+- Recognize duplicate establishments despite naming variations.
+- Provide meaningful descriptions explaining what each establishment is and why it was recommended.
+
+Investigate whether candidate limits, evidence truncation, predefined categories, keyword matching or premature filtering unnecessarily restrict GPT's available choices.
+
+We want recommendations to generalize across previously unseen destinations without hardcoded establishments or destination-specific corrections.
+
+### 3. Itinerary quality and personalization
+
+Evaluate the completed itinerary from the traveler's perspective.
+
+Verify that GPT considers:
+
+- Explicit interests and requested experiences.
+- Traveler demographics and group composition where relevant.
+- Spending preferences and financial constraints.
+- Realistic activity durations.
+- Geographic proximity and travel time.
+- Balanced daily schedules.
+- Appropriate meal timing.
+- Variety across multiple days.
+- Cultural immersion and authentic local experiences.
+- Intentional free time and recovery periods.
+
+Avoid repetitive recommendations, unnecessarily empty days, excessive scheduling and generic activity descriptions.
+
+When Python identifies a legitimate constraint violation, communicate the specific issue back to GPT and allow it to reconsider its recommendation within the approved execution limits.
+
+### 4. International pricing and currency conversion
+
+We want GPT to interpret pricing evidence and determine when calculations and currency conversions are necessary.
+
+Verify that GPT can recognize:
+
+- International currencies and localized numerical formats.
+- Starting prices and price ranges.
+- Per-person and group pricing.
+- Adult, child, family and student pricing.
+- Admission fees and free attractions.
+- Seasonal pricing.
+- Meal inclusions and potential duplicate charges.
+
+Python should retrieve applicable exchange-rate information through the approved integration and perform accurate mathematical calculations.
+
+Preserve original sourced prices and currencies alongside converted estimates.
+
+Verify that legitimate pricing information survives the entire workflow, including research, extraction, validation, currency conversion, itinerary generation, budget visualization, saving and reopening.
+
+Distinguish confirmed prices, sourced estimates, approximate spending ranges and unknown expenses.
+
+Do not present unsupported estimates as verified prices or assume that missing prices represent free activities.
+
+### 5. Geographic resolution and map functionality
+
+Verify that GPT can identify and provide appropriate geographic information to the existing location tools.
+
+This should include:
+
+- Official establishment names.
+- Physical street addresses.
+- Alternative names and local-language spellings.
+- Specific branches.
+- Tour meeting points and departure locations.
+- Relevant city and country information.
+
+Python should perform geographic lookups and validate location matches.
+
+Investigate why previous itineraries frequently produced zero mapped locations despite recommending identifiable establishments.
+
+Verify that valid coordinates reach the interactive map and remain synchronized after conversational edits, saving and reopening.
+
+Unresolved locations must remain transparent. Never invent coordinates or accept unreliable matches to artificially improve coverage.
+
+### 6. Research and evidence transparency
+
+Maintain strict authenticated Tavily usage.
+
+Do not silently revert to keyless search or introduce additional search providers.
+
+For the evaluation, provide sufficient diagnostic information to determine:
+
+- Which searches GPT requested.
+- Which sources Tavily returned.
+- Which establishments were discovered.
+- Which establishments GPT recommended.
+- Which candidates Python rejected and why.
+- Which prices and addresses were identified.
+- Which information was lost during processing or validation.
+- Whether additional research was requested.
+- Whether evidence truncation affected recommendation quality.
+
+We want to distinguish limitations originating from GPT, Tavily, Python validation, external services and the frontend.
+
+Prioritize venue-specific and official links for travelers. Retain general research articles separately as supporting evidence.
+
+### 7. Conversational and frontend integration
+
+Verify that the revised architecture preserves the existing application experience.
+
+Include testing for:
+
+- Natural conversational intake without redundant questions.
+- Correct interpretation of negation and corrections.
+- Changes to traveler counts, budgets and accommodation status.
+- Modifications before itinerary generation.
+- Removal, replacement and rescheduling of individual activities.
+- Conversational changes without requiring users to save first.
+- Saving, reopening and refreshing itineraries.
+- Synchronization across the Itinerary, Map and Budget views.
+- Microphone functionality and text fallback.
+- Existing account and navigation functionality.
+
+Preserve the Figma-based interface and prevent reintroduction of legacy interface components.
+
+### 8. Controlled live evaluation design
+
+Prepare a comparison between the previous GPT integration and the revised GPT-led planning architecture.
+
+Include our existing regression destinations:
+
+- Tromsø, Norway.
+- Mendoza, Argentina.
+- Busan, South Korea.
+
+Include at least three previously unseen destinations with different languages, currencies, traveler profiles and travel preferences, subject to the approved expenditure allowance.
+
+Use both controlled comparisons with identical research evidence and separate fresh live research evaluations to isolate the effects of the revised architecture.
+
+Measure and report:
+
+| Evaluation metric      | Required measurement                                 |
+| ---------------------- | ---------------------------------------------------- |
+| Generation performance | Total time and time by processing stage              |
+| Personalization        | Requested interests fulfilled                        |
+| Activity quality       | Relevant, identifiable establishments                |
+| Restaurant quality     | Specific, suitable restaurants                       |
+| Duplicate prevention   | Repeated establishments and experiences              |
+| Pricing coverage       | Stops with supported prices or estimates             |
+| Currency conversion    | Accuracy and successful conversions                  |
+| Map coverage           | Correctly located eligible stops                     |
+| Scheduling             | Realistic durations, balance and feasibility         |
+| Conversational editing | Successfully executed requested changes              |
+| Research quality       | Relevant sources and venue-specific links            |
+| Reliability            | Errors, timeouts, retries and recovery               |
+| Expenditure            | Tokens, API calls, Tavily credits and estimated cost |
+
+Propose measurable acceptance criteria before execution.
+
+Do not treat successful itinerary generation or passing automated tests alone as evidence of acceptable itinerary quality.
+
+### 9. Expenditure review
+
+Preserve our previously approved **$30 maximum project expenditure** and its existing allocation.
+
+| Allocation              | Maximum |
+| ----------------------- | ------- |
+| Development and testing | $15     |
+| Evaluation              | $5      |
+| Demonstrations          | $5      |
+| Safety reserve          | $5      |
+| **Total**               | **$30** |
+
+Before requesting live execution approval:
+
+- Reconcile all previously incurred API expenditure.
+- Confirm remaining allowances and outstanding reservations.
+- Review existing per-city and per-itinerary limits.
+- Identify whether any previous evaluation limits would prevent the new comparison.
+- Estimate the expected and maximum expenditure for Step 8.13.
+- Recommend appropriate request, token, research and retry limits.
+- Preserve persistent expenditure tracking and safeguards.
+- Maintain the approved restriction to available promotional credits.
+
+Avoid unnecessarily restrictive limits that undermine meaningful planning and research while maintaining the approved financial safeguards.
+
+Do not increase the total project expenditure or authorize additional paid services without explicit approval.
+
+### 10. AI-DLC and GitHub compliance
+
+Continue following the existing AI-DLC workflow and course requirements.
+
+- Record our approval and this complete request in `audit.md`.
+- Update `aidlc-state.md` and the relevant Construction documentation.
+- Preserve previous architectural decisions and approval history.
+- Maintain recoverable Git checkpoints.
+- Commit and push the appropriate publication-safe documentation to the existing `frontend/trotters-mvp-public` branch.
+- Verify remote synchronization and PR #1.
+- Preserve credentials, private configuration and sensitive information outside GitHub.
+- Do not merge PR #1.
+- Do not advance unrelated approval gates.
+
+### 11. Required response before live execution
+
+Please return:
+
+1. Your assessment of whether GPT genuinely controls itinerary planning and activity selection.
+2. Any remaining architectural limitations that could prevent meaningful live evaluation.
+3. The proposed live evaluation protocol and acceptance criteria.
+4. The remaining expenditure allowances and recommended evaluation budget.
+5. Any implementation changes required to enable the live evaluation safely.
+6. The updated AI-DLC and GitHub synchronization status.
+7. The formal approval question for Step 8.13 live execution.
+
+**This approval authorizes Step 8.13 planning and expenditure review only.**
+
+Do not execute paid API calls, activate live evaluation, permanently change the default provider, remove Qwen, introduce integrated OpenAI web search or proceed to Step 8.14 without separate authorization.
+```
+
+**AI Response**: Accepted the offline checkpoint for review. Prepare the six-case protocol and assess implementation readiness. Live execution and changes to code, ledger and provider remain withheld.
+
+**Context**: Construction U01 | 8.13 planning approval and attached brief
+
+<!-- audit-event u01-813-protocol-1215 -->
+
+---
+
+
+## Interaction | Construction U01 | 8.13 quality-first limits
+
+**Timestamp**: 2026-12-16T00:22:33Z (UTC recording time)
+
+**User Input**:
+```text
+Given the relatively low expenditure observed during our previous OpenAI evaluations, we want to prioritize itinerary quality, research completeness and intelligent decision-making over minimizing individual API request costs.
+
+Please review whether existing token limits, evidence truncation, research allowances, tool-call limits and per-itinerary expenditure restrictions unnecessarily constrain GPT's capabilities.
+
+We are comfortable allocating more of our approved $30 budget toward individual itinerary generation where it meaningfully improves quality. Recommend revised operational limits based on anticipated and measured consumption while preserving the overall project expenditure ceiling.
+
+Do not sacrifice recommendation quality simply to achieve the lowest possible API expenditure.
+```
+
+**AI Response**: Reviewed the read-only ledger, Step 8.7 traces and current planner. Propose a separate evaluation allowance up to USD 4.80 within USD 5, preserving USD 30 overall. No paid testing. Security and Resiliency disabled and skipped. Partial PBT retained, documentation-only review.
+
+**Context**: Construction U01 | 8.13 quality-first limits
+
+<!-- audit-event u01-813-limits-1215 -->
+
+---
+
+## Construction U01 | Step 8.13 planning review
+
+**Timestamp**: 2026-12-16T00:24:15Z
+
+**AI Response**: [Protocol and decisions](construction/plans/U01-step-8-13.md) prepared. The evaluation uses synthetic catalogs today. Live discovery requires new implementation. The proposed 24 sessions are modeled at USD 1.332 and capped at USD 4.80 plus up to 100 free basic searches. No new application calls or changes to code, policy, balances or defaults. External balances remain unverified. Separate readiness and live gates.
+
+**Approval prompt**: May we implement and verify the Step 8.13 prerequisites offline under the proposed limits, with all live calls still disabled?
+
+A) Request Changes. B) Continue to Next Stage for offline readiness only. The separate live execution question in the protocol is deferred.
+
+---

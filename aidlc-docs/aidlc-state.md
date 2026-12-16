@@ -5,11 +5,11 @@
 - Project: Personalized Cultural Travel Planner
 - Requested methodology: AI-DLC v1.0.1, using installed AGENTS.md and .aidlc-rule-details
 - Start recording date: 2026-11-24T19:42:26Z
-- Last updated: 2026-12-15 (Step 8.12 offline review)
+- Last updated: 2026-12-15 (Step 8.13 planning review)
 - Product type: Greenfield travel planner, with pre-existing standalone example code
 - Workspace routing: Brownfield = true under workspace-detection.md's existing-code rule; analysis limited to examples
 - Current stage: CONSTRUCTION — approved U01 Code Generation in progress
-- Next action: Review [offline results](construction/U01/code/step-8-12-offline.md). Hold before Step 8.13. Qwen remains the default.
+- Next action: Review [Step 8.13 prerequisites](construction/plans/U01-step-8-13.md). No implementation or live execution authorized by this review. Qwen remains the default.
 - Stop boundary: Generated code awaits separate approval after implementation and verification.
 
 ## Current checkpoint · December 15, 2026
@@ -768,3 +768,9 @@ Use existing credits only. USD 15 maximum, USD 12 application ceiling including 
 - [x] 8.10 · Synthetic Tavily, geography and price tools checked for missing evidence, scope, eligibility, ambiguous matches, consent and search limits.
 - [x] 8.11 · Seven offline integration cases passed, including preference-dependent scripted choices, conflicts, correction limits, interruption and ownership.
 - [x] 8.12 · Draft-only changes, protected and stale write checks, save/reopen and rollback verified. 325 tests passed in both checkouts at 84% coverage. Step 8.13 remains pending.
+
+### Step 8.13 · Planning and expenditure review only
+
+- [x] Option B accepted Steps 8.9–8.12 for offline verification. Confirmed 48 settled calls, USD 0.08970210 estimated, zero ledger holds. Provider balances remain unverified.
+- [x] [Protocol and quality-first limits](construction/plans/U01-step-8-13.md) prepared. Proposed USD 4.80 inside evaluation. No spending or policy change.
+- [ ] Readiness implementation, live execution and Step 8.14 remain separately gated. PR #1 remains unmerged. Security and Resiliency skipped as disabled. Partial PBT rules 02, 03, 07, 08 and 09 are N/A to this document-only review, retained for implementation.
