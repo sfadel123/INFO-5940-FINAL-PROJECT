@@ -5,11 +5,11 @@
 - Project: Personalized Cultural Travel Planner
 - Requested methodology: AI-DLC v1.0.1, using installed AGENTS.md and .aidlc-rule-details
 - Start recording date: 2026-11-24T19:42:26Z
-- Last updated: 2026-12-15 (Step 8.13 v2 live authorization)
+- Last updated: 2026-12-15 (Step 8.13 v2 results)
 - Product type: Greenfield travel planner, with pre-existing standalone example code
 - Workspace routing: Brownfield = true under workspace-detection.md's existing-code rule; analysis limited to examples
 - Current stage: CONSTRUCTION — approved U01 Code Generation in progress
-- Next action: Step 8.13 v2 approved for 17 unopened slots and one supplemental Tromsø run subject to renewed provider checks. Step 8.14 gated.
+- Next action: Stabilize intake and venue verification. Review Step 8.13 results. Step 8.14 gated.
 - Stop boundary: Generated code awaits separate approval after implementation and verification.
 
 ## Current checkpoint · December 15, 2026
@@ -796,4 +796,6 @@ Both checkouts passed 359 tests with 85% coverage. [Review the v2 changes and co
 
 - [x] Reporting amendment accepted. Retain the seven original v1 results. Supplemental Tromsø is outside the 24-session denominator.
 - [x] Rehearsed all 18 distinct slots on an isolated copy, verified 72 original settlements and passed 361 tests at 85% coverage.
-- [ ] Complete renewed provider checks, browser and technical comparisons. Default Qwen and Step 8.14 gate unchanged.
+- [x] Complete renewed provider checks, browser and technical comparisons. Default Qwen and Step 8.14 gate unchanged.
+
+[Live v2 report](construction/U01/code/step-8-13-v2-live.md) · 25 observations including supplemental. Zero of 12 original agent sessions completed. Seven new control plans. USD 0.704172 evaluation and USD 0.79387410 project. No outstanding holds. Qwen remains default. Step 8.14 gated.

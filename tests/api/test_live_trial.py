@@ -122,3 +122,16 @@ def test_natural_turns_are_separate():
         assert turns[-1]=="Yes" and len(turns)==len(set(turns))
         assert all(word not in " ".join(turns) for word in
                    ("technical","Time zone","/","USD","EUR","IDR"))
+
+
+def test_missing_pair_rejects_active_run_and_prior_dispatch(tmp_path,monkeypatch):
+    from scripts import evaluate_813 as runner
+    b = budget(tmp_path)
+    monkeypatch.setattr(runner,"ROOT",b.ledger.root)
+    runner.record("study","resume",browser_hash=runner.digest(runner.BROWSER))
+    for event in (None,"end","fallback_packet"):
+        if event:
+            runner.record("study",event)
+        with pytest.raises(Denied):
+            runner.finish_pair(b.ledger,b.project,100)
+    assert b.totals()["calls"]==0

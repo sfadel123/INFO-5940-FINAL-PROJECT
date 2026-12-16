@@ -375,8 +375,59 @@ def continue_unused(ledger,project,available,*,reviewed=False):
     return study
 
 
+def finish_pair(ledger,project,available):
+    """Only after a completed browser sequence with one missing matched pair.
+
+    Keep the same active authorization window. No extension and no fresh searches.
+    """
+    events = [json.loads(line) for line in (ledger.root/"v2-study.jsonl").read_text().splitlines()]
+    check([e["kind"] for e in events]==["resume","end"])
+    check(events[0]["browser_hash"]==digest(BROWSER))
+    with ledger.transaction() as db:
+        sessions = {tuple(r) for r in db.execute("SELECT city,arm,condition FROM trial_sessions")}
+        expected = {(city,arm,condition) for city in DAYS for arm in ("agent","legacy")
+                    for condition in ("matched","fresh")}
+        expected.add(("tromso","agent","supplemental"))
+        missing = expected-sessions
+        check(len(missing)==2 and sessions<=expected)
+        city = next(iter(missing))[0]
+        check(missing=={(city,a,"matched") for a in ("legacy","agent")})
+        check(tuple(db.execute("SELECT credits,frozen FROM trial_policy").fetchone())==(100,0))
+        totals = db.execute("""SELECT count(*),sum(amount),sum(1-settled),sum(operation='research')
+                               FROM trial_calls""").fetchone()
+        check(tuple(totals)==tuple(events[1]["totals"][k] for k in ("calls","spent","pending","searches")))
+        check(totals[2]==0 and available>=100-totals[3])
+        check(tuple(db.execute("SELECT project,rate,prior,available,frozen FROM policy").fetchone())
+              ==(project,RATE,89702100,CEILING-totals[1],0))
+        check(db.execute("SELECT expires FROM policy").fetchone()[0]>time.time()+180)
+    check(json.loads((ledger.root/f"v2-{city}.jsonl").read_text())["kind"]=="missing_packet")
+    for arm in ("legacy","agent"):
+        check(not list(ledger.root.glob(f"v2-{city}-{arm}-matched.*")))
+    before = json.loads((ledger.root/"study.jsonl").read_text().splitlines()[0])
+    xml = before["ecb"].encode()
+    study = Study(ledger,project,xml)
+    check(parse_snapshot(xml,date.today()))
+    check(before["hash"]==events[0]["case_hash"]==digest([study.cases,EDITS,HOSTED_MODEL,sha256(xml).hexdigest()]))
+    case = next(c for c in json.loads((BASE/"tests/fixtures/inference_scenarios.json").read_text())
+                if c["city"]==city)
+    raw = (BASE/".runtime/inference-private"/(city+".json")).read_bytes()
+    check(sha256(raw).hexdigest()==case["hash"])
+    prior = json.loads(raw)
+    groups = [list(public_rows(dict(row,content=row["snippet"]) for row in group))
+              for group in (prior["baseline"],prior["evidence"].values())]
+    check(len(groups[0])==len(prior["baseline"])>0 and len(groups[1])==len(prior["evidence"]))
+    study.index = list(DAYS).index(city)
+    study.packets[city] = groups
+    record("study","fallback_packet",city=city,packet=digest(groups),available=available)
+    for arm in (("agent","legacy") if study.index%2 else ("legacy","agent")):
+        study.control(*study.cases[study.index],arm,"matched")
+    record("study","pair_closed",city=city)
+    print("Matched pair closed.",flush=True)
+
+
 def run():
-    if sys.argv[1:]!=["--continue-unused","--reviewed-v2","--supplemental-tromso"]:
+    pair = sys.argv[1:]==["--finish-missing-pair"]
+    if not pair and sys.argv[1:]!=["--continue-unused","--reviewed-v2","--supplemental-tromso"]:
         raise SystemExit("Step 8.13 is paused. Review v2 before continuing the original ledger.")
     check(sys.stdin.isatty() and "pytest" not in sys.modules and not any(os.getenv(k) for k in
           ("CI","PYTEST_CURRENT_TEST","OPENAI_API_KEY","OPENAI_LOG","OPENAI_BASE_URL",
@@ -409,6 +460,8 @@ def run():
         time.sleep(delay+1)
         available = remaining(TavilySearch()._key)
     print(f"Available plan credits: {available}. At most 87 trial permits remain.",flush=True)
+    if pair:
+        return finish_pair(Ledger(ROOT),project,available)
     serve(continue_unused(Ledger(ROOT),project,available,reviewed=True))
 
 

@@ -44137,3 +44137,37 @@ Do not permanently change the default provider, remove Qwen, advance formal acce
 **AI Response**: Refreshed grants cover the run through January 13, 2027. Rounded usage matches the ledger. The restricted shell cannot bind localhost or resolve provider hosts. Requested one operator launch with --continue-unused --reviewed-v2 --supplemental-tromso and a dedicated-project confirmation. No credential disclosure.
 
 ---
+
+## Construction U01 · Step 8.13 v2 missing matched pair
+**Timestamp**: 2026-12-16T01:51:32Z
+
+**AI Response**: Authenticated preflight reported 1248 available. Recorded 16 new sessions with 259 total settled calls and zero holds. Busan browser intake could not establish a zone. No live packet resulted. Verified the complete ten-row archived Step 8.7 Busan baseline against its SHA-256. Added and rehearsed --finish-missing-pair on a ledger copy to admit only the two unopened controls within the original time and spending bounds. Requested a separate local launch because the running process cannot load a new control path. No browser case will be repeated.
+
+---
+
+
+## Interaction | Construction U01 | Step 8.13 v2 final operator result
+
+**Timestamp**: 2026-12-16T01:53:03Z (UTC recording time)
+
+**User Input**:
+```text
+[private working directory]/.runtime/preview-deps/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+Matched pair closed.
+```
+
+**AI Response**: Both matched sessions closed. Deprecation warning did not interrupt dispatch. No further paid calls.
+
+**Context**: Construction U01 | Step 8.13 v2 final operator result
+
+<!-- audit-event u01-813-pair-complete-1215 -->
+
+---
+
+## Construction U01 · Step 8.13 v2 measured checkpoint
+**Timestamp**: 2026-12-16T01:54:59Z
+
+**AI Response**: Completed all 18 new sessions. Verified all seven original hashes and five paired packet hashes. Preserved schedules, intake failures, comparison limitations and unmet criteria. 279 settlements, no holds. USD 0.53295810 new. No browser itinerary available to screenshot. Hold provider promotion and Step 8.14. Keep Qwen and PR draft. The private operator path is redacted in the public copy.
+
+---
