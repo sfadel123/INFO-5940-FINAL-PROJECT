@@ -92,6 +92,50 @@ class Pilot:
             _SLOT.release()
 
 
+class ReplyFormatError(ValueError):
+    """A reply cannot safely be routed to one schedule or a batch of calls."""
+
+
+def agent_reply(output, allowed, *, require_tool=False):
+    """Keep only one unambiguous structured answer or the offered function calls."""
+    calls, answers = [], []
+    for item in output:
+        if not isinstance(item, dict):
+            raise ReplyFormatError
+        kind = item.get("type")
+        if kind == "function_call":
+            if (not all(isinstance(item.get(k), str) for k in ("name", "call_id", "arguments"))
+                    or item["name"] not in allowed):
+                raise ReplyFormatError
+            calls.append(item)
+            continue
+        if kind != "message":
+            raise ReplyFormatError
+        parts = item.get("content")
+        if not isinstance(parts, list) or not parts:
+            raise ReplyFormatError
+        if any(isinstance(p, dict) and p.get("type") == "refusal" for p in parts):
+            raise ModelResponseError("The planner declined this request. Please revise the trip details.")
+        if not all(isinstance(p, dict) and p.get("type") == "output_text"
+                   and isinstance(p.get("text"), str) for p in parts):
+            raise ReplyFormatError
+        if item.get("phase") == "commentary":
+            continue
+        text = "".join(p["text"] for p in parts)
+        try:
+            json.loads(text)
+        except ValueError:
+            if item.get("phase") or text.lstrip().startswith(("{", "[")):
+                raise ReplyFormatError from None
+            continue  # Unlabelled progress text cannot become a tool or schedule.
+        answers.append(dict(type="message", content=[dict(type="output_text", text=text)]))
+    if calls and not answers:
+        return calls
+    if len(answers) == 1 and not calls and not require_tool:
+        return answers
+    raise ReplyFormatError
+
+
 def review_interactive(adapter, tools, context, draft, checks, remaining):
     """Review once, without requiring a second transcription of the schedule."""
     from .discovery import bound_schema
@@ -110,7 +154,7 @@ def review_interactive(adapter, tools, context, draft, checks, remaining):
              draft=draft.model_dump(), checks=checks), default=str, ensure_ascii=False))]
     output = adapter.structured(messages, schema, "proposal", remaining)
     try:
-        reply = json.loads(adapter.message(output))
+        reply = json.loads(adapter.message(agent_reply(output, set())))
         if reply == {"visits": None}:
             tools.events.append(("review", "confirmed", ""))
             return draft, checks
@@ -235,6 +279,8 @@ def plan_offline(adapter, tools, context, progress=None, *, clock=time.monotonic
             output = adapter.turn(history, deadline-clock())
         checkpoint()
         try:
+            if interactive:
+                output = agent_reply(output, {t["name"] for t in available}, require_tool=required)
             if len(output)==1 and output[0]["type"]=="message":
                 part, = output[0]["content"]
                 if part["type"] != "output_text":
@@ -279,6 +325,8 @@ def plan_offline(adapter, tools, context, progress=None, *, clock=time.monotonic
                 continue
             pending = []
             for item in output:
+                if item.get("type") != "function_call":
+                    raise ReplyFormatError
                 name, cid = item["name"], item["call_id"]
                 if (item["type"] != "function_call" or name not in capabilities or cid in seen
                         or not re.fullmatch(r"[A-Za-z0-9_-]{1,80}",cid) or len(seen)>=(32 if dynamic else 12)):
@@ -348,7 +396,8 @@ def plan_offline(adapter, tools, context, progress=None, *, clock=time.monotonic
         except (KeyError, TypeError, ValueError, AttributeError, IndexError) as exc:
             if interactive:
                 from pydantic import ValidationError
-                shape = "schedule" if len(output)==1 and output[0].get("type")=="message" else "tool call"
+                shape = "schedule" if not available or (len(output)==1 and isinstance(output[0],dict)
+                        and output[0].get("type")=="message") else "tool call"
                 issue = type(exc).__name__
                 if isinstance(exc, ValidationError):
                     detail = exc.errors(include_input=False, include_url=False)[0]
@@ -356,14 +405,17 @@ def plan_offline(adapter, tools, context, progress=None, *, clock=time.monotonic
                                      ("visits","candidate","meal","minutes","day","start","query","claims","source"))
                     issue = f'{fields} {detail["type"]}'.strip()
                 tools.events.append(("format", shape, issue))
-                if isinstance(exc, ValidationError) and repairs < 3 and turn < 14:
+                if isinstance(exc, (ValidationError, ReplyFormatError)) and repairs < 3 and turn < 14:
                     repairs += 1
-                    latest = [dict(role="user", content=f"Correct the {shape} format ({issue}). "
-                              "Use registered IDs only, ISO dates, HH:MM and integer minutes.")]
+                    guidance = ("Return exactly one schedule JSON object using registered IDs, ISO dates, "
+                                "HH:MM and integer minutes." if shape == "schedule" else
+                                "Return only calls to currently offered tools, with no accompanying message.")
+                    latest = [dict(role="user", content=f"Correct the {shape} format ({issue}). "+guidance)]
                     if tools.known and shape == "schedule":
                         phase = "review"
                     continue
-                raise ModelResponseError(f"Could not read the {shape} during {phase} ({issue}).") from None
+                raise ModelResponseError(f"The planner could not finish the {shape}. "
+                                         "Your saved trips are unchanged.") from None
             if dynamic:
                 raise ModelResponseError("The planner returned an invalid tool request or schedule.") from None
             raise ModelResponseError("Invalid offline proposal or tool request") from None

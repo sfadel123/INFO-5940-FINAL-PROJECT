@@ -815,3 +815,4 @@ Both checkouts passed 359 tests with 85% coverage. [Review the v2 changes and co
 - [ ] Close remaining itinerary coverage, pricing and geographic gaps. Step 8.14, provider selection and formal acceptance remain gated.
 - [x] Reproduce and repair loss of the valid draft during interactive review. Live GPT review confirmed the Rome draft and two additions.
 - [x] Verify 8091 Rome preview, fresh lunch and museum edits, saving and reopening. See [observed schedule and limits](construction/U01/code/interactive-agent.md). No formal gate advanced.
+- [x] Correct interactive proposal parsing after a reported KeyError and verify the transition offline. Live confirmation of this patch is pending.

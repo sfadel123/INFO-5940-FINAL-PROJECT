@@ -189,3 +189,55 @@ def test_agent_review_keeps_valid_projection(monkeypatch, revision, expected):
     assert plan.visits[0].start==("11:00" if expected=="accepted" else "10:00")
     assert tools.events[-1][:2]==("review",expected)
     assert calls==["decision","proposal"]
+
+
+@pytest.mark.parametrize("ambiguous", [False, True])
+def test_agent_progress_and_proposal_are_not_tool_calls(monkeypatch, ambiguous):
+    import json
+    from types import SimpleNamespace
+    from scripts.interactive_gpt import InteractiveAgent
+    from travel_planner.application.inference import plan_offline
+
+    visit = dict(candidate="venue_port",day="2029-04-19",start="10:00",minutes=45,meal="None")
+    def message(text, phase):
+        return dict(type="message",phase=phase,content=[dict(type="output_text",text=text)])
+    progress = message("Checking the trip", "commentary")
+    answer = message(json.dumps(dict(visits=[visit])), "final_answer")
+    initial = [dict(type="function_call", name="research", call_id=f"c{i}",
+                    arguments=json.dumps(dict(query=f"listing {i}",language="en",purpose="activity",page=0)))
+               for i in range(27)]
+    batches = iter([initial] + ([[answer,answer]] if ambiguous else []) +
+                   [[progress,answer], [progress,message('{"visits":null}',"final_answer")]])
+    agent = object.__new__(InteractiveAgent)
+    phases = []
+    def request(history,schema,phase,seconds,*args,**kwargs):
+        phases.append(phase)
+        if phase == "proposal" and args:
+            assert args[0] == []
+        return next(batches)
+    monkeypatch.setattr(agent,"structured",request)
+    tools = SimpleNamespace(known={"venue_port"},events=[],sources={},remaining=0,
+                            research=lambda args:dict(status="denied"),
+                            registry=lambda:{},research_gaps=lambda:[],working_state=lambda draft:{},
+                            validate_itinerary=lambda p:dict(status="ok"))
+    proposal, _ = plan_offline(agent, tools, {})
+    assert phases == ["decision"] + ["proposal"]*(3 if ambiguous else 2)
+    assert proposal.model_dump()==dict(visits=[visit])
+    assert tools.events[-1]==("review","confirmed","")
+
+
+def test_agent_reply_routes_only_offered_calls_and_unambiguous_messages():
+    from travel_planner.application.inference import agent_reply, ReplyFormatError, ModelResponseError
+    call = dict(type="function_call",name="research",call_id="c1",arguments="{}")
+    info = dict(type="message",content=[dict(type="output_text",text="Checking listings")])
+    answer = dict(type="message",content=[dict(type="output_text",text='{"visits":'),
+                                          dict(type="output_text",text="[]}")])
+    assert agent_reply([info,call],{"research"}) == [call]
+    assert agent_reply([info,answer],set())[0]["content"][0]["text"]=='{"visits":[]}'
+    for batch in ([answer,answer],[answer,call],[info],[{"type":"function_call"}],[call]):
+        with pytest.raises(ReplyFormatError):
+            agent_reply(batch,set())
+    with pytest.raises(ReplyFormatError):
+        agent_reply([answer,call],{"research"})
+    with pytest.raises(ModelResponseError):
+        agent_reply([dict(type="message",content=[dict(type="refusal")]),call],{"research"})

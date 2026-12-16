@@ -44601,3 +44601,28 @@ It says this: **trotters**The planner returned an invalid tool request or schedu
 **AI Response**: Verified review repair 1ede5fa on draft PR 1. A fresh Rome conversation generated three distinct stops in 50.146 seconds. Saved and reopened the trip. Two fresh researched edits added lunch and a children's museum. All five visits survived a refresh. The successful journey cost an estimated USD 0.112605. Art fit remains unverified, descriptions are generic, one location resolved and no prices were confirmed. Preserved the original schedule and screenshots separately. Primary and comparison servers remained available. No acceptance or provider change.
 
 ---
+
+
+## Interaction | Construction U01 | Interactive response parsing
+
+**Timestamp**: 2026-12-16T03:16:02Z (UTC recording time)
+
+**User Input**:
+```text
+I tried and it says: Could not read the tool call during proposal (KeyError).
+```
+
+**AI Response**: Checked the 32.81-second trace. Nine registered candidates preceded a proposal parsing failure. Investigating message routing without repeating the paid trip.
+
+**Context**: Construction U01 | Interactive response parsing
+
+<!-- audit-event u01-8091-proposal-key-1215 -->
+
+---
+
+## Construction U01 · Proposal routing correction
+**Timestamp**: 2026-12-16T03:17:23Z
+
+**AI Response**: Reproduced the error class offline with a progress message and a schedule. Verified the 27-call transition, ambiguous replies, refused messages and tool scope. Historical observations remain unchanged. Security and Resiliency baselines skipped under disabled configuration. Requested a single 8091 reload because the listener imports code at startup. No repeated evaluation or gate change.
+
+---
