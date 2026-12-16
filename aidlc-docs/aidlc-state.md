@@ -9,7 +9,7 @@
 - Product type: Greenfield travel planner, with pre-existing standalone example code
 - Workspace routing: Brownfield = true under workspace-detection.md's existing-code rule; analysis limited to examples
 - Current stage: CONSTRUCTION — approved U01 Code Generation in progress
-- Next action: Review Rome coverage, missing prices, map matches and generic descriptions before any further gate. Step 8.14 gated.
+- Next action: Await the team decision on the 8091 audit and Option C refinement. Implementation and further provider spending paused. Step 8.14 gated.
 - Stop boundary: Generated code awaits separate approval after implementation and verification.
 
 ## Current checkpoint · December 15, 2026
@@ -816,3 +816,7 @@ Both checkouts passed 359 tests with 85% coverage. [Review the v2 changes and co
 - [x] Reproduce and repair loss of the valid draft during interactive review. Live GPT review confirmed the Rome draft and two additions.
 - [x] Verify 8091 Rome preview, fresh lunch and museum edits, saving and reopening. See [observed schedule and limits](construction/U01/code/interactive-agent.md). No formal gate advanced.
 - [x] Correct interactive proposal parsing after a reported KeyError and verify the transition offline. Live confirmation of this patch is pending.
+
+## U01 · 8091 decision review, December 15
+- [x] Document the [active decision paths, limits and proposed GPT responsibilities](construction/U01/nfr-design/8091-decision-audit.md), including budget and location checks before selection. Historical tests and requirements retained.
+- [ ] Await [review decision](construction/plans/U01-8091-review.md) before implementation. No provider spend, new service, expanded limits, default change, stage transition or merge authorized by this review.

@@ -44644,3 +44644,48 @@ Why are a lot of places not able to located on the map, we're not understanding.
 <!-- audit-event u01-paris-quality-1215 -->
 
 ---
+
+
+## Interaction | Construction U01 | Architecture review only
+
+**Timestamp**: 2026-12-16T03:43:29Z (UTC recording time)
+
+**User Input**:
+```text
+Audit the exact application running on eight zero nine one. Identify every place where deterministic logic overrides or intercepts GPT. Explain why it exists, whether it's still necessary, and propose a GPT-led architecture with tool calling. GPT should own intent, research, selection, scheduling, revisions, and quality review. Python should be limited to tools, calculations, storage, and safeguards. No silent overrides. Treat Rome, Paris, and Tromsø as regression cases, not special-case fixes. No destination-specific rules, keyword hacks, or curated venue lists. Reassess current limits and legacy logic that may be reducing GPT's effectiveness. Don't implement or spend more until you've proposed the architecture and we approve it.
+
+We want GPT's decision-making responsibilities to extend throughout budgeting and geographic planning.
+
+GPT should actively research and interpret prices, identify applicable discounts, understand spending preferences, allocate the available budget, recommend affordable alternatives and revise itineraries when necessary.
+
+GPT should also identify official establishment names, physical addresses, alternative names, tour meeting points and geographically coherent activity groupings. When geographic verification fails, GPT should assess the failure and conduct targeted follow-up research where appropriate.
+
+Budget and geographic feasibility should inform itinerary construction from the beginning, rather than being treated exclusively as post-generation features.
+
+Python should expose reliable tools for exchange-rate retrieval, arithmetic, geographic lookups, distance calculations, routing, map rendering and persistence.
+
+GPT should determine when and how to use these tools, interpret their results and adapt its recommendations accordingly.
+
+Preserve factual integrity. Never invent prices, coordinates, addresses or travel times.
+
+Ensure these capabilities operate consistently across international destinations without hardcoded destination-specific solutions.
+```
+
+**AI Response**: Verified the 8091 listener and working checkout. Audit and proposed changes only. No implementation, paid testing or change to gates. Disabled security and resiliency extensions skipped per state. Property checks apply to future pure functions and serialization.
+
+**Context**: Construction U01 | Architecture review only
+
+<!-- audit-event u01-8091-authority-audit-1215 -->
+
+---
+
+## Construction U01 · Decision audit and approval prompt
+**Timestamp**: 2026-12-16T03:52:00Z
+
+**AI Response**: Documented the active 8091 path and alternate routes. The working and public application source and launcher match. Recorded which constraints are approved and which implementation choices intercept GPT. Proposed a single planner with sourced financial scenarios, consented geographic checks before scheduling, transparent repairs and one revision path. No active route engine. No application files changed, no itinerary modified and no paid request made. Historical Rome, Paris and Tromsø observations remain separate.
+
+**Approval prompt**: Do you approve the proposed GPT-led decision and tool contracts for offline implementation and verification on the isolated agent path?
+
+**Context**: See construction/plans/U01-8091-review.md for choices. Decision pending. Paid work, provider changes, expanded product limits, route integration, Step 8.14 and formal gates remain separate.
+
+---
