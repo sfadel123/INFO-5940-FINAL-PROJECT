@@ -5,11 +5,11 @@
 - Project: Personalized Cultural Travel Planner
 - Requested methodology: AI-DLC v1.0.1, using installed AGENTS.md and .aidlc-rule-details
 - Start recording date: 2026-11-24T19:42:26Z
-- Last updated: 2026-12-15 (interactive stabilization)
+- Last updated: 2026-12-15 (interactive planning agent)
 - Product type: Greenfield travel planner, with pre-existing standalone example code
 - Workspace routing: Brownfield = true under workspace-detection.md's existing-code rule; analysis limited to examples
 - Current stage: CONSTRUCTION — approved U01 Code Generation in progress
-- Next action: Review the isolated guest planner, then verify remaining quality gaps. Step 8.14 gated.
+- Next action: Verify the Rome repair on the isolated 8091 agent. Step 8.14 gated.
 - Stop boundary: Generated code awaits separate approval after implementation and verification.
 
 ## Current checkpoint · December 15, 2026
@@ -808,3 +808,8 @@ Both checkouts passed 359 tests with 85% coverage. [Review the v2 changes and co
 - [x] Exercise [Paris through save and reopen](construction/U01/code/interactive-gpt.md). Preserve the unedited results and the three user-interface corrections.
 - [x] Separate agent identity checks from optional fields and verify intake fixes offline. A restart loads the post-launch improvements.
 - [ ] Confirm latest changes interactively and close remaining evidence, personalization and geographic gaps. No provider switch, Step 8.14 or formal Build and Test approval.
+
+## U01 · Interactive agent · Code Generation
+- [x] Connect [the GPT-led planner](construction/U01/code/interactive-agent.md) with shared allowance and isolated guest data. Preserve 8040, 8090 and earlier evaluations.
+- [x] Retain the first Rome failure and test the targeted discovery repair offline.
+- [ ] Confirm a complete itinerary, pricing, map, researched addition and persistence live. Step 8.14, provider selection and formal acceptance remain gated.

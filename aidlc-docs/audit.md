@@ -44429,3 +44429,80 @@ Proceed with authorized stabilization and implementation.
 **Context**: Separate agent accepted 50 of 72 captured registration calls offline. All prior observations unchanged. Checked current intake and field validation on both branches. 372 offline tests passed per checkout. Later fixes load on restart. Disabled Security and Resiliency extensions skipped. Partial property testing retained. Public code checkpoints b244041 and cde3ab6. Draft PR 1, Step 8.14 and formal gates remain untouched.
 
 ---
+
+
+## Interaction | Construction U01 | Direct interactive agent
+
+**Timestamp**: 2026-12-16T02:43:33Z (UTC recording time)
+
+**User Input**:
+```text
+We have realized that our interactive testing on port 8090 is still using the previous Python-coordinated GPT architecture, while the corrected GPT-led architecture remains separate.
+
+
+
+We understand why the previous architecture was temporarily restored following the unsuccessful Step 8.13 evaluation. However, establishment verification has subsequently improved from 1/72 to 50/72 during offline replay.
+
+
+
+We now want to test the corrected GPT-led architecture through the actual interactive application before investing additional development effort in the previous implementation.
+
+
+
+**Please prioritize the following.**
+
+1. Establish a separate interactive development instance using the latest corrected GPT-led architecture, with GPT-5.4 mini directing research, activity selection, itinerary composition and conversational revisions through the approved Python tools.
+2. Connect this implementation to the existing redesigned Trotters frontend, authenticated Tavily research, pricing, geography, weather and persistence functionality.
+3. Preserve the existing applications on ports 8040 and 8090 for comparison and recovery.
+4. Confirm which architectural components are genuinely active in the new instance. Do not silently fall back to the previous orchestration.
+5. Run one complete live browser journey using our original four-day Rome family request, including historical landmarks, art, museums and a cooking class.
+6. Verify duplicate prevention, restaurant discovery, activity personalization, geographic resolution, international pricing and conversational additions requiring fresh research.
+7. Provide the actual unedited generated itinerary, screenshots, generation time, expenditure and a working browser URL for our independent testing.
+
+If the corrected GPT-led architecture still fails, identify the specific failure and address the underlying implementation defect before conducting further broad evaluations.
+
+
+
+We do not want another architectural redesign or an extensive evaluation cycle at this stage. We want to establish whether our already-approved and corrected GPT-led architecture works in practice.
+
+
+
+Proceed within our remaining authorized interactive development expenditure allowance. Preserve all existing AI-DLC requirements, Git checkpoints and publication safeguards.
+
+
+
+Keep Step 8.14 and permanent provider selection separately gated.
+
+
+
+**Our immediate priority is personally testing the corrected GPT-led application through the existing user interface.**
+```
+
+**AI Response**: Isolate on 8091 with the shared ledger and no baseline fallback. Preserve 8040, 8090, gates and draft PR. Security and Resiliency disabled, skipped. Partial property testing active.
+
+**Context**: Construction U01 | Direct interactive agent
+
+<!-- audit-event u01-agent-interactive-1215 -->
+
+---
+
+## Construction U01 · Local agent launch
+**Timestamp**: 2026-12-16T02:45:38Z
+
+**AI Response**: Requested a separate interactive_gpt.py --agent launch on 8091. This shell cannot bind the local port or resolve the provider endpoint. Operator verification covers a dedicated project, no unrelated usage and USD 3 promotional coverage for the next hour. Both earlier servers stay running.
+
+---
+
+## Construction U01 · First live agent observation and repair
+**Timestamp**: 2026-12-16T02:49:11Z
+
+**AI Response**: Verified 8091 and the agent label. Original four-day Rome requirements were reconstructed from local preferences. First live generation stopped at 18.198 seconds after one authenticated search, five nominations and two accepted candidates. Duplicate validation blocked repeated visits. The first attempt including intake cost USD 0.03070650. Added coverage feedback and directed the agent to research distinct choices before composing. Retained duplicate checks and the same ledger. Requested restart of 8091 alone to load the repair for the same journey.
+
+---
+
+## Construction U01 · Interactive agent checkpoint
+**Timestamp**: 2026-12-16T02:52:59Z
+
+**AI Response**: Preserved the original Rome screenshots. Checked duplicate identity handling offline. Observed the same listener after the ledger window renewed and clarified that only the 8091 process needs to stop before relaunch. The other comparison servers remain available. Step 8.14 stays gated.
+
+---
