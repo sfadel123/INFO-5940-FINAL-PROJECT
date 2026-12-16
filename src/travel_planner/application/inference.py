@@ -98,7 +98,7 @@ def plan_offline(adapter, tools, context, progress=None, *, clock=time.monotonic
     import re
     from ..adapters.evaluation import Evaluation
     from ..adapters.live_trial import LiveTrial
-    from .discovery import CAPABILITIES, schema_tools
+    from .discovery import CAPABILITIES, schema_tools, bound_schema
     dynamic = type(adapter) in (Evaluation, LiveTrial)
     capabilities = CAPABILITIES if dynamic else TOOLS
     if not dynamic and type(adapter) is not OfflineResponses:
@@ -114,7 +114,9 @@ def plan_offline(adapter, tools, context, progress=None, *, clock=time.monotonic
     review = None
     if dynamic:
         history[0]["content"] += (
-            " First research traveler interests, then nominate previously unseen venues through inspect_venue. "
+            " Research interests first. source_ IDs are evidence only. Call register_venue for each choice, in parallel. "
+            "Only returned venue_ IDs can appear in visits. Never invent IDs. read_source retrieves exact text. "
+            "The registry and evidence index persist. Only the latest tool batch is repeated. "
             "Use full listing sections including names and qualifiers. Never apply another venue's facts. "
             "Look for official menu and ticket sources, local addresses and meeting points. "
             "Use calculate_costs for offers and check_geography only with consent. "
@@ -122,8 +124,13 @@ def plan_offline(adapter, tools, context, progress=None, *, clock=time.monotonic
             "Allow rest and realistic travel. Check dates, opening hours, accessibility and included meals. "
             "Call validate_itinerary before the final answer. Review the full schedule against the returned "
             "gaps, travel constraints, costs and alternatives. Return the validated proposal or repair it.")
+    base = history.copy()
+    latest = []
+    last_proposal = None
     seen, requests = set(), set()
     repairs = 0
+    stalled = 0
+    previous_requests = set()
 
     def checkpoint():
         if progress:
@@ -131,10 +138,19 @@ def plan_offline(adapter, tools, context, progress=None, *, clock=time.monotonic
         if clock() >= deadline:
             raise ModelResponseError("Planning deadline reached")
 
-    for _ in range(16 if dynamic else 8):
+    for turn in range(16 if dynamic else 8):
         checkpoint()
-        output = (adapter.structured(history,Proposal.model_json_schema(),phase,deadline-clock(),schema_tools())
-                  if dynamic else adapter.turn(history, deadline-clock()))
+        if dynamic:
+            state = tools.working_state(last_proposal)
+            state["turns_left"] = 16 - turn
+            history = [*base, *([dict(role="user",content=json.dumps(state,ensure_ascii=False))]
+                                if latest or tools.known else []), *latest]
+            output = adapter.structured(history,bound_schema(Proposal,tools.known),phase,
+                                        deadline-clock(),schema_tools(tools),require_tool=not tools.known)
+            latest = []
+            batch_sources = set()
+        else:
+            output = adapter.turn(history, deadline-clock())
         checkpoint()
         try:
             if len(output)==1 and output[0]["type"]=="message":
@@ -143,24 +159,28 @@ def plan_offline(adapter, tools, context, progress=None, *, clock=time.monotonic
                     raise ValueError
                 proposal = Proposal.model_validate_json(part["text"])
                 result = tools.validate_itinerary(proposal)
+                last_proposal = proposal.model_dump()
                 checkpoint()
                 if result["status"] == "ok":
                     if not dynamic or review == proposal:
                         return proposal, result
                     review = proposal
                     phase = "proposal"
-                    history.extend([dict(role="assistant",content=proposal.model_dump_json()),
-                                    dict(role="user",content="Review and confirm or repair: "+json.dumps(result))])
+                    latest = [dict(role="user",content="Review and confirm or repair: "+json.dumps(result))]
                     continue
                 if dynamic:
+                    latest = [dict(role="user",content=json.dumps(result,default=str))]
                     phase = "review"
+                    if result.get("issue")=="unregistered_venue":
+                        continue
                     if repairs >= 3:
                         raise ModelResponseError("Correction limit reached")
                 if not dynamic and repairs >= 2:
                     raise ModelResponseError("Draft still conflicts after two corrections")
                 repairs += 1
-                history.extend([dict(role="assistant",content=proposal.model_dump_json()),
-                                dict(role="user",content=json.dumps(result,default=str))])
+                if not dynamic:
+                    history.extend([dict(role="assistant",content=proposal.model_dump_json()),
+                                    dict(role="user",content=json.dumps(result,default=str))])
                 continue
             pending = []
             for item in output:
@@ -170,11 +190,17 @@ def plan_offline(adapter, tools, context, progress=None, *, clock=time.monotonic
                     raise ValueError
                 args = capabilities[name][0].model_validate_json(item["arguments"])
                 signature = (name,args.model_dump_json())
-                if signature in requests:
+                if signature in requests and not dynamic:
                     raise ValueError
                 seen.add(cid)
                 requests.add(signature)
                 pending.append((name,cid,args))
+            if dynamic:
+                signatures = {(name,args.model_dump_json()) for name,_,args in pending}
+                stalled = stalled+1 if signatures and signatures <= previous_requests else 0
+                previous_requests = signatures
+                if stalled>=2:
+                    raise ModelResponseError("Repeated tool requests made no progress. Check venue registration.")
             for name,cid,args in pending:
                 checkpoint()
                 if dynamic:
@@ -182,27 +208,45 @@ def plan_offline(adapter, tools, context, progress=None, *, clock=time.monotonic
                         raise ModelResponseError("Trial tool limit reached")
                     adapter.tools_used += 1
                 try:
-                    result = getattr(tools,name)(args)
+                    error = None
+                    if dynamic and name in ("calculate_costs","check_geography"):
+                        error = tools.reference_error(args.offers if name=="calculate_costs" else args.candidates)
+                    result = error or getattr(tools,name)(args)
                 except ValueError:
                     if not dynamic:
                         raise
                     result = dict(status="conflict",issue="Check candidate references, date and evidence")
                 if dynamic:
-                    phase = "extract" if name=="research" else "decision"
+                    if name=="research":
+                        # Multiple parallel queries can return the same packet or overlapping results.
+                        fresh, shared = [], []
+                        for source in result.get("sources",[]):
+                            sid = source["source"]
+                            if sid in batch_sources:
+                                shared.append(sid)
+                            else:
+                                fresh.append(source)
+                                batch_sources.add(sid)
+                        result.update(sources=fresh,also_in_this_batch=shared)
+                    phase = "extract" if name in ("research","read_source") else "decision"
                     if name=="validate_itinerary":
+                        last_proposal = args.model_dump()
                         if result["status"]=="ok":
                             review, phase = args, "proposal"
                         else:
-                            repairs += 1
+                            if result.get("issue")!="unregistered_venue":
+                                repairs += 1
                             if repairs>3:
                                 raise ModelResponseError("Correction limit reached")
                             phase = "review"
                 if name == "research" and result["status"]=="denied":
                     raise ModelResponseError("Research allowance exhausted")
                 checkpoint()
-                history.extend([dict(type="function_call",name=name,call_id=cid,arguments=args.model_dump_json()),
+                (latest if dynamic else history).extend([dict(type="function_call",name=name,call_id=cid,arguments=args.model_dump_json()),
                                 dict(type="function_call_output",call_id=cid,output=json.dumps(
                                     result,ensure_ascii=False,default=str))])
         except (KeyError, TypeError, ValueError, AttributeError, IndexError):
+            if dynamic:
+                raise ModelResponseError("The planner returned an invalid tool request or schedule.") from None
             raise ModelResponseError("Invalid offline proposal or tool request") from None
     raise ModelResponseError("Planning turn limit reached")

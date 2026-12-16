@@ -98,3 +98,54 @@ def test_reject_wrong_branch_and_retain_provenance(agent_case):
     row=tools.venue(key)
     assert len(row["sources"])==2 and row["hours"]=="Open daily"
     assert row["selected"]["source"]==row["sources"][0]
+
+
+def test_registry_rejects_evidence_and_invented_ids(agent_case):
+    from travel_planner.application.discovery import schema_tools, bound_schema
+    from travel_planner.contracts import Nomination, Inspection
+    tools,claim = discover(agent_case)
+    source = claim["source"]
+    assert source.startswith("source_")
+    assert {t["name"] for t in schema_tools(tools)} == {"research","read_source","register_venue"}
+    for wrong in [source,"venue_fabricated"]:
+        result = tools.inspect_venue(Inspection(candidate=wrong,fields=["identity"]))
+        assert not result["eligible"] and "register_venue" in result["action"]
+    def submit(**updates):
+        return tools.register_venue(Nomination(listings=[{**claim,"evidence":None,**updates}],
+                            category="activities",interests=["parks"],reason="Relax among the trees."))
+    assert submit(name="Invented Plaza")["status"]=="conflict"
+    assert submit(price="USD 30 per person")["status"]=="conflict"
+    assert not tools.known
+    key = submit()["candidate"]
+    assert key.startswith("venue_") and submit()["candidate"]==key
+    schema = bound_schema(Proposal,tools.known)
+    assert schema["$defs"]["Visit"]["properties"]["candidate"]["enum"]==[key]
+    assert "enum" not in Proposal.model_json_schema()["$defs"]["Visit"]["properties"]["candidate"]
+    result = tools.reference_error([source])
+    assert result["invalid"]==[source] and list(result["eligible"])==[key]
+    assert tools.reference_error([key]) is None
+
+
+def test_separate_establishments_and_retain_source_access(agent_case):
+    tools,claim=discover(agent_case)
+    second={**claim,"name":"Archive of Tides"}
+    answer=tools.inspect_venue(nomination(claim,second))
+    assert "separate parallel" in answer["issue"] and not tools.known
+    state=tools.working_state(None)
+    assert claim["source"] in state["sources"]
+    assert claim["evidence"] not in str(state)
+    from travel_planner.contracts import Passage
+    assert claim["evidence"] in tools.read_source(Passage(source=claim["source"],offset=1800))["text"]
+
+
+def test_explicit_reversal_and_separate_notes():
+    from travel_planner.application.advisor import merge
+    state={}
+    original,_=merge({},dict(interests=["ceramics"],avoid=["opera"],occasion="reunion",
+                            routine="afternoon rest",context=["premium budget"]),
+                     "A reunion. Ceramics, no opera. Afternoon rest. Premium budget.",state,[],agent=True)
+    revised,_=merge(original,dict(interests=["opera"],routine="morning rest",intent="change"),
+                    "Actually add opera and switch to morning rest.",state,[],agent=True)
+    assert revised["interests"]==["ceramics","opera"] and not revised["avoid"]
+    assert revised["context"]==["reunion","morning rest"]
+    assert original["context"]==["reunion","afternoon rest"]

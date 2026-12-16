@@ -1,5 +1,5 @@
 """One isolated, operator-launched evaluation. Open localhost:8083/trial."""
-from datetime import date, datetime
+from datetime import date
 from hashlib import sha256
 from html import escape
 import json
@@ -18,10 +18,10 @@ from travel_planner.adapters.evaluation import ComparisonSearch
 from travel_planner.adapters.live_trial import LiveTrial, ROOT, remaining, public_rows
 from travel_planner.adapters.search import TavilySearch
 from travel_planner.application.evaluation_budget import CEILING, DAYS, EvaluationBudget, Slot
-from travel_planner.application.inference_budget import RATE, check, reconcile, report
+from travel_planner.application.inference_budget import RATE, check, report
 from travel_planner.config import load_pilot_key, HOSTED_MODEL
 from travel_planner.coordinator import SampleTrips
-from travel_planner.currency.ecb import ECB_URL, parse_snapshot
+from travel_planner.currency.ecb import parse_snapshot
 from travel_planner.geography.locations import PublicPlaces, fetch_public_json
 from travel_planner.geography.weather import PublicForecasts
 from travel_planner.main import _assemble
@@ -29,6 +29,7 @@ from travel_planner.repositories.inference_ledger import Ledger
 from travel_planner.web.routes import TripInput
 
 BASE = Path(__file__).resolve().parents[1]
+VERSION = "v2"
 PORT = 8083
 HOST = f"localhost:{PORT}"
 EDITS = ("Move stop 1 thirty minutes later.", "Replace stop 2 with a different option.",
@@ -68,8 +69,8 @@ def digest(data):
 
 
 def record(label,kind,**data):
-    with (ROOT/(label+".jsonl")).open("a") as out:
-        out.write(json.dumps(dict(at=time.time(),kind=kind,**data),default=str,ensure_ascii=False)+"\n")
+    with (ROOT/(VERSION+"-"+label+".jsonl")).open("a") as out:
+        out.write(json.dumps(dict(version=VERSION,at=time.time(),kind=kind,**data),default=str,ensure_ascii=False)+"\n")
         out.flush()
         os.fsync(out.fileno())
 
@@ -114,7 +115,7 @@ class Study:
             groups = self.packets[city]
             catalog.update(packet=[r for g in groups for r in g],baseline_count=len(groups[0]))
             log("evidence",hash=digest(groups))
-        app = _assemble(ROOT/(label+".sqlite"),adapter,ComparisonSearch(adapter,catalog),
+        app = _assemble(ROOT/(VERSION+"-"+label+".sqlite"),adapter,ComparisonSearch(adapter,catalog),
                         places,PublicForecasts(fetch),None,offline=(adapter,catalog))
 
         async def observe(scope,receive,send):
@@ -260,7 +261,7 @@ def server(study):
             return "End of recorded cases."
         city,p,turns = study.cases[study.index]
         items = "".join("<li>"+escape(t)+"</li>" for t in turns+list(EDITS))
-        return (f"<h1>{city} · {study.current[1].budget.slot.arm}</h1><a href='/'>Open planner</a><ol>{items}</ol>"
+        return (f"<h1>{VERSION} · {city} · {study.current[1].budget.slot.arm}</h1><a href='/'>Open planner</a><ol>{items}</ol>"
                 f"<form method='post' action='/advance?case={city}'><button>Close this case and run controls</button></form>")
 
     @app.post("/advance",response_class=HTMLResponse)
@@ -282,8 +283,9 @@ def server(study):
     return app
 
 
-def continue_unused(ledger,project,available):
+def continue_unused(ledger,project,available,*,reviewed=False):
     """Resume from the exact published seven-session interruption without reissuing a call."""
+    check(reviewed is True)
     with ledger.transaction() as db:
         expected = {("tromso",a,c) for a in ("agent","legacy") for c in ("fresh","matched")}
         expected.update({("mendoza","legacy","fresh"),("mendoza","agent","fresh"),("busan","agent","fresh")})
@@ -291,13 +293,18 @@ def continue_unused(ledger,project,available):
         check(tuple(db.execute("SELECT COUNT(*),SUM(amount),SUM(settled) FROM trial_calls").fetchone())
               ==(72,171213900,72))
         check(available>=100-13)
+        check(tuple(db.execute("SELECT credits,frozen FROM trial_policy").fetchone())==(100,0))
+        check(db.execute("SELECT COUNT(*) FROM trial_calls WHERE operation='research'").fetchone()[0]==13)
+        check(tuple(db.execute("SELECT project,rate,prior,available,frozen FROM policy").fetchone())
+              ==(project,RATE,89702100,CEILING-171213900,0))
+    manifest = {name:sha256((ledger.root/(name+".jsonl")).read_bytes()).hexdigest()
+                for name in ("-".join(slot) for slot in sorted(expected))}
+    check(not (ledger.root/(VERSION+"-study.jsonl")).exists())
     before = json.loads((ROOT/"study.jsonl").read_text().splitlines()[0])
     xml = before["ecb"].encode()
     study = Study(ledger,project,xml)
     check(before["hash"]==digest([study.cases,EDITS,HOSTED_MODEL,sha256(xml).hexdigest()]))
     check(parse_snapshot(xml,date.today()))
-    study.index = 2
-    study.current = study.application("busan","legacy","fresh")
     # No fresh Mendoza packet exists. Use the entire authenticated 8.7 regression packet.
     case = next(c for c in json.loads((BASE/"tests/fixtures/inference_scenarios.json").read_text())
                 if c["city"]=="mendoza")
@@ -308,7 +315,16 @@ def continue_unused(ledger,project,available):
               for group in (prior["baseline"],prior["evidence"].values())]
     check([len(g) for g in groups]==[10,10])
     study.packets["mendoza"] = groups
-    record("study","resume",available=available,packet=digest(groups))
+    # Only refresh the verified grant window. Do not reset balances, usage or frozen flags.
+    with ledger.transaction() as db:
+        check(not db.execute("SELECT 1 FROM trial_calls WHERE settled=0").fetchone())
+        check(db.execute("SELECT COUNT(*) FROM trial_calls").fetchone()[0]==72)
+        check(not db.execute("SELECT frozen FROM trial_policy").fetchone()[0])
+        check(db.execute("UPDATE policy SET expires=? WHERE frozen=0 AND project=?",
+                         (int(time.time())+3600,project)).rowcount==1)
+    study.current = study.application("busan","legacy","fresh")
+    record("study","resume",available=available,packet=digest(groups),original=manifest,
+           case_hash=before["hash"],model=HOSTED_MODEL)
     study.index = 1
     for arm in ("legacy","agent"):
         study.control(*study.cases[1],arm,"matched")
@@ -317,6 +333,8 @@ def continue_unused(ledger,project,available):
 
 
 def run():
+    if sys.argv[1:]!=["--continue-unused","--reviewed-v2"]:
+        raise SystemExit("Step 8.13 is paused. Review v2 before continuing the original ledger.")
     check(sys.stdin.isatty() and "pytest" not in sys.modules and not any(os.getenv(k) for k in
           ("CI","PYTEST_CURRENT_TEST","OPENAI_API_KEY","OPENAI_LOG","OPENAI_BASE_URL",
            "TRAVEL_OFFLINE_AGENT","TRAVEL_CACHED_ONLY")))
@@ -333,42 +351,22 @@ def run():
     prior = status["prior"]+status["settled"]
     check(not status["held"] and not status["outstanding"] and not status["frozen"]
           and status["expired"] and prior==89702100)
+    print("Require team review of v2, a dedicated project with no other usage, and")
+    print("at least USD 4.63 in promotional credit valid for the next hour.")
+    check(input("After checking the grant dashboard and review decision, type verified: ").strip()=="verified")
     print("Checking authenticated Tavily capacity.",flush=True)
     try:
         available = remaining(TavilySearch()._key)
     except httpx.HTTPStatusError as exc:
-        if exc.response.status_code!=429 or sys.argv[1:]!=["--continue-unused"]:
+        if exc.response.status_code!=429:
             raise
         delay = int(exc.response.headers.get("Retry-After","601"))
         check(0<delay<=1200)
         print(f"Usage endpoint cooling down for {delay} seconds. No billable calls.",flush=True)
         time.sleep(delay+1)
         available = remaining(TavilySearch()._key)
-    print(f"Available plan credits: {available}. Trial ceiling: 100.",flush=True)
-    if sys.argv[1:]==["--continue-unused"]:
-        print("Checking existing ledger and starting unopened Mendoza controls.",flush=True)
-        study = continue_unused(Ledger(ROOT),project,available)
-        return serve(study)
-    check(len(sys.argv)==1 and available>=100)
-    with httpx.Client(trust_env=False,timeout=10) as client:
-        xml = client.get(ECB_URL).raise_for_status().content
-    check(len(xml)<=65536 and parse_snapshot(xml,date.today()))
-    ledger = Ledger(ROOT)
-    study = Study(ledger,project,xml)
-    # Grant reviewed in the developer console. Never extend this check on restart.
-    now = int(time.time())
-    if now >= int(datetime.fromisoformat("2026-12-16T01:44:00+00:00").timestamp()):
-        print("Check dedicated project credit grants. At least USD 4.80 in unexpired promotion,")
-        print("valid for the next hour and no concurrent or unrecorded usage required.")
-        check(input("Type verified only if confirmed: ").strip()=="verified")
-    ledger.initialize(project)
-    reconcile(ledger,project,prior,CEILING,now+3600,RATE,isolated=True)
-    first = EvaluationBudget(ledger,project,Slot("tromso","agent","fresh",uuid4().hex))
-    first.initialize(100)
-    record("study","start",prior=prior,available=available,model=HOSTED_MODEL,
-           ecb=xml.decode(),cases=study.cases,hash=digest([study.cases,EDITS,HOSTED_MODEL,sha256(xml).hexdigest()]))
-    study.advance()
-    serve(study)
+    print(f"Available plan credits: {available}. At most 87 trial permits remain.",flush=True)
+    serve(continue_unused(Ledger(ROOT),project,available,reviewed=True))
 
 
 def serve(study):

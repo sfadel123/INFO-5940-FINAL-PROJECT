@@ -36,7 +36,31 @@ def pilot_prompt():
         "for additions and remove with exact retractions only.")
 
 
-def extraction_schema():
+NOTE_FIELDS = ("occasion", "party_description", "routine", "travel_purpose")
+
+
+def traveler_preferences(details):
+    """Project only current requirements, excluding past prompts, evidence and saved reports."""
+    result = {k:details[k] for k in ("destination","start","end","zone","party_size",
+            "interests","requested_activities","avoid","rejected","budgets","budget_style","daily_limits",
+            "currency","arrival_time","departure_time","total_budget_per_person","transportation","dietary",
+            "accessibility","activities_per_day","mode","food_preferences","pace","context","hard_limit",
+            "lodging_booked","spending","family_trip","tentative","lodging_status","stay_type") if k in details}
+    if "agent_notes" in details:
+        result["context"] = list(dict.fromkeys(details["agent_notes"].values()))
+    return result
+
+
+def agent_prompt():
+    return pilot_prompt().replace("using history for references", "using known_trip_details for references") + """
+The current facts and pending topic replace conversation history. Return only changes supported by
+the latest reply. For occasion, party_description, routine and travel_purpose use a short verbatim
+phrase for that topic only, never a transcript, budget, lodging decision, party count, dates or
+interest list. Each new phrase replaces the old entry for its topic. Use remove for exact retractions.
+An already booked stay remains booked when the traveler also says not to look for lodging."""
+
+
+def extraction_schema(*, agent=False):
     """Keep generation flat. Server-side validation uses the richer application types."""
     string = {"type": "string"}
     items = {"type": "array", "items": string, "maxItems": 8}
@@ -60,9 +84,13 @@ def extraction_schema():
         fields[field] = {"type": "array", "items": {"type": "object", "properties": {
             "kind": {"enum": list(CONSTRAINT_EVIDENCE)}, "quote": string},
             "required": ["kind", "quote"], "additionalProperties": False}}
-    return {"type": "object", "properties": fields, "additionalProperties": False,
-            "required": ["party_size", "party_quote", "food_preferences", "interests",
-                         "requested_activities", "context", "destination", "zone"]}
+    required = ["party_size", "party_quote", "food_preferences", "interests",
+                "requested_activities", "context", "destination", "zone"]
+    if agent:
+        del fields["context"]
+        required.remove("context")
+        fields.update({k:{"type":"string","maxLength":100} for k in NOTE_FIELDS})
+    return {"type":"object","properties":fields,"additionalProperties":False,"required":required}
 
 
 def number(value):
@@ -227,7 +255,7 @@ NEGATED = re.compile(r"\b(?:not|never|no longer|without|cannot)\b|n't\b", re.I)
 STAY = re.compile(r"\b(?:lodging|hotels?|ac+om+odations?|airbnb|apartments?|hostels?|(?:place|somewhere) to stay|staying|where to stay)\b")
 
 
-def accommodation(text, model):
+def accommodation(text, model, *, agent=False):
     """Resolve polarity within the stay clause, never across unrelated wishes."""
     status = None
     quote = model.get("lodging_quote","").strip().casefold().replace("’","'")
@@ -238,7 +266,8 @@ def accommodation(text, model):
         negative = NEGATED.search(clause)
         if re.search(r"\b(?:ourselves|myself|on (?:my|our) own|exclude|omit|skip|leave out)\b", clause) or (
                 negative and re.search(r"\b(?:include|suggest|recommend|need|want|find)\b", clause)):
-            status = "excluded"
+            if not agent or status != "booked":
+                status = "excluded"
         elif re.search(r"\b(?:book\w*|reserved|paid|sorted|arranged|have|got|figured out|staying with)\b", clause):
             status = "needed" if negative or re.search(r"\b(?:need|looking for|want|find)\b",clause) else "booked"
         elif re.search(r"\b(?:need\w*|looking for|find|want|unbooked|no)\b", clause):
@@ -464,12 +493,14 @@ def merge(current, model, reply, state, unsupported, *, agent=False):
         state.pop("choose_city", None)
     size = group_size(text, topic, model, state)
     if size is not None:
+        if agent and size!=current.get("party_size"):
+            state.get("notes",{}).pop("party_description",None)
         facts["party_size"] = size
     today = datetime.now(ZoneInfo(facts.get("zone", "UTC"))).date()
     update_dates(facts, model, text, state, today)
     if re.search(r"\bfamily of\b", text):
         facts["family_trip"] = True
-    status = accommodation(text, model)
+    status = accommodation(text, model,agent=agent)
     state["stay_reply"] = status
     if status:
         facts.pop("stay_type", None)
@@ -491,6 +522,9 @@ def merge(current, model, reply, state, unsupported, *, agent=False):
     else:
         preferences(facts, model, reply, state)
     update_spending(facts, current, reply, model, state)
+    if agent and model.get("budget_style") and model.get("budget_quote","").strip() and (
+            model["budget_quote"].casefold() in reply.casefold()):
+        facts["budget_style"] = model["budget_style"]
     if topic in ("interests", "budget") and re.fullmatch(r"(?:yes|sure|ok|okay|sounds good|go ahead)[.!]?", text):
         if topic == "interests":
             state["discovery"] = True
@@ -791,10 +825,27 @@ def agent_preferences(facts, model, reply, state):
                 and " ".join(x.casefold().split()) in raw]
 
     retract = {fold(v) for v in cited("remove")}
+    # Notes cannot replay the free-form transcript alongside corrected fields.
+    notes = {k:v for k,v in state.get("notes",{}).items() if k in NOTE_FIELDS and fold(v) not in retract}
+    for key in NOTE_FIELDS:
+        value = model.get(key)
+        if (isinstance(value,str) and 0<len(value.strip())<=100 and value.casefold() in raw
+                and fold(value) not in retract and not any(
+                    model.get(k) and fold(model[k]) in fold(value)
+                    for k in ("budget_quote","lodging_quote","party_quote"))):
+            notes[key] = value.strip()
+    state["notes"] = notes
+    facts["context"] = list(dict.fromkeys(notes.values()))
+    pace = model.get("pace")
+    if isinstance(pace,str) and pace.strip() and pace.casefold() in raw:
+        facts["pace"] = pace.strip()
+    positive = {fold(v) for k in ("interests","requested_activities","food_preferences") for v in cited(k)}
+    negative = {fold(v) for k in ("avoid","rejected","tentative") for v in cited(k)}
     for key in ("avoid","rejected","tentative","interests","requested_activities",
-                "food_preferences","context","dietary","accessibility","transportation"):
-        prior = [v for v in facts.get(key,[]) if fold(v) not in retract]
-        values = cited(key)
+                "food_preferences","dietary","accessibility","transportation"):
+        superseded = retract | (positive-negative if key in ("avoid","rejected","tentative") else set())
+        prior = [v for v in facts.get(key,[]) if fold(v) not in superseded]
+        values = [v for v in cited(key) if fold(v) not in retract]
         if key in {"interests","requested_activities","food_preferences"}:
             excluded = {fold(v) for k in ("avoid","rejected","tentative") for v in facts.get(k,[])}
             values = [v for v in values if fold(v) not in excluded]

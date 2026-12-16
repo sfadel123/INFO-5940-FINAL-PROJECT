@@ -43824,3 +43824,135 @@ Usage or rate check stopped with HTTP 429
 **Context**: Only unused sessions may proceed after verification.
 
 ---
+
+
+## Interaction | Construction U01 | Step 8.13 offline corrections
+
+**Timestamp**: 2026-12-16T01:14:42Z (UTC recording time)
+
+**User Input**:
+```text
+Before consuming the remaining evaluation sessions, we want to address the two underlying implementation defects identified during live testing.
+
+
+
+We are encouraged that GPT successfully directed research, interpreted international pricing and utilized currency conversion. However, the inability to complete itineraries and the persistence of outdated traveler preferences require attention.
+
+## 1. Correct communication between GPT and its tools
+
+Investigate why GPT confused research-source identifiers with verified establishment identifiers.
+
+
+
+Review the complete tool interaction sequence, including tool descriptions, structured responses, candidate registration, identifiers and validation feedback.
+
+
+
+Ensure that:
+
+- GPT can clearly distinguish research sources from eligible establishments.
+- Newly discovered establishments can be submitted for verification.
+- Verified establishments are returned with unambiguous identifiers.
+- GPT can easily reference verified establishments when composing itineraries.
+- Invalid references produce actionable correction feedback.
+- GPT can recover from reasonable tool-use mistakes without repeatedly exhausting its correction allowance.
+
+Consider whether the existing tool contracts introduce unnecessary complexity or require GPT to perform administrative steps that Python could safely manage internally.
+
+
+
+Preserve factual verification and prevent unsupported establishments from entering itineraries.
+
+## 2. Establish a single authoritative traveler context
+
+Investigate why corrected traveler preferences remain alongside outdated instructions in GPT's planning context.
+
+
+
+Ensure that the application maintains an authoritative, current representation of traveler requirements.
+
+
+
+When travelers correct their preferences:
+
+- Superseded information should no longer influence planning.
+- Unchanged preferences should remain intact.
+- Explicit corrections should take precedence over earlier statements.
+- Relevant conversational context should remain available without introducing contradictory instructions.
+
+Apply this consistently across conversational intake, research, generation, editing, saving and reopening.
+
+## 3. Review tool efficiency and context management
+
+Investigate why the Tromsø matched evaluation required 15 GPT requests and approximately 170,798 cumulative input tokens without completing an itinerary.
+
+
+
+Determine whether the application is repeatedly supplying redundant research, tool responses, historical instructions or unnecessary metadata.
+
+
+
+Improve efficiency without arbitrarily truncating relevant evidence or restricting GPT's reasoning capabilities.
+
+
+
+Do not introduce destination-specific fixes, hardcoded recommendations or additional linguistic blacklists.
+
+## 4. Preserve evaluation integrity
+
+Preserve all seven original evaluation outcomes, including failures.
+
+
+
+Before resuming the remaining live evaluation:
+
+- Implement and verify the necessary corrections offline within the approved architecture.
+- Use captured provider responses where appropriate to reproduce the failures.
+- Add regression tests using previously unseen inputs.
+- Confirm that the changes address the underlying causes.
+- Document the revised implementation as a separate evaluation version so the original and corrected results remain distinguishable.
+- Determine whether the approved evaluation protocol requires amendment before resuming.
+
+Do not silently replace unsuccessful evaluation results.
+
+## 5. Continue within AI-DLC
+
+Maintain our existing GPT-led architecture, authenticated Tavily integration, Python tools, expenditure safeguards and frontend functionality.
+
+
+
+Preserve the $30 project ceiling and previously authorized evaluation allowance.
+
+
+
+Update the relevant AI-DLC documentation, audit history and workflow state. Commit and synchronize the appropriate changes with our existing public development branch and verify PR #1.
+
+
+
+Keep PR #1 unmerged and Step 8.14 gated.
+
+
+
+Please proceed with the corrective work permitted under our existing approvals and report when the revised evaluation runner is ready to resume. If a material architectural amendment requires approval, present it separately.
+
+
+
+Do not execute additional paid evaluation sessions until these corrections have been reviewed.
+```
+
+**AI Response**: Pause all paid sessions. Reproduce identifier, context and efficiency failures offline. Preserve v1 and prepare v2 for review. Security and Resiliency disabled and skipped. Partial PBT remains enabled.
+
+**Context**: Construction U01 | Step 8.13 offline corrections
+
+<!-- audit-event u01-813-v2-1215 -->
+
+---
+
+## Construction U01 · Step 8.13 v2 offline review
+**Timestamp**: 2026-12-16T01:25:37Z
+
+**AI Response**: Separated evidence and verified venue IDs, added actionable recovery, replaced stale interview history with current trip facts and reduced redundant tool history. Replayed captured failures offline. Comparable serialized input fell 82.1% by bytes. Both suites passed 359 tests at 85% coverage. Preserved seven original outcomes and 72 settlements. Rehearsed 17 unused slots offline. Prepared the v2 report and public checkpoint. No paid calls.
+
+**Context**: Hold for team review of the runner and versioned comparison protocol. Four agent failures preclude the original 11/12 target. No architectural change, provider switch, merge or Step 8.14 authorization.
+
+---

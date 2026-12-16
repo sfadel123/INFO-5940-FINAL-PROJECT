@@ -173,7 +173,7 @@ class Passage(PlannerInput):
 class Listing(PlannerInput):
     source: Reference
     name: ShortText
-    evidence: Annotated[str, Field(min_length=2, max_length=4000)]
+    evidence: Annotated[str, Field(min_length=2, max_length=4000)] | None
     aliases: Annotated[list[ShortText], Field(max_length=5)]
     address: ShortText | None
     meeting: ShortText | None

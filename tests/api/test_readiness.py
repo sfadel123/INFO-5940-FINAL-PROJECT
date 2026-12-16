@@ -31,7 +31,7 @@ def message(data):
 
 def completion(item):
     usage=dict(input_tokens=1000,input_tokens_details=dict(cached_tokens=0),output_tokens=200,total_tokens=1200)
-    return httpx.Response(200,json=dict(usage=usage,model=HOSTED_MODEL,status="completed",output=[item]))
+    return httpx.Response(200,json=dict(usage=usage,model=HOSTED_MODEL,status="completed",output=item if isinstance(item,list) else [item]))
 
 
 @pytest.mark.parametrize("condition",["matched","fresh"])
@@ -53,13 +53,34 @@ def test_unseeded_flow(tmp_path,agent_case,condition):
         phase=body["text"]["format"]["name"]
         history=body["input"]
         if phase=="edit":
+            assert json.loads(history[1]["content"])["preferences"]==state["confirmed"]
+
             return completion(message(dict(action="move",candidate=state["id"],response="Review this move.")))
         if phase=="interview":
             fields=body["text"]["format"]["schema"]["properties"]
             values={k:dict(state="unchanged",value=None) for k in fields}
-            values.update(party_size=2,party_quote="two",interests=["parks"],destination="Mendoza, Argentina",
-                          zone="America/Argentina/Mendoza",context=[],requested_activities=[],food_preferences=[])
+            info=json.loads(history[1]["content"])
+            assert not info["recent_conversation"] and not info["previous_reply"]
+            assert "context" not in fields
+            first=not info["known_trip_details"].get("party_size")
+            values.update(party_size=4 if first else 2,party_quote="four people" if first else "two people",
+                          interests=["parks"] if first else [],destination="Mendoza, Argentina" if first else "",
+                          zone="America/Argentina/Mendoza" if first else "",requested_activities=[],food_preferences=[])
+            if first:
+                for key,value in dict(start=day,end=day,occasion="anniversary").items():
+                    values[key]=dict(state="set",value=value)
+            elif "saved" in info["latest_reply"]:
+                known=info["known_trip_details"]
+                assert known["occasion"]=="anniversary" and known["budget_style"]=="moderate"
+                assert known["lodging_status"]=="booked" and known["party_size"]==2
+                assert "high budget" not in history[1]["content"]
+                values["intent"]=dict(state="set",value="ask")
             return completion(message(values))
+        current=json.loads(history[1]["content"])["preferences"]
+        assert current["party_size"]==2 and current["lodging_status"]=="booked"
+        assert current["budget_style"]=="moderate" and current["context"]==["anniversary"]
+        assert current["interests"]==["parks"]
+        assert current==state.setdefault("confirmed",current)
         if "id" not in state:
             if len(history)==2:
                 return completion(call("research",1,query="parques",language="es",purpose="activity",page=0))
@@ -68,8 +89,8 @@ def test_unseeded_flow(tmp_path,agent_case,condition):
                 listing=dict(source=result["sources"][0]["source"],name=name,evidence=evidence,
                              address="Calle Norte 9",hours=None,aliases=[],meeting=None,includes=None,
                              price="NOK 2 350 per person")
-                return completion(call("inspect_venue",2,request=dict(listings=[listing],category="activities",
-                                  interests=["parks"],reason="A garden walk fits your preference for parks.")))
+                return completion(call("register_venue",2,listings=[listing],category="activities",
+                                  interests=["parks"],reason="A garden walk fits your preference for parks."))
             state["id"]=result["candidate"]
             return completion(call("check_geography",3,candidates=[state["id"]],mode="walking",day=day))
         move=bool(json.loads(history[1]["content"])["message"])
@@ -84,15 +105,21 @@ def test_unseeded_flow(tmp_path,agent_case,condition):
                                   packet=packet,ecb_xml=xml.encode()),budget=budget)
     with TestClient(app) as client:
         client.get("/sample/session")
-        reply=client.post("/sample/interview",json=dict(message="Two travelers for Mendoza, Argentina who like parks"))
-        assert reply.status_code==200 and reply.json()["facts"]["party_size"]==2
-        preview=client.post("/sample/trips",json=agent_case.details)
-        assert preview.status_code==201,preview.text
-        plan=preview.json()["plan"]
+        reply=client.post("/sample/interview",json=dict(message=(
+            f"Mendoza, Argentina for four people, {day} to {day}. We like parks. "
+            "Our anniversary. High budget. We need lodging."))).json()
+        assert reply["facts"]["party_size"]==4
+        corrected=client.post("/sample/interview",json=dict(draft_id=reply["draft_id"],
+            message="Actually two people. Hotel already booked, don't find lodging. Moderate budget.")).json()
+        assert corrected["ready"] and "high budget" not in corrected["message"].lower(),corrected
+        preview=client.post("/sample/interview/preview",json=dict(draft_id=corrected["draft_id"]))
+        output=json.loads(preview.text.strip().splitlines()[-1])
+        assert output["type"]=="result",output
+        plan=output["plan"]
         assert plan["title"]==name and plan["location"]["coordinates"]==[-32,-68]
         assert plan["planning_ranges"]["USD"]["total"]["party"]==["470.00"]*2
         assert plan["offers"][0]["currency"]=="NOK"
-        url="/sample/trips/"+preview.json()["trip_id"]
+        url="/sample/trips/"+output["trip_id"]
         def send(path,rid,v=0,**data):
             return client.post(url+"/"+path,json=dict(request_id=rid,expected_version=v,**data))
         draft=send("draft","a",message="¿Podemos cambiar la visita a las 11:00?").json()
@@ -102,6 +129,9 @@ def test_unseeded_flow(tmp_path,agent_case,condition):
         assert saved.status_code==200,saved.text
         assert client.get("/sample/saved").json()[0]["plan"]==draft["plan"]
         assert send("geography","c",1).json()["places"][0]["latitude"]==-32
+        resumed=client.post("/sample/interview",json=dict(message="What was saved?", saved_version=1,
+                                                         saved_trip_id=output["trip_id"]))
+        assert resumed.status_code==200 and resumed.json()["facts"]["context"]==["anniversary"]
         assert budget.totals()["searches"]==int(condition=="fresh")
         assert budget.totals()["pending"]==0
         assert client.post("/sample/trips",json=agent_case.details).status_code==503
@@ -131,3 +161,52 @@ def test_legacy_packet_comparison(tmp_path,agent_case):
         assert res.status_code==201,res.text
         assert res.json()["plan"]["title"]==name
         assert budget.totals()["searches"]==0 and budget.totals()["calls"]>=2
+
+
+def test_recover_references_and_compact_parallel_evidence(tmp_path,agent_case):
+    budget=trial(tmp_path,"matched")
+    title="Jardín del Horizonte"
+    evidence=f"## {title}\nCalle Lila 22\nFree admission"
+    packet=[dict(title="Green spaces",url="https://example.org/horizon",content=evidence)]
+    state={}
+    def handle(request):
+        body=json.loads(request.content)
+        if request.url.path.endswith("/input_tokens"):
+            return httpx.Response(200,json=dict(input_tokens=1000))
+        turn=state["turn"]=state.get("turn",0)+1
+        history=body["input"]
+        names={t["name"] for t in body["tools"]}
+        if turn==1:
+            assert names=={"research"} and body["tool_choice"]=="required"
+            return completion([call("research",i,query=q,language="es",purpose="activity",page=0)
+                               for i,q in enumerate(("arte","parques","jardines"))])
+        result=json.loads(history[-1]["output"]) if "output" in history[-1] else None
+        if turn==2:
+            results=[json.loads(t["output"]) for t in history if "output" in t]
+            assert sum(len(t["sources"]) for t in results)==1
+            state["source"]=results[0]["sources"][0]["source"]
+            assert result["also_in_this_batch"]==[state["source"]]
+        if 2<turn<7:
+            assert "Green spaces" in json.dumps(history) and "Free admission" not in json.dumps(history)
+        if turn==6:
+            assert result["issue"]=="unregistered_venue" and "register_venue" in result["action"]
+            item=dict(name=title,source=state["source"],evidence=None,aliases=[],price=None,
+                      meeting=None,hours=None,address=None,includes=None)
+            return completion(call("register_venue",20,listings=[item],category="activities",
+                                  interests=["parks"],reason="Take a break at this garden."))
+        if turn==7:
+            assert "candidate" in result,result
+            state["key"]=result["candidate"]
+            assert names >= {"validate_itinerary","inspect_venue"}
+        candidate=state.get("key",state["source"] if turn==2 else f"fake_{turn}")
+        visits=[dict(candidate=candidate,day=agent_case.details["start"],start="10:00",minutes=55,meal="None")]
+        if turn==8:
+            return completion(message(dict(visits=visits)))
+        return completion(call("validate_itinerary",turn+10,visits=visits))
+    app=create_offline_evaluation(httpx.MockTransport(handle),dict(packet=packet),budget=budget)
+    with TestClient(app) as client:
+        client.get("/sample/session")
+        result=client.post("/sample/trips",json=agent_case.details)
+        assert result.status_code==201,result.text
+        assert result.json()["plan"]["title"]==title
+        assert state["turn"]==8 and budget.totals()["searches"]==0

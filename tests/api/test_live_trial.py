@@ -70,7 +70,7 @@ def test_resume_refuses_wrong_checkpoint(tmp_path):
     from scripts.evaluate_813 import continue_unused
     b = budget(tmp_path)
     with pytest.raises(Denied):
-        continue_unused(b.ledger,b.project,100)
+        continue_unused(b.ledger,b.project,100,reviewed=True)
     assert b.totals()["calls"]==0
 
 
@@ -81,3 +81,17 @@ def test_round_down_partial_capacity():
     data["account"]["plan_usage"]=True
     with pytest.raises(Denied):
         capacity(data)
+
+
+def test_v1_launch_is_inert_and_records_are_separate(tmp_path,monkeypatch):
+    from scripts import evaluate_813 as runner
+    monkeypatch.setattr(runner,"ROOT",tmp_path)
+    monkeypatch.setattr(runner,"remaining",lambda key: pytest.fail("No live calls before review"))
+    for args in ([],["--continue-unused"]):
+        monkeypatch.setattr(runner.sys,"argv",["evaluate_813.py",*args])
+        with pytest.raises(SystemExit,match="paused"):
+            runner.run()
+    (tmp_path/"study.jsonl").write_text("original")
+    runner.record("study","test")
+    assert (tmp_path/"study.jsonl").read_text()=="original"
+    assert json.loads((tmp_path/"v2-study.jsonl").read_text())["version"]=="v2"

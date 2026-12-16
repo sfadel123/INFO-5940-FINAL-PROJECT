@@ -71,7 +71,7 @@ class Evaluation:
         try:
             self.budget.preflight()
             count = self.post("https://api.openai.com/v1/responses/input_tokens",
-                              encode({k:body[k] for k in ("model","input","tools","text","reasoning","truncation")}),end)
+                              encode({k:body[k] for k in ("model","input","tools","text","reasoning","truncation","tool_choice") if k in body}),end)
             counted = time.monotonic()
             ticket = self.budget.reserve(op,raw,count["input_tokens"],body["max_output_tokens"])
             reply = self.post("https://api.openai.com/v1/responses",raw,end,ticket)
@@ -91,11 +91,13 @@ class Evaluation:
         except (Denied, KeyError, TypeError, ValueError, httpx.HTTPError):
             raise ModelResponseError("Unusable or unadmitted evaluation response") from None
 
-    def structured(self, history, schema, name, seconds, tools=()):
+    def structured(self, history, schema, name, seconds, tools=(), *, require_tool=False):
         body = dict(model=HOSTED_MODEL,store=False,input=history,tools=list(tools),
                     service_tier="default",reasoning={"effort":"none"},background=False,
                     max_output_tokens=OUTPUT[name],truncation="disabled",
                     text={"format":dict(type="json_schema",name=name,strict=True,schema=schema)})
+        if require_tool:
+            body["tool_choice"] = "required"
         return self.responses(body,name,seconds)
 
     @staticmethod

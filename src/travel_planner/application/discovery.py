@@ -6,7 +6,7 @@ import re
 import time
 
 from ..adapters.sources import collect_sources
-from ..contracts import Inspection, InspectEvidence, Lookup, Passage
+from ..contracts import Inspection, InspectEvidence, Lookup, Passage, Nomination
 from ..currency.costs import display_cents, usd_per_unit
 from ..currency.offers import applicable, offers, price_record
 from .planning_tools import FixtureTools, TOOLS, outcome
@@ -15,17 +15,40 @@ from .trip_views import public_link
 from .venue_record import fold
 
 CAPABILITIES = {**TOOLS,
-    "research": (Lookup, "Search the destination in the requested language. Page zero starts a query. "
-                 "For matched evaluation use page numbers to read the fixed packet."),
-    "inspect_venue": (InspectEvidence, "Request a section by source ID and character offset, inspect a candidate "
-                      "or nominate a venue using exact passages. Quote every field verbatim. Include the complete "
-                      "price line with conditions. Link only the same establishment across listings. Give a short "
-                      "traveler-facing reason and use the returned candidate ID.")}
+    "research": (Lookup, "Returns source_ evidence only. Start each search at page 0. In matched mode "
+                 "all queries share one packet, so change page to see more."),
+    "read_source": (Passage, "Read a source_ passage at an offset. This never creates a venue."),
+    "register_venue": (Nomination, "Verify ONE named establishment using source_ IDs and exact listing text. "
+                       "For a dedicated title, heading or table row, use null evidence to bind the section automatically. "
+                       "Submit calls in parallel. Use null for unsupported fields. "
+                       "Returns a venue_ candidate only after verification."),
+    "inspect_venue": (Inspection, "Read a registered venue_ candidate. Use read_source for source_ IDs."),
+}
+del CAPABILITIES["get_trip_context"]  # The current trip is always in the request.
 
 
-def schema_tools():
+def bound_schema(contract, known):
+    """Constrain only venue references. Source strings can never grant scheduling rights."""
+    schema = contract.model_json_schema()
+    if known:
+        for node in [schema, *schema.get("$defs",{}).values()]:
+            for field, spec in node.get("properties",{}).items():
+                if field in ("candidate","candidates","offers"):
+                    target = spec.get("items",spec)
+                    target.pop("pattern",None)
+                    target["enum"] = sorted(known)
+    return schema
+
+
+def schema_tools(tools):
+    enabled = {"research"}
+    if tools.sources:
+        enabled.update(("read_source","register_venue"))
+    if tools.known:
+        enabled.update(("inspect_venue","calculate_costs","check_geography","validate_itinerary"))
     return [dict(type="function",name=name,strict=True,description=description,
-                 parameters=contract.model_json_schema()) for name,(contract,description) in CAPABILITIES.items()]
+                 parameters=bound_schema(contract,tools.known))
+            for name,(contract,description) in CAPABILITIES.items() if name in enabled]
 
 
 def source_record(raw):
@@ -71,7 +94,10 @@ class DiscoveryTools(FixtureTools):
         super().__init__(prefs,context,catalog,**kwargs)
         self.adapter = adapter
         self.places = getattr(adapter,"places",self.places)
-        self.sources = {}
+        self.sources = catalog.setdefault("source_records",{})
+        self.visible = catalog.setdefault("visible_sources",set())
+        self.search_log = {}
+        self.travel_checks = {}
         self.pages = {}
         self.remaining = adapter.budget.slot.searches
         self.baseline = False
@@ -101,7 +127,7 @@ class DiscoveryTools(FixtureTools):
             for item in raw:
                 source = source_record(item)
                 if source:
-                    sid = "s"+hashlib.sha256(json.dumps(source,sort_keys=True).encode()).hexdigest()[:20]
+                    sid = "source_"+hashlib.sha256(json.dumps(source,sort_keys=True).encode()).hexdigest()[:20]
                     self.sources[sid] = source
                     if sid not in ids:
                         ids.append(sid)
@@ -114,11 +140,14 @@ class DiscoveryTools(FixtureTools):
         start = args.page*10
         results = []
         for sid in ids[start:start+10]:
+            self.visible.add(sid)
             row = self.sources[sid]
             results.append(dict(source=sid,title=row["title"],url=row["url"],excerpt=row["snippet"][:1600],
                                 length=len(row["snippet"]),truncated=len(row["snippet"])>1600))
+        self.search_log[(key,args.page)] = dict(query=key[0],page=args.page,more=start+10<len(ids))
         self.trace.append(dict(operation="evidence",purpose=args.purpose,page=args.page,sources=[(r["source"],r["length"],r["truncated"]) for r in results]))
-        return outcome("ok" if results else "unavailable",sources=results,more=start+10<len(ids),
+        return outcome("ok" if results else "unavailable",sources=results,
+                       next_action="Use register_venue with exact listing evidence before scheduling.",more=start+10<len(ids),
                        searches_left=self.remaining)
 
     def venue(self,key):
@@ -129,8 +158,38 @@ class DiscoveryTools(FixtureTools):
             raise ValueError("Wrong destination")
         return row
 
+    def working_state(self, draft):
+        return dict(eligible=self.registry(), draft=draft, searches_left=self.remaining,
+                    pages=list(self.search_log.values()), places=self.points,
+                    travel_checks=list(self.travel_checks.values()),
+                    sources={k:v["title"] for k,v in self.sources.items() if k in self.visible})
+
+    def registry(self):
+        entries = {}
+        for key in sorted(self.known):
+            row = self.venue(key)
+            fields = ("title","category","topics","hours","address","meeting","includes","reason")
+            entries[key] = {field:row[field] for field in fields if field in row}
+            entries[key]["price"] = self.quote(key)
+            entries[key]["sources"] = [claim["source"] for claim in row["claims"]]
+        return entries
+
+    def reference_error(self, ids):
+        invalid = sorted(set(ids)-self.known)
+        if invalid:
+            return outcome("conflict", issue="unregistered_venue", invalid=invalid,
+                           eligible=self.registry(),
+                           action="Use a listed venue_ ID. For new venues call register_venue with "
+                                  "source_ evidence. Reading a source does not register a venue.")
+
+    def read_source(self,args):
+        return self.inspect_venue(InspectEvidence(request=args))
+
+    def register_venue(self,args):
+        return self.inspect_venue(InspectEvidence(request=args))
+
     def inspect_venue(self,args):
-        req = args.request
+        req = args if isinstance(args,Inspection) else args.request
         if isinstance(req,Passage):
             row = self.sources.get(req.source)
             if not row or req.offset>=len(row["snippet"]):
@@ -139,8 +198,9 @@ class DiscoveryTools(FixtureTools):
                            more=req.offset+4000<len(row["snippet"]))
         if isinstance(req,Inspection):
             if req.candidate not in self.known:
-                return outcome("unavailable",issue="unknown_candidate")
+                return self.reference_error([req.candidate])
             result = super().inspect_venue(req)
+            result["candidate"] = result.pop("source")
             if "price" in req.fields:
                 result["fields"]["offers"] = self.venue(req.candidate)["offers"]
             return result
@@ -148,6 +208,8 @@ class DiscoveryTools(FixtureTools):
             result = self.nominate(req)
         except (ValueError,KeyError) as error:
             result = outcome("conflict",issue=str(error) if isinstance(error,ValueError) else "Unknown source")
+            result["action"] = ("Submit one establishment per register_venue call. Use read_source "
+                                "to check the exact listing and leave unsupported optional fields null.")
         self.trace.append(dict(operation="nomination",sources=[l.source for l in req.listings],
                                status=result["status"],candidate=result.get("candidate"),issue=result.get("issue")))
         return result
@@ -155,11 +217,21 @@ class DiscoveryTools(FixtureTools):
     def nominate(self,req):
         first = req.listings[0]
         names = {fold(first.name),*(fold(n) for n in first.aliases)}
+        if any(not names.intersection(fold(n) for n in [c.name,*c.aliases]) for c in req.listings):
+            raise ValueError("Different establishments require separate parallel register_venue calls")
+        bound = []
+        for claim in req.listings:
+            if claim.evidence is None:
+                body, kind = section(claim.name,self.sources[claim.source])
+                if kind not in ("title","heading","row","session") or not 2<=len(body)<=4000:
+                    raise ValueError("Provide an exact named passage for this source")
+                claim = claim.model_copy(update={"evidence":body})
+            bound.append(claim)
+        req = req.model_copy(update={"listings":bound})
+        first = req.listings[0]
         verified = {}
         choices = []
         for claim in req.listings:
-            if not names.intersection(fold(n) for n in [claim.name,*claim.aliases]):
-                raise ValueError("No shared identity")
             source = self.sources[claim.source]
             choices.extend(listing_claim(source,claim,self.prefs,req.category))
             for field in ("address","meeting","hours","includes"):
@@ -171,7 +243,7 @@ class DiscoveryTools(FixtureTools):
         allowed = topics([*self.prefs.interests,*self.context["preferences"].get("requested_activities",[])])
         if any(x not in allowed for x in req.interests):
             raise ValueError("Unknown traveler preference")
-        key = "v"+hashlib.sha256(req.model_dump_json().encode()).hexdigest()[:20]
+        key = "venue_"+hashlib.sha256(req.model_dump_json().encode()).hexdigest()[:20]
         labels = list(dict.fromkeys(n for c in req.listings for n in [c.name,*c.aliases] if n!=first.name))
         row = dict(title=first.name,destination=self.prefs.destination,category=req.category,
                    aliases=labels,topics=req.interests,passage=first.evidence,reason=req.reason,
@@ -189,7 +261,7 @@ class DiscoveryTools(FixtureTools):
             row["selected"] = selected
         self.catalog["venues"][key] = row
         self.known.add(key)
-        return outcome(candidate=key,title=first.name,offers=choices,price_conflict=row.get("price_conflict",False))
+        return outcome(candidate=key,eligible=True,title=first.name,offers=choices,price_conflict=row.get("price_conflict",False))
 
     def quote(self,key):
         item = self.venue(key).get("selected")
@@ -200,15 +272,25 @@ class DiscoveryTools(FixtureTools):
 
     def check_geography(self,args):
         result = super().check_geography(args)
+        if result.get("legs"):
+            self.travel_checks[(args.day,args.mode,tuple(args.candidates))] = dict(
+                day=args.day,mode=args.mode,candidates=args.candidates,legs=result["legs"])
         self.trace.append(dict(operation="geography",status=result["status"],day=args.day,
                                matches={k:v["status"] for k,v in result.get("places",{}).items()}))
         return result
 
     def validate_itinerary(self,proposal):
-        result = super().validate_itinerary(proposal)
+        result = self.reference_error(v.candidate for v in proposal.visits)
+        if result:
+            self.projection = None
+        else:
+            result = super().validate_itinerary(proposal)
         self.trace.append(dict(operation="validation",status=result["status"],issue=result.get("issue"),
                                candidates=[v.candidate for v in proposal.visits]))
         if self.projection:
+            from ..adapters.live_trial import LiveTrial
+            if type(self.adapter) is LiveTrial:
+                self.projection["note"] = self.projection["note"].removeprefix("Synthetic evaluation. ")
             enrich(self,self.projection)
             result["stops"] = [dict(candidate=a["source_id"],matches=a["matched_requests"],
                                 price=a["price_details"],location=a["location"],included=a["replaces"])

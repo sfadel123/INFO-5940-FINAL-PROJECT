@@ -5,11 +5,11 @@
 - Project: Personalized Cultural Travel Planner
 - Requested methodology: AI-DLC v1.0.1, using installed AGENTS.md and .aidlc-rule-details
 - Start recording date: 2026-11-24T19:42:26Z
-- Last updated: 2026-12-15 (Step 8.13 live authorization)
+- Last updated: 2026-12-15 (Step 8.13 v2 offline review)
 - Product type: Greenfield travel planner, with pre-existing standalone example code
 - Workspace routing: Brownfield = true under workspace-detection.md's existing-code rule; analysis limited to examples
 - Current stage: CONSTRUCTION — approved U01 Code Generation in progress
-- Next action: Verify live preflight and execute the [controlled protocol](construction/plans/U01-step-8-13.md) within the evaluation allocation. Qwen remains the default.
+- Next action: Step 8.13 v2 team review of the runner and protocol amendment. All paid sessions paused. Step 8.14 gated.
 - Stop boundary: Generated code awaits separate approval after implementation and verification.
 
 ## Current checkpoint · December 15, 2026
@@ -785,3 +785,9 @@ Use existing credits only. USD 15 maximum, USD 12 application ceiling including 
 - [x] L1 · Live runner isolated. Both offline suites passed 350 tests at 85% coverage. Launch and authenticated usage check pending.
 - [x] 8.13 admission · Grant, ledger, free search capacity, case provenance and rollback checked. [Initial results](construction/U01/code/step-8-13-live.md) preserved. Primary verified on 8040. Seven sessions opened. No unresolved holds at this checkpoint.
 - [ ] Complete remaining controlled sessions, review failures and verify publication. No Step 8.14 authorization.
+- [x] V1 · Preserve the first seven records and measure repeated context from captured traffic.
+- [x] V2 · Separate evidence and venue contracts, support safe recovery and compact tool history.
+- [x] V3 · Apply current facts consistently through interview, planning, edits and persistence.
+- [x] V4 · Verify offline, version the continuation, document the comparison amendment and publish for review.
+
+Both checkouts passed 359 tests with 85% coverage. [Review the v2 changes and comparison amendment](construction/U01/code/step-8-13-v2.md) before any paid continuation. Seven original records retained. No additional sessions executed.

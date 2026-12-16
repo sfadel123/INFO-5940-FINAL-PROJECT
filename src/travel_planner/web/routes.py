@@ -98,6 +98,10 @@ class InterviewConstraint(BaseModel):
 
 
 class InterviewFacts(BaseModel):
+    occasion: ActivityRequest | None = None
+    party_description: ActivityRequest | None = None
+    routine: ActivityRequest | None = None
+    travel_purpose: ActivityRequest | None = None
     party_quote: str | None = Field(default=None, max_length=160)
     lodging_status: Literal["needed", "booked", "excluded", "unknown"] | None = None
     lodging_quote: str | None = Field(default=None, max_length=240)
@@ -356,6 +360,7 @@ def sample_routes(trips, *, places=None, forecasts=None, routing=None):
 
     @routes.post("/interview")
     def interview(turn: InterviewTurn, request: Request):
+        agent = bool(trips.trial and trips.trial.budget.slot.arm=="agent")
         identity = owner(request)
         with interview_lock:
             prior = get_draft(identity, turn.draft_id) if turn.draft_id else None
@@ -400,15 +405,23 @@ def sample_routes(trips, *, places=None, forecasts=None, routing=None):
             specs.update(preferences.get("budget_specs", {}))
             prior = {"facts": {k: preferences[k] for k in fields if preferences.get(k) is not None},
                      "history": [], "unsupported": [], "state": {"topic": "review", "limits": specs}}
+            if agent:
+                prior["state"]["notes"] = preferences.get("agent_notes",{})
+                prior["facts"]["context"] = list(prior["state"]["notes"].values())
         current = prior["facts"] if prior else {}
         history = prior["history"] if prior else []
         unsupported = prior["unsupported"] if prior else []
         previous = prior or {}
         state = deepcopy(previous.get("state", {}))
         try:
-            schema = extraction_schema()
+            schema = extraction_schema(agent=agent)
+            active = dict(current)
+            if agent:
+                active.pop("context",None)
+                active.update(state.get("notes",{}))
+                active["pending_topic"] = state.get("topic")
             result = {} if budget_split_only(turn.message) else trips.interview(
-                turn.message, {**current, **({"budget_specs": state["limits"]} if state.get("limits") else {})}, unsupported, schema,
+                turn.message, {**active, **({"budget_specs": state["limits"]} if state.get("limits") else {})}, unsupported, schema,
                 previous_reply=previous.get("last_reply"), history=history,
             )
             proposed = usable_interview_facts(result)
@@ -417,7 +430,6 @@ def sample_routes(trips, *, places=None, forecasts=None, routing=None):
         except ModelResponseError:
             proposed = {}
             extraction = "unavailable"
-        agent = bool(trips.trial and trips.trial.budget.slot.arm=="agent")
         if agent and extraction=="unavailable":
             raise HTTPException(503,"Evaluation interview interrupted. Prior answers are unchanged.")
         facts, unsupported = merge(current, proposed, turn.message, state, unsupported,agent=agent)
@@ -438,6 +450,8 @@ def sample_routes(trips, *, places=None, forecasts=None, routing=None):
                 valid_trip = TripInput.model_validate({**confirmed, "use_live_sources": True}).model_dump()
                 trips.check_details(valid_trip)
                 valid_trip["budget_specs"] = deepcopy(state.get("limits", {}))
+                if agent:
+                    valid_trip["agent_notes"] = dict(state.get("notes",{}))
             except (ValueError, KeyError) as exc:
                 valid_trip = None
                 topic = "clarify"

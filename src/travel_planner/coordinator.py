@@ -76,6 +76,10 @@ class SampleTrips:
             raise ModelResponseError("The local model is unavailable or busy. Try again.")
         try:
             prompt = pilot_prompt() if self.replay_selection or getattr(self.model,"hosted",False) is True else PROMPT
+            if self.trial and self.trial.budget.slot.arm=="agent":
+                from .application.advisor import agent_prompt
+                prompt = agent_prompt()
+                previous_reply, history = None, ()
             return invoke(self.model,
                 [
                     {"role": "system", "content": prompt},
@@ -171,16 +175,14 @@ class SampleTrips:
         def reserve():
             self.repository.reserve_discovery(owner,trip_id,cap)
         prior = previous or verify or {}
-        context = dict(preferences={k:details[k] for k in ("destination","start","end","zone","party_size",
-            "interests","requested_activities","avoid","rejected","budgets","budget_style","daily_limits",
-            "currency","arrival_time","departure_time","total_budget_per_person","transportation","dietary",
-            "accessibility","activities_per_day","mode","food_preferences","pace","context","hard_limit",
-            "lodging_booked","spending","family_trip","tentative","lodging_status") if k in details},
+        from .application.advisor import traveler_preferences
+        context = dict(preferences=traveler_preferences(details),
             schedule=prior.get("agent_proposal",{}), message=message)
         if previous:
             from .application.revisions import protect_visits
             context["protected"] = list(protect_visits(previous,json.loads(current.get("report") or "{}")))
-            context["candidates"] = {k:catalog["venues"][k]["title"] for k in previous["agent_known"]}
+            if not self.trial:
+                context["candidates"] = {k:catalog["venues"][k]["title"] for k in previous["agent_known"]}
         from .application.discovery import DiscoveryTools
         if self.trial:
             if self.evaluation_trip != (owner,trip_id):
