@@ -31,3 +31,9 @@ A new credit window does not prove that the new process owns the port. Stop the 
 [Corrected intake](../evidence/rome-agent/corrected-intake.jpg) · [Guard stopped dispatch](../evidence/rome-agent/request-guard.jpg)
 
 A different listener served the same browser request. It recognized the cooking class separately and made two authenticated searches. Generation ended at 3.345 seconds before extraction. Two model calls including intake cost an estimated USD 0.00334155. The old error combined size and privacy failures. No raw provider text was retained, so the triggering substring or size cannot be established. Offline reproduction confirmed that a standalone at sign or social handle in a public excerpt could pass redaction and then block an entire request. Redaction now removes those tokens before dispatch. The final filter and byte limit remain enforced with separate messages. Startup now checks for an occupied agent port before renewing credit authorization.
+
+## December 15 · Schedule review recovery
+
+A subsequent 40.723-second generation registered six distinct candidates. Its first final schedule passed Python validation. The mandatory second transcription introduced an invalid meal label. Two further searches followed before a generic schedule or tool error. The original trace does not identify the final malformed field. No recoverable plan was persisted for this failed attempt.
+
+Interactive review now supplies the validated draft, checks, traveler context and candidate details. GPT can confirm it directly or replace it. An invalid replacement causes fresh validation of the original GPT draft under the same evidence and traveler constraints. Review cannot admit an invalid schedule. Format errors record the stage and safe field information without retaining provider payloads. Test cases cover confirmation, replacement, an invalid meal and malformed review. Original evaluation runs and other planners retain their existing review process.

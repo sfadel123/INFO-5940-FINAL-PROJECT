@@ -154,3 +154,38 @@ def test_public_research_handles_are_redacted_before_agent_dispatch():
     assert b"Tickets" in encode(cleaned) and b"@" not in encode(cleaned)
     with pytest.raises(ModelResponseError, match="size"):
         encode({"title":"a"*131073})
+
+
+@pytest.mark.parametrize("revision,expected", [
+    (None,"confirmed"), ("Dinner","retained_draft"), ("None","accepted"), ("bad","retained_draft")])
+def test_agent_review_keeps_valid_projection(monkeypatch, revision, expected):
+    import json
+    from types import SimpleNamespace
+    from scripts.interactive_gpt import InteractiveAgent
+    from travel_planner.application.inference import plan_offline
+    visit = dict(candidate="venue_arch", day="2028-08-12", start="10:00", minutes=60, meal="None")
+    def answer(visits):
+        return [dict(type="message", content=[dict(type="output_text", text=json.dumps(dict(visits=visits)))])]
+    agent = object.__new__(InteractiveAgent)
+    calls = []
+    def request(messages,schema,phase,seconds,*args,**kwargs):
+        calls.append(phase)
+        if len(calls)==1:
+            return answer([visit])
+        assert not args and "anyOf" in schema["properties"]["visits"]
+        return answer(None if revision is None else [dict(visit,meal=revision,start="11:00")])
+    monkeypatch.setattr(agent, "structured", request)
+    tools = SimpleNamespace(known={"venue_arch"}, events=[], sources={}, remaining=4,
+                            registry=lambda:{}, research_gaps=lambda:[], working_state=lambda draft:{})
+    def validate(proposal):
+        tools.projection = None
+        if proposal.visits[0].meal!="None":
+            return dict(status="conflict",issue="invalid meal slot")
+        tools.projection = proposal
+        return dict(status="ok")
+    tools.validate_itinerary = validate
+    plan, result = plan_offline(agent, tools, {})
+    assert tools.projection == plan and result["status"]=="ok"
+    assert plan.visits[0].start==("11:00" if expected=="accepted" else "10:00")
+    assert tools.events[-1][:2]==("review",expected)
+    assert calls==["decision","proposal"]

@@ -44551,3 +44551,28 @@ GPT-5.4 mini planning agent · authenticated Tavily · http://127.0.0.1:8091/ ·
 **AI Response**: Checked both working and publication copies offline. Verified 98c3192 and 5c63ced on draft PR 1, unmerged. The first two Rome observations consumed an estimated USD 0.03404805 in total. A successful schedule and its downstream checks remain open.
 
 ---
+
+
+## Interaction | Construction U01 | Interactive agent
+
+**Timestamp**: 2026-12-16T03:03:56Z (UTC recording time)
+
+**User Input**:
+```text
+It says this: **trotters**The planner returned an invalid tool request or schedule
+```
+
+**AI Response**: Inspected the live trace and located a valid proposal followed by a conflicting review. Investigating validation and recovery on 8091 only.
+
+**Context**: Construction U01 | Interactive agent
+
+<!-- audit-event u01-8091-invalid-1215 -->
+
+---
+
+## Construction U01 · Review recovery
+**Timestamp**: 2026-12-16T03:05:31Z
+
+**AI Response**: Security Baseline skipped per disabled setting. Tested draft confirmation, valid replacement and recovery after invalid meal or invalid structure. Requested one 8091-only restart to load the review repair because the running server imports Python once and the sandbox cannot bind the service. Same operator checks, no new spending authority.
+
+---

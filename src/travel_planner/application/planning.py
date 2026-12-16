@@ -303,6 +303,9 @@ def project_schedule(tools, proposal):
         if (cat == Category.FOOD) != (visit.meal != "None") or (
                 not dynamic and (visit.meal == "Lunch" and not 660 <= minute < 960 or
                 visit.meal == "Dinner" and minute < 1020)):
+            if dynamic:
+                expected = "Lunch or Dinner" if cat == Category.FOOD else "None"
+                raise ValueError(f"{key} has an invalid meal slot. Set meal to {expected} for {cat.value}.")
             raise ValueError(f"{key} has an invalid meal slot")
         identity = dict(title=data["title"], aliases=data.get("aliases",[]),
                         venue_address=data.get("address"), meeting_address=data.get("meeting"))
