@@ -49283,3 +49283,242 @@ Let's proceed with committing and pushing all the documentation, tests and CI wo
 <!-- audit-event option-a-publication -->
 
 ---
+
+
+## Interaction | Construction U01 Step 9 verification and team evidence request
+
+**Timestamp**: 2026-12-16T23:27:38Z (UTC recording time)
+
+**User Input**:
+````text
+We are continuing development of Trotters, our Cornell INFO 5940 final software engineering project, using AI-DLC. Our previous Codex conversation timed out due to its length.
+
+
+
+**This is a continuation of an existing project. We are approaching final submission and need to complete the remaining mandatory AI-DLC requirements. Do not restart the development process.**
+
+### 1. Recover the existing project context
+
+Before taking any implementation actions, inspect the existing repository and relevant AI-DLC documentation, including:
+
+- `aidlc-docs/audit.md`
+- `aidlc-docs/aidlc-state.md`
+- `aidlc-docs/construction/plans/U01-code-generation-plan.md`
+- `aidlc-docs/construction/plans/U01-review-decision.md`
+- `aidlc-docs/construction/U01/code/gate-review.md`
+- `aidlc-docs/construction/U01/code/implementation-verification.md`
+- Existing requirements, user stories, functional design and nonfunctional requirements.
+- `README.md`, `vision.md` and `tech-env.md`.
+- Applicable AI-DLC workflow instructions and course requirements.
+
+Identify the correct working repositories before making changes.
+
+
+
+Our active repositories are located within:
+```plaintext
+~/Desktop/INFO-5940-FINAL-PROJECT/.runtime/Trotters-Local.nosync/working
+```
+
+and the sanitized public repository:
+```plaintext
+~/Desktop/INFO-5940-FINAL-PROJECT/.runtime/Trotters-Local.nosync/Trotters-Public
+```
+
+Verify these locations and their current relationship. Avoid working from outdated recovery directories, archived implementations or the wrong repository.
+
+### 2. Current confirmed project status
+
+Our latest known status is:
+
+- Construction → U01 → Code Generation.
+- Step 8.14 Option A approved and recorded.
+- Port 8090 selected as our final MVP and demonstration implementation.
+- Application development frozen.
+- GPT-5.4 mini through the OpenAI API, authenticated Tavily and Python-coordinated planning.
+- Previous implementations on ports 8040 and 8091 preserved.
+- 41 user stories and 176 acceptance criteria indexed for review.
+- 516 offline automated tests passed.
+- 84.02% combined preference and validation coverage against the 80% target.
+- Isolated dependency installation passed using cached packages.
+- Browser layout and keyboard checks partially verified.
+- Team evaluation is conducted separately through a Google Form.
+- Remaining product limitations are documented.
+- Generated-code approval remains pending.
+- Formal Build and Test remains pending.
+
+The latest public GitHub commit was successfully pushed through GitHub Desktop and independently verified.
+
+
+
+**Public repository:** [https://github.com/sfadel123/INFO-5940-FINAL-PROJECT](https://github.com/sfadel123/INFO-5940-FINAL-PROJECT)
+
+
+
+**Public development branch:** `frontend/trotters-mvp-public`
+
+
+
+**Latest verified public commit:** `a47f499ae79dad9fbe870ba40729d1dad3ae6536`
+
+
+
+**Commit description:** Record U01 Option A review, protect accepted trips in tests and add offline CI.
+
+
+
+Pull request #1 remains open and synchronized. Do not merge it.
+
+
+
+Verify this information against the actual repository before relying on it.
+
+### 3. Immediate objective
+
+We need to finish the remaining AI-DLC process efficiently and accurately so that we can submit our project and complete our presentation and demonstration.
+
+
+
+Please proceed in the following order.
+
+#### A. Verify GitHub synchronization and CI
+
+- Verify the local and remote branches and commit hashes.
+- Confirm the latest audit, workflow state, documentation, tests and GitHub Actions workflow are publicly available.
+- Inspect the actual GitHub Actions execution and results.
+- Identify any outstanding synchronization or CI problems.
+- Distinguish local test results from GitHub-hosted verification.
+
+#### B. Reconcile remaining mandatory requirements
+
+- Establish exactly which mandatory course and AI-DLC requirements remain outstanding.
+- Reconcile Step 9 documentation, requirements, user stories and implementation evidence.
+- Verify README accuracy and reproducibility.
+- Complete feasible remaining browser, accessibility, installation and verification checks.
+- Identify any checks requiring manual team participation.
+- Distinguish mandatory requirements from optional engineering improvements.
+
+Do not mark partially implemented or unverified requirements as completed.
+
+#### C. Generated-code approval
+
+Once the applicable prerequisites are satisfied, present the generated-code approval checkpoint.
+
+
+
+Include:
+
+- What was implemented.
+- What was tested.
+- Actual verification results.
+- Known limitations.
+- Outstanding acceptance criteria.
+- Any remaining risks.
+- The explicit approval decision required from our team.
+
+Our previous Option A approval authorized the demonstration foundation and remaining verification. It did not constitute final generated-code approval.
+
+
+
+Pause for explicit generated-code approval when required.
+
+#### D. Formal Build and Test
+
+Following the appropriate approval, proceed through formal Build and Test according to the applicable AI-DLC workflow.
+
+
+
+Generate the required instructions and execute the applicable verification procedures.
+
+
+
+Record actual results, including failures, warnings, limitations and any checks that could not be completed.
+
+
+
+Do not assume that previously passing offline tests automatically satisfy formal Build and Test requirements.
+
+
+
+Obtain the applicable results approval.
+
+
+
+**Our course rubric requires us to stop after Build and Test. Do not proceed into Operations.**
+
+#### E. Final submission readiness
+
+Ensure that all required documentation, audit records, workflow state, verification evidence, README instructions and submission materials accurately represent the delivered product.
+
+
+
+Commit and push approved work at the applicable checkpoints and verify remote synchronization.
+
+
+
+If command-line Git authentication fails, use the existing authenticated GitHub Desktop application where available and authorized. This successfully resolved our previous publication issue.
+
+
+
+Do not merge pull request #1 without separate authorization.
+
+### 4. Important constraints
+
+- Preserve the current 8090 application and demonstration environment.
+- Do not undertake additional architectural redesigns, feature development or speculative improvements.
+- Do not restart running application servers unnecessarily.
+- Preserve the approved $30 OpenAI project expenditure ceiling.
+- Do not initiate additional paid API requests without explicit authorization.
+- Never publish credentials, private information or sensitive runtime records.
+- Preserve existing historical audit entries.
+- Do not backdate documentation or fabricate missing approvals.
+- Document any process discrepancies honestly.
+- Maintain AI-DLC documentation and GitHub synchronization at applicable checkpoints.
+- Do not claim a feature is fixed, verified or complete without supporting evidence.
+- Preserve known MVP limitations unless a mandatory submission blocker requires correction.
+- Prioritize mandatory deliverables and submission readiness.
+
+### 5. Historical context and transparency
+
+During development, we encountered several issues where Codex overstated the completeness of corrections, offline tests missed live integration failures, and implementation occasionally preceded corresponding formal design amendments.
+
+
+
+We also experienced context loss when previous conversations timed out.
+
+
+
+For this reason, please exercise independent judgment and maintain complete transparency. Verify the actual repository, source code, test results and documentation instead of relying exclusively on previous agent summaries.
+
+
+
+We want an honest representation of our MVP, including its limitations. We are not attempting to misrepresent incomplete functionality or retrospectively manufacture AI-DLC compliance.
+
+### 6. Begin now
+
+Please recover the project context, verify GitHub and CI status, and proceed with the remaining authorized documentation reconciliation and mandatory verification work.
+
+
+
+Do not return another broad architectural assessment or unnecessary planning proposal.
+
+
+
+Provide a concise progress checklist, identify genuine blockers and continue through all authorized steps until an explicit AI-DLC approval or necessary human action is required.
+
+
+
+Our objective is to finish Construction, complete formal Build and Test, verify GitHub synchronization and prepare the project for final submission.
+
+
+
+Here is the rubric:
+````
+
+**AI Response**: Resumed Step 9 without restarting development. Reviewed the attached course rubric and both repositories. Signed-out GitHub showed a47f499 on the public branch and PR #1 with two successful runs and Node warnings. Corrected initial test parity statement. Three sanitized fixture files differ. Local public archive passed 516 tests and 519 with new property checks at 84.02% subset coverage. Reconciled all IDs, README and verification records. In-app browser checked starting layout and keyboard only. Security and resiliency skipped as disabled. Partial PBT evidence recorded, full PBT-02/03 scope remains open. Requested factual team run evidence and disposition of retained gaps in U01-team-review-questions.md. No paid calls, application changes, merge, formal approval or Build and Test. Publish only the reviewed public copy and verify CI separately.
+
+**Context**: Construction U01 Step 9 verification and team evidence request
+
+<!-- audit-event u01-step9-continued-20261216 -->
+
+---

@@ -9,7 +9,7 @@
 - Product type: Greenfield travel planner, with pre-existing standalone example code
 - Workspace routing: Brownfield = true under workspace-detection.md's existing-code rule; analysis limited to examples
 - Current stage: CONSTRUCTION — approved U01 Code Generation in progress
-- Next action: Review offline wire and browser evidence. Await new authorization before live 8090 verification. Keep PR 1 open.
+- Next action: Obtain team run evidence and resolve retained gaps at U01 Step 9. Keep PR 1 open and live spending paused.
 - Stop boundary: Generated code awaits separate approval after implementation and verification.
 
 ## Current checkpoint · December 15, 2026
@@ -1007,3 +1007,11 @@ Option A approved. Retain 8090 and open Rome findings. Step 8 targeted CI and re
 ### Option A checkpoint publication authorized · 16 December 2026
 
 Team evaluation is conducted separately via Google Form. No responses or personal data belong in this checkpoint. Completion counts and KPI results have not been verified here. The team authorized publication of the review documentation, test and CI workflow. Generated-code acceptance and formal Build and Test remain pending.
+
+
+## 16 December 2026 · U01 verification follow-up
+
+- [x] Verify public a47f499 push and PR runs, reproduce offline tests and check all 176 IDs against the [review](construction/U01/code/criterion-review.md). Local suite now 519 after three property tests.
+- [ ] Obtain team review and run evidence. Resolve or explicitly revise retained scope gaps. Record native browser and evaluation results separately.
+- [ ] Generated-code approval, then formal Build and Test and results approval. Stop before Operations.
+- [ ] Verify fresh laptop setup, final publication and accessible video. Keep individual Canvas evaluations separate.

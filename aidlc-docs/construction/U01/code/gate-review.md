@@ -80,3 +80,12 @@ Use the [approved 8090 scope](../../../inception/requirements/requirements.md#80
 ## Option A update · 16 December 2026
 
 [Team decision](../../plans/U01-review-decision.md) recorded. The earlier missing workflow and trip action test now exist locally. [Verification](implementation-verification.md) reports 516 passing offline tests and limited browser evidence. GitHub execution, teammate setup, real fixture outcomes and native browser checks remain open. Keep the Rome findings visible. Generated-code acceptance is pending.
+
+
+## Step 9 review update · 16 December 2026
+
+The [criterion review](criterion-review.md) supersedes grouped mappings for individual review. The earlier missing CI and trip-action files are present and the [runs passed](implementation-verification.md). Keep Steps 2–4 and 6–9 open. Earlier Qwen qualification is provider-specific. Guest expiry, complete property coverage, live quality, real ratings and full device checks are unresolved. The earlier implementation/design ordering and missing historical gate evidence cannot be corrected retrospectively.
+
+The course requires team code review and execution before approval. Record actual runs and a disposition for retained gaps before requesting acceptance. The fresh laptop README walkthrough is due before submission. Project checks include all teammates running the app, native browser evidence and the ten-case evaluation. The private Google Form cannot establish those outcomes without anonymized counts. Each student separately completes the course peer evaluation on Canvas.
+
+After code approval, commit, push and reset context at the gate. Execute whole-product Build and Test, record failures and obtain results approval, then stop. Submit the public development branch link and one signed-out accessible video on Canvas. Present the product, planned versus delivered scope and AI-DLC critique for 5–7 minutes, then demonstrate the running product and explain the model's role for 5–7 minutes. Label saved or scripted demonstrations accurately. No cloud deployment, merge, CI action upgrade or provider redesign is required for this review.

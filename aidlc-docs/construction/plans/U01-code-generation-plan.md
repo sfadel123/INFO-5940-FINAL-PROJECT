@@ -617,3 +617,11 @@ The team authorized the verification path in [the decision](U01-review-decision.
 
 1. Complete Step 8's tests/api/test_trip_actions.py with rejected save and ownership checks. Add .github/workflows/ci.yml for clean Python 3.12 setup, pip check, seeded offline pytest and the NFR-04 aggregate threshold.
 2. Verify against the public source checkpoint in isolation. Update the review, team run sheet, verification log, README, state and audit. Keep remote CI execution and human observations separate from local results.
+
+## Option A verification follow-up · 16 December 2026
+
+Steps 3, 7, 8 and 9 only. Keep the application frozen.
+
+- [x] Extend tests/property/test_properties.py for schedule buffers, USD identity, anonymous projection and metric denominators. Execute the seeded suite on the public tree.
+- [x] Reconcile the story IDs, amended requirements, actual test paths and partial results. Update README and review records.
+- [ ] Obtain team run and review evidence and resolve remaining scope discrepancies before closing U01.

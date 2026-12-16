@@ -11,6 +11,25 @@ Collaborators:
 
 Coding Agent: OpenAI Codex | AI-DLC Version: v1.0.1
 
+## Trotters · Start here
+
+Travelers need a realistic plan that fits the group, dates and budget without comparing dozens of search results. On 8090, GPT-5.4 mini interprets conversational changes, proposes searches, selects places and reviews the plan. Python coordinates authenticated Tavily research, checks costs and schedules, and stores accepted guest trips in SQLite. Travelers can review, edit, save and reopen a plan and inspect map matches. Check prices and sources before booking. Live runs have missed requests, repeated attractions and left pins unresolved.
+
+Our team used Codex to build one unit, reviewed previews together and reported failures in edits, pricing and maps. We selected the coordinated guest flow for the demo and retained the local model for setup. Mandatory accounts, weather, device-based nearby discovery and recaps are outside this demo. See the [criterion review](aidlc-docs/construction/U01/code/criterion-review.md).
+
+### Getting the right version
+
+Use Git, Python 3.12 and a macOS Terminal. For a new checkout run the following once.
+
+~~~sh
+git clone --branch frontend/trotters-mvp-public --single-branch https://github.com/sfadel123/INFO-5940-FINAL-PROJECT.git
+cd INFO-5940-FINAL-PROJECT
+~~~
+
+For offline tests and the scripted rehearsal, use the virtual environment and dependency commands below, skip the Ollama pull and stop before configuring Tavily. For the local planner install [Ollama](https://ollama.com/download), open it, pull the model as shown below and obtain a [Tavily API key](https://app.tavily.com/) before the private setup step.
+
+Only an authorized hosted operator needs a dedicated [OpenAI project key](https://platform.openai.com/api-keys). On an unconfigured authorized machine, use the hidden prompt in `python3.12 scripts/configure_openai.py`. Check existing configuration with `python3.12 scripts/configure_openai.py --check`. Never replace the demo key for setup. A key alone cannot start the private 8090 environment.
+
 ## Development status · 16 December 2026
 
 Start with the [workflow state](aidlc-docs/aidlc-state.md), [comparison and outstanding requirements](aidlc-docs/construction/U01/code/interactive-comparison.md) and [approved work sequence](aidlc-docs/construction/plans/U01-code-generation-plan.md). The team reviewed working previews, challenged duplicate and missing recommendations, and selected 8090 as the primary MVP foundation. The [quality follow-up](aidlc-docs/construction/U01/code/implementation-verification.md) has offline evidence for multi-stop replacements, detection of repeated visits, automatic public map lookup on 8090 and ticket estimates. A subsequent live run exposed duplicate visits, missing experiences and a failed edit. The [Module 60 review](aidlc-docs/construction/U01/code/gate-review.md) covers live London map recovery and unresolved Rome failures. The 8090 preview uses guest sessions and requires private provider configuration and existing accounting history. See the [offline checks](aidlc-docs/construction/U01/code/implementation-verification.md) for the seeded suite and coverage commands. New live verification requires approval. Code Generation remains open.
@@ -37,7 +56,7 @@ Open [the temporary planner](http://127.0.0.1:8187/) and check for OFFLINE SIMUL
 
 ## Current demo and setup
 
-Construction is in progress. The demo supports typed and spoken trip planning, live source searches, itinerary previews and saved trips in a browser session. Verified accounts and reusable profiles are still planned. Review the [implementation evidence](aidlc-docs/construction/U01/code/implementation-verification.md) for limits on prices, opening hours and testing.
+Construction is in progress. The demo supports typed and spoken trip planning, live source searches, itinerary previews and saved trips in a browser session. The selected guest flow does not require account verification or a profile. Review the [implementation evidence](aidlc-docs/construction/U01/code/implementation-verification.md) for limits on prices, opening hours and testing.
 
 From the repository root on macOS, use Python 3.12 and a running local Ollama installation. These are the development setup steps. A teammate still needs to verify a fresh installation.
 

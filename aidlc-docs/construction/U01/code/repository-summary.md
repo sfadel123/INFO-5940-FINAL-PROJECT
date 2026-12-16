@@ -9,3 +9,8 @@ The local demo creates .runtime/demo/sample-trips.sqlite3. TripRepository in rep
 Active interview drafts are in process memory and expire after 30 minutes of inactivity. A server restart loses the active chat. Saved SQLite data has a separate lifecycle. A new browser session cannot be assumed to recover a prior owner's history. The approved account, verification and revocation flows remain open.
 
 Evaluation publication is implemented in evaluation/service.py. It stages a projection, publishes a local report, supports cleanup and computes summary metrics. Test files exercise these paths with temporary data. No real team scores are inferred. Keep databases, ratings, audio models and runtime credentials outside Git. See tests/unit/test_repositories.py and tests/integration/test_exports_evaluation.py.
+
+
+## Guest session review · 16 December 2026
+
+scripts/interactive_gpt.py maps the 8090 cookie to sample_session. web/routes.py sets a session cookie. repositories/sqlite.py looks up the digest in sample_sessions without a time check. The table stores a digest and owner. Browser session lifetime and interview draft timeout do not establish server-side guest expiry or revocation. US-13.AC2 remains open.
