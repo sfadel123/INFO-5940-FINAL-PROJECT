@@ -5,11 +5,11 @@
 - Project: Personalized Cultural Travel Planner
 - Requested methodology: AI-DLC v1.0.1, using installed AGENTS.md and .aidlc-rule-details
 - Start recording date: 2026-11-24T19:42:26Z
-- Last updated: 2026-12-15 (Step 8.13 v2 results)
+- Last updated: 2026-12-15 (interactive stabilization)
 - Product type: Greenfield travel planner, with pre-existing standalone example code
 - Workspace routing: Brownfield = true under workspace-detection.md's existing-code rule; analysis limited to examples
 - Current stage: CONSTRUCTION — approved U01 Code Generation in progress
-- Next action: Stabilize intake and venue verification. Review Step 8.13 results. Step 8.14 gated.
+- Next action: Review the isolated guest planner, then verify remaining quality gaps. Step 8.14 gated.
 - Stop boundary: Generated code awaits separate approval after implementation and verification.
 
 ## Current checkpoint · December 15, 2026
@@ -801,3 +801,10 @@ Both checkouts passed 359 tests with 85% coverage. [Review the v2 changes and co
 [Live v2 report](construction/U01/code/step-8-13-v2-live.md) · 25 observations including supplemental. Zero of 12 original agent sessions completed. Seven new control plans. USD 0.704172 evaluation and USD 0.79387410 project. No outstanding holds. Qwen remains default. Step 8.14 gated.
 
 - [x] Post-measurement local-time inference and offline verification. Both checkouts passed 365 tests at 85% coverage. Captured Yogyakarta input still needs a city-level inference. No paid retest. Critical venue registration, party count and dietary handling remain open.
+
+## U01 · Interactive stabilization within Code Generation
+
+- [x] Launch isolated metered GPT guest baseline with authenticated Tavily. Primary Qwen stays on 8040.
+- [x] Exercise [Paris through save and reopen](construction/U01/code/interactive-gpt.md). Preserve the unedited results and the three user-interface corrections.
+- [x] Separate agent identity checks from optional fields and verify intake fixes offline. A restart loads the post-launch improvements.
+- [ ] Confirm latest changes interactively and close remaining evidence, personalization and geographic gaps. No provider switch, Step 8.14 or formal Build and Test approval.

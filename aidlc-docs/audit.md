@@ -44178,3 +44178,254 @@ Matched pair closed.
 **AI Response**: Preserved measured results before adjusting territory-based time inference. Replayed four captured destination inputs offline. Three resolved and Yogyakarta remains ambiguous without further inference. Both checkouts passed 365 tests at 85% coverage. No live retest, stage advancement, merge or provider change. Recommend fixing venue binding and intake before considering promotion.
 
 ---
+
+
+## Interaction | Construction U01 | Interactive stabilization
+
+**Timestamp**: 2026-12-16T02:05:50Z (UTC recording time)
+
+**User Input**:
+```text
+# Immediate product stabilization and interactive testing
+
+We have reviewed the Step 8.13 evaluation results and are concerned that the application has become unnecessarily complicated and restrictive.
+
+
+
+Despite hundreds of passing automated tests, we have yet to successfully experience a complete GPT-led itinerary through the browser ourselves.
+
+
+
+Our immediate priority is delivering a functional travel planner that we can personally interact with and evaluate.
+
+
+
+We want to shift from extensive evaluation and architectural investigation toward practical product stabilization.
+
+## 1. Provide immediate access to a working GPT-enabled application
+
+Before undertaking another broad evaluation, establish a dedicated interactive development instance that we can personally use through our browser.
+
+
+
+The previous GPT-5.4 mini orchestration successfully generated 9 of 12 itineraries, whereas the revised GPT-led implementation generated zero.
+
+
+
+Use the previous GPT integration as a temporary working baseline if it provides the fastest reliable path to interactive testing.
+
+
+
+Preserve the revised GPT-led implementation separately and maintain recoverable Git checkpoints.
+
+
+
+The interactive instance should use:
+
+- GPT-5.4 mini.
+- Authenticated Tavily research.
+- The existing redesigned Trotters frontend.
+- Real itinerary generation.
+- Existing map, budget and weather integrations.
+- Conversational editing.
+- Saving and reopening functionality.
+
+Do not use synthetic provider responses, fictional establishments, predefined itineraries or evaluation-only interfaces.
+
+
+
+Preserve our existing primary application and Qwen configuration.
+
+
+
+Provide a clearly identified browser URL that we can open and use independently. Keep this instance available for our testing.
+
+
+
+If a local Terminal command is technically necessary, provide the exact command and explain how to start the interactive application.
+
+
+
+**Prioritize making this available to us as early as possible, even if some known limitations remain.**
+
+## 2. Simplify establishment verification
+
+The rejection of 71 out of 72 establishment registration attempts indicates a critical problem with our current verification process.
+
+
+
+Implement independent validation of establishment identity and individual factual attributes.
+
+
+
+A legitimate establishment should remain eligible when its identity, destination and relevance are adequately supported, even when some optional information is unavailable.
+
+
+
+For example:
+
+| Available information                       | Expected behavior                                        |
+| ------------------------------------------- | -------------------------------------------------------- |
+| Verified establishment identity             | Eligible for recommendation                              |
+| Missing exact price                         | Preserve establishment and indicate unknown price        |
+| Missing opening hours                       | Preserve establishment with appropriate uncertainty      |
+| Missing coordinates                         | Preserve establishment and attempt geographic resolution |
+| Missing official website                    | Preserve establishment with relevant supporting evidence |
+| Unsupported optional description            | Remove the unsupported claim                             |
+| Unverified establishment identity           | Investigate further or reject                            |
+| Confirmed violation of traveler constraints | Reject or request an alternative                         |
+
+Preserve necessary factual validation and respect explicit traveler constraints.
+
+
+
+Do not allow missing optional information to invalidate an otherwise legitimate recommendation.
+
+
+
+Avoid excessive dependence on exact quotations, arbitrary passage boundaries, rigid formatting and predefined linguistic patterns.
+
+## 3. Correct conversational intake
+
+Resolve the identified issues involving:
+
+- Automatic destination and time zone resolution.
+- Repeated clarification questions.
+- Incorrect traveler counts.
+- Adults and children traveling together.
+- Accommodation booking status.
+- Budget interpretation and currency.
+- Corrected preferences overriding previous instructions.
+- Dietary requirements and interests.
+
+When GPT correctly interprets a traveler request, Python should preserve that interpretation unless there is a demonstrable factual inconsistency or constraint violation.
+
+
+
+Avoid introducing additional destination-specific or example-specific rules.
+
+## 4. Demonstrate one complete browser journey
+
+Before initiating another multi-destination evaluation, demonstrate one genuinely successful end-to-end user journey through the interactive application.
+
+
+
+A traveler must be able to:
+
+1. Describe a trip using natural language.
+2. Review and correct their preferences.
+3. Generate a personalized itinerary.
+4. View identifiable activities and restaurants.
+5. Access meaningful descriptions and supporting information.
+6. Explore available map locations and budget estimates.
+7. Request conversational modifications.
+8. Save and reopen the itinerary.
+
+Use a realistic traveler request without hidden technical inputs or artificially supplied venue information.
+
+
+
+Provide the actual generated itinerary, generation time and browser screenshots.
+
+
+
+If an issue prevents completion, diagnose and correct the underlying defect before continuing to broader evaluations.
+
+## 5. Prioritize usable recommendations
+
+We want the planner to provide useful travel recommendations even when comprehensive real-world information is unavailable.
+
+
+
+Distinguish between:
+
+- Verified facts.
+- Supported estimates.
+- Reasonable planning suggestions.
+- Information that remains unknown.
+
+Do not fabricate establishments, prices, coordinates, availability or factual claims.
+
+
+
+However, avoid allowing incomplete optional information to prevent the entire itinerary from being generated.
+
+
+
+A traveler should receive the best supported itinerary available, with transparent limitations.
+
+## 6. Control scope and expenditure
+
+We authorize up to $3 of the remaining development and testing allocation for focused live stabilization and interactive verification, subject to the existing expenditure safeguards and $30 overall project ceiling.
+
+
+
+Preserve authenticated Tavily usage and promotional credit requirements.
+
+
+
+Do not initiate another broad 24-session evaluation, introduce additional providers or undertake another architectural redesign.
+
+## 7. Maintain AI-DLC compliance
+
+Continue within the existing Construction and Code Generation workflow.
+
+- Preserve all historical evaluation results.
+- Record our instructions and implementation decisions in the audit.
+- Update relevant documentation and workflow state.
+- Maintain recoverable Git checkpoints.
+- Commit and synchronize appropriate changes with our existing public development branch.
+- Preserve PR #1 as unmerged.
+- Do not advance formal approval gates without authorization.
+
+If a material architectural amendment is genuinely necessary, identify it concisely and request the required approval while continuing independent authorized work.
+
+## 8. Required next deliverable
+
+Our next priority is a working application that we can personally test.
+
+
+
+Please provide:
+
+1. The interactive GPT-enabled application URL.
+2. Confirmation of which planning architecture is running.
+3. Confirmation that authenticated live research is enabled.
+4. A successfully generated browser itinerary, if achieved.
+5. A concise list of remaining critical defects.
+6. The shortest path toward completing our mandatory requirements and formal Build and Test phase.
+
+We do not want another lengthy investigation or a report consisting primarily of automated test counts.
+
+
+
+**We want to use the product ourselves. Prioritize getting a functional interactive application into our hands.**
+
+
+
+Proceed with authorized stabilization and implementation.
+```
+
+**AI Response**: Use isolated GPT baseline and persistent USD 3 cap. One real browser trip. Preserve prior results, primary Qwen and gates. Disabled Security and Resiliency skipped. Partial PBT active.
+
+**Context**: Construction U01 | Interactive stabilization
+
+<!-- audit-event u01-interactive-1215 -->
+
+---
+
+## Construction U01 · Interactive launch
+**Timestamp**: 2026-12-16T02:08:12Z
+
+**AI Response**: The restricted shell cannot bind loopback or reach Tavily. Requested local scripts/interactive_gpt.py launch with isolated credentials, a verified promotional grant and a dedicated project. No second evaluation matrix.
+
+---
+
+## Construction U01 · Interactive stabilization result
+**Timestamp**: 2026-12-16T02:26:11Z
+
+**AI Response**: Verified live GPT-5.4 mini and authenticated Tavily via the earlier Python orchestration on 8090 alongside Qwen on 8040. Paris generated in 24.025 seconds. Corrected three to two travelers, removed three editorial headings by chat, saved, refreshed and reopened five stops. Two pins, two forecast days, zero confirmed prices and no garden. First demonstration estimated USD 0.01693650 against the persistent USD 3 allowance. Subsequent use shares this limit. Kept screenshots of the demonstration only.
+
+**Context**: Separate agent accepted 50 of 72 captured registration calls offline. All prior observations unchanged. Checked current intake and field validation on both branches. 372 offline tests passed per checkout. Later fixes load on restart. Disabled Security and Resiliency extensions skipped. Partial property testing retained. Public code checkpoints b244041 and cde3ab6. Draft PR 1, Step 8.14 and formal gates remain untouched.
+
+---
