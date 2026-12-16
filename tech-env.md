@@ -354,3 +354,8 @@ The offline-only statement above describes the original pilot. See [current loca
 ## 8090 scope decision · 16 December 2026
 
 The coordinated local 8090 target retains GPT-5.4 mini, authenticated Tavily, the Python coordinator, SQLite, ECB and public geographic services. Guest use does not require SMTP or mandatory registration. No added services, tracking or weather dependency on this path. Preserve the 8040 local Qwen and 8091 comparison configurations. The hosted role changes are approved design, pending generation and verification. Existing spending and credential enforcement continues.
+
+
+## 16 December 2026 · U01 review
+
+8090 uses GPT-5.4 mini with authenticated Tavily in the guest launcher. Keep private credentials and accounting records local. 8040 retains local Ollama Qwen3:4b and 8091 is experimental. The offline suite reused installed dependencies. Clean installation remains unverified. See [current evidence](aidlc-docs/construction/U01/code/gate-review.md).

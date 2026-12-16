@@ -49154,3 +49154,132 @@ worskpace reconnected
 <!-- audit-event module60-reconnected -->
 
 ---
+
+
+## Interaction | Construction U01 Step 8
+
+**Timestamp**: 2026-12-16T22:40:51Z (UTC recording time)
+
+**User Input**:
+```text
+Ok, let's move on to the next step of documenting, generated colde approval, and formal build and test
+```
+
+**AI Response**: Prepare the evidence and generated-code review. The request to move toward approval does not attest that the team read and approved the generated code. Preserve existing scope, prior decisions, live failures and gate order.
+
+**Context**: Construction U01 Step 8
+
+<!-- audit-event u01-review-readiness -->
+
+---
+
+
+## Backfill | U01 live feedback, normalized formatting
+
+**Timestamp**: 2026-12-16T22:43:36Z (UTC recording time)
+
+**User Input**:
+```text
+This is the third time I receive a message like this:
+1. trotters: I couldn’t confirm coverage for take a cooking class. You can ask me to look again.
+2. Why is it never able to confirm specific requested activities? I've brought this up multiple times.
+3. It also included the Colosseum twice.
+```
+
+**AI Response**: Recorded the missing request and physical duplicate in implementation-verification.md. Reconstructed rejection examples cannot establish the identity of live rejected candidates.
+
+**Context**: U01 live feedback, normalized formatting Reconstructed from visible conversation order. Original time unavailable.
+
+<!-- audit-event u01-rome-review-backfill -->
+
+---
+
+
+## Backfill | U01 readiness
+
+**Timestamp**: 2026-12-16T22:43:36Z (UTC recording time)
+
+**User Input**:
+```text
+I think it's time to get on with the demo. What are the next steps according to AI-DLC. Is everything up to date on github and our audit.md updated?
+```
+
+**AI Response**: Checked public affef8f and private 26e5fbd. The public development branch was synchronized at inspection. The Rome finding and this subsequent review required documentation.
+
+**Context**: U01 readiness Reconstructed from visible conversation order. Original time unavailable.
+
+<!-- audit-event u01-demo-review-backfill -->
+
+---
+
+
+## Interaction | U01 Step 8.14 presentation, continuation of u01-review-readiness
+
+**Timestamp**: 2026-12-16T22:43:56Z (UTC recording time)
+
+**User Input**:
+```text
+Ok, let's move on to the next step of documenting, generated colde approval, and formal build and test
+```
+
+**AI Response**: Presented gate-review.md and U01-review-decision.md question 1. A recommends keeping 8090 for the demo and finishing outstanding in-scope checks and CI, B requests changes first, C invites another direction. Public offline suite passed 515 with one warning, subset coverage 84%. No requirements waived. Team response, code acceptance, gate publication and formal Build and Test remain pending.
+
+**Context**: U01 Step 8.14 presentation, continuation of u01-review-readiness
+
+<!-- audit-event u01-review-presentation -->
+
+---
+
+
+## Interaction | U01 Step 8.14
+
+**Timestamp**: 2026-12-16T22:48:01Z (UTC recording time)
+
+**User Input**:
+```text
+Option A approved
+```
+
+**AI Response**: Team selected A. Retain coordinated 8090 for demonstration, keep Rome limitations open and complete targeted verification and CI. No scope waiver, hosted usage, provider change, final code approval or formal Build and Test.
+
+**Context**: U01 Step 8.14
+
+<!-- audit-event u01-option-a-approval -->
+
+---
+
+
+## Interaction | U01 Step 8, continuation of Option A
+
+**Timestamp**: 2026-12-16T22:50:06Z (UTC recording time)
+
+**User Input**:
+```text
+Option A approved
+```
+
+**AI Response**: Added credential-free CI and rejected draft API regression locally. Public affef8f plus test and workflow passed 516 offline checks, aggregate subset coverage 84.02%. Local dependencies included a reconstructed Babel wheel. Initial browser checks only. Updated guest evaluation instructions. Remote CI, team evidence, final code acceptance and formal Build and Test pending.
+
+**Context**: U01 Step 8, continuation of Option A
+
+<!-- audit-event u01-option-a-checks -->
+
+---
+
+
+## Interaction | U01 Step 8 checkpoint publication
+
+**Timestamp**: 2026-12-16T22:54:22Z (UTC recording time)
+
+**User Input**:
+```text
+Let's proceed with committing and pushing all the documentation, tests and CI workflow to GitHub. Verify that everything is synchronized. Team evaluation is done separately on a google form
+```
+
+**AI Response**: Authorized documentation, tests and CI publication to frontend/trotters-mvp-public. PR #1 remains unmerged. The team collects evaluation responses separately via Google Form. No form contents reviewed, imported or published. Keep verification of ratings and KPI results separate from CI and code approval.
+
+**Context**: U01 Step 8 checkpoint publication
+
+<!-- audit-event option-a-publication -->
+
+---

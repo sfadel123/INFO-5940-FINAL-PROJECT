@@ -1,5 +1,9 @@
 # U01 Browser interface at the Step 8 checkpoint
 
+## Module 60 · 16 December 2026
+
+8090 numbers stops within each day. Apply and Discard concern the working draft. Saving is separate. The automatic Leaflet map uses public venue evidence and Nominatim. Assisted resolution needs supporting address evidence. London showed five Day 2 pins and 11 of 12 distinct locations overall. One restaurant remained unresolved. Weather is deferred. See [gate review](gate-review.md) for current evidence and limits. Earlier sections below describe their original checkpoints.
+
 The page in templates/index.html uses static/app.js and static/app.css. Type or dictate a message, review the recognized text and send it. The current dictation adapter uses a locally installed English model. Typing is available if recording fails. The user confirmed microphone success. Permission refusal and cross-browser behavior still need controlled tests.
 
 The summary shows inferred dates, party, spending preferences and requested stops. Suggested replies and manual entry are available. Confirm and build itinerary starts streaming generation. Review sources, time uncertainty, unpriced counts and estimates before accepting. Saved trips expose revisions, feedback, geographic checks and exports.

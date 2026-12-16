@@ -10,7 +10,7 @@ The first milestone is a thin end-to-end typed trip flow with synthetic fixtures
 
 ## Approved-scope execution steps
 
-- [ ] **Step 1 — Scaffold and private paths.** Create `pyproject.toml`, `requirements.txt`, `requirements-dev.txt`, `.env.example`, `src/travel_planner/__init__.py`, `src/travel_planner/config.py`, `src/travel_planner/contracts.py`, `tests/conftest.py`, and `tests/fixtures/trip_cases.json`. Update `.gitignore` to cover private runtime and secrets, SQLite/journals, virtual/test artifacts and ratings. Verify ignore rules before data creation. Resolve and record actual compatible package versions for Python 3.12 and local test stack. Preserve typed boundaries, version IDs and explicit result states.
+- [x] **Step 1 — Scaffold and private paths.** Create `pyproject.toml`, `requirements.txt`, `requirements-dev.txt`, `.env.example`, `src/travel_planner/__init__.py`, `src/travel_planner/config.py`, `src/travel_planner/contracts.py`, `tests/conftest.py`, and `tests/fixtures/trip_cases.json`. Update `.gitignore` to cover private runtime and secrets, SQLite/journals, virtual/test artifacts and ratings. Verify ignore rules before data creation. Resolve and record actual compatible package versions for Python 3.12 and local test stack. Preserve typed boundaries, version IDs and explicit result states.
 - [ ] **Step 2 — Early setup and qualification.** Verify/reference-laptop Python 3.12 and Ollama availability and loopback binding. Create `scripts/qualify_model.py` as a standalone synthetic benchmark harness and `tests/fixtures/model_qualification.json`. Test qwen3:4b with small extraction/query/sourced-draft and response-rejection cases plus the ten-day multi-variant workload; log actual time, memory, schema/citation outcomes and failures. Keep malformed-output simulation distinct from observed model behavior. Record evidence in `aidlc-docs/construction/U01/code/environment-verification.md`. If blocked, keep Step 6 gated and advance independent steps. No confirmed higher-memory fallback host.
 - [ ] **Step 3 — Pure business rules and tests.** Create `src/travel_planner/preferences.py`, `src/travel_planner/currency/__init__.py`, `src/travel_planner/currency/costs.py`, `src/travel_planner/validation/__init__.py`, `src/travel_planner/validation/evidence.py`, `src/travel_planner/validation/schedule.py`, `src/travel_planner/validation/plan.py`, `tests/unit/test_preferences.py`, `tests/unit/test_costs.py`, `tests/unit/test_validation.py`, `tests/property/test_properties.py`. Implement input confirmation, mode ranking, source ownership contracts, budget and interval validation. Track round-trip and invariant evidence, seeds/shrinking and the ≥80% required coverage target. Trace intake/cost/schedule via US-01/02/03/04/05/06/07/23/24/25/30/41 and their mapped FRs.
 - [ ] **Step 4 — Persistence and identity.** Create `src/travel_planner/repositories/__init__.py`, `src/travel_planner/repositories/sqlite.py`, `src/travel_planner/repositories/migrations/001_initial.sql`, `src/travel_planner/repositories/evaluation_file.py`, `src/travel_planner/identity/__init__.py`, `src/travel_planner/identity/accounts.py`, `src/travel_planner/identity/mail.py`, `src/travel_planner/sessions.py`, `src/travel_planner/profiles/__init__.py`, `src/travel_planner/profiles/history.py`, `tests/unit/test_repositories.py`, `tests/integration/test_identity.py`. Cover account/challenge/credential, profiles/trips, evidence/quota/replay, protection and rating, public cache and detached anonymous publication. Exercise restart, owner isolation, expiry/revocation and deletion. Actual Gmail activation waits for authorized configuration. Trace US-13/18/19/20/35–40.
@@ -290,7 +290,7 @@ Paths below are relative to src/travel_planner unless explicitly marked as repos
 - [x] 8.13 offline implementation · [R1–R3 evidence](../U01/code/step-8-13-readiness.md). Synthetic traffic only.
 - [x] 8.13 [Offline corrections and protocol review](../U01/code/step-8-13-v2.md) prepared.
 - [x] 8.13 [Controlled study plus supplemental Tromsø](../U01/code/step-8-13-v2-live.md) executed. Acceptance criteria unmet. Separate approval required for changes to application/inference_budget.py or repositories/inference_ledger.py. Reconcile prior spend, review city and itinerary limits, verify promotional coverage and reserve each operation. Compare original orchestration with GPT-led Tavily on matched fixtures, then authorized live research. Integrated OpenAI search requires its own approval before testing B or hybrid fallback. No automatic spending.
-- [ ] 8.14 Present measured quality, latency, cost, safety and rollback evidence. Obtain a separate team decision before switching the default, retiring any legacy path or proceeding to formal Code Generation acceptance or Build and Test. Keep PR #1 unmerged.
+- [x] 8.14 Present measured quality, latency, cost, safety and rollback evidence. Obtain a separate team decision before switching the default, retiring any legacy path or proceeding to formal Code Generation acceptance or Build and Test. Keep PR #1 unmerged.
 
 ## Interactive refactor
 
@@ -602,3 +602,18 @@ Additional observed defects in step 2 affect application/venue_record.py, coordi
 1. Update src/travel_planner/geography/locations.py and preview.py for city, venue, retry and diagnostic handling including saved records.
 2. Connect explicit assisted lookups in src/travel_planner/web/routes.py. Update static/app.js and templates/index.html in that package for progressive mapping.
 3. Verify tests/integration/test_geography.py, saved itinerary and browser output. Record findings in U01/code/implementation-verification.md, audit.md and aidlc-state.md. Publish reviewed changes on the public development branch only.
+
+## Module 60 review preparation · 16 December 2026
+
+Documentation-only continuation of the approved review sequence. Approval to prepare is distinct from approval of the generated code.
+
+1. Reconcile the original file checklist and scoped story index with observed results in U01/code/implementation-verification.md and U01/code/gate-review.md. Preserve prior checks and failures.
+2. Update README.md, tech-env.md, vision.md and the four U01/code summaries (api-summary.md, business-logic-summary.md, frontend-summary.md and repository-summary.md). Preserve the 8090 requirements and story amendments.
+3. Present the measured Step 8.14 decision using plans/U01-review-decision.md. Update aidlc-state.md and audit.md. Reconcile outstanding work before closing Step 9 or requesting final generated-code acceptance. No formal Build and Test artifacts in this preparation.
+
+### Step 8.14 · Option A selected 16 December 2026
+
+The team authorized the verification path in [the decision](U01-review-decision.md). The provider default, legacy paths and acceptance criteria remain in place. No new scope, live spend or final approval. Requirements and user stories unchanged.
+
+1. Complete Step 8's tests/api/test_trip_actions.py with rejected save and ownership checks. Add .github/workflows/ci.yml for clean Python 3.12 setup, pip check, seeded offline pytest and the NFR-04 aggregate threshold.
+2. Verify against the public source checkpoint in isolation. Update the review, team run sheet, verification log, README, state and audit. Keep remote CI execution and human observations separate from local results.

@@ -381,3 +381,36 @@ Use the existing IANA zone country hint when available for destinations without 
 An isolated replay with collected public responses produced 11 pins. After reconnecting, the regular 8090 app served module 60. Opening the existing London itinerary showed loaded tiles, initially three markers and then 11 of 12 distinct locations, one unresolved and none pending. Day 2 showed five markers and All days restored 11. Two historical museum entries share one location. The restaurant with only a similar deli result remained unresolved. This measures displayed coverage, not independent accuracy of every pin or global coverage. The saved trip was not regenerated.
 
 An initial offline test exposed a missing import for optional research. Corrected and retested. Full offline rerun with seed 5940 passed 515 tests with one Starlette TestClient deprecation warning. No live assisted research, paid inference or formal acceptance in this verification. Private trip data and lookup captures excluded from publication.
+
+
+## Module 60 review · 16 December 2026
+
+Public affef8f and private 26e5fbd shared source and scripts. Three test files differed after sanitization. Reran the public suite against cached dependencies, without live provider calls. From the public checkout with the private development dependencies available locally, the commands were
+
+```sh
+export PYTHONPATH=../working/.runtime/preview-deps:src:.
+export PYTHONDONTWRITEBYTECODE=1
+export COVERAGE_FILE=/tmp/u01review.coverage
+python3.12 -m pytest -p no:cacheprovider -q --tb=short --hypothesis-seed=5940
+python3.12 -m coverage run --source=travel_planner.preferences,travel_planner.validation -m pytest -p no:cacheprovider -q --hypothesis-seed=5940
+python3.12 -m coverage report
+```
+
+515 passed in 18.05 s and again with coverage in 38.85 s. Both emitted one Starlette TestClient HTTPX deprecation warning. Combined statement coverage 163/194 (84%) meets the aggregate 80% target for this subset. Preferences 72%, evidence 68%, plan 88%, schedule 91%. No clean install, CI result, whole-project coverage claim or formal Build and Test result.
+
+Python 3.12.16, FastAPI 0.168.0, pydantic 2.14.4, uvicorn 0.56.0, jinja2 3.1.6, openai 2.54.0, httpx 0.29.0, argon2-cffi 25.1.0, tavily-python 0.8.5, Babel 2.19.0, pytest 9.2.0, pytest-cov 7.1.0, hypothesis 6.173.2, coverage 7.18.0.
+
+### Recent Rome failure reviewed retrospectively
+
+The class request survived intake. Across 57 nominations, 18 failed offering evidence, 17 dining identity, 9 heading support and 3 editorial label checks. One was combined and nine eligible. The stored pool contained ten. Review twice detected the missing experience. A workshop suggestion did not reach the next step as a verified substitution. Follow-up research occurred. No first binding limit was recorded. Two products covered the same Colosseum site despite a final duplicate count of zero. See [measured results](gate-review.md).
+
+Three reconstructed nominations failed offering evidence and one failed heading support in offline replay. Rejected names were not retained. The replay cannot identify the actual rejected live candidates or prove one single cause. No fix or live rerun is claimed.
+
+
+## Option A verification · 16 December 2026
+
+Checked an isolated git archive of public affef8f plus the new workflow and tests/api/test_trip_actions.py. No application source changes. Fresh Python 3.12.16 environment on macOS 14.6, installed requirements-dev.txt from cached wheels. Babel 2.19.0 was absent from the wheel cache. Repacked installed files temporarily after checking their recorded SHA-256 digests. Restored the dual Python tag on the cached sortedcontainers wheel. pip check found no broken requirements. This does not establish a clean online install from the README.
+
+Parsed the workflow YAML and ran its pytest command locally. Seed 5940, 516 passed in 38.50 seconds with one Starlette HTTPX deprecation warning. Combined preference and validation coverage 84.02% (163/194). Per-file results unchanged. The new test verifies that absent tokens, stale versions, unknown drafts and another guest cannot overwrite an accepted trip. Existing property tests cover round trips, multilingual names, invalid boundaries, allowance and price arithmetic. Seeded execution retains default shrinking. No claim of complete property coverage. GitHub-hosted Linux execution remains unverified.
+
+An isolated local Module 60 guest page loaded in the in-app browser. Effective document widths were 1707 and 520 CSS pixels for requested 1280 and 390 viewport settings. No horizontal overflow on the starting page. Text entry followed by Tab focused the microphone control with focus-visible at both widths. No message submitted. The favicon returned 404. The temporary server was stopped. Headless Chrome produced no usable page evidence. Native Chrome 159 and Safari 17.6, exact narrow widths, zoom, contrast, microphone and end-to-end keyboard flows still need human checks. No live calls or team ratings.

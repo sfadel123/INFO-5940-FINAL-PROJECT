@@ -1,5 +1,9 @@
 # U01 Business logic at the Step 8 checkpoint
 
+## Module 60 · 16 December 2026
+
+GPT-5.4 mini interprets requests, nominates options and reviews coverage on 8090. Python coordinates authenticated Tavily research within the shared 40-search limit, checks identity and supporting quotes, schedules visits, enforces commitments and calculates costs. Candidates can still be rejected. Review findings do not guarantee a suitable replacement. The Rome case documents both missed coverage and duplicate admission products. Preserve the USD 30 project ceiling and promotional coverage checks. See [gate review](gate-review.md) for current evidence and limits. Earlier sections below describe their original checkpoints.
+
 The advisor keeps a trip draft across messages. Qwen proposes facts and advice. Python reconciles explicit changes, destination time, inclusive dates, traveler count, budget scope and restrictions. For example, a four-day trip starting January 10 ends January 13. Adding three friends to the speaker yields four travelers. The city should never become a requested stop simply because it was named.
 
 The current demo departs from Functional Design rule 1. A spending preference can replace numerical allocations. Interests can be left undecided and lodging omitted. A traveler can specify different styles by category. Numerical group and daily amounts are retained in the draft and recalculated as party or duration changes. Review these differences against the original requirements before final approval.

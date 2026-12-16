@@ -134,3 +134,8 @@ The 16 December 8090 follow-up supports the same vision through editable, distin
 ## 8090 scope decision · 16 December 2026
 
 The approved local MVP centers on a traveler describing a trip, confirming the party and priorities, exploring a researched plan, understanding costs and places, revising it conversationally and saving it. GPT should understand the traveler and choose supported recommendations. Python protects facts, feasibility, privacy and transactions. Live testing exposed lost intent and repeats, so a reliable guest journey takes priority over mandatory onboarding, multiple hotel itineraries, nearby tracking, recaps and weather. See the [scope register](aidlc-docs/inception/requirements/requirements.md#8090-scope-decision--16-december-2026) for current targets and deferrals.
+
+
+## 16 December 2026 · U01 review
+
+The team selected coordinated 8090 as the MVP demonstration path. Keep the local alternative. Weather and device-based nearby discovery are deferred. Requested experiences, venue diversity and reliable editing remain quality obligations. See [current evidence](aidlc-docs/construction/U01/code/gate-review.md).

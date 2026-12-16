@@ -1,8 +1,16 @@
 # U01 team evaluation run sheet
 
-Use the exact [ten approved fixtures](../../../inception/application-design/application-design.md#8-ten-revised-synthetic-evaluation-inputs). Resolve dates in each destination's time zone using the round start and the approved offsets. Run all ten cases against one build. Record a case as complete only after exercising the approved interaction and reviewing the result. Record failures and cases without an accepted itinerary separately. The current readiness assessment contains no observations, submitted ratings, or completed cases.
+Use the exact [ten approved fixtures](../../../inception/application-design/application-design.md#8-ten-revised-synthetic-evaluation-inputs). Resolve dates in each destination's time zone using the round start and the approved offsets. Run all ten cases against one build. Record a case as complete only after exercising the approved interaction and reviewing the result. Record failures and cases without an accepted itinerary separately. The team collects evaluation responses separately via Google Form. This sheet contains no ratings or completion counts. Keep responses private. Reconcile sanitized totals with the ten fixtures and FR-18/19 before reporting outcomes.
 
-All ten cases still require the approved verified-account and profile workflow. The current build has a local session, chat confirmation, mode and currency inputs, and a browser-dependent editable voice draft. Those features establish development readiness only. The table lists additional case-specific gaps.
+## Current instructions · 16 December 2026
+
+Use [the amended scope](../../../inception/requirements/requirements.md#8090-scope-decision--16-december-2026). FR-20 permits guest sessions. Verified accounts and profiles are optional. Retain all ten fixtures and report deferred weather and nearby features separately. Do not count them as successes or silently change denominators. No new paid evaluation is authorized.
+
+Each teammate should run the application. One teammate should install from the README in a fresh environment. Record the commit, OS, browser and version, desktop and narrow widths, zoom, keyboard focus, labels, contrast, microphone result and typed fallback. Record actual outcomes and gaps privately and share only sanitized evidence. Keep test ratings separate from scripted checks.
+
+## Historical readiness snapshot
+
+The earlier plan required verified accounts and profiles. The current build has a local session, chat confirmation, mode and currency inputs, and a browser-dependent editable voice draft. Those features establish development readiness only. The table lists additional case-specific gaps.
 
 | Fixture | City | Required mode and currency | Case-specific coverage to verify | Current readiness |
 | --- | --- | --- | --- | --- |

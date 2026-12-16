@@ -1,5 +1,9 @@
 # U01 API at the Step 8 checkpoint
 
+## Module 60 · 16 December 2026
+
+On 8090, POST /sample/interview updates intake and POST /sample/interview/preview streams generation. GET /sample/saved lists saved plans. Under /sample/trips/{trip_id}, POST /draft proposes edits, /save-draft and /accept serve their respective persistence and acceptance flows, and /geography handles map lookups. Preserve guest ownership cookies and expected_version checks for mutations. Distinguish center_only from explicit research_stop, which may spend credits. See [gate review](gate-review.md) for current evidence and limits. Earlier sections below describe their original checkpoints.
+
 The FastAPI factory in src/travel_planner/main.py serves the page and routes under /sample. The owner comes from the browser session. Keep its cookie across requests.
 
 | Route | Behavior |

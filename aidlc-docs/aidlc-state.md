@@ -993,3 +993,17 @@ U01 Step 8 · Module 58 active on 8090, frontend matched. Recorded one conservat
 U01 Step 8 · Module 59 working tree. Dining, admission identity and edit recovery verified offline only. Last confirmed server module 58. Restart and user-led verification pending. No formal stage change.
 
 U01 Step 8 · Module 60 verified on regular 8090. Saved London map displayed 11 of 12 distinct locations and working day filters. One unmatched restaurant. Optional paid research tested offline only. See U01/code/implementation-verification.md. Code Generation remains open.
+
+
+## 16 December 2026 · U01 Code Generation review
+
+Step 8.14 [evidence presented](construction/U01/code/gate-review.md). [Team decision pending](construction/plans/U01-review-decision.md). Step 9 summaries prepared. The 41-story index covers 176 criteria for review, without certifying them. Public checkpoint affef8f passed 515 offline tests. London map partially recovered. Rome still missed a requested class and repeated a physical site. Outstanding work includes CI, property and device checks, clean setup and ten-scenario team ratings. Earlier gate history remains unchanged. No provider switch, legacy retirement, code acceptance, publication of this review or formal Build and Test yet.
+
+
+## 16 December 2026 · Step 8.14 decision recorded
+
+Option A approved. Retain 8090 and open Rome findings. Step 8 targeted CI and rejected draft checks implemented locally. [Verification evidence](construction/U01/code/implementation-verification.md) includes an isolated dependency check, 516 offline passes, aggregate 84.02% subset coverage and partial browser checks. Remote workflow execution, team setup, native accessibility checks, team evaluation and remaining criterion reconciliation are open. Step 9 and generated-code approval remain pending. No Build and Test transition.
+
+### Option A checkpoint publication authorized · 16 December 2026
+
+Team evaluation is conducted separately via Google Form. No responses or personal data belong in this checkpoint. Completion counts and KPI results have not been verified here. The team authorized publication of the review documentation, test and CI workflow. Generated-code acceptance and formal Build and Test remain pending.

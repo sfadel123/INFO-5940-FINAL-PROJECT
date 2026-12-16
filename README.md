@@ -13,7 +13,7 @@ Coding Agent: OpenAI Codex | AI-DLC Version: v1.0.1
 
 ## Development status · 16 December 2026
 
-Start with the [workflow state](aidlc-docs/aidlc-state.md), [comparison and outstanding requirements](aidlc-docs/construction/U01/code/interactive-comparison.md) and [approved work sequence](aidlc-docs/construction/plans/U01-code-generation-plan.md). The team reviewed working previews, challenged duplicate and missing recommendations, and selected 8090 as the primary MVP foundation. The [quality follow-up](aidlc-docs/construction/U01/code/implementation-verification.md) has offline evidence for multi-stop replacements, detection of repeated visits, automatic public map lookup on 8090 and ticket estimates. A subsequent live run exposed duplicate visits, missing experiences and a failed edit. The latest correction has offline evidence only. New live verification requires approval. Code Generation remains open.
+Start with the [workflow state](aidlc-docs/aidlc-state.md), [comparison and outstanding requirements](aidlc-docs/construction/U01/code/interactive-comparison.md) and [approved work sequence](aidlc-docs/construction/plans/U01-code-generation-plan.md). The team reviewed working previews, challenged duplicate and missing recommendations, and selected 8090 as the primary MVP foundation. The [quality follow-up](aidlc-docs/construction/U01/code/implementation-verification.md) has offline evidence for multi-stop replacements, detection of repeated visits, automatic public map lookup on 8090 and ticket estimates. A subsequent live run exposed duplicate visits, missing experiences and a failed edit. The [Module 60 review](aidlc-docs/construction/U01/code/gate-review.md) covers live London map recovery and unresolved Rome failures. The 8090 preview uses guest sessions and requires private provider configuration and existing accounting history. See the [offline checks](aidlc-docs/construction/U01/code/implementation-verification.md) for the seeded suite and coverage commands. New live verification requires approval. Code Generation remains open.
 
 | Local port | Role | Entry point |
 |---|---|---|
@@ -46,7 +46,8 @@ python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements-dev.txt
 ollama pull qwen3:4b
-python -m pytest -q --hypothesis-seed=5940
+python -m pip check
+python -m pytest -q --hypothesis-seed=5940 --cov=travel_planner.preferences --cov=travel_planner.validation --cov-report=term-missing --cov-fail-under=80
 ```
 
 For optional local English transcription, run `python scripts/setup_voice.py` with the environment activated. This downloads a speech model and installs its local dependencies. Typing works without it.
