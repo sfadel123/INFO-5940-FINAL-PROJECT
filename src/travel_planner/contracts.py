@@ -156,3 +156,44 @@ class CandidateEvidence(PlannerInput):
     url: Annotated[str, Field(min_length=1, max_length=2048)]
     offer: Reference | None
     retrieved_at: datetime
+
+
+class Lookup(PlannerInput):
+    query: ShortText
+    language: Annotated[str, Field(pattern=r"^[a-z]{2,3}(-[A-Z]{2})?$")]
+    purpose: Literal["baseline", "activity", "meal", "lodging", "followup"]
+    page: Annotated[int, Field(ge=0, le=50)]
+
+
+class Passage(PlannerInput):
+    source: Reference
+    offset: Annotated[int, Field(ge=0, le=262144)]
+
+
+class Listing(PlannerInput):
+    source: Reference
+    name: ShortText
+    evidence: Annotated[str, Field(min_length=2, max_length=4000)]
+    aliases: Annotated[list[ShortText], Field(max_length=5)]
+    address: ShortText | None
+    meeting: ShortText | None
+    hours: ShortText | None
+    price: Annotated[str, Field(min_length=1,max_length=360)] | None
+    includes: Literal["lunch","dinner"] | None
+
+
+class Nomination(PlannerInput):
+    listings: Annotated[list[Listing], Field(min_length=1,max_length=5)]
+    category: Literal["activities","food"]
+    interests: Annotated[list[ShortText], Field(max_length=12)]
+    reason: Annotated[str, Field(min_length=8,max_length=320)]
+
+
+class InspectEvidence(PlannerInput):
+    request: Passage | Nomination | Inspection
+
+
+class EditIntent(PlannerInput):
+    action: Literal["move","replace","remove","clarify","question"]
+    candidate: Reference | None
+    response: Annotated[str, Field(min_length=1,max_length=400)]

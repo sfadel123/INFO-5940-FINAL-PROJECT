@@ -43556,3 +43556,31 @@ Do not sacrifice recommendation quality simply to achieve the lowest possible AP
 A) Request Changes. B) Continue to Next Stage for offline readiness only. The separate live execution question in the protocol is deferred.
 
 ---
+
+
+## Interaction | Construction U01 | Step 8.13 readiness
+
+**Timestamp**: 2026-12-16T00:26:42Z (UTC recording time)
+
+**User Input**:
+```text
+Option B approved
+```
+
+**AI Response**: Option B answers Question 1 only. Implement and verify evaluation admission, accounting, discovery and integration offline. No live dispatch, reset, provider switch, merge or 8.14. Security and Resiliency disabled and skipped. Partial PBT applies.
+
+**Context**: Construction U01 | Step 8.13 readiness
+
+<!-- audit-event u01-813-readiness-approved-1215 -->
+
+---
+
+## Construction U01 | Step 8.13 offline verification
+
+**Timestamp**: 2026-12-16T00:37:41Z
+
+**AI Response**: Completed R1–R3 for offline review. The trial exercised unseeded evidence nomination, pricing and map projections, interview and scoped edits, legacy comparison, duplicate and concurrent admissions, receipt holds and all 24 synthetic accounting slots. Both checkouts passed 346 tests with 85% application coverage and one dependency warning. [Results and limits](construction/U01/code/step-8-13-readiness.md). No real traffic, charges, ledger changes, default switch, merge or formal gate advancement. Partial PBT checks passed. Disabled Security and Resiliency extensions skipped.
+
+**Context**: Question 2 remains deferred. Promotional balances, case evidence, operator connection, browser behavior and live quality remain unverified. No live approval requested.
+
+---

@@ -31,7 +31,7 @@ def create_demo(
     return _assemble(database,model,search,places,forecasts,routing)
 
 
-def create_offline_evaluation(transport, catalog):
+def create_offline_evaluation(transport, catalog, *, budget=None):
     """Private test harness. Only synthetic data in a disposable database."""
     from tempfile import TemporaryDirectory
     from copy import deepcopy
@@ -42,6 +42,21 @@ def create_offline_evaluation(transport, catalog):
     from .geography.locations import PublicPlaces
     adapter = OfflineResponses(transport)
     catalog = deepcopy(catalog)
+
+    from .adapters.evaluation import Evaluation, ComparisonSearch
+    if budget is not None:
+        if catalog.get("venues"):
+            raise ValueError("Unseeded comparison required")
+        if budget.slot.condition=="matched" and not catalog.get("packet"):
+            raise ValueError("Missing matched evidence")
+        catalog["venues"] = {}
+        adapter = Evaluation(transport,budget)
+        if catalog.get("ecb_xml"):
+            from .currency.ecb import parse_snapshot
+            from datetime import date
+            snapshot = parse_snapshot(catalog["ecb_xml"],date.today())
+            if snapshot:
+                catalog.update(rate_day=str(snapshot[0]),rates=snapshot[1])
 
     class Interview:
         def generate(self, messages, **kwargs):
@@ -57,9 +72,16 @@ def create_offline_evaluation(transport, catalog):
         return [{k:v for k,v in row.items() if k!="extratags"} for row in rows]
 
     temp = TemporaryDirectory()
-    app = _assemble(Path(temp.name)/"fixture.sqlite",Interview(),RecordedSearch({}),
-                    PublicPlaces(lookup),Forecast(),None,offline=(adapter,catalog))
+    model = adapter if budget is not None else Interview()
+    search = ComparisonSearch(adapter,catalog) if budget is not None else RecordedSearch({})
+    places = PublicPlaces(lookup)
+    if budget is not None:
+        adapter.places = places
+    app = _assemble(Path(temp.name)/"fixture.sqlite",model,search,
+                    places,Forecast(),None,offline=(adapter,catalog))
     app.state.fixture_directory = temp
+    if budget is not None:
+        app.state.evaluation = adapter
 
     @app.middleware("http")
     async def isolated(request, call_next):
@@ -97,7 +119,9 @@ def _assemble(database,model,search,places,forecasts,routing,*,offline=None):
             search = TavilySearch(key, keyless=source == "keyless")
     mode = ("cached-only" if cached_only else search.mode if isinstance(search, TavilySearch)
             else "injected" if search is not None else "missing")
-    if strict and mode != "authenticated":
+    if offline:
+        mode = "offline"
+    if strict and mode != "authenticated" and not offline:
         raise ConfigurationError("Authenticated Tavily required. Check credentials and disable offline mode.")
     logger = logging.getLogger("uvicorn.error")
     if mode == "missing":
@@ -115,6 +139,11 @@ def _assemble(database,model,search,places,forecasts,routing,*,offline=None):
 
     local_model = model if model is not None else OllamaModel(Settings.load(), direct_local=True)
     trips = SampleTrips(repository, local_model, search, cached_only=cached_only, require_live=strict,offline=offline)
+    if offline:
+        from datetime import date
+        from .currency.ecb import parse_snapshot
+        trips.rates = lambda today,timeout: parse_snapshot(offline[1].get("ecb_xml",b""),today)
+        trips.replay_selection = True
     app.include_router(sample_routes(trips, places=places, forecasts=forecasts, routing=routing))
     html = (directory / "templates/index.html").read_bytes()
     if offline:

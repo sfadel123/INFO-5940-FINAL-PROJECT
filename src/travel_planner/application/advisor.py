@@ -419,7 +419,10 @@ def preferences(facts, model, reply, state):
         facts["interests"] = combined
 
 
-def merge(current, model, reply, state, unsupported):
+def merge(current, model, reply, state, unsupported, *, agent=False):
+    if agent and model.get("intent")=="ask":
+        state["inquiry"] = True
+        return dict(current), unsupported
     text = reply.lower().replace("’", "'").strip()
     facts = dict(current)
     topic = state.get("topic")
@@ -483,7 +486,10 @@ def merge(current, model, reply, state, unsupported):
         facts["include_transport"] = False
     elif re.search(r"(?:include|cover|budget for) (?:the )?(?:transport\w*|transit)", text):
         facts["include_transport"] = True
-    preferences(facts, model, reply, state)
+    if agent:
+        agent_preferences(facts,model,reply,state)
+    else:
+        preferences(facts, model, reply, state)
     update_spending(facts, current, reply, model, state)
     if topic in ("interests", "budget") and re.fullmatch(r"(?:yes|sure|ok|okay|sounds good|go ahead)[.!]?", text):
         if topic == "interests":
@@ -774,3 +780,25 @@ def revision_intent(message):
         ("replace",r"\b(replace|swap|substitute)\b"),
         ("remove",r"\b(remove|delete|drop)\b")) if re.search(pattern,text)}
     return actions.pop() if len(actions)==1 else None
+
+
+def agent_preferences(facts, model, reply, state):
+    """Trial only. Interpret polarity in the model, verify spans against the current turn."""
+    from .venue_record import fold
+    raw = " ".join(reply.casefold().split())
+    def cited(key):
+        return [x.strip() for x in model.get(key,[]) if isinstance(x,str) and 1<=len(x.strip())<=100
+                and " ".join(x.casefold().split()) in raw]
+
+    retract = {fold(v) for v in cited("remove")}
+    for key in ("avoid","rejected","tentative","interests","requested_activities",
+                "food_preferences","context","dietary","accessibility","transportation"):
+        prior = [v for v in facts.get(key,[]) if fold(v) not in retract]
+        values = cited(key)
+        if key in {"interests","requested_activities","food_preferences"}:
+            excluded = {fold(v) for k in ("avoid","rejected","tentative") for v in facts.get(k,[])}
+            values = [v for v in values if fold(v) not in excluded]
+            prior = [v for v in prior if fold(v) not in excluded]
+        if prior or values or key in facts:
+            cap = 5 if key in ("interests","requested_activities") else 12 if key=="avoid" else 8
+            facts[key] = unique([*prior,*values],cap)

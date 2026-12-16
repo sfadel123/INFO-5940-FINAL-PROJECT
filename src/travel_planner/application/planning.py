@@ -249,6 +249,7 @@ def project_schedule(tools, proposal):
     from .venue_record import fold, same
 
     p = tools.prefs
+    dynamic = getattr(tools,"dynamic",False)
     rows, items, flags = [], [], []
     costs = {cat: [] for cat in Category}
     evidence, daily, counts = {}, Counter(), Counter()
@@ -271,8 +272,8 @@ def project_schedule(tools, proposal):
                 or data.get("minutes",visit.minutes) != visit.minutes):
             raise ValueError(f"{key} conflicts with travel dates, opening hours or duration")
         if (cat == Category.FOOD) != (visit.meal != "None") or (
-                visit.meal == "Lunch" and not 660 <= minute < 960 or
-                visit.meal == "Dinner" and minute < 1020):
+                not dynamic and (visit.meal == "Lunch" and not 660 <= minute < 960 or
+                visit.meal == "Dinner" and minute < 1020)):
             raise ValueError(f"{key} has an invalid meal slot")
         identity = dict(title=data["title"], aliases=data.get("aliases",[]),
                         venue_address=data.get("address"), meeting_address=data.get("meeting"))
@@ -282,6 +283,8 @@ def project_schedule(tools, proposal):
         if any(matches(x,tags) or fold(x)==fold(data["title"]) for x in (*p.avoid,*p.rejected)):
             raise ValueError(f"{key} is excluded")
         matched = [x for x in requests if matches(x,tags) or fold(x) in fold(tags)]
+        if dynamic:
+            matched = list(data["topics"])
         covered.update(matched)
         if cat == Category.ACTIVITIES:
             counts[day] += 1
@@ -292,7 +295,7 @@ def project_schedule(tools, proposal):
         cost = None
         if quote and quote["upper"] is not None:
             cost = Decimal(quote["high"]) * Decimal(quote["rate"])
-        if cost is None and (p.hard_limit or cat in p.budgets or p.total_budget_per_person is not None):
+        if cost is None and (p.hard_limit or (not dynamic and (cat in p.budgets or p.total_budget_per_person is not None))):
             raise ValueError(f"{key} has no bounded price for this budget")
         for group in ("overall", cat.value):
             if group in p.daily_limits:

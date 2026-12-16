@@ -56,7 +56,11 @@ class SampleTrips:
         return datetime.now(timezone.utc)
 
     def __init__(self, repository, model=None, search=None, *, rates=fetch_snapshot, cached_only=False, require_live=False, offline=None):
+        from .adapters.evaluation import Evaluation
         self.offline = offline
+        self.trial = offline[0] if offline and type(offline[0]) is Evaluation else None
+        self.evaluation_trip = None
+        self.evaluation_lock = Lock()
         self.repository = repository
         self.model = model
         self.search = search
@@ -88,6 +92,19 @@ class SampleTrips:
     def preview(self, owner, details, *, progress=None):
         preferences = self.check_details(details)
         trip_id = str(uuid4())
+        if self.trial:
+            from .application.venue_record import fold
+            from .application.evaluation_budget import DAYS
+            slot = self.trial.budget.slot
+            if (fold(preferences.destination.split(",")[0])!=slot.city or
+                    (preferences.end-preferences.start).days+1!=DAYS[slot.city]):
+                raise ValueError("This case does not match the approved evaluation slot")
+            with self.evaluation_lock:
+                if self.evaluation_trip is not None:
+                    raise ModelResponseError("Evaluation session already used")
+                self.evaluation_trip = (owner,trip_id)
+            if slot.arm=="legacy":
+                return self._live_preview(owner,trip_id,details,preferences,progress)
         if self.offline is not None:
             self.repository.create(owner, trip_id, json.dumps(details,default=str))
             plan = self.offline_plan(owner,trip_id,details,progress=progress)
@@ -152,16 +169,29 @@ class SampleTrips:
         context = dict(preferences={k:details[k] for k in ("destination","start","end","zone","party_size",
             "interests","requested_activities","avoid","rejected","budgets","budget_style","daily_limits",
             "currency","arrival_time","departure_time","total_budget_per_person","transportation","dietary",
-            "accessibility","activities_per_day","mode","food_preferences","pace") if k in details},
+            "accessibility","activities_per_day","mode","food_preferences","pace","context","hard_limit",
+            "lodging_booked","spending","family_trip","tentative","lodging_status") if k in details},
             schedule=prior.get("agent_proposal",{}), message=message)
         if previous:
             from .application.revisions import protect_visits
             context["protected"] = list(protect_visits(previous,json.loads(current.get("report") or "{}")))
             context["candidates"] = {k:catalog["venues"][k]["title"] for k in previous["agent_known"]}
-        tools = FixtureTools(prefs,context,catalog,known=prior.get("agent_known",[]),reserve=reserve,
+        from .application.discovery import DiscoveryTools
+        if self.trial:
+            if self.evaluation_trip != (owner,trip_id):
+                raise ValueError("Evaluation scope changed")
+            context.update(geography_consent=bool(catalog.get("consent")),
+                           condition=adapter.budget.slot.condition)
+        factory = DiscoveryTools if self.trial else FixtureTools
+        args = (adapter,prefs,context,catalog) if self.trial else (prefs,context,catalog)
+        tools = factory(*args,known=prior.get("agent_known",[]),reserve=reserve,
             owner=owner,trip_id=trip_id,guard=guard,retrieved=datetime.fromisoformat(prior["retrieved_at"])
             if prior else self.now())
-        tools.remaining = 0 if current["version"] else max(0,cap-current["attempts"])
+        if self.trial:
+            tools.remaining -= adapter.budget.used_searches()
+            tools.baseline = bool(catalog.get("baseline_used"))
+        else:
+            tools.remaining = 0 if current["version"] else max(0,cap-current["attempts"])
         tools.points = {a["source_id"]:a["location"] for a in prior.get("activities",[])}
         if verify is not None:
             tools.validate_itinerary(Proposal.model_validate(verify["agent_proposal"]))
@@ -240,7 +270,7 @@ class SampleTrips:
                 try:
                     return invoke(self.model, messages, remaining_seconds=min(60, remaining), **constraints)
                 except ModelResponseError:
-                    if attempt or getattr(self.model, 'hosted', False) is True:
+                    if self.trial or attempt or getattr(self.model, 'hosted', False) is True:
                         raise
 
         destination = preferences.destination.strip()
@@ -752,7 +782,7 @@ class SampleTrips:
         if details.get("use_live_sources") and "live_preview" not in details:
             raise LookupError("No completed preview")
         proposal = details.get("live_preview")
-        if self.offline is not None:
+        if self.offline is not None and (not self.trial or self.trial.budget.slot.arm=="agent"):
             if not proposal or expected_version != 0:
                 raise VersionConflict("Reload the current trip")
             self.offline_plan(owner,trip_id,details,verify=proposal)

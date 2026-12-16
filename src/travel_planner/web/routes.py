@@ -417,7 +417,10 @@ def sample_routes(trips, *, places=None, forecasts=None, routing=None):
         except ModelResponseError:
             proposed = {}
             extraction = "unavailable"
-        facts, unsupported = merge(current, proposed, turn.message, state, unsupported)
+        agent = bool(trips.trial and trips.trial.budget.slot.arm=="agent")
+        if agent and extraction=="unavailable":
+            raise HTTPException(503,"Evaluation interview interrupted. Prior answers are unchanged.")
+        facts, unsupported = merge(current, proposed, turn.message, state, unsupported,agent=agent)
         if prior is None and request.cookies.get(COOKIE):
             defaults = json.loads(require(repo, request)["profile"])
             for key in ("interests", "pace", "budget_style", "currency"):
@@ -715,7 +718,7 @@ def sample_routes(trips, *, places=None, forecasts=None, routing=None):
             if change.lodging_index >= len(plan.get("lodging_options", [])):
                 raise HTTPException(422, "Choose a listed lodging option.")
             plan["lodging"] = plan["lodging_options"][change.lodging_index]
-        if trips.offline is not None:
+        if trips.offline is not None and (not trips.trial or trips.trial.budget.slot.arm=="agent"):
             from ..application.revisions import protect_visits
             prior = json.loads(row["accepted_json"]) if row["accepted_json"] else details["live_preview"]
             protected = set(protect_visits(prior,json.loads(row.get("report") or "{}")))

@@ -44,3 +44,22 @@ def test_evidence_and_party_price(size,cents,name,basis):
     row["destination"]="Other"
     with pytest.raises(ValueError):
         tools.quote("a")
+
+
+@given(st.sampled_from(["Parque San Martín","미술관","Tromsø","თბილისი","高雄"]),
+       st.integers(min_value=0,max_value=1_000_000))
+def test_nomination_round_trip_and_localized_amount(title,cents):
+    from decimal import Decimal
+    from travel_planner.contracts import InspectEvidence
+    from travel_planner.currency.offers import number
+    text=f"{Decimal(cents)/100:,.2f}".translate(str.maketrans(".,",",."))
+    assert number(text)==Decimal(cents)/100
+    price=f"ARS {text} por persona"
+    listing=dict(name=title,source="s1",address=None,hours=None,aliases=[],meeting=None,
+                 evidence=title+" "+price,includes=None,price=price)
+    args=InspectEvidence(request=dict(listings=[listing],interests=["art"],category="activities",
+                                      reason="A break for art lovers."))
+    assert InspectEvidence.model_validate_json(args.model_dump_json())==args
+    with pytest.raises(ValidationError):
+        InspectEvidence(request=dict(listings=[dict(listing,amount=cents)],interests=["art"],
+                                     category="activities",reason="A break for art lovers."))

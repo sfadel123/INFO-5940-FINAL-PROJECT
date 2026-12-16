@@ -163,8 +163,10 @@ class FixtureTools:
                            (self.prefs.destination,args.day)) if 0 <= (day-self.today).days <= 15 else None)
 
     def quote(self, key):
+        return self.price_offer(verified_offer(self.venue(key)))
+
+    def price_offer(self, offer):
         p = self.prefs
-        offer = verified_offer(self.venue(key))
         if not offer:
             return None
         def total(value):

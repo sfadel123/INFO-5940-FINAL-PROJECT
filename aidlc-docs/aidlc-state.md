@@ -5,11 +5,11 @@
 - Project: Personalized Cultural Travel Planner
 - Requested methodology: AI-DLC v1.0.1, using installed AGENTS.md and .aidlc-rule-details
 - Start recording date: 2026-11-24T19:42:26Z
-- Last updated: 2026-12-15 (Step 8.13 planning review)
+- Last updated: 2026-12-15 (Step 8.13 offline readiness)
 - Product type: Greenfield travel planner, with pre-existing standalone example code
 - Workspace routing: Brownfield = true under workspace-detection.md's existing-code rule; analysis limited to examples
 - Current stage: CONSTRUCTION — approved U01 Code Generation in progress
-- Next action: Review [Step 8.13 prerequisites](construction/plans/U01-step-8-13.md). No implementation or live execution authorized by this review. Qwen remains the default.
+- Next action: Review [offline results](construction/U01/code/step-8-13-readiness.md) and outstanding prerequisites. Live dispatch prohibited. Qwen remains the default.
 - Stop boundary: Generated code awaits separate approval after implementation and verification.
 
 ## Current checkpoint · December 15, 2026
@@ -773,4 +773,8 @@ Use existing credits only. USD 15 maximum, USD 12 application ceiling including 
 
 - [x] Option B accepted Steps 8.9–8.12 for offline verification. Confirmed 48 settled calls, USD 0.08970210 estimated, zero ledger holds. Provider balances remain unverified.
 - [x] [Protocol and quality-first limits](construction/plans/U01-step-8-13.md) prepared. Proposed USD 4.80 inside evaluation. No spending or policy change.
-- [ ] Readiness implementation, live execution and Step 8.14 remain separately gated. PR #1 remains unmerged. Security and Resiliency skipped as disabled. Partial PBT rules 02, 03, 07, 08 and 09 are N/A to this document-only review, retained for implementation.
+- [x] Option B authorizes readiness implementation only. Live execution and Step 8.14 remain gated. PR #1 remains unmerged. Security and Resiliency skipped as disabled. Partial PBT rules 02, 03, 07, 08 and 09 are N/A to this document-only review, retained for implementation.
+- [x] R1 · Isolated evaluation ledger and mock-only wire adapter. Four budget tests passed, including concurrency and receipt holds.
+- [x] R2 · Dynamic listings, source spans, localized prices and scheduling verified with seven new discovery cases. No live research.
+- [x] R3 · Integrated trial interview, source-led planning, scoped draft editing, map and budget data, save/reopen and rollback. Both suites passed 346 tests at 85% coverage. Live gate closed.
+- [ ] Verify provider coverage, frozen case evidence and operator connection before seeking live approval. Step 8.14 and formal stage advancement remain blocked.
