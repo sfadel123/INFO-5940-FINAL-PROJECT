@@ -907,3 +907,7 @@ US-02/07/41 require confirmation of any proposed split and retention of original
 For the coordinated 8090 path only, dec16-8090-flex-approved supersedes the numerical limits in US-22.AC1–3. Count the separate baseline query within 40 shared Basic attempts per trip, with up to ten results per search. Revisions consume that same allowance. AC4–5 remain binding. Earlier text preserves the original baseline. See [FR-03/04](../requirements/requirements.md).
 
 US-05/09/30 cover sequential stop numbering, contextual multi-stop replacements and protected draft acceptance. US-03/23/25 cover distinct supported visits and meals. US-26/27 permit optional preloading after explicit disclosure and consent. US-07/24/41 require transparent exclusions and ticket assumptions. These implementation notes neither close the stories nor change the remaining acceptance criteria.
+
+## 16 December 2026 · Coordinated MVP correction (u01-wire-start)
+
+US-26 now starts public-stop lookup automatically on 8090. Preserve manual retry and cancel. US-27 is withdrawn for this MVP, not passed or deleted from history. US-05/09/22/25/30 require that equivalent labels do not cause loss of a requested visit, fresh additions consume shared capacity and edits require explicit acceptance.

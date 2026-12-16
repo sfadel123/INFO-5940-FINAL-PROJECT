@@ -154,6 +154,15 @@ def review(model, prefs, itinerary, sources, seconds, *, requests=(), choices=()
         if action == "shorter" and (a["stated_minutes"] or f["issue"] != "duration"):
             continue
         edits[a["source_id"], a["title"]] = action
+    # Preserve one representative where a reviewer marked every match as repeated.
+    for request in requests:
+        matches = [a for a in rows if request in a.get("matched_requests",[])]
+        if matches and all(edits.get((a["source_id"],a["title"]))=="replace" for a in matches):
+            keep = next((a for a in matches if any(f["title"]==a["title"] and f["issue"]=="repetition"
+                        for f in findings) and not any(f["title"]==a["title"] and f["issue"]=="identity"
+                        for f in findings)),None)
+            if keep:
+                edits.pop((keep["source_id"],keep["title"]))
     report = {"status":"reviewed", "findings":findings}
     if options:
         report["research"] = list(dict.fromkeys(v for v in reply.get("research",[]) if v in options))[:searches]

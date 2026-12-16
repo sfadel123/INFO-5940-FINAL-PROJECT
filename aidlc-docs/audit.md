@@ -48449,3 +48449,147 @@ Let's do this reconciliation
 <!-- audit-event dec16-u01-reconcile-results -->
 
 ---
+
+
+## Interaction | Construction U01 · user-led 8090 verification
+
+**Timestamp**: 2026-12-16T16:49:04Z (UTC recording time)
+
+**User Input**:
+```text
+Let's proceed with the verification
+```
+
+**AI Response**: User authorizes the focused live check after the reconciled checkpoint. Initial listener served module 46 instead of 47. No pending reservations. Operator restart and renewed credit confirmation requested. No assistant traveler submission, formal acceptance or Build and Test.
+
+**Context**: Construction U01 · user-led 8090 verification
+
+<!-- audit-event dec16-u01-post-reconcile-live -->
+
+---
+
+
+## Backfill | Construction U01 Step 8 · production-path verification
+
+**Timestamp**: 2026-12-16T17:03:15Z (UTC recording time)
+
+**User Input**:
+```text
+server is running
+```
+
+**AI Response**: Restart checked. No assistant submission.
+
+**Context**: Construction U01 Step 8 · production-path verification Reconstructed from visible conversation order. Original time unavailable.
+
+<!-- audit-event u01-wire-run -->
+
+---
+
+
+## Backfill | Construction U01 Step 8 · production-path verification
+
+**Timestamp**: 2026-12-16T17:03:15Z (UTC recording time)
+
+**User Input**:
+```text
+[Sanitized traveler feedback] Remove the map checkbox and weather. Too few stops, repetition and missing requested experiences. The addition failed.
+```
+
+**AI Response**: Authenticated run took 77.44 seconds with 14 searches, 106 sources, 45 nominations and six eligible options. Both market aliases were marked replace. Four scheduled stops, including two labels of one restaurant. No class retained. Response decoding failed after settlement. Raw response unavailable.
+
+**Context**: Construction U01 Step 8 · production-path verification Reconstructed from visible conversation order. Original time unavailable.
+
+<!-- audit-event u01-wire-feedback -->
+
+---
+
+
+## Backfill | Construction U01 Step 8 · production-path verification
+
+**Timestamp**: 2026-12-16T17:03:15Z (UTC recording time)
+
+**User Input**:
+```text
+Why is this happening: The offline tests missed it because the simulated editing responses bypassed that decoding step.
+```
+
+**AI Response**: Prior editing fixture returned an already decoded object. The integration test did not verify response parsing.
+
+**Context**: Construction U01 Step 8 · production-path verification Reconstructed from visible conversation order. Original time unavailable.
+
+<!-- audit-event u01-wire-why -->
+
+---
+
+
+## Backfill | Construction U01 Step 8 · production-path verification
+
+**Timestamp**: 2026-12-16T17:03:15Z (UTC recording time)
+
+**User Input**:
+```text
+Who approved this testing methodology?
+```
+
+**AI Response**: The agent chose that test boundary. User authorization covered offline testing, without an explicit choice to bypass decoding.
+
+**Context**: Construction U01 Step 8 · production-path verification Reconstructed from visible conversation order. Original time unavailable.
+
+<!-- audit-event u01-wire-approval -->
+
+---
+
+
+## Backfill | Construction U01 Step 8 · production-path verification
+
+**Timestamp**: 2026-12-16T17:03:15Z (UTC recording time)
+
+**User Input**:
+```text
+Is there a more accurate testing strategy that we can move forward with?
+```
+
+**AI Response**: Proposed actual production adapters with simulated HTTP exchanges, isolated storage and accounting, historical regressions, a browser journey, calibrated verification claims, documentation and GitHub update before a separate live gate.
+
+**Context**: Construction U01 Step 8 · production-path verification Reconstructed from visible conversation order. Original time unavailable.
+
+<!-- audit-event u01-wire-strategy -->
+
+---
+
+
+## Interaction | Construction U01 Step 8 · production-path verification
+
+**Timestamp**: 2026-12-16T17:03:15Z (UTC recording time)
+
+**User Input**:
+```text
+Let's implement these changes
+```
+
+**AI Response**: Approved targeted implementation of the proposed production-path tests and corrections. Design first. Preserve historical implementations and financial safeguards. No live interaction or formal advancement.
+
+**Context**: Construction U01 Step 8 · production-path verification
+
+<!-- audit-event u01-wire-start -->
+
+---
+
+
+## Interaction | Construction U01 · implementation and verification
+
+**Timestamp**: 2026-12-16T17:13:20Z (UTC recording time)
+
+**User Input**:
+```text
+[Outcome of u01-wire-start. No additional approval.]
+```
+
+**AI Response**: Design and requirement amendments preceded generation. Additional operator-evidence helper recorded during verification. Boolean failure reproduced and fixed, alias and review checks corrected, fresh addition and automatic mapping tested. Weather removed on 8090 only. 489 offline checks passed. Browser saved and restored 14 fixture stops. Simulated providers cannot establish live reasoning or geographic accuracy. Publish matching code, tests and records. Wait before live calls.
+
+**Context**: Construction U01 · implementation and verification
+
+<!-- audit-event u01-wire-result -->
+
+---

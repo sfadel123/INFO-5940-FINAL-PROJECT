@@ -187,7 +187,9 @@ class InteractiveGPT(LiveTrial):
                                at=int(time.time()), **counts)
         failure = ModelResponseError(f"{stage} — {reason}. Reservation status: {hold}.")
         failure.first_limit = f"{stage} {reason}"
-        failure.safe_detail = str(failure)
+        failure.safe_detail = ("I couldn’t read the planner’s reply. Please try the change again."
+                               if stage=="structured_output" else
+                               "Planning paused. Please check the session before trying again.")
         return failure
 
 

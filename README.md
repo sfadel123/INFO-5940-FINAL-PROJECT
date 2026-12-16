@@ -13,7 +13,7 @@ Coding Agent: OpenAI Codex | AI-DLC Version: v1.0.1
 
 ## Development status · 16 December 2026
 
-Start with the [workflow state](aidlc-docs/aidlc-state.md), [comparison and outstanding requirements](aidlc-docs/construction/U01/code/interactive-comparison.md) and [approved work sequence](aidlc-docs/construction/plans/U01-code-generation-plan.md). The team reviewed working previews, challenged duplicate and missing recommendations, and selected 8090 as the primary MVP foundation. The [quality follow-up](aidlc-docs/construction/U01/code/implementation-verification.md) has offline evidence for multi-stop replacements, detection of repeated visits, optional map preloading and ticket estimates. The last live run preceded those changes. New live verification requires approval. Code Generation remains open.
+Start with the [workflow state](aidlc-docs/aidlc-state.md), [comparison and outstanding requirements](aidlc-docs/construction/U01/code/interactive-comparison.md) and [approved work sequence](aidlc-docs/construction/plans/U01-code-generation-plan.md). The team reviewed working previews, challenged duplicate and missing recommendations, and selected 8090 as the primary MVP foundation. The [quality follow-up](aidlc-docs/construction/U01/code/implementation-verification.md) has offline evidence for multi-stop replacements, detection of repeated visits, automatic public map lookup on 8090 and ticket estimates. A subsequent live run exposed duplicate visits, missing experiences and a failed edit. The latest correction has offline evidence only. New live verification requires approval. Code Generation remains open.
 
 | Local port | Role | Entry point |
 |---|---|---|
@@ -24,6 +24,16 @@ Start with the [workflow state](aidlc-docs/aidlc-state.md), [comparison and outs
 For an already authorized operator on a configured Mac, the hosted command from the checkout is `PYTHONPATH=src:. python3.12 scripts/interactive_gpt.py` in the activated environment. Hosted modes require the existing private project credential, authenticated Tavily, prior accounting records, promotional coverage and a time-limited admission check. A fresh clone lacks these records. Do not create dummy ledgers or bypass checks. Use 8040 for local setup. Hosted operations can incur charges. This publication grants no live testing permission.
 
 The earlier pilot and planned-scope sections below are historical. The [settlement record](aidlc-docs/construction/U01/code/8091-transport.md) supersedes previous interactive limits. The current preview still has duplicate, coverage and pricing defects. The clean-laptop check and formal Build and Test remain pending.
+
+## Repeatable offline 8090 rehearsal
+
+The coordinated MVP no longer requests weather. It starts public map lookups automatically. Older comparison modes retain their previous behavior. For an offline demonstration, install the development dependencies below, activate the environment and run the following from the repository root.
+
+```bash
+PYTHONPATH=src:. python3.12 tests/integration/test_8090_wire.py
+```
+
+Open [the temporary planner](http://127.0.0.1:8187/) and check for OFFLINE SIMULATION. Paste the fixture request printed by the launcher. Build the itinerary, then enter “Research and add a sculpture gallery.” Check the unsaved addition, accept and save, refresh and verify Harbor Gallery. Stop the process with Control+C. The data is temporary and the responses are scripted. The fixture simulates a map match and blocks external tiles. Never use this as evidence of live model quality. Run the automated equivalent with `PYTHONPATH=src:. python3.12 -m pytest -q tests/integration/test_8090_wire.py`.
 
 ## Current demo and setup
 

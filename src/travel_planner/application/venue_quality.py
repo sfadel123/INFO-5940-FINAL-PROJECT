@@ -138,8 +138,8 @@ def enrich(row, sources, prefs):
     if not food and re.search(r"\b(?:classes|class|workshop|masterclass|guided tour|walking tour)\b",name,re.I):
         provider = re.split(r"\s+[|–—-]\s+",original["title"])
         by = re.search(r"(?i)(?:hosted|operated|provided) by ([^.,|\n]{3,60})",body)
-        if by:
-            row["listed_by"]=by[1]
+        if by and by[1].strip():
+            row["listed_by"]=by[1].strip()
         elif len(provider)>1 and not GUIDE.search(normalized(provider[-1])) and normalized(provider[-1])!=normalized(city):
             row["listed_by"]=provider[-1]
         elif re.search(r"\b(?:school|academy|studio)\b",name,re.I):

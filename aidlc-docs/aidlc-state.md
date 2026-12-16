@@ -9,7 +9,7 @@
 - Product type: Greenfield travel planner, with pre-existing standalone example code
 - Workspace routing: Brownfield = true under workspace-detection.md's existing-code rule; analysis limited to examples
 - Current stage: CONSTRUCTION — approved U01 Code Generation in progress
-- Next action: Review the reconciled 8090 checkpoint. Await explicit live authorization. Keep PR 1 open.
+- Next action: Review offline wire and browser evidence. Await new authorization before live 8090 verification. Keep PR 1 open.
 - Stop boundary: Generated code awaits separate approval after implementation and verification.
 
 ## Current checkpoint · December 15, 2026
@@ -930,3 +930,13 @@ See dec16-8090-flex-approved and the coordinated FR-03/04 amendment. Step 1 impl
 ## 16 December 2026 · Reconciled quality checkpoint
 
 U01 Code Generation Step 8 remains active. See [plan and retrospective file inventory](construction/plans/U01-code-generation-plan.md), [observed regression](construction/U01/code/interactive-comparison.md) and [verification](construction/U01/code/implementation-verification.md). The prior live authorization ended with the user-led check. 479 offline tests passed after reconciliation. Detailed design alignment followed the approved quality edits. Preserve missed historical gate pushes and unknown reset history. No acceptance or stage advancement. Record publication using Git and the remote branch and PR heads.
+
+## 16 December 2026 · User-led verification resumed
+
+Under dec16-u01-post-reconcile-live, a new 8090 listener from the reviewed checkout served module 47 and matching JavaScript. Strict authenticated search configured, untested on this process. Renewed launcher window with no pending holds. Await traveler input. No new itinerary result or formal stage approval.
+
+## 16 December 2026 · Coordinated MVP correction (u01-wire-start)
+
+Prior traveler check ended with coverage and editing failures. u01-wire-start authorizes corrections and isolated production-path verification. Remain at U01 Step 8. Require fresh permission before live testing.
+
+Step 8 corrective verification completed offline. Both Boolean failures reproduced before correction. 489 checks passed. Isolated browser proposal, save and refresh verified. See [verification](construction/U01/code/implementation-verification.md). Prior live server untouched. No acceptance, merge or stage advance.

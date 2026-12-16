@@ -120,7 +120,7 @@ def geography(plan, details, places, forecasts, page=0, routing=None):
     if not reserve and not anchor and not interrupted and page == 0 and len(batch)<5 and hasattr(places, "cached_exact"):
         anchor = places.lookup(city,city)
     try:
-        weather = (forecasts.get(anchor, details["zone"], first, last) or []) if anchor else []
+        weather = (forecasts.get(anchor, details["zone"], first, last) or []) if anchor and forecasts else []
     except (OSError, ValueError, TimeoutError):
         weather = []
     for day in weather:

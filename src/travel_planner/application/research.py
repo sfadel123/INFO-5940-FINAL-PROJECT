@@ -199,7 +199,7 @@ def listing_names(key, source):
             yield {"venue": label, "source_id": key}
 
 
-def admissible(name, text, kind, food, destination):
+def admissible(name, text, kind, food, destination, *, attributed=False):
     if re.search(r"\b(?:free|discounted) (?:admission|entry|sundays?|mondays?|tuesdays?|wednesdays?|thursdays?|fridays?|saturdays?)$", name, re.I):
         return False
     if kind == "heading" and re.search(r"\b(classes|tours|workshops|experiences)$", name, re.I) and not re.search(
@@ -224,7 +224,7 @@ def admissible(name, text, kind, food, destination):
     if food:
         return bool(re.search(MEAL+r"|\b(?:deli|sandwiches|pastries|breakfast|salads|sandwich|bar food)\b", name+" "+text, re.I))
     if re.search(LESSON, name, re.I):
-        return bool(re.search(r"\b(?:school|studio|academy|operator|hosted by)\b", name+" "+text, re.I)
+        return attributed or bool(re.search(r"\b(?:school|studio|academy|operator|hosted by)\b", name+" "+text, re.I)
                     or (re.search(WINDOW, text, re.I) and re.search(r"per person|/person|\bUSD\b|€|£", text, re.I)))
     return bool(re.search(CULTURE, name, re.I) or
                 re.search(r"\b(?:admission|tickets?|open|hours|exhibitions?|tours?|historic|entry)\b", text, re.I))

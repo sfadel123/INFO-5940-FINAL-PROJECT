@@ -510,3 +510,13 @@ Recorded after implementation. This is the actual paths changed since the preced
 30. `tests/integration/test_coordinated_mvp.py`
 31. `tests/unit/test_interactive.py`
 32. `vision.md`
+
+## 16 December 2026 · Coordinated MVP correction (u01-wire-start)
+
+Within Step 8, approved corrective sequence. Application paths relative to src/travel_planner unless qualified.
+1. [x] Reproduce editing at HTTP boundary. Add tests/integration/test_8090_wire.py and update tests/integration/test_8091_transport.py (repository paths). Correct adapters/model_schema.py, adapters/interactive.py and web/routes.py.
+2. [x] Repair identity, experience coverage, review and additions in application/venue_record.py, application/day_plan.py, application/venue_quality.py, application/research.py (operator evidence added to inventory during verification), application/day_review.py, application/working.py, application/chat_edits.py and coordinator.py as needed.
+3. [x] Apply map and weather scope in main.py, geography/preview.py, templates/index.html, static/app.js and routes. Update tests/integration/test_coordinated_mvp.py.
+4. [x] Verify offline with isolated HTTP, guest session and browser. Record results in construction/U01/code/implementation-verification.md, README, vision, tech-env, state and audit. Publish reviewed checkpoint only. No live approval.
+
+Implementation and offline verification completed. See [evidence](../U01/code/implementation-verification.md). Git publication is independently verifiable by branch and PR heads. Live checks remain open.

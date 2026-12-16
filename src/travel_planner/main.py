@@ -152,8 +152,13 @@ def _assemble(database,model,search,places,forecasts,routing,*,offline=None):
         from .currency.ecb import parse_snapshot
         trips.rates = lambda today,timeout: parse_snapshot(offline[1].get("ecb_xml",b""),today)
         trips.replay_selection = True
-    app.include_router(sample_routes(trips, places=places, forecasts=forecasts, routing=routing))
+    coordinated = not agent and not offline and getattr(local_model,"current_intake",False) is True
+    app.include_router(sample_routes(trips, places=places, forecasts=False if coordinated else forecasts, routing=routing))
     html = (directory / "templates/index.html").read_bytes()
+    if coordinated:
+        html = html.replace(b"<body", b'<body data-planner="coordinated"',1)
+        html = html.replace(b"<!-- source-status -->", b"<p>GPT-5.4 mini &middot; Live Tavily research &middot; Guest workspace</p>"
+                            b"<small>Maps automatically check public venue websites and look up public names and addresses on OpenStreetMap. Your location stays private.</small>")
     if agent:
         html = html.replace(b"<body", b'<body data-planner="agent"', 1)
         html = html.replace(b"<!-- source-status -->",b"<p>GPT-5.4 mini planning agent &middot; Live Tavily tools &middot; Guest</p>")

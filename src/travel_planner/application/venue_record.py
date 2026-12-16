@@ -83,6 +83,19 @@ def bind(row, destination, body, labels):
                source_urls=[row["source_url"]])
 
 
+def same_street(left, right):
+    """Match abbreviated street lines only with a number and a shared full name."""
+    def parts(value):
+        return fold(value.split(",")[0]).split()
+    x,y = parts(left),parts(right)
+    if x == y and x:
+        return True
+    return (len(x)==len(y) and any(w.isdigit() for w in x) and
+            any(len(w)>3 and w.isalpha() and w in y for w in x) and
+            all(u==v or (min(len(u),len(v))==1 and u.isalpha() and v.isalpha() and u[0]==v[0])
+                for u,v in zip(x,y)))
+
+
 def incompatible(a,b):
     titles = [row.get("title", "") for row in (a,b)]
     x,y = [re.fullmatch(r"([^()]+)\s*\(([^()]+)\)", n) for n in titles]
@@ -91,6 +104,8 @@ def incompatible(a,b):
     if {fold(n).rpartition(" ")[2] for n in titles} == {"museum","gallery"}:
         return True
     for k in ("venue_address","meeting_address","listed_by"):
+        if k=="venue_address" and a.get(k) and b.get(k) and same_street(a[k],b[k]):
+            continue
         if a.get(k) and b.get(k) and fold(a[k]) != fold(b[k]):
             return True
     if a.get("coordinates") and b.get("coordinates"):
@@ -103,6 +118,19 @@ def incompatible(a,b):
 def same(a,b):
     if incompatible(a,b):
         return False
+    if a.get("category")==b.get("category"):
+        if (a.get("venue_address") and b.get("venue_address") and same_street(a["venue_address"],b["venue_address"])
+                and fold(a["title"].split(",")[0])==fold(b["title"].split(",")[0])):
+            return True
+        # Compare unordered multi-word labels without relying on a common city suffix.
+        def labels(row):
+            return {fold(local_name(part.strip(),row.get("destination",""))) for part in re.split(r"\s+[-–—|]\s+|[()]",row["title"]) if len(fold(part).split())>=2}
+        left,right = labels(a),labels(b)
+        shared = left & right
+        if len(shared)>=2 or (shared and any(
+                x.startswith(y+" ") or y.startswith(x+" ")
+                for x in left-shared for y in right-shared)):
+            return True
     if a.get("venue_key") and a["venue_key"] == b.get("venue_key"):
         return True
     def names(item):

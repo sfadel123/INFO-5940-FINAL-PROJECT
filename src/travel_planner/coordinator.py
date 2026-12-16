@@ -562,6 +562,7 @@ class SampleTrips:
                         {"role": "system", "content": (
                             task + " " + (
                             "Only your nominations may be scheduled. Order by preference. "
+                            "For an explicit request use its exact wording in fit_interest and quote supporting evidence in detail_quote. "
                             "Cover each interest across the trip. A single food experience does not imply a dining theme. "
                             "Choose diverse meals and distinct physical sites, not umbrella institutions or page headings. "
                             "Check destination against the actual town and address, not a street named after it. "
@@ -714,6 +715,7 @@ class SampleTrips:
 
             excluded = {k for k,v in edits.items() if v == "replace"}
             invalid = {f["title"] for f in report["findings"] if f["action"]=="replace"
+                       and any(title==f["title"] for _,title in excluded)
                        and f["issue"] in ("identity","repetition")}
             def reschedule():
                 revised = [dict(a, _suggestion=edits.get(key(a))) for a in choices if key(a) not in excluded]
@@ -809,11 +811,21 @@ class SampleTrips:
                                            requests=requests, choices=choices, target=target)
                 report["final_check"] = check
                 if corrections:
+                    from .application.day_review import acceptable_repair
+                    researched = trial
+                    previous_exclusions,previous_invalid = excluded.copy(),invalid.copy()
+                    previous_edits = edits.copy()
                     edits.update(corrections)
                     excluded.update(k for k,v in corrections.items() if v=="replace")
                     invalid.update(f["title"] for f in check["findings"] if f["action"]=="replace"
                                    and f["issue"] in ("identity","repetition"))
                     trial = reschedule()
+                    identities = {f["title"] for f in check["findings"] if f["issue"]=="identity" and f["action"]=="replace"}
+                    invalid = {t for t in invalid if any(title==t for _,title in excluded)}
+                    if (not requests_met([a for a in researched[1] if a["title"] not in identities]) <= requests_met(trial[1])
+                            or not acceptable_repair(preferences,researched[1],trial[1],invalid)):
+                        trial,excluded,invalid,edits = researched,previous_exclusions,previous_invalid,previous_edits
+                        check["repair_deferred"] = True
             if trial is not original:
                 from .application.day_review import acceptable_repair
                 report["rescheduled"] = False

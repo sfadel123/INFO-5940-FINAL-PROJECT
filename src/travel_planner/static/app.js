@@ -397,6 +397,8 @@ interviewForm.addEventListener("submit", async event => {
     }
 });
 
+const autoMap = document.body.dataset.planner==="coordinated";
+if (autoMap) document.querySelector("#preload-venues")?.closest("label").remove();
 const buildActions = document.querySelector("#build-actions");
 new MutationObserver(() => { buildActions.hidden = confirmInterview.hidden; })
     .observe(confirmInterview,{attributes:true,attributeFilter:["hidden"]});
@@ -426,10 +428,11 @@ async function buildInterview() {
         if (revision !== tripRevision) return;
         const {start, end} = interviewDraft.facts;
         const consent = document.querySelector("#preload-venues");
-        if (consent.checked && result.trip_id && result.plan.activities) lookupPermissions.add(result.trip_id);
-        consent.checked=false;
+        if (consent?.checked && result.trip_id && result.plan.activities) lookupPermissions.add(result.trip_id);
+        if (consent) consent.checked=false;
         showPreview(result, new Map([["start", start], ["end", end], ["destination", interviewDraft.facts.destination], ["party_size", interviewDraft.facts.party_size]]));
-        chatLine("Planner", result.plan.assessment ? [result.plan.assessment.status,...result.plan.assessment.issues,"Keep chatting to change your trip. Save whenever you’re ready."].join(" · ") : "Your itinerary is ready. Want a slower pace or a different activity? Tell me here and we can adjust it.");
+        const missing=result.plan.unmatched_requests || [];
+        chatLine("Planner", autoMap && missing.length ? "I made a partial itinerary. I couldn’t schedule "+missing.join(", ")+". You can ask me to look again." : result.plan.assessment ? [result.plan.assessment.status,...result.plan.assessment.issues,"Keep chatting to change your trip. Save whenever you’re ready."].join(" · ") : "Your itinerary is ready. Want a slower pace or a different activity? Tell me here and we can adjust it.");
         confirmInterview.hidden = true;
     } catch (error) {
         if (revision !== tripRevision) return;
@@ -451,7 +454,7 @@ newConversation.addEventListener("click", () => {
     if (available() && canLeave()) resetPlanner();
 });
 function resetPlanner() {
-    document.querySelector("#preload-venues").checked=false;
+    if (!autoMap) document.querySelector("#preload-venues").checked=false;
     if (manualChanged) form.reset();
     manualChanged = profileChanged = false;
     panel("planner");
@@ -1406,13 +1409,13 @@ function milesBetween(a, b) {
     return 2 * 3958.7613 * Math.asin(Math.sqrt(Math.min(1, value)));
 }
 
-const lookupPermissions = new Set();
+const lookupPermissions = new Set(), pausedMaps = new Set();
 function addGeography(card, trip, endpoint) {
     const active = card.id === "saved-map";
     const current = active ? board : null;
-    historyElement("h3", "Map, transfers and weather", card);
-    historyElement("p", "Look up public venues and addresses on OpenStreetMap, check listed venue websites and send public coordinates to Open-Meteo. Your own location stays private. Loading enables updates as you edit or reopen this trip in this tab.", card);
-    const button = historyElement("button", "Load public venue map and weather", card);
+    historyElement("h3", autoMap?"Map and transfers":"Map, transfers and weather", card);
+    historyElement("p", autoMap?"Only verified public locations are pinned.": "Look up public venues and addresses on OpenStreetMap, check listed venue websites and send public coordinates to Open-Meteo. Your own location stays private. Loading enables updates as you edit or reopen this trip in this tab.", card);
+    const button = historyElement("button", autoMap?"Load map":"Load public venue map and weather", card);
     let page = 0;
     const checks = new Map();
     const output = historyElement("div", "", card);
@@ -1428,6 +1431,7 @@ function addGeography(card, trip, endpoint) {
     const stale=()=>!output.isConnected || (active && (trip !== selected || current!==board ||
         trip.version!==version || trip.token!==token));
     cancel.onclick=()=>{
+        pausedMaps.add(trip.trip_id);
         lookupPermissions.delete(trip.trip_id);
         controller?.abort();
     };
@@ -1446,6 +1450,7 @@ function addGeography(card, trip, endpoint) {
         map = undefined;
         output.textContent = "Looking up public venues…";
         try {
+            pausedMaps.delete(trip.trip_id);
             lookupPermissions.add(trip.trip_id);
             let result;
             const queue=[0];
@@ -1486,7 +1491,7 @@ function addGeography(card, trip, endpoint) {
                     chip.title="View map and weather";
                 }
             }
-            button.textContent = result.interrupted ? "Resume lookup" : "Refresh locations & forecast";
+            button.textContent = result.interrupted ? "Resume lookup" : autoMap?"Refresh locations":"Refresh locations & forecast";
             const pending=[...checks.values()].filter(x=>x==="pending").length;
             historyElement("p", (result.interrupted?"Lookup interrupted. ":"")+"Located "+result.resolved+" of "+
                 result.eligible+" distinct public locations · "+(result.eligible-result.resolved-pending)+
@@ -1536,6 +1541,7 @@ function addGeography(card, trip, endpoint) {
                         row).className="transfer";
                 }
             }
+            if (!autoMap) {
             const temperatures = historyElement("div", "", output);
             if (!result.weather.length) historyElement("p", result.outside_forecast
                 ? "Your dates are outside the forecast window. Weather covers today and the next 15 days."
@@ -1572,6 +1578,7 @@ function addGeography(card, trip, endpoint) {
                 };
                 units.onchange = display;
                 display();
+            }
             }
             if (!result.places.length && !result.center) {
                 historyElement("p","No verified map center yet. Check the lookup details or try another group of stops.",output);
@@ -1683,7 +1690,7 @@ function addGeography(card, trip, endpoint) {
             button.disabled = false;
         }
     };
-    if (active && lookupPermissions.has(trip.trip_id)) button.click();
+    if (active && (autoMap ? !pausedMaps.has(trip.trip_id) : lookupPermissions.has(trip.trip_id))) button.click();
     if (!active) card.addEventListener("toggle", () => {
         if (card.open && lookupPermissions.has(trip.trip_id) && !button.disabled) button.click();
     });
@@ -1837,10 +1844,12 @@ function workspace(trip) {
             return type && type!=="visit" ? type[0].toUpperCase()+type.slice(1) : a.title;
         }))].slice(0,2);
         el("strong",themes.join(" & ") || (stops.length?"Dining":"Free time"),meta);
+        if (!autoMap) {
         const weather=action(group,"Check map & weather",()=>b.show("Map",day));
         weather.className="ws-weather";
         b.weather.set(day,weather);
         heading.after(weather);
+        }
         if(!stops.some(a=>a.category!=="food")) el("p","Sightseeing is open. No suitable visit was scheduled.",inside).className="open-period";
         const visitMinutes=stops.reduce((n,a)=>n+(Number(a.duration_minutes)||0),0);
         if(stops.length) el("small",stops.length+" stops · "+Math.floor(visitMinutes/60)+"h "+visitMinutes%60+

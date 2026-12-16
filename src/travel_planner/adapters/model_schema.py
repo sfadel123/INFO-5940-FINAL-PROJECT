@@ -33,7 +33,7 @@ def validate(node, value):
             except ValueError:
                 continue
         raise ValueError("No matching state")
-    kind = {dict:"object", list:"array", str:"string", int:"integer", type(None):"null"}.get(type(value))
+    kind = {dict:"object", list:"array", str:"string", int:"integer", bool:"boolean", type(None):"null"}.get(type(value))
     types = node["type"]
     if kind not in (types if isinstance(types,list) else [types]) or value not in node.get("enum",[value]):
         raise ValueError

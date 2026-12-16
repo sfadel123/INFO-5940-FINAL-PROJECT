@@ -492,6 +492,6 @@ def test_map_opt_in_is_before_first_render_and_resets():
     assert 'id="preload-venues" autocomplete="off">' in html
     script=(root/"static/app.js").read_text()
     build=script.split("async function buildInterview()",1)[1].split("function resetPlanner()",1)[0]
-    assert build.index("if (consent.checked")<build.index("lookupPermissions.add")<build.index("showPreview(")
+    assert build.index("if (consent?.checked")<build.index("lookupPermissions.add")<build.index("showPreview(")
     assert 'document.querySelector("#preload-venues").checked=false' in script
-    assert "if (active && lookupPermissions.has(trip.trip_id)) button.click()" in script
+    assert "autoMap ? !pausedMaps.has(trip.trip_id)" in script

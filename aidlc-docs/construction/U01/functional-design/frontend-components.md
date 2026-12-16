@@ -70,3 +70,7 @@ US-05/09/14. Number visible stop titles and accessible discussion labels across 
 US-26/27. The confirmation checkbox starts unchecked. Explain public venue website, OpenStreetMap and Open-Meteo disclosures. With permission, start the existing lookup queue on render and reuse permission for this trip in this tab. Reset the checkbox after building and on a new conversation. Preserve manual lookup, cancellation and unresolved states. No device location is requested.
 
 US-07/24/41. Show priced stop counts, excluded stops with reasons, open meals and lodging exclusions. Keep category and party estimates distinct from verified spending. Map coverage and complete pricing remain unverified.
+
+## 16 December 2026 · Coordinated MVP correction (u01-wire-start)
+
+On 8090 replace confirmation opt-in with a short disclosure near the planner and automatic public-stop lookup at render. No private location, weather controls or forecast requests. Keep interruption and retry. Show a shortfall message instead of unconditional success. Show actionable editing errors while reserving technical diagnostics for local logs.

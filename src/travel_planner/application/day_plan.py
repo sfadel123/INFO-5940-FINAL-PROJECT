@@ -263,7 +263,10 @@ def candidates_from(entries, sources, baseline, preferences, requests, *, discov
             continue
         if not specific(name, getattr(preferences,"destination",""), local_text, food):
             continue
-        if not food and not admissible(name, local_text, kind, food, getattr(preferences, "destination", "")):
+        # Explicit operator attribution is stronger than a price or an opening time.
+        attributed = (nominated_only and kind in ("session","title","heading","listing")
+                      and re.search(r"(?i)\b(?:operated|provided|hosted) by [^.,|\n]{3,65}",local_text))
+        if not food and not admissible(name, local_text, kind, food, city, attributed=bool(attributed)):
             continue
         snippet = " ".join(local_text.split())
         overlap = baseline_match(name, source, baseline)
@@ -352,7 +355,7 @@ def candidates_from(entries, sources, baseline, preferences, requests, *, discov
                 continue
             for clock in re.findall(r"\b(?:0?[1-9]|1[0-2]):[0-5]\d\s*[AP]M\b", re.split(r"Times:", snippet, flags=re.I)[-1], re.I):
                 sessions.append(datetime.strptime(clock.replace(" ", ""), "%I:%M%p").strftime("%H:%M"))
-            if not sessions or not duration or not (quote or scoped_offers):
+            if not sessions or not duration or (not nominated_only and not (quote or scoped_offers)):
                 continue
         closed_day = None
         if isinstance(entry.get("closed"), str):
@@ -374,6 +377,12 @@ def candidates_from(entries, sources, baseline, preferences, requests, *, discov
         fit = entry.get("fit_interest")
         if fit and fit in (*preferences.interests, *requests, *getattr(preferences,"food_preferences",())):
             row["fit_interest"] = fit
+            if (nominated_only and fit in requests and fit not in matched and not food
+                    and kind in ("title","heading","listing","session")
+                    and source_excerpt(entry.get("detail_quote"),local_text)
+                    and words(fit) and words(fit) <= words(name+" "+entry["detail_quote"])
+                    and not re.search(r"\b(?:not|without|unavailable)\b",entry["detail_quote"],re.I)):
+                matched.append(fit)
         if scoped_offers:
             row["offers"] = scoped_offers
         if food:

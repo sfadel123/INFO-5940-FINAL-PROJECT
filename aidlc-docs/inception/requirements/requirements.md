@@ -391,3 +391,7 @@ Approval dec16-8090-flex-approved supersedes the trip-length formula on coordina
 ### 16 December 2026 · Coordinated quality trace
 
 For 8090 the FR-03/04 amendment above covers replacement discovery too. FR-07, FR-10, FR-22/23 and FR-28 retain their evidence, distinctness, coverage, expense and privacy requirements. The [U01 rules](../../construction/U01/functional-design/business-rules.md) and [frontend behavior](../../construction/U01/functional-design/frontend-components.md) describe the implementation. An estimate, an unsaved proposal or a lookup attempt alone cannot establish acceptance.
+
+## 16 December 2026 · Coordinated MVP correction (u01-wire-start)
+
+FR-23 and FR-29 amendment for the coordinated 8090 MVP. Automatically resolve eligible public stops for a displayed itinerary. Disclose public lookup outside trip confirmation and retain cancellation. Never use device position or private lodging for this operation. Weather is removed from this MVP by traveler direction. Preserve the historical forecast requirement and comparison code for earlier configurations. FR-07 and FR-22 require distinct, supported stops with unresolved requests disclosed.

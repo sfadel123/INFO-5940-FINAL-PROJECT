@@ -199,6 +199,41 @@ def revise(trips, owner, key, details, plan, report, message, focus=None, *, ver
         intent = consult_stops(trips,message,rows,resolving=True,context={"focused_stop":selected})
         if not intent:
             return dict(message="The planner is busy. Please try again shortly.")
+        if intent["intent"]=="add":
+            # Use the same schedule, research, and explicit save as replacements.
+            days = [prefs.start+timedelta(days=i) for i in range((prefs.end-prefs.start).days+1)]
+            days.sort(key=lambda day:sum(day_of(a)==day for a in rows))
+            for fresh in ([True] if intent["fresh"] else [False,True]):
+                pool = candidates
+                if fresh:
+                    missing = [r for r in requested if not any(r in a["matched_requests"] for a in rows)]
+                    topic = intent.get("topic","").strip()
+                    if (topic and topic.casefold() in text and topic.casefold()!=text
+                            and re.fullmatch(r"[^\W\d_]+(?:[ ’'-][^\W\d_]+)*",topic)):
+                        missing = [topic]
+                    target = dict(category="activities",title="New activity",matched_requests=missing)
+                    extra = research_alternatives(trips,owner,key,version,prefs,target,message,
+                                                  [a["title"] for a in rows],sources)
+                    if not extra:
+                        break
+                    details.setdefault("nominations",list(listed)).extend(extra)
+                    pool = candidates_from(extra,sources,details["baseline"],prefs,requested,
+                                           nominated_only=True,verify_headings=True)
+                options = []
+                for c in pool:
+                    if c.get("provider_unconfirmed") or c["category"]!="activities" or any(same(c,a) for a in rows):
+                        continue
+                    for day in days:
+                        new = place(rows,c,day,"Experience")
+                        if new:
+                            options.append(new)
+                if options:
+                    ranked = consult_stops(trips,message,options,selecting=True,context=dict(
+                        existing=[a["title"] for a in rows],interests=prefs.interests,avoid=prefs.avoid))
+                    if ranked:
+                        new = ranked[0]
+                        return finish([*rows,new],"Proposed addition: "+new["title"]+" on "+str(day_of(new))+".",new)
+            return dict(message="I couldn’t verify an option that fits the schedule. Your itinerary is unchanged.")
         if intent["intent"] != "other":
             targets = list(dict.fromkeys(intent["targets"]))
             if intent["intent"] != "replace" or not targets or any(type(i)!=int or not 1<=i<=len(rows) for i in targets):

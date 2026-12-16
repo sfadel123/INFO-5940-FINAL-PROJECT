@@ -18,20 +18,23 @@ from travel_planner.contracts import TravelerTurn, Proposal
 from travel_planner.repositories.inference_ledger import Denied
 
 
-def wire(tmp_path, monkeypatch, case="ok", adapter=InteractiveAgent):
+def wire(tmp_path, monkeypatch, case="ok", adapter=InteractiveAgent, *, reply=None, search=None):
     captured, events = [], []
-    model = object.__new__(adapter)
-    model.budget = activate(Ledger(tmp_path/"isolated"),"a"*64,1)
-    if adapter is InteractiveAgent:
-        model.budget.slot.arm = "agent"
-    model.used, model.trace = set(), []
-    model.check_scope = lambda:None
-    model.record = lambda *a,**k:None
+    budget = activate(Ledger(tmp_path/"isolated"),"a"*64,40 if search else 1)
+    monkeypatch.setenv("TAVILY_API_KEY","offline")
+    # The real operator requires a TTY and the private ledger. Only test instances
+    # substitute that guard. All per-request admission and settlement still run.
+    monkeypatch.setattr(adapter,"check_scope",lambda self:None)
+    model = adapter(budget,None) if adapter is InteractiveAgent else adapter(budget)
     model.record_validation = lambda **k:events.append(k)
     monkeypatch.setattr(live_trial,"load_pilot_key",lambda:"offline")
     client = httpx.Client
     def dispatch(request):
         assert request.method=="POST" and request.headers["authorization"]=="Bearer offline"
+        if str(request.url)==live_trial.SEARCH:
+            query=json.loads(request.content)
+            assert search and query["search_depth"]=="basic" and query["max_results"]<=10
+            return httpx.Response(200,json={"results":search(query["query"])})
         assert request.headers["x-client-request-id"]==events[-1]["client_id"]
         assert request.headers["content-type"]=="application/json"
         body=json.loads(request.content)
@@ -57,7 +60,7 @@ def wire(tmp_path, monkeypatch, case="ok", adapter=InteractiveAgent):
         outputs=2000 if case=="overrun" else 406
         usage=dict(input_tokens=inputs,input_tokens_details={"cached_tokens":inputs+1 if case=="bad" else 0},
                    output_tokens=outputs,total_tokens=inputs+outputs)
-        output=[dict(type="message",content=[dict(type="output_text",text="OK")])]
+        output=[dict(type="message",content=[dict(type="output_text",text=reply(body) if reply else "OK")])]
         return httpx.Response(200,json=dict(status="completed",model=HOSTED_MODEL,
             usage=None if case=="usage" else usage,output=[] if case=="empty" else output))
     monkeypatch.setattr(httpx,"Client",lambda **kw:client(transport=httpx.MockTransport(dispatch),**kw))
@@ -153,7 +156,7 @@ def test_coordinated_transport(tmp_path,monkeypatch,case,reason,pending):
         trips.model.generate([dict(role="user",content="SECRET")],schema_name="interview_facts",
             schema=dict(type="object",properties={},required=[],additionalProperties=False),
             remaining_seconds=35)
-    assert reason in error.value.safe_detail
+    assert reason in str(error.value) and "Reservation status" not in error.value.safe_detail
     assert "SECRET" not in json.dumps(events)+str(error.value)
     assert trips.model.budget.totals()["pending"]==pending
     assert events[-1]["operation"]=="interview_facts"

@@ -452,7 +452,7 @@ def sample_routes(trips, *, places=None, forecasts=None, routing=None):
                           "model" if all(k in result for k in schema["required"]) else "partial")
         except ModelResponseError as exc:
             if getattr(exc,"safe_detail",None):
-                raise HTTPException(503,"Chat paused. Prior answers preserved. "+exc.safe_detail) from None
+                raise HTTPException(503,"Your previous answers are safe. "+exc.safe_detail) from None
             proposed = {}
             extraction = "unavailable"
         if agent and extraction=="unavailable":
