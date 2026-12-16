@@ -79,3 +79,9 @@ Three of eleven scheduled stops retained structured offers on both reads of the 
 The remaining eight stops had no structured offers in the saved result. Several source pages covered multiple venues. Prices elsewhere on a page cannot establish a price for a particular restaurant. The frontend has separate display branches for offers, planning amounts and confirmed totals. These are code and persistence observations. The browser did not render a successful agent draft at this checkpoint.
 
 The historical Step 8.7 Tromsø GPT replay took 15.84 seconds and returned seven stops. The current legacy matched run used a different packet. Only the current matched pair shares this trial's evidence. Comparing its 22.81 seconds to a 37.78-second failed agent attempt measures time to different outcomes, not an itinerary speedup.
+
+### Usage endpoint diagnosis
+
+The operator's first continuation returned HTTP 429 during the read-only authenticated usage request. [Tavily's rate-limit guide](https://docs.tavily.com/documentation/rate-limits) sets a separate threshold of 10 usage requests per 10 minutes. The original implementation checked once at launch and again before each of 13 successful searches. This exceeded the documented usage frequency. The three preceding failures occurred at this same boundary, but their individual HTTP statuses were not retained. Zero search dispatches for those sessions means their retrieval quality cannot be scored.
+
+The revised launch checks capacity against all remaining permits, then enforces the allocation locally. Only a rejected read-only preflight may be retried once after the indicated wait or a full cooldown. No automatic paid retry or keyless fallback is enabled. The ledger still requires a settlement before another admission.

@@ -334,7 +334,16 @@ def run():
     check(not status["held"] and not status["outstanding"] and not status["frozen"]
           and status["expired"] and prior==89702100)
     print("Checking authenticated Tavily capacity.",flush=True)
-    available = remaining(TavilySearch()._key)
+    try:
+        available = remaining(TavilySearch()._key)
+    except httpx.HTTPStatusError as exc:
+        if exc.response.status_code!=429 or sys.argv[1:]!=["--continue-unused"]:
+            raise
+        delay = int(exc.response.headers.get("Retry-After","601"))
+        check(0<delay<=1200)
+        print(f"Usage endpoint cooling down for {delay} seconds. No billable calls.",flush=True)
+        time.sleep(delay+1)
+        available = remaining(TavilySearch()._key)
     print(f"Available plan credits: {available}. Trial ceiling: 100.",flush=True)
     if sys.argv[1:]==["--continue-unused"]:
         print("Checking existing ledger and starting unopened Mendoza controls.",flush=True)

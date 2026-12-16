@@ -43797,3 +43797,30 @@ Proceed with the authorized work.
 **Context**: Partial live evidence. Keep the original seven results and stop if outstanding reservations or coverage cannot be verified.
 
 ---
+
+
+## Interaction | Construction U01 | Step 8.13 usage preflight
+
+**Timestamp**: 2026-12-16T01:04:18Z (UTC recording time)
+
+**User Input**:
+```text
+Checking authenticated Tavily capacity.
+
+Usage or rate check stopped with HTTP 429
+```
+
+**AI Response**: Authenticated account usage endpoint returned HTTP 429 on continuation, before new model or search dispatch. Preserve the original seven sessions and isolate the rate limit from search quality.
+
+**Context**: Construction U01 | Step 8.13 usage preflight
+
+<!-- audit-event u01-813-429-1215 -->
+
+---
+
+## U01 · 8.13 usage cooldown
+**Timestamp**: 2026-12-16T01:04:35Z
+**AI Response**: Tavily documents a separate usage limit of ten checks per ten minutes. The original burst has elapsed. Request one continuation launch with bounded cooldown for an unbilled status check only. No automatic retries of generation or search.
+**Context**: Only unused sessions may proceed after verification.
+
+---
