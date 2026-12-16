@@ -35,6 +35,8 @@ def review(model, prefs, itinerary, sources, seconds, *, requests=(), choices=()
                 boundaries=[prefs.arrival_time, prefs.departure_time], stops=[])
     if screening is not None:
         data["candidate_screening"] = screening
+        meals = [a["title"].casefold() for a in rows if a["category"]=="food"]
+        data["repeated_dining_names"] = sorted({name for name in meals if meals.count(name)>1})
     schema = SCHEMA
     options = {}
     if target:
@@ -97,6 +99,8 @@ def review(model, prefs, itinerary, sources, seconds, *, requests=(), choices=()
     if target:
         prompt += (" Compare every day including empty days against every interest and the visit goal. "
                    "Treat an exhibition inside an already scheduled institution as one visit unless a return was requested. "
+                   "Check credited experiences against the actual listing. Flag unsupported matches. "
+                   "Treat same-brand branches as repetitive dining unless intentional. Seek different venues. "
                    "Compare the whole trip for overrepresented themes. Replace weaker repeats and prefer uncovered interests. "
                    "Meals do not fill activity gaps. A class alone cannot cover unrelated interests. "
                    "Check breakfast plans, included meals, missing restaurants, repeated cuisine, wrong towns, "

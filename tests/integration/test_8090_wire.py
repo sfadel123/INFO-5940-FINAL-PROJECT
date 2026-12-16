@@ -62,7 +62,7 @@ def rehearsal(tmp_path, monkeypatch, turns=None):
                       lodging_status="booked",lodging_quote="hotel is booked",activities_per_day=3,public_searches=[dict(topic="weaving workshop",terms="textile ateliers")])
             if turns is not None:
                 data=dict(destination="",zone="",interests=[],food_preferences=[],requested_activities=[],
-                          party_size=None,party_quote="") | turns.pop(0)
+                          party_size=None,party_quote="",public_searches=[]) | turns.pop(0)
         elif name=="live_venues":
             sources=json.loads(body["input"][1]["content"])["sources"]
             data=dict(venues=[dict(source_id=k,venue=v["title"],detail_quote=v["snippet"].split(". ")[0].rstrip(".")+".",
@@ -258,3 +258,55 @@ def test_addition_rejects_invented_evidence(tmp_path,monkeypatch):
     assert consult_stops(trips,"Add a pottery lesson",[dict(title="Ceramics Collection",
         venue_detail="Ceramics Collection displays historical earthenware.")],
         selecting=True,context=dict(addition=True))==[]
+
+
+def test_question_preserves_decisions_and_private_trace(tmp_path,monkeypatch):
+    from fastapi.testclient import TestClient
+    turns=[dict(destination="Brno",zone="Europe/Prague",start="2031-11-06",duration_days=3,
+                intent="ask",party_size=3,interests=["gardens"],budget_style="moderate",
+                advisor_note="Yes, there is time for a relaxed visit."),
+           dict(intent="agree",advisor_note="Here is your summary.",requested_activities=["Gardens"])]
+    app,model,_=rehearsal(tmp_path,monkeypatch,turns)
+    events=[]
+    record=model.record_validation
+    def capture(**event):
+        record(**event)
+        events.append(event)
+    model.record_validation=capture
+    origin=f"http://127.0.0.1:{PORT}"
+    with TestClient(app,base_url=origin,headers={"origin":origin}) as client:
+        client.get("/sample/session")
+        first=client.post("/sample/interview",json={"message":"PRIVATE Brno for three days. Enough time?"}).json()
+        assert first["facts"]["end"]=="2031-11-08" and not first["ready"]
+        assert first["message"].startswith("Yes,")
+        event=events[-1]
+        assert event["derived_end"] and event["origin"]=="model" and not event["rejected"]
+        assert all(x not in str(event) for x in ("PRIVATE","Brno","2031","gardens","relaxed"))
+        second=client.post("/sample/interview",json=dict(message="Review",draft_id=first["draft_id"])).json()
+        assert second["ready"] and second["facts"]["party_size"]==3
+        assert second["summary"]["note"]=="Here is your summary."
+        assert "Interests" not in dict(second["summary"]["rows"])
+        assert second["facts"]["interests"]==["gardens"]
+
+
+def test_invalid_calendar_field_does_not_erase_independent_decisions(tmp_path,monkeypatch):
+    from fastapi.testclient import TestClient
+    turns=[dict(destination="Utrecht",zone="Europe/Amsterdam",start="2030-02-30",duration_days=4,
+                intent="inform",party_size=3,interests=["canals"],budget_style="moderate",
+                question="Which date works instead?")]
+    app,model,_=rehearsal(tmp_path,monkeypatch,turns)
+    record=model.record_validation
+    seen=[]
+    def trace(**event):
+        record(**event)
+        seen.append(event)
+    model.record_validation=trace
+    origin=f"http://127.0.0.1:{PORT}"
+    with TestClient(app,base_url=origin,headers={"origin":origin}) as client:
+        client.get("/sample/session")
+        r=client.post("/sample/interview",json={"message":"fixture"}).json()
+        assert not r["ready"] and "start" not in r["facts"] and r["facts"]["party_size"]==3
+        assert r["message"].startswith("Which date works instead?")
+        event=seen[-1]
+        assert set(event["rejected"])=={"start"} and "duration_days" in event["after"]
+        assert "2030" not in str(event) and "Utrecht" not in str(event)

@@ -912,6 +912,13 @@ def agent_preferences(facts, model, reply, state):
 
 def coordinated_schema():
     schema = extraction_schema(agent=True)
+    # Keep routine decisions explicit on the wire. Null leaves prior facts intact.
+    for name in ("start","end","duration_days","question","advisor_note","intent","budget_style","lodging_status"):
+        field = schema["properties"][name] = dict(schema["properties"][name])
+        field["type"] = [field.get("type","string"),"null"]
+        if "enum" in field:
+            field["enum"].append(None)
+        schema["required"].append(name)
     limit = dict(category=dict(enum=["overall","food","activities","lodging"]),
                  amount=dict(type="string",maxLength=24), basis=dict(enum=["person","group","unknown"]),
                  daily=dict(type="boolean"),strict=dict(type="boolean"))
@@ -927,6 +934,7 @@ def coordinated_schema():
         activities_per_day=dict(type="integer",minimum=1,maximum=4),
         include_transport=dict(type="boolean"),mode=dict(enum=["hidden_gems","mixed","iconic"]),
         stay_type=dict(enum=["hotel","hostel","apartment"]))
+    schema["required"].append("public_searches")
     return schema
 
 
@@ -935,9 +943,6 @@ def coordinated_merge(current, changes, state, unsupported):
     from .spending import calculate_limits
     facts = dict(current)
     state["inquiry"] = changes.get("intent") == "ask"
-    state.pop("problem", None)
-    if state["inquiry"]:
-        return facts, unsupported
     state["problem"] = changes.get("ambiguity") or ""
     if changes.get("destination") and changes["destination"].casefold() != current.get("destination","").casefold():
         facts.pop("zone", None)

@@ -377,6 +377,7 @@ interviewForm.addEventListener("submit", async event => {
                 ? "Your original itinerary stays saved. Rebuilding can change stops and times."
                 : "Your current plan is still below. Rebuilding can change stops and times.");
         }
+        if (interviewDraft.summary?.note) chatLine("Planner", interviewDraft.summary.note);
         if (interviewDraft.summary) showTripSummary(interviewDraft.summary);
         else chatLine("Planner", interviewDraft.message);
         suggestReplies(interviewDraft.topic);

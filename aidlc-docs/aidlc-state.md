@@ -961,3 +961,7 @@ P1 offline checkpoint. 31 checks passed after correcting the HTTP fixture to enc
 8090 P2 implemented. Offline adapter and coordinator checks passed including expanded public search, translated identities, branch conflicts and operator evidence. Full regression and browser verification follow in P3.
 
 8090 module 49 P1–P3 implemented under dec16-8090-authority-build. Offline browser and 493 checks passed with one dependency warning. See [verification](construction/U01/code/implementation-verification.md). Live quality remains unverified. Construction U01 Step 8 stays open. No final code approval or Build and Test.
+
+8090 module 49 repeated a date question after the traveler supplied duration. Cause of that run unconfirmed. dec16-diagnostic-approval authorizes focused corrections and live testing within Step 8.
+
+U01 Step 8 · module 50 live intake reached confirmation. Generation was partial. Module 51 follow-up passed 497 offline checks. Live retest pending. See [verification](construction/U01/code/implementation-verification.md). No acceptance, provider change or Build and Test.

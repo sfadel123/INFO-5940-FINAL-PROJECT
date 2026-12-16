@@ -516,3 +516,32 @@ def test_operator_must_be_in_local_evidence():
             verify_headings=True,nominated_only=True)
     assert options("Organiza Taller Azul")[0]["operator_quote"]=="Organiza Taller Azul"
     assert not any(row.get("operator_quote") for row in options("Invented Operator"))
+
+
+def test_focused_food_does_not_control_every_query(tmp_path,monkeypatch):
+    monkeypatch.setattr("travel_planner.application.venue_quality.verify",lambda *a,**kw:0)
+    queries=[]
+    class Recording(Sources):
+        def search(self,query,**kw):
+            queries.append(query)
+            return super().search(query,**kw)
+    with TestClient(create_demo(tmp_path/"trip.sqlite",model=Reviewer(),search=Recording())) as client:
+        client.get("/sample/session")
+        response=client.post("/sample/trips/stream",json=dict(trip(),food_preferences=["gnocchi"]))
+        assert json.loads(response.text.splitlines()[-1])["type"]=="result"
+    dining=[q for q in queries if "restaurants" in q]
+    assert any("gnocchi" in q for q in dining) and any("gnocchi" not in q for q in dining)
+
+
+def test_nominated_request_fit_requires_local_evidence():
+    from travel_planner.application.day_plan import candidates_from
+    request="see historical works on fabric"
+    source=dict(title="River Museum",snippet="River Museum displays medieval tapestries.",
+                url="https://example.org/river")
+    def matches(quote):
+        rows=candidates_from([dict(source_id="culture-1",venue=source["title"],fit_interest=request,
+                              detail_quote=quote)],{"culture-1":source},[],SampleTrips._preferences(trip()),
+                              [request],verify_headings=True,nominated_only=True)
+        return rows[0]["matched_requests"]
+    assert request in matches("River Museum displays medieval tapestries.")
+    assert request not in matches("Invented listing text.")

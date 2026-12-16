@@ -48794,3 +48794,39 @@ p1-p3 implementation approved
 <!-- audit-event dec16-8090-authority-result -->
 
 ---
+
+
+## Interaction | Construction U01 Step 8
+
+**Timestamp**: 2026-12-16T18:32:59Z (UTC recording time)
+
+**User Input**:
+```text
+Approved. Proceed with the diagnostic instrumentation and focused live testing and correction cycle on 8090. Maintain full transparency, follow AI-DLC, preserve the $30 ceiling and update GitHub accordingly. Do not overstate anything, MAKE SURE PYTHON IS NOT OVERRIDING ANY OF GPTS DECISIONS. Take note of anything that doesn't make sense as we need to address it PROMPTLY.
+```
+
+**AI Response**: Record module 49 date loop. The screenshot and three settled intake calls do not establish what the model supplied. Supersedes interrupted instruction ending While you. Targeted diagnosis, correction, bounded live browser verification and publication only.
+
+**Context**: Construction U01 Step 8
+
+<!-- audit-event dec16-diagnostic-approval -->
+
+---
+
+
+## Interaction | Construction U01 Step 8
+
+**Timestamp**: 2026-12-16T18:45:36Z (UTC recording time)
+
+**User Input**:
+```text
+[Verification under dec16-diagnostic-approval, no additional user instruction]
+```
+
+**AI Response**: Module 50 four live intake turns confirmed dates and kept a lodging correction. Partial itinerary, repeated meals, broad request mismatches and missing search terms recorded. Module 51 corrections offline only at this checkpoint. Existing controls retained. No formal gate.
+
+**Context**: Construction U01 Step 8
+
+<!-- audit-event dec16-trace-checkpoint -->
+
+---

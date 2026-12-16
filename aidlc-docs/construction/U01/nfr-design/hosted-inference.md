@@ -57,3 +57,7 @@ The ledger aggregates all comparison runs. Each city permits up to three distinc
 The Step 8.7 transport is an isolated comparison baseline. The proposed extension needs explicit handling for function-call outputs, request continuity, server-side authorization, cumulative limits and final structured proposals. Preserve the existing ledger, prior receipts and provider isolation. An approved design direction alone cannot enable live dispatch.
 
 [Proposed planning architecture and acceptance checks](../nfr-design/option-c-planning.md) · Implementation pending explicit approval.
+
+## Coordinated conversation diagnostics · December 16
+
+Record locally only schema field names, presence, validation reason codes, unchanged or changed keys, calculated date flags, response origin and elapsed time. No traveler values, queries, transcript, account or session identifiers. Compare against rendered behavior and existing ledger and review counters. Retain the project ceiling, preflight, search limits, storage isolation and version checks. A successful response alone is insufficient evidence.

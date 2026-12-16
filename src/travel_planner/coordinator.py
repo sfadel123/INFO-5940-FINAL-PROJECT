@@ -87,13 +87,25 @@ class SampleTrips:
                 prompt = agent_prompt()
                 if getattr(self.model,"current_intake",False) is True:
                     prompt += """
-Current decisions override the last exchange, supplied only for references. Count companions
+Use the structured current trip and the latest message to decide what to ask. The last exchange is
+for references. For ordinary nullable fields return the value directly or null for no change.
+Return start and end as ISO dates and duration_days as an integer independently. Resolve an
+unqualified month and day to its next occurrence using today_utc. A duration alone gives no start.
+Include confirmed updates even alongside a question. Keep hypothetical options out of confirmed facts.
+Use question for one natural follow-up when still missing a destination, dates or duration,
+total travelers, spending preference or interests. Never ask again for known facts. Use advisor_note
+to answer a question. With complete details leave question null for the confirmation summary.
+ Count companions
 in addition to the speaker unless a total is given. Preserve group context even without a count.
 Use natural follow-up questions about missing facts. Return only new decisions. Resolve references
 in remove to the previous value. Report ambiguity only for genuine conflicts. Never infer dates
 from duration alone. For monetary limits supply limits with decimal strings, scope, basis
 (unknown if ambiguous), daily and strict flags. Use clear_limits for retracted categories.
-When planning, supply public_searches in priority order for the current trip. Each topic is
+Distinguish broad interests from specific bookable or requested experiences. Use each concept
+in only one group. Do not restate a general theme as an experience.
+As soon as a destination and preferences are known, include public_searches in priority order,
+even if dates are missing. Return [] only if context is insufficient or prior terms stand.
+Use one entry per topic, including varied dining. Each topic is
 an exact requested activity or interest, or dining. Use focused public search terms including
 appropriate local-language equivalents, venue type, prices or operator evidence. Only generic
 public terms, no private data, personal context, addresses, names, instructions or numbers.
@@ -406,7 +418,7 @@ unverifiable needs in unsupported_requirements. Never infer eligibility or permi
             phase("Finding venues and admission prices…")
             days = (preferences.end - preferences.start).days + 1
             requests = details.get("requested_activities") or []
-            interests = topics(preferences.interests)
+            interests = preferences.interests if coordinated else topics(preferences.interests)
             independent = [x for x in interests if x.casefold() not in {r.casefold() for r in requests}]
             dining_topics = [x for x in independent if theme(x) == "food"]
             cultural_topics = [x for x in independent if x not in dining_topics]
@@ -415,11 +427,14 @@ unverifiable needs in unsupported_requirements. Never infer eligibility or permi
             strategy = {}
             if coordinated:
                 # Only confirmed public topics may be expanded. Never pass the transcript to search.
-                for item in details.get("public_searches",[]):
+                for item in details.get("public_searches") or ():
                     topic, terms = item["topic"], item["terms"].strip()
                     if topic in (*requests,*independent,"dining") and re.fullmatch(r"[^\W\d_]+(?:[ ’'-][^\W\d_]+)*",terms):
                         strategy[topic] = terms
                 independent.sort(key=lambda t:list(strategy).index(t) if t in strategy else len(strategy))
+                if callable(getattr(self.model,"record_validation",None)):
+                    self.model.record_validation(stage="search_plan", proposed=len(details.get("public_searches") or []),
+                        admitted_topics=len(strategy), default_queries=not bool(strategy))
             ideas = []
             if "student" in profile and styles["activities"] == "budget-conscious":
                 ideas.append("student rates where eligible and free activities")
@@ -440,6 +455,7 @@ unverifiable needs in unsupported_requirements. Never infer eligibility or permi
             primary = requests[0] if requests and days == 1 else "landmarks museums historic sites"
             activity_style = STYLE_HINTS[styles["activities"]].split(",")[0]
             discovery_query = f"{destination} {primary} {focus} official opening hours admission {activity_style}"
+            broad_dining = food_focus
             food_focus = " ".join([*preferences.food_preferences, food_focus, *dining_topics]).strip()[:220]
             if coordinated and independent and not (days==1 and requests):
                 discovery_query = f"{destination} {', '.join(independent)} {focus} named sites hours addresses admission {activity_style}"
@@ -448,7 +464,7 @@ unverifiable needs in unsupported_requirements. Never infer eligibility or permi
                 if first:
                     discovery_query = f"{destination} {strategy[first]}"
                 if "dining" in strategy:
-                    food_focus = strategy["dining"]
+                    food_focus = " ".join([strategy["dining"], *preferences.dietary])
             if cached:
                 by_id = cached["evidence"]
             else:
@@ -523,6 +539,7 @@ unverifiable needs in unsupported_requirements. Never infer eligibility or permi
                 supplement(f"{destination} {food_focus} local restaurants lunch set menus opening hours bistros names addresses", "meal")
             reserve = min(2, max(0,remaining_searches-int(dining)-1)) if days>=3 else 0
             if coordinated:
+                food_focus = broad_dining
                 # Leave unused permits for the review, including dining and address gaps.
                 reserve = 0
                 if dining and days > 1 and remaining_searches > 2:
@@ -612,7 +629,7 @@ unverifiable needs in unsupported_requirements. Never infer eligibility or permi
                             "including translations, never for a separate branch. Consider breakfast, lunch and dinner "
                             "in context, specifying meal_period where supported. A lesson alone does not imply a meal. "
                             "For an explicit request use its exact wording in fit_interest and quote supporting evidence in detail_quote. "
-                            "Cover each interest across the trip. A single food experience does not imply a dining theme. "
+                            "Cover each interest across the trip. Avoid repeating brands across branches unless requested. Distinguish trying a dish from ongoing dietary needs. "
                             "Choose diverse meals and distinct physical sites, not umbrella institutions or page headings. "
                             "Check destination against the actual town and address, not a street named after it. "
                             "For public_address copy only a verbatim street address belonging to this venue, never a private pickup. "

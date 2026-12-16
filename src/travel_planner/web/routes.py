@@ -162,16 +162,17 @@ class InterviewFacts(BaseModel):
     conflict: Literal["destination", "dates", "budget"] | None = None
 
 
-def usable_interview_facts(extracted):
+def usable_interview_facts(extracted, rejected=None):
     """Validate each model field independently before merging it into the draft."""
     facts = {}
     for name, value in extracted.items():
-        if name not in InterviewFacts.model_fields or value is None:
+        if name not in InterviewFacts.model_fields or value is None or (rejected is not None and value in ("",[])):
             continue
         try:
             facts.update(InterviewFacts.model_validate({name: value}).model_dump(mode="json", exclude_none=True))
-        except ValidationError:
-            continue
+        except ValidationError as error:
+            if rejected is not None:
+                rejected[name] = error.errors(include_input=False)[0]["type"]
     return facts
 
 
@@ -455,6 +456,8 @@ def sample_routes(trips, *, places=None, forecasts=None, routing=None):
         unsupported = prior["unsupported"] if prior else []
         previous = prior or {}
         state = deepcopy(previous.get("state", {}))
+        started = monotonic()
+        rejected = {}
         try:
             schema = coordinated_schema() if coordinated else extraction_schema(agent=agent)
             active = dict(current)
@@ -467,7 +470,7 @@ def sample_routes(trips, *, places=None, forecasts=None, routing=None):
                 turn.message, {**active, **({"budget_specs": state["limits"]} if state.get("limits") else {})}, unsupported, schema,
                 previous_reply=previous.get("last_reply"), history=history,
             )
-            proposed = usable_interview_facts(result)
+            proposed = usable_interview_facts(result,rejected)
             extraction = ("rules" if shortcut else
                           "model" if all(k in result for k in schema["required"]) else "partial")
         except ModelResponseError as exc:
@@ -481,7 +484,7 @@ def sample_routes(trips, *, places=None, forecasts=None, routing=None):
             raise HTTPException(503,"Evaluation interview interrupted. Prior answers are unchanged.")
         if coordinated:
             facts, unsupported = coordinated_merge(current,proposed,state,unsupported)
-            invalid = [k for k,v in result.items() if v and k not in proposed]
+            invalid = list(rejected)
             if invalid:
                 state["problem"] = "Please clarify " + ", ".join(k.replace("_"," ") for k in invalid) + "."
         else:
@@ -509,7 +512,8 @@ def sample_routes(trips, *, places=None, forecasts=None, routing=None):
         if coordinated and state.get("problem"):
             topic,prompt = "clarify",state["problem"]
         valid_trip = None
-        if topic in {"review", "interests"} and not (coordinated and state.get("inquiry")):
+        conversation = coordinated and (state.get("inquiry") or proposed.get("question"))
+        if topic in {"review", "interests"} and not conversation:
             try:
                 confirmed = {key: value for key, value in facts.items() if key in TripInput.model_fields}
                 valid_trip = TripInput.model_validate({**confirmed, "use_live_sources": True}).model_dump()
@@ -527,17 +531,42 @@ def sample_routes(trips, *, places=None, forecasts=None, routing=None):
         state["topic"] = topic
         state["extraction"] = extraction
         pending_currency = topic == "currency" and not state.get("mixed_currency") and not facts.get("currency")
-        summary = review_summary(facts, state) if (valid_trip or pending_currency) and not state.get("inquiry") else None
+        visible = facts
+        if coordinated:
+            # Preserve the two planning roles while displaying each exact label once.
+            requested = {s.casefold() for s in facts.get("requested_activities",())}
+            visible = dict(facts,interests=[s for s in facts.get("interests",()) if s.casefold() not in requested])
+            state.pop("shown_summary",None)
+        summary = review_summary(visible, state) if (valid_trip or pending_currency) and not state.get("inquiry") else None
+        if conversation:
+            summary = None
         if summary and pending_currency:
             summary["question"] = prompt
         if summary:
+            if coordinated and proposed.get("advisor_note"):
+                summary["note"] = proposed["advisor_note"]
             if extraction == "unavailable" and not pending_currency:
                 summary["question"] = "I could only process part of that message. Does this look right, or would you like to change anything?"
             message = "\n".join([summary["title"], *(f"{k}: {v}" for k, v in summary["rows"]), summary["question"]])
         elif coordinated:
-            message = " ".join(filter(None,(proposed.get("advisor_note"), proposed.get("question") or prompt)))
+            reply = " ".join(filter(None,(proposed.get("advisor_note"), proposed.get("question"))))
+            if invalid or state.get("problem") or (topic=="clarify" and not reply):
+                message = " ".join(dict.fromkeys(filter(None,(reply,prompt))))
+            else:
+                message = reply or "I didn’t receive a follow-up from the planner. Your trip details are still here."
         else:
             message = respond(facts, state, proposed, previous, prompt, turn.message)
+        if coordinated and callable(getattr(trips.model,"record_validation",None)):
+            keys = set(InterviewFacts.model_fields)
+            present = lambda row: sorted(k for k in keys if row.get(k) not in (None,"",[]))
+            trips.model.record_validation(stage="intake_decision", before=present(current),
+                supplied=present(result), validated=present(proposed), rejected=rejected,
+                after=present(facts), changed=sorted(k for k in keys if facts.get(k)!=current.get(k)),
+                question=bool(proposed.get("question")), inquiry=bool(state.get("inquiry")),
+                derived_end=bool(facts.get("end") and "end" not in proposed and current.get("end")!=facts["end"]),
+                topic=topic, ready=bool(valid_trip), elapsed_ms=round((monotonic()-started)*1000),
+                origin="summary_with_note" if summary and summary.get("note") else "summary" if summary else "guard" if invalid or topic=="clarify" else
+                       "model" if reply else "empty_reply")
         draft_id = str(uuid4())
         with interview_lock:
             if turn.draft_id:

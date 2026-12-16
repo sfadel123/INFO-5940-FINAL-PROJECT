@@ -545,3 +545,12 @@ Implementation and offline verification completed. See [evidence](../U01/code/im
 9. [x] Record actual outcomes in aidlc-docs/construction/U01/code/implementation-verification.md, aidlc-docs/construction/plans/U01-code-generation-plan.md, aidlc-docs/audit.md, aidlc-docs/aidlc-state.md and README.md. Recheck [requirements](../../inception/requirements/requirements.md) and [stories](../../inception/user-stories/stories.md) for drift. Keep separate live, generated-code and formal Build and Test gates.
 
 Implementation authorized by dec16-8090-authority-build. Offline results recorded under dec16-8090-authority-result. Await separate live verification and code review.
+
+## Focused 8090 follow-up under dec16-diagnostic-approval
+
+1. [x] Align application/advisor.py, coordinator.py, web/routes.py and templates/index.html under src/travel_planner with the amended intake contract. Use existing local adapter diagnostics.
+2. [ ] Exercise mixed updates, missing dates and redaction in tests/integration/test_8090_wire.py. Run regressions. Test the actual coordinated browser within existing controls, correct demonstrated defects and disclose any unverified behavior.
+3. [ ] Record the actual evidence in implementation-verification.md, audit.md and aidlc-state.md and publish reviewed changes. No formal gate advancement.
+
+Step 2 live correction uses the same intake, coordinator, route, fixture and template files. Also update src/travel_planner/static/app.js to render the model note before a confirmation. Keep raw prompts and provider replies out of Git.
+Step 2 also covers application/day_plan.py and application/day_review.py for scoped request fit and dining review, with regression checks in tests/integration/test_coordinated_mvp.py.

@@ -382,8 +382,9 @@ def candidates_from(entries, sources, baseline, preferences, requests, *, discov
             row["fit_interest"] = fit
             if (nominated_only and fit in requests and fit not in matched and not food
                     and kind in ("title","heading","listing","session")
-                    and source_excerpt(entry.get("detail_quote"),local_text)
-                    and words(fit) and words(fit) <= words(name+" "+entry["detail_quote"])
+                    and isinstance(entry.get("detail_quote"),str)
+                    and 8 <= len(entry["detail_quote"].strip()) <= 320
+                    and " ".join(entry["detail_quote"].split()) in " ".join(local_text.split())
                     and not re.search(r"\b(?:not|without|unavailable)\b",entry["detail_quote"],re.I)):
                 matched.append(fit)
         if scoped_offers:
