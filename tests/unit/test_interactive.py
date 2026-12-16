@@ -52,3 +52,20 @@ def test_editorial_subheading_needs_separate_support():
                 snippet="## Before your visit\nOpen daily.\n## Lighthouse Museum\nA restored tower.")
     assert not supported_heading("Before your visit","Open daily.",source)
     assert supported_heading("Lighthouse Museum","A restored tower.",source)
+
+
+def test_region_resolution_rejects_foreign_zone():
+    from types import SimpleNamespace
+    from travel_planner.adapters.interactive import InteractiveGPT
+    def answer(zone):
+        model = SimpleNamespace(generate=lambda *args,**kwargs: {"zone":zone})
+        return InteractiveGPT.resolve_zone(model,"Recife, Brazil")
+    assert answer("Europe/London") is None and answer("") is None
+    assert answer("America/Recife")=="America/Recife"
+
+
+def test_single_date_and_corrected_limit():
+    facts,_=merge(dict(budget_style="high"),dict(food_preferences=["vegetarian"]),
+        "Plan a visit on July 8, 2028 for two people. We're vegetarian. 90 euros each.",{},[],agent=True)
+    assert facts["start"]==facts["end"]=="2028-07-08"
+    assert facts["dietary"]==["vegetarian"] and "budget_style" not in facts

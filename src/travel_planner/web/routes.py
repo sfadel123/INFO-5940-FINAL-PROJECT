@@ -431,8 +431,20 @@ def sample_routes(trips, *, places=None, forecasts=None, routing=None):
             proposed = {}
             extraction = "unavailable"
         if agent and extraction=="unavailable":
+            if getattr(trips.model,"current_intake",False) is True:
+                raise HTTPException(503,"Chat paused. Check the launcher’s credit window or allowance. Prior answers are unchanged.")
             raise HTTPException(503,"Evaluation interview interrupted. Prior answers are unchanged.")
         facts, unsupported = merge(current, proposed, turn.message, state, unsupported,agent=agent)
+        if (getattr(trips.model,"current_intake",False) is True and facts.get("destination")
+                and not facts.get("zone") and not state.get("choose_city")
+                and state.get("zone_checked")!=facts["destination"]):
+            state["zone_checked"] = facts["destination"]
+            try:
+                zone = trips.model.resolve_zone(facts["destination"])
+            except ModelResponseError:
+                zone = None
+            if zone:
+                facts["zone"] = zone
         if prior is None and request.cookies.get(COOKIE):
             defaults = json.loads(require(repo, request)["profile"])
             for key in ("interests", "pace", "budget_style", "currency"):

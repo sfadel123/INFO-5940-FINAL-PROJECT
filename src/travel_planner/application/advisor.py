@@ -8,7 +8,7 @@ from .planning import (
     CONSTRAINT_EVIDENCE, DATE_LANGUAGE, MONTH_PATTERN, MONTHS, PARTY_NUMBERS,
     recover_destination, stated_dates, stated_interests, update_interview_constraints,
 )
-from .spending import budget_text, update_spending
+from .spending import budget_text, update_spending, STYLES
 
 COUNT = r"(?:\d{1,2}|" + "|".join(PARTY_NUMBERS) + ")"
 UNCERTAIN = r"\b(?:surprise me|you (?:choose|decide|pick)|don.t know|not sure|no preference|anything works|little bit of everything|a mix|up to you|skip this)\b"
@@ -514,6 +514,10 @@ def merge(current, model, reply, state, unsupported, *, agent=False):
     update_dates(facts, model, text, state, today)
     if re.search(r"\bfamily of\b", text):
         facts["family_trip"] = True
+    if (agent and facts.get("start") and not facts.get("end") and not state.get("invalid_date")
+            and (model.get("start")==model.get("end")==facts["start"]
+                 or (re.search(rf"\bon (?:{MONTH_PATTERN})\.?\s+\d",text) and not re.search(r"\b(?:from|until|through|days?|nights?)\b",text)))):
+        facts["end"] = facts["start"]
     status = accommodation(text, model,agent=agent)
     state["stay_reply"] = status
     if status:
@@ -536,6 +540,10 @@ def merge(current, model, reply, state, unsupported, *, agent=False):
     else:
         preferences(facts, model, reply, state)
     update_spending(facts, current, reply, model, state)
+    if (agent and current.get("budget_style") and current.get("total_budget_per_person")!=facts.get("total_budget_per_person")
+            and facts.get("total_budget_per_person") and not any(
+                re.search(rf"\b(?:{pattern})\b",text) for pattern in STYLES.values())):
+        facts.pop("budget_style",None)
     if agent and model.get("budget_style") and model.get("budget_quote","").strip() and (
             model["budget_quote"].casefold() in reply.casefold()):
         facts["budget_style"] = model["budget_style"]
@@ -863,6 +871,9 @@ def agent_preferences(facts, model, reply, state):
         superseded = retract | (positive-negative if key in ("avoid","rejected","tentative") else set())
         prior = [v for v in facts.get(key,[]) if fold(v) not in superseded]
         values = [v for v in cited(key) if fold(v) not in retract]
+        if key=="dietary":
+            values.extend(v for v in cited("food_preferences") if fold(v) not in retract
+                          and re.fullmatch(CONSTRAINT_EVIDENCE["dietary"][1],v,re.I))
         if key in {"interests","requested_activities","food_preferences"}:
             excluded = {fold(v) for k in ("avoid","rejected","tentative") for v in facts.get(k,[])}
             values = [v for v in values if fold(v) not in excluded]
