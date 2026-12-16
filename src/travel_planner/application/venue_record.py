@@ -107,6 +107,14 @@ def incompatible(a,b):
         if k=="venue_address" and a.get(k) and b.get(k) and same_street(a[k],b[k]):
             continue
         if k=="venue_address" and a.get(k) and b.get(k):
+            # District prefixes can move a complete street out of first position.
+            if fold(titles[0]) == fold(titles[1]):
+                xparts, yparts = ([fold(s) for s in r[k].split(",")] for r in (a,b))
+                if (any(s in (xparts[0], yparts[0]) and len(s.split()) >= 3
+                            and all(w.isalpha() for w in s.split())
+                            for s in set(xparts[:2]) & set(yparts[:2]))
+                        and not any(w.isdigit() for s in (xparts[0],yparts[0]) for w in s.split())):
+                    continue
             # An abbreviated street without a building number isn't a different branch.
             left,right = (fold(r[k].split(",")[0]).split() for r in (a,b))
             if (any(w.isdigit() for w in left) != any(w.isdigit() for w in right)

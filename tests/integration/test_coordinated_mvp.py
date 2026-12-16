@@ -226,6 +226,13 @@ def test_review_directs_activity_search_despite_fulfilled_request(tmp_path,monke
     from travel_planner.adapters.model_schema import closed,validate
     import sqlite3
     monkeypatch.setattr("travel_planner.application.venue_quality.verify",lambda *a,**kw:0)
+    from travel_planner.application import day_review
+    original_check = day_review.acceptable_repair
+    checks = []
+    def reject_batch(prefs, before, after, invalid):
+        checks.append(len(after))
+        return len(checks)>1 and original_check(prefs,before,after,invalid)
+    monkeypatch.setattr(day_review,"acceptable_repair",reject_batch)
     class Research(Sources):
         queries=[]
         def search(self,query,**kw):
@@ -247,7 +254,7 @@ def test_review_directs_activity_search_despite_fulfilled_request(tmp_path,monke
                 return reply
             assert schema_name=="day_review"
             if "research_options" not in data:
-                return dict(findings=[])
+                return dict(findings=[dict(index=n,issue="duration",action="shorter") for n in range(len(data["stops"]))])
             assert not data["missing"] and 0 in data["daily_visits_excluding_meals"].values()
             assert data["research_options"]["interest-1"]=="photography"
             reply=dict(findings=[],research=["interest-1"])
@@ -263,6 +270,7 @@ def test_review_directs_activity_search_despite_fulfilled_request(tmp_path,monke
         assert result["type"]=="result",result
         plan=result["plan"]
         review=plan["day_review"]
+        assert len(checks)>=4 and review["final_check"]["deferred_count"]==0
         assert review["searched"][0]=="interest-1" and review["rescheduled"]
         assert min(review["after_visits"].values())>=1
         assert any("Norwich photography distinct" in q for q in search.queries)
@@ -545,3 +553,12 @@ def test_nominated_request_fit_requires_local_evidence():
         return rows[0]["matched_requests"]
     assert request in matches("River Museum displays medieval tapestries.")
     assert request not in matches("Invented listing text.")
+
+
+def test_same_landmark_with_district_prefix_and_distinct_branches():
+    from travel_planner.application.day_plan import overlaps
+    a=dict(title="Sun Tower",category="activities",venue_address="West End, Plaza del Sol, City")
+    b=dict(a,venue_address="Plaza-del-Sol, City, Region")
+    assert overlaps(a,b) and overlaps(b,a)
+    assert not overlaps(dict(a,venue_address="12, Plaza del Sol"),dict(b,venue_address="13, Plaza del Sol"))
+    assert not overlaps(dict(a,coordinates=(41.0,2.0)),dict(b,coordinates=(42.0,2.0)))

@@ -965,3 +965,7 @@ P1 offline checkpoint. 31 checks passed after correcting the HTTP fixture to enc
 8090 module 49 repeated a date question after the traveler supplied duration. Cause of that run unconfirmed. dec16-diagnostic-approval authorizes focused corrections and live testing within Step 8.
 
 U01 Step 8 · module 50 live intake reached confirmation. Generation was partial. Module 51 follow-up passed 497 offline checks. Live retest pending. See [verification](construction/U01/code/implementation-verification.md). No acceptance, provider change or Build and Test.
+
+Module 51 live retest showed an empty reply, hidden confirmation and a cleared GPT search plan. U01 Step 8 corrective work continues under dec16-diagnostic-approval.
+
+U01 Step 8 · module 51 partial live outcome and module 52 corrections documented in [verification](construction/U01/code/implementation-verification.md). Offline checks passed. Module 52 live retest outstanding. No formal stage advancement.

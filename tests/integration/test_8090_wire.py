@@ -56,12 +56,12 @@ def rehearsal(tmp_path, monkeypatch, turns=None):
         name=fmt["name"]
         operations.append(name)
         if name=="interview_facts":
-            data=dict(destination="Bristol",zone="Europe/London",start="2030-06-10",end="2030-06-12",
+            data=dict(advisor_note="Please review the trip.",destination="Bristol",zone="Europe/London",start="2030-06-10",end="2030-06-12",
                       party_size=2,party_quote="Two adults",interests=["museums"],food_preferences=[],
                       requested_activities=["weaving workshop"],context=[],budget_style="moderate",
-                      lodging_status="booked",lodging_quote="hotel is booked",activities_per_day=3,public_searches=[dict(topic="weaving workshop",terms="textile ateliers")])
+                      lodging_status="booked",lodging_quote="hotel is booked",activities_per_day=3,public_searches=[dict(topic="Weaving Workshop",terms="textile ateliers")])
             if turns is not None:
-                data=dict(destination="",zone="",interests=[],food_preferences=[],requested_activities=[],
+                data=dict(advisor_note="Please review.",destination="",zone="",interests=[],food_preferences=[],requested_activities=[],
                           party_size=None,party_quote="",public_searches=[]) | turns.pop(0)
         elif name=="live_venues":
             sources=json.loads(body["input"][1]["content"])["sources"]
@@ -223,8 +223,8 @@ if __name__ == "__main__":
 def test_hosted_multi_turn_decisions(tmp_path,monkeypatch):
     from fastapi.testclient import TestClient
     turns=[dict(destination="Ghent",zone="Europe/Brussels",duration_days=3,interests=["art"],
-                party_description="friends",question="What date should I use?"),
-           dict(start="2030-04-12",question="How many including you?"),
+                party_description="friends",advisor_note="What date should I use?"),
+           dict(start="2030-04-12",advisor_note="How many including you?"),
            dict(party_size=3,party_quote="2 other friends",currency="EUR",
                 limits=[dict(category="overall",amount="420",basis="group",daily=True,strict=True)]),
            dict(ambiguity="Which group size should I use?"),
@@ -277,10 +277,10 @@ def test_question_preserves_decisions_and_private_trace(tmp_path,monkeypatch):
     with TestClient(app,base_url=origin,headers={"origin":origin}) as client:
         client.get("/sample/session")
         first=client.post("/sample/interview",json={"message":"PRIVATE Brno for three days. Enough time?"}).json()
-        assert first["facts"]["end"]=="2031-11-08" and not first["ready"]
-        assert first["message"].startswith("Yes,")
+        assert first["facts"]["end"]=="2031-11-08" and first["ready"]
+        assert first["summary"]["note"].startswith("Yes,")
         event=events[-1]
-        assert event["derived_end"] and event["origin"]=="model" and not event["rejected"]
+        assert event["derived_end"] and event["origin"]=="summary_with_note" and not event["rejected"]
         assert all(x not in str(event) for x in ("PRIVATE","Brno","2031","gardens","relaxed"))
         second=client.post("/sample/interview",json=dict(message="Review",draft_id=first["draft_id"])).json()
         assert second["ready"] and second["facts"]["party_size"]==3
@@ -293,7 +293,7 @@ def test_invalid_calendar_field_does_not_erase_independent_decisions(tmp_path,mo
     from fastapi.testclient import TestClient
     turns=[dict(destination="Utrecht",zone="Europe/Amsterdam",start="2030-02-30",duration_days=4,
                 intent="inform",party_size=3,interests=["canals"],budget_style="moderate",
-                question="Which date works instead?")]
+                advisor_note="Which date works instead?")]
     app,model,_=rehearsal(tmp_path,monkeypatch,turns)
     record=model.record_validation
     seen=[]
@@ -310,3 +310,17 @@ def test_invalid_calendar_field_does_not_erase_independent_decisions(tmp_path,mo
         event=seen[-1]
         assert set(event["rejected"])=={"start"} and "duration_days" in event["after"]
         assert "2030" not in str(event) and "Utrecht" not in str(event)
+
+
+def test_repeated_destination_does_not_retract_searches():
+    from travel_planner.application.advisor import coordinated_merge
+    state={}
+    q=dict(topic="ceramics",terms="pottery ateliers")
+    facts,_=coordinated_merge({},dict(destination="Delft",interests=["ceramics"],public_searches=[q]),state,[])
+    facts,_=coordinated_merge(facts,dict(destination="Delft",intent="ask",public_searches=[]),state,[])
+    assert state["public_searches"]==[q]
+    coordinated_merge(facts,dict(remove=["ceramics"]),state,[])
+    assert not state["public_searches"]
+    state["public_searches"]=[q]
+    coordinated_merge(facts,dict(destination="Leiden"),state,[])
+    assert not state["public_searches"]

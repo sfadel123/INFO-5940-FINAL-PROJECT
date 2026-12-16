@@ -512,8 +512,7 @@ def sample_routes(trips, *, places=None, forecasts=None, routing=None):
         if coordinated and state.get("problem"):
             topic,prompt = "clarify",state["problem"]
         valid_trip = None
-        conversation = coordinated and (state.get("inquiry") or proposed.get("question"))
-        if topic in {"review", "interests"} and not conversation:
+        if topic in {"review", "interests"}:
             try:
                 confirmed = {key: value for key, value in facts.items() if key in TripInput.model_fields}
                 valid_trip = TripInput.model_validate({**confirmed, "use_live_sources": True}).model_dump()
@@ -537,9 +536,7 @@ def sample_routes(trips, *, places=None, forecasts=None, routing=None):
             requested = {s.casefold() for s in facts.get("requested_activities",())}
             visible = dict(facts,interests=[s for s in facts.get("interests",()) if s.casefold() not in requested])
             state.pop("shown_summary",None)
-        summary = review_summary(visible, state) if (valid_trip or pending_currency) and not state.get("inquiry") else None
-        if conversation:
-            summary = None
+        summary = review_summary(visible, state) if (valid_trip or pending_currency) and (coordinated or not state.get("inquiry")) else None
         if summary and pending_currency:
             summary["question"] = prompt
         if summary:
@@ -549,7 +546,7 @@ def sample_routes(trips, *, places=None, forecasts=None, routing=None):
                 summary["question"] = "I could only process part of that message. Does this look right, or would you like to change anything?"
             message = "\n".join([summary["title"], *(f"{k}: {v}" for k, v in summary["rows"]), summary["question"]])
         elif coordinated:
-            reply = " ".join(filter(None,(proposed.get("advisor_note"), proposed.get("question"))))
+            reply = proposed.get("advisor_note","")
             if invalid or state.get("problem") or (topic=="clarify" and not reply):
                 message = " ".join(dict.fromkeys(filter(None,(reply,prompt))))
             else:
@@ -562,7 +559,7 @@ def sample_routes(trips, *, places=None, forecasts=None, routing=None):
             trips.model.record_validation(stage="intake_decision", before=present(current),
                 supplied=present(result), validated=present(proposed), rejected=rejected,
                 after=present(facts), changed=sorted(k for k in keys if facts.get(k)!=current.get(k)),
-                question=bool(proposed.get("question")), inquiry=bool(state.get("inquiry")),
+                retained_searches=len(state.get("public_searches",[])), inquiry=bool(state.get("inquiry")),
                 derived_end=bool(facts.get("end") and "end" not in proposed and current.get("end")!=facts["end"]),
                 topic=topic, ready=bool(valid_trip), elapsed_ms=round((monotonic()-started)*1000),
                 origin="summary_with_note" if summary and summary.get("note") else "summary" if summary else "guard" if invalid or topic=="clarify" else

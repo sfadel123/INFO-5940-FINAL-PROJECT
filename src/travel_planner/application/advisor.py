@@ -913,7 +913,10 @@ def agent_preferences(facts, model, reply, state):
 def coordinated_schema():
     schema = extraction_schema(agent=True)
     # Keep routine decisions explicit on the wire. Null leaves prior facts intact.
-    for name in ("start","end","duration_days","question","advisor_note","intent","budget_style","lodging_status"):
+    del schema["properties"]["question"]
+    schema["properties"]["advisor_note"] = dict(type="string",minLength=1,maxLength=320)
+    schema["required"].append("advisor_note")
+    for name in ("start","end","duration_days","intent","budget_style","lodging_status"):
         field = schema["properties"][name] = dict(schema["properties"][name])
         field["type"] = [field.get("type","string"),"null"]
         if "enum" in field:
@@ -947,6 +950,7 @@ def coordinated_merge(current, changes, state, unsupported):
     if changes.get("destination") and changes["destination"].casefold() != current.get("destination","").casefold():
         facts.pop("zone", None)
         state.pop("zone_checked", None)
+        state.pop("public_searches",None)
     for k in ("destination","zone","party_size","start","end","duration_days","pace","budget_style",
               "arrival_time","departure_time","activities_per_day","mode","lodging_status","stay_type",
               "include_transport","family_trip"):
@@ -969,10 +973,6 @@ def coordinated_merge(current, changes, state, unsupported):
             facts.pop("duration_days",None)
     elif facts.get("start") and facts.get("duration_days"):
         facts["end"] = (date.fromisoformat(facts["start"])+timedelta(days=facts["duration_days"]-1)).isoformat()
-    if any(changes.get(k) for k in ("destination","remove","requested_activities","interests","food_preferences")):
-        state.pop("public_searches",None)
-    if changes.get("public_searches"):
-        state["public_searches"] = changes["public_searches"]
     notes = state.setdefault("notes",{})
     removed = {x.casefold() for x in changes.get("remove",[])}
     for k in NOTE_FIELDS:
@@ -989,6 +989,15 @@ def coordinated_merge(current, changes, state, unsupported):
         values.extend(changes.get(k,[]))
         if values or k in facts:
             facts[k] = list(dict.fromkeys(values))
+    # Carry forward unmodified topics. An empty delta does not withdraw a plan.
+    plan = {s["topic"].casefold():s for s in changes.get("public_searches",[])}
+    for item in state.get("public_searches",[]):
+        topic = item["topic"].casefold()
+        if topic in removed or (topic=="dining" and any(
+                current.get(k,[])!=facts.get(k,[]) for k in ("food_preferences","dietary","avoid"))):
+            continue
+        plan.setdefault(topic,item)
+    state["public_searches"] = list(plan.values())
     withdrawn = {v["kind"] for v in changes.get("withdrawn_requirements",[])}
     unsupported = [u for u in unsupported if u not in withdrawn]
     unsupported.extend(u["kind"] for u in changes.get("unsupported_requirements",[]) if u["kind"] not in unsupported)

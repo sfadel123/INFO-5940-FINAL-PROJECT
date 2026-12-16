@@ -86,16 +86,19 @@ class SampleTrips:
                 from .application.advisor import agent_prompt
                 prompt = agent_prompt()
                 if getattr(self.model,"current_intake",False) is True:
+                    prompt = prompt.replace("Skip advice and questions when ready to review.", "")
                     prompt += """
 Use the structured current trip and the latest message to decide what to ask. The last exchange is
 for references. For ordinary nullable fields return the value directly or null for no change.
 Return start and end as ISO dates and duration_days as an integer independently. Resolve an
 unqualified month and day to its next occurrence using today_utc. A duration alone gives no start.
 Include confirmed updates even alongside a question. Keep hypothetical options out of confirmed facts.
-Use question for one natural follow-up when still missing a destination, dates or duration,
-total travelers, spending preference or interests. Never ask again for known facts. Use advisor_note
-to answer a question. With complete details leave question null for the confirmation summary.
- Count companions
+Always speak directly to the traveler in advisor_note. Answer their question and ask one natural
+follow-up for missing essential information. Check destination, start, duration OR end, party total,
+budget preference and interests across known and new facts. A start plus a duration is complete.
+The app calculates the end. Never request it again. If complete, briefly acknowledge the trip
+and invite review. The app shows the summary alongside your reply. Use ambiguity for genuine
+conflicts only. Count companions
 in addition to the speaker unless a total is given. Preserve group context even without a count.
 Use natural follow-up questions about missing facts. Return only new decisions. Resolve references
 in remove to the previous value. Report ambiguity only for genuine conflicts. Never infer dates
@@ -427,14 +430,21 @@ unverifiable needs in unsupported_requirements. Never infer eligibility or permi
             strategy = {}
             if coordinated:
                 # Only confirmed public topics may be expanded. Never pass the transcript to search.
+                confirmed = {x.casefold():x for x in (*requests,*independent,"dining")}
+                unknown = unsafe = 0
                 for item in details.get("public_searches") or ():
-                    topic, terms = item["topic"], item["terms"].strip()
-                    if topic in (*requests,*independent,"dining") and re.fullmatch(r"[^\W\d_]+(?:[ ’'-][^\W\d_]+)*",terms):
+                    topic = confirmed.get(item["topic"].strip().casefold())
+                    terms = item["terms"].strip()
+                    if not topic:
+                        unknown += 1
+                    elif not re.fullmatch(r"[^\W\d_]+(?:[ ’'-][^\W\d_]+)*",terms):
+                        unsafe += 1
+                    else:
                         strategy[topic] = terms
                 independent.sort(key=lambda t:list(strategy).index(t) if t in strategy else len(strategy))
                 if callable(getattr(self.model,"record_validation",None)):
                     self.model.record_validation(stage="search_plan", proposed=len(details.get("public_searches") or []),
-                        admitted_topics=len(strategy), default_queries=not bool(strategy))
+                        admitted_topics=len(strategy), unknown_topic=unknown, format_rejected=unsafe, default_queries=not bool(strategy))
             ideas = []
             if "student" in profile and styles["activities"] == "budget-conscious":
                 ideas.append("student rates where eligible and free activities")
@@ -892,20 +902,35 @@ unverifiable needs in unsupported_requirements. Never infer eligibility or permi
                 report["final_check"] = check
                 if corrections:
                     from .application.day_review import acceptable_repair
-                    researched = trial
-                    previous_exclusions,previous_invalid = excluded.copy(),invalid.copy()
-                    previous_edits = edits.copy()
-                    edits.update(corrections)
-                    excluded.update(k for k,v in corrections.items() if v=="replace")
-                    invalid.update(f["title"] for f in check["findings"] if f["action"]=="replace"
-                                   and f["issue"] in ("identity","repetition"))
-                    trial = reschedule()
-                    identities = {f["title"] for f in check["findings"] if f["issue"]=="identity" and f["action"]=="replace"}
-                    invalid = {t for t in invalid if any(title==t for _,title in excluded)}
-                    if (not requests_met([a for a in researched[1] if a["title"] not in identities]) <= requests_met(trial[1])
-                            or not acceptable_repair(preferences,researched[1],trial[1],invalid)):
-                        trial,excluded,invalid,edits = researched,previous_exclusions,previous_invalid,previous_edits
-                        check["repair_deferred"] = True
+                    def apply_review(batch):
+                        nonlocal edits, excluded, invalid, trial
+                        replacements = {k for k,v in batch.items() if v=="replace"}
+                        findings = [f for f in check["findings"] if f["action"]=="replace"
+                                    and any(t==f["title"] for _,t in replacements)]
+                        identities = {f["title"] for f in findings if f["issue"]=="identity"}
+                        prior = edits, excluded, invalid
+                        edits = edits | batch
+                        excluded = excluded | replacements
+                        invalid = invalid | {f["title"] for f in findings if f["issue"] in ("identity","repetition")}
+                        candidate = reschedule()
+                        required = requests_met([a for a in trial[1] if a["title"] not in identities])
+                        if (required <= requests_met(candidate[1])
+                                and acceptable_repair(preferences,trial[1],candidate[1],invalid)):
+                            trial = candidate
+                            return True
+                        edits, excluded, invalid = prior
+                        return False
+
+                    if not apply_review(corrections):
+                        deferred = len(corrections)
+                        if deferred > 1:
+                            for k,v in corrections.items():
+                                if deadline-monotonic() <= 15:
+                                    break
+                                if apply_review({k:v}):
+                                    deferred -= 1
+                        check["repair_deferred"] = bool(deferred)
+                        check["deferred_count"] = deferred
             if trial is not original:
                 from .application.day_review import acceptable_repair
                 report["rescheduled"] = False
@@ -948,6 +973,8 @@ unverifiable needs in unsupported_requirements. Never infer eligibility or permi
                     notes.append("No activities scheduled on " + ", ".join(empty_days) + ".")
                 report["nominations"] = len(venues)
                 report["eligible"] = len(choices)
+                report["meal_source_nominations"] = sum(str(v.get("source_id")).startswith("meal-") for v in venues)
+                report["eligible_food"] = sum(v["category"]=="food" for v in choices)
                 if report["status"] != "reviewed":
                     notes.append("The final itinerary review was incomplete.")
                 present = {a["title"] for a in itinerary}
