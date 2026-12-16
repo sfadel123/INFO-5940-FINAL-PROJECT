@@ -121,3 +121,7 @@ Explore social-media recommendations/media, direct bookings/payment handling, ca
 The team authorized design of a credit-funded comparison to address latency on the reference laptop. Preserve the free local experience and existing traveler goals. Success requires measured speed and grounded recommendations.
 
 [Amended design](aidlc-docs/construction/U01/nfr-design/hosted-inference.md) · [U01 implementation approval pending](aidlc-docs/construction/plans/U01-code-generation-plan.md#step-8-amendment)
+
+## Delivery checkpoint · 16 December 2026
+
+The team is prioritizing a usable, personalized, researched itinerary. The [interactive comparison](aidlc-docs/construction/U01/code/interactive-comparison.md) records which features were demonstrated, which fell short and why 8090 was selected for planning. The vision remains the target. This checkpoint does not reduce scope or assert acceptance.

@@ -291,3 +291,128 @@ Paths below are relative to src/travel_planner unless explicitly marked as repos
 - [x] 8.13 [Offline corrections and protocol review](../U01/code/step-8-13-v2.md) prepared.
 - [x] 8.13 [Controlled study plus supplemental Tromsø](../U01/code/step-8-13-v2-live.md) executed. Acceptance criteria unmet. Separate approval required for changes to application/inference_budget.py or repositories/inference_ledger.py. Reconcile prior spend, review city and itinerary limits, verify promotional coverage and reserve each operation. Compare original orchestration with GPT-led Tavily on matched fixtures, then authorized live research. Integrated OpenAI search requires its own approval before testing B or hybrid fallback. No automatic spending.
 - [ ] 8.14 Present measured quality, latency, cost, safety and rollback evidence. Obtain a separate team decision before switching the default, retiring any legacy path or proceeding to formal Code Generation acceptance or Build and Test. Keep PR #1 unmerged.
+
+## Interactive refactor
+
+**Step 8.13 · U01 · R1–R3 offline candidate at first handoff.** This was the execution order for the 8091 [approved design](../U01/nfr-design/8091-planning-refactor.md). Existing steps and unresolved obligations remain. R labels identify work inside Step 8, not new AI-DLC stages. The [authorization record](U01-8091-review.md) controls execution.
+
+**Deliver first:** R1–R3 produce one real frontend workflow with intact conversation, sourced activities and meals, compound changes and durable acceptance. Exercise it offline with isolated provider responses under the recorded approval. The first working candidate must remain useful with unresolved prices and map points. A live browser demonstration requires a separate decision. Do not wait for optional polish, launch a fourth planner or call a fixture demonstration proof of live intelligence.
+
+### R0 · Planning record
+
+- [x] Reconcile D01–D07 against FR-01–29, NFR-01–06, the 41-story U01 mapping, existing C01–C14 responsibilities and historical Step 8 evidence.
+- [x] Define the tool, state, permission, financial, completeness and recovery boundaries in the design amendment. Preserve original product and experimental baselines.
+- [x] Prepare the numbered change sequence, file inventory, evidence requirements and decision record.
+- [x] Receive explicit approval for implementation and separately for offline verification before acting on either.
+
+**Execution rules.** Paths in backticks below are repository-relative. A leading S/ expands to src/travel_planner/ and A/ to src/travel_planner/application/. T/ expands to tests/ and D/ to aidlc-docs/construction/U01/code/. Files are edits unless marked new. The unit is an existing local application with no dependent application unit. No scaffold, runtime installation, deployment artifact, database migration or provider change is planned. Use additive versioned JSON in SQLite. Stop for a plan amendment if new persistent structures, dependencies or files are needed. Keep secrets, databases, usage traces and traveler data outside Git.
+
+For each slice, keep the new behavior isolated until its paired checks pass. Retain the last usable build on failure. Mark a checkbox only after the listed work is performed, recording actual evidence and outstanding issues. No release, provider dispatch, Git checkpoint or publication is implied. Request a recoverable Git checkpoint before implementation if desired. Preserve the working 846c21b and public 839471f references and the separate uncommitted documentation. Do not roll back ledgers, trip permits or newer accepted records.
+
+### R1 · Prose and state across the real interface · high complexity
+
+US-01/02/09/10/11/12/13/14/30/35. FR-01/02/13–17. D01/02/06. Starts after approval. Pair steps 1–4 to prevent an incompatible browser and server.
+
+- [x] 1. In `scripts/interactive_gpt.py`, `S/main.py` _assemble and `S/coordinator.py` SampleTrips.interview/offline_plan, expose the interactive mode explicitly. Preserve authenticated-only injection, guest separation, timeouts, stream cancellation and model pin. Prevent provider fallback. Trace route, phase and outcome without raw text. Do not change legacy modes.
+- [x] 2. Extend `S/contracts.py` and `S/preferences.py`. Add `A/trip_state.py` (new, pure merge and projection shared by preview and reopen). Define turn, fact, scope, cohort, frequency, multi-operation diff and version. Replace superseded facts by ID, preserve unrelated facts and reject contradictions explicitly. Resolve date, local zone and group ambiguity without city switches. Stage an allocation for confirmation when only a total is given.
+- [x] 3. Add `A/conversation.py` (new, one interpreter across existing routes). Adapt `S/web/routes.py` interview, confirmed_interview, chat_preview, draft and save_draft, `A/advisor.py` agent_preferences, `A/working.py` revise and `A/revisions.py` protect_visits. Use one agent turn service for all prose, including questions and fresh research. Isolate classic chat_edits.resolve and single-target EditIntent. Never pass agent state to classic move or budget writes. Keep confirmation, request digest, protected visits and scoped secondary changes.
+- [x] 4. Connect `S/static/app.js` submit/editSaved/showPreview and `S/templates/index.html` to the service. Preserve explicit buttons. Bind current and pending facts, evidence revision and preview digest in `S/repositories/sqlite.py` agent_catalog/accept and `A/trip_views.py` saved_view. Isolate draft enrichment, enforce expected version and atomic acceptance. Preserve historical reads and revision counts.
+- [x] 5. In `T/api/test_conversation_integrity.py`, `T/api/test_agent_drafts.py`, `T/unit/test_repositories.py` and `T/property/test_agent_contracts.py`, check corrected counts, tentative versus strict wishes, negative compound changes, no-op questions, discard, stale tabs, duplicate submit, ownership and reopen. Confirm all clauses reach one interpreter in initial preview, unsaved edit and saved states.
+
+Exit when corrections persist without unexpected changes and legacy routes still work. If scope leaks or a stale write succeeds, disable the new turn path as a unit and keep accepted snapshots readable.
+
+### R2 · Trustworthy previews · medium complexity
+
+US-03/04/05/06/23/25/30. FR-05–09/13/28. D03/05. Depends on R1 fact and visit IDs. Pair with R3 before judging generation quality.
+
+- [x] 6. Add `A/quality.py` (new, shared need and day assessment independent of schedule validation). Adapt `A/planning.py` project_schedule, `A/day_review.py` annotate, `A/timing.py` day_bounds and `S/validation/plan.py`, `S/validation/schedule.py`, `S/validation/evidence.py` fit_score. Preserve all hard checks and seven factor weights. Show lower-score tradeoffs. Require feature evidence for fulfilled needs, separate meals, detect repeats and explain partial dates or intentional rest.
+- [x] 7. In `A/discovery.py` research_gaps/nominate and `S/static/app.js` renderPlan, preserve supported fit explanations and surface each unresolved item. Do not force search from raw counts. Add status and accessible diff styling in `S/static/app.css`.
+- [x] 8. Update `T/integration/test_agent_schedule.py`, `T/unit/test_venue_coverage.py` and `T/unit/test_validation.py`. Reject borrowed coverage, invented locality and conflicting sessions. Verify documented rest, missing days, protected meals, score calculation and legitimate lower-score selection.
+
+Exit when a structurally valid but incomplete plan remains visibly partial. If assessment fails, retain the prior preview and block a false success.
+
+### R3 · Research, registration, review and first browser milestone · high complexity
+
+US-03/04/05/09/10/12/13/22/23/25/29. FR-03–09/13/15/16/28. D01/03/04. Depends on R1–R2. Change tool schema and producer/consumer together.
+
+- [x] 9. In `S/preferences.py` discovery_cap, `S/coordinator.py` offline_plan, `S/repositories/sqlite.py` reserve_discovery and `A/discovery.py` research, enforce D04 for amended mode only. Persist separate baseline identity and usable results. Reserve each actual search before dispatch across edits and variants. Reuse caches and return typed exhaustion. Maintain historical test policies.
+- [x] 10. In `S/contracts.py`, `A/discovery.py` listing_claim/nominate, `A/research.py`, `A/venue_record.py`, `A/venue_quality.py` and `A/admission.py`, register stable branches and independent experiences. Bind spans and qualifiers per claim. Batch nominations with separate results. Retain sources, aliases and retrieval dates. Reject sibling leakage and untrusted instructions. Do not discard sound identities for optional failures.
+- [x] 11. Replace interactive internals of `A/inference.py` plan_offline/review_interactive and adjust `A/planning_tools.py`, `S/adapters/interactive.py`, `S/adapters/evaluation.py` and `S/adapters/live_trial.py`. Preserve strict transport and call correlation. Keep review tools available through repair. Process every batch item, bound no-progress, reserve finalization capacity and report retained drafts. Protect count, reserve, settle, hold and cancellation paths. Do not modify ledger balances or enable live calls.
+- [x] 12. Update `T/integration/test_discovery.py`, `T/unit/test_interactive.py`, `T/unit/test_planner_tools.py`, `T/api/test_streaming.py` and `T/integration/test_inference_ledger.py`. Replace tool-free review assumptions while retaining safe-draft assertions. Inject malformed proposals, rejected claims, duplicate IDs, mixed batches, denied operations, interrupted streams, uncertain charges and exhausted pools. Verify one-day 8, four-day 14, ten-day 18 plus one independent baseline.
+- [x] 13. Using `T/api/test_browser_contracts.py` and `T/integration/test_preview_workflow.py`, supplement markup checks with a separately authorized offline browser rehearsal using the real JS, FastAPI routes and isolated transport. Block all outbound providers, tiles and mail. Confirm the first journey described in the amendment, including fresh tool requests, save, reload and reopen. Record before/after views, failures and actual limitations in `D/implementation-verification.md`. No synthetic itinerary may be presented as live.
+
+**First handoff.** Present this candidate for review immediately after step 13. Report gaps in estimates, maps and lodging. Seek distinct approval before any live run or restart. If offline wiring fails, diagnose the first divergence and repeat only the affected journey. Avoid another broad study. Keep R1–R3 behind the existing mode boundary until safe.
+
+[Offline handoff and implementation notes](../U01/code/implementation-verification.md#8091-r1r3-offline-handoff). Checks cover the offline scope only. Shared validators and transports listed as integration points were reused without edits where possible. Steps 14–25 remain unapproved.
+
+### Step 13 · Authorized offline follow-up
+
+- [x] R1 · Show a concise review grounded in current facts. Keep category allocation and hard obligations visible. Make other details expandable.
+- [x] R2 · Include frequency, scope and matched features in the variety review. Preserve the original repeated-food correction fixture.
+- [x] R3 · Exercise a separate review-stage repair, then three unsaved changes, one question, one explicit save and reload. Test discard and undo independently. [Results](../U01/code/implementation-verification.md#continuous-editing-rehearsal).
+- [ ] Await team review before any new work.
+
+### Step 13 · Contract correction after the focused live failure
+
+- [x] Trace all active 8091 contract families and decision ownership. Preserve the live failure separately.
+- [x] Derive strict typed turn schemas, stage valid fields, hold conflicting groups and provide bounded internal feedback with redacted diagnostics.
+- [x] Bind tool domains, isolate optional claim errors, guard compound amendments and verify malformed replies, schema-generated examples and actual HTTP routes offline. [Evidence](../U01/code/implementation-verification.md#8091-contract-correction-and-decision-ownership).
+- [ ] Wait for review before any activation, restart or live interaction. No change to steps 14–25.
+
+### Step 13 · User-authorized intake simplification after London
+
+Corrective work under R1 steps 2–5 and the R3 handoff. US-01/02/09/10/11/12/13/14/30/35, FR-01/02/10/13/15, D01/02/06. No new unit, permission, migration or provider.
+
+- [x] C1. Amend U01/nfr-design/8091-planning-refactor.md. In S/contracts.py, S/adapters/evaluation.py and A/conversation.py permit native Responses text or one optional state update on 8091. Separate trip length from actual dates.
+- [x] C2. In A/conversation.py, A/trip_state.py and A/turn_validation.py retain independent deltas and transient context. Move readiness checks to explicit preparation. Keep S/web/routes.py draft confirmation, edits and existing planning boundaries intact.
+- [x] C3. Exercise London, Paris, flexible preferences, multi-turn correction and confirmed preview through T/api/test_conversation_integrity.py and T/integration/test_preview_workflow.py. Document offline evidence and stop before live activation.
+
+[Offline handoff](../U01/code/implementation-verification.md#8091-conversational-simplification). Await separate live approval.
+
+### Step 13 · Authorized transport correction after Rome
+
+- [x] Compare count and create payloads with official documentation. Align parallel tool settings, preserve billing policy, instrument failures and test the real adapter offline.
+- [x] Record [reconciliation evidence and handoff](../U01/code/8091-transport.md). Keep the above-count receipt unresolved and dispatch blocked.
+- [x] Obtain approval for discrepancy resolution and separate review of one live interaction before any paid call.
+- [x] Use monetary settlement across operations, remove the interactive allocation, test the actual adapters offline and conservatively close the one reviewed reservation. Verify 8091 renewal and project headroom.
+- [ ] Observe the first user-led interaction once submitted. No assistant-initiated paid verification.
+
+### R4 · Shared geographic evidence · medium complexity
+
+US-06/26/27/28/29. FR-08/23/24/29. D05/07. Depends on stable R3 identity. Preserve manual fallback.
+
+- [ ] 14. In `S/web/routes.py` geography, `S/coordinator.py`, `A/planning_tools.py` check_geography and `S/geography/locations.py` lookup, share scoped permission, point roles and verified variants. Enforce pacing, caching, refusal, paging and lookup limits. Permit targeted follow-up after ambiguity. No raw GPS in research or persistent records.
+- [ ] 15. Bind `S/geography/preview.py` geography, `S/geography/weather.py`, `S/static/app.js` addGeography and `S/templates/index.html` to selected variant and visit IDs. Label straight-line distance and unresolved legs. Remove inferred journey minutes on 8091. Preserve forecast source, date, unavailable state and units. Page-open movement filters cached items only, with manual fallback and explicit discovery.
+- [ ] 16. Extend `T/integration/test_geography.py` and `T/property/test_properties.py` for consent denial, alternate scripts, multiple branches, meeting versus pickup, paging, radius boundaries, changed variants, forecast range and reopening. Require zero wrong pins. On failure suppress unverified pins and keep itinerary text usable.
+
+### R5 · Financial comparisons and lodging · high complexity
+
+US-07/24/25/31/41. FR-10/11/22/25. D06. Depends on R3 entity claims and R4 anchors. Keep calculator and charts together.
+
+- [ ] 17. In `A/spending.py`, `S/currency/offers.py`, `S/currency/costs.py`, `S/currency/ecb.py` and `A/planning_tools.py` calculate_costs, support individual offer IDs, conditions, tiers, package coverage, fees, ranges, daily and trip limits. Compare alternatives before scheduling. Verify source currency and rate freshness, prevent overlapping coverage and distinguish unverified from free.
+- [ ] 18. Extend `S/contracts.py`, `A/admission.py` lodging_options, `A/discovery.py` enrich, `A/planning.py` project_schedule, `A/estimates.py` breakdown, `S/static/app.js` drawBudget/stopPrice and `A/trip_views.py`. Generate one booked-anchor plan or up to three supported hotel variants using one pool. Compare separate room-night totals. Render one selected authoritative budget across cards, charts and reopen.
+- [ ] 19. Expand `T/unit/test_costs.py`, `T/unit/test_group_budget_properties.py` and `T/integration/test_planning.py`. Require independent exact Decimal agreement, original-currency preservation, strict-scope handling, unbounded costs never certified, no stale FX repricing and no mixed variant totals. On invalid conversion retain previous snapshot and pause affected change.
+
+### R6 · Product compatibility and mandatory evidence · high complexity
+
+US-08/11/13–21/30–40. FR-12–21/25–27 and NFR-01–06. Depends on R1–R5. Keep guest isolation. Verify existing modules first and modify only demonstrated gaps within these paths.
+
+- [ ] 20. Reconcile `S/main.py`, `S/web/routes.py`, `S/identity/accounts.py`, `S/identity/mail.py`, `S/profiles/history.py`, `S/adapters/dictation.py`, `S/static/app.js` and `S/templates/index.html` for owner scope, verified account path, history, deletion, settings, speech, editable text, keyboard controls and progress. Never expose account routes in the isolated guest launcher. Actual delivery or external speech checks require separate permission.
+- [ ] 21. Verify `S/exports/html.py`, `S/exports/calendar.py`, `S/evaluation/service.py` and `S/evaluation/metrics.py` against accepted versions. Preserve booking status, ratings, anonymous export allowlist, accurate denominators, cleanup, calendar zones and static sharing. No real deletion in verification.
+- [ ] 22. Extend `T/integration/test_identity.py`, `T/api/test_voice.py`, `T/integration/test_exports_evaluation.py` and `T/integration/test_provider_routing.py`. Check owner isolation, revoked sessions, denied input, exports, 8040 and 8090 compatibility. Verify clean setup and CI gap. Proposed new `.github/workflows/ci.yml` is limited to credential-free deterministic checks after separate review of publication and CI effects. Keep incompatible features gated and record unresolved mandatory gaps.
+
+### R7 · Verification and handoff
+
+- [ ] 23. With offline approval, exercise the three historical cases and held-out profiles in [the amended protocol](U01-step-8-13.md#refactor-verification). Use existing pytest and Hypothesis. PBT-02 round-trip typed facts, Decimal strings and snapshots. PBT-03 check supersession, quotas, cost scopes and radius invariants. PBT-07 generate domain-valid cohorts, dates and versions. PBT-08 retain shrinking and reproducible seeds. PBT-09 retain framework and CI evidence. Record coverage, narrow and desktop Chrome/Safari, keyboard, text fallback and sub-second acknowledgement evidence or mark untested.
+- [ ] 24. Only after separate live permission, reconcile credits, ledgers, remaining permits and holds. Exercise one genuine browser journey, save the original output and measured timings, cost, errors and redacted screenshots. Compare matched evidence separately. No broader testing, permanent switch or promotion by implication.
+- [ ] 25. Reconcile `D/business-logic-summary.md`, `D/api-summary.md`, `D/repository-summary.md`, `D/frontend-summary.md`, `D/implementation-verification.md`, `README.md`, `vision.md` and `tech-env.md` with actual delivery. Cross-check the 176 criteria, earlier open steps, reference laptop, clean install, team KPIs and unresolved authorizations. Maintain `aidlc-docs/audit.md`, `aidlc-docs/aidlc-state.md` and this plan at actual milestones. Keep historical failures. Step 8.14, Step 9 closure, formal acceptance, Build and Test, publishing and PR merge remain separate.
+
+The course handoff still requires real Build and Test evidence, a fresh-laptop README check, a 5–7 minute presentation followed by a 5–7 minute demo, accessible repository and video links and individual peer evaluation. No deadline permits bypassing these checks.
+
+## 16 December 2026 · User-selected 8090 MVP foundation
+
+[Focused stabilization plan](U01-8090-stabilization.md) awaits approval. The coordinated path takes priority over the outstanding 8091 sequence. Preserve previous decisions and incomplete obligations. No application change, live execution, default selection or advancement is authorized by this entry.
+
+### Publication checkpoint · 16 December 2026
+
+The team authorized publication of already completed work and its documentation. See the [comparison and requirement mapping](../U01/code/interactive-comparison.md) before resuming. The earlier 8091 order is retained for traceability. Steps 14–25 remain unexecuted under that sequence. Do not infer approval to port, abandon or implement their outstanding requirements. The next decision is review of the proposed 8090 scope.

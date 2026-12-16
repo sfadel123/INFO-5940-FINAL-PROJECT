@@ -42,3 +42,11 @@ def test_save_and_reopen(agent_case,monkeypatch,tmp_path):
         assert local.get("/sample/saved").json()==[]
         assert "Offline evaluation" not in local.get("/").text
         assert local.post("/sample/trips",json=dict(c.details,use_live_sources=False)).status_code==201
+
+
+def test_pre_refactor_snapshots_never_enter_classic_edits():
+    from travel_planner.application.working import revise
+    from types import SimpleNamespace
+    result=revise(SimpleNamespace(interactive_agent=True),"owner","key",{}, {}, {},
+                  "Change dinner and add a tour")
+    assert "Earlier trip format" in result["message"] and "plan" not in result

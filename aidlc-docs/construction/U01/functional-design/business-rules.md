@@ -54,3 +54,11 @@ Candidate pure properties for partial PBT: typed neutral round trips preserve en
 Reject disputed evidence, missing authorization and exhausted budgets. Unknown prices stay unknown. Corrections supersede only explicitly changed fields. Reopening, sample rendering and exact replay incur no charge.
 
 [Amended design](../nfr-design/hosted-inference.md) · [U01 implementation approval pending](../../plans/U01-code-generation-plan.md#step-8-amendment)
+
+## 8091 design amendment · 15 December 2026
+
+[Approved D01–D07 design](../nfr-design/8091-planning-refactor.md) · Implementation pending.
+
+D03 supersedes mandatory score ordering for the agent. Keep the existing weights, evidence references, missing-factor labels and 0–100 calculation. Use stable IDs for comparison. GPT may justify lower-scoring choices for overall fit. Retain mode, locality, hard constraints and ownership checks.
+
+D04 replaces the agent discovery cap with min(6 + 2 × inclusive days, 18) attempts shared trip-wide, up to ten results each plus the independent FR-04 baseline. D05 keeps 09:00–22:00 and 30-minute gaps. D06 requires confirmation of suggested category allocations. D07 permits no inferred route durations. Every unresolved mandatory need prevents a complete status.

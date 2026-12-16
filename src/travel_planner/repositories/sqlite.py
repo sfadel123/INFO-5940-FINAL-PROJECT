@@ -63,12 +63,12 @@ class TripRepository:
             ).fetchone()
         return row[0] if row else None
 
-    def reserve_discovery(self, owner_id, trip_id, limit):
+    def reserve_discovery(self, owner_id, trip_id, limit, *, version=0):
         with closing(self._connect()) as connection, connection:
             updated = connection.execute(
                 """UPDATE trips SET attempts = attempts + 1
-                   WHERE owner_id = ? AND trip_id = ? AND version = 0 AND attempts < ?""",
-                (owner_id, trip_id, limit),
+                   WHERE owner_id = ? AND trip_id = ? AND version = ? AND attempts < ?""",
+                (owner_id, trip_id, version, limit),
             )
             if updated.rowcount != 1:
                 raise VersionConflict("No search attempts remain for this trip")
@@ -116,7 +116,7 @@ class TripRepository:
                 raise VersionConflict("Request ID conflicts with an existing revision")
             return False
 
-    def accept(self, owner_id, trip_id, request_id, digest, expected_version, accepted_json, *, preferences_json=None):
+    def accept(self, owner_id, trip_id, request_id, digest, expected_version, accepted_json, *, preferences_json=None, expected_report=...):
         with closing(self._connect()) as connection, connection:
             connection.execute("BEGIN IMMEDIATE")
             receipt = connection.execute(
@@ -128,6 +128,11 @@ class TripRepository:
                 if receipt["command_digest"] != digest:
                     raise VersionConflict("Request ID conflicts with an existing command")
                 return receipt["result_version"]
+            if expected_report is not ...:
+                current = connection.execute("SELECT t.*, r.data AS report FROM trips t LEFT JOIN trip_reports r USING(owner_id,trip_id) WHERE t.owner_id=? AND t.trip_id=?",
+                                             (owner_id,trip_id)).fetchone()
+                if not current or current["report"] != expected_report:
+                    raise VersionConflict("Trip protections changed. Refresh the preview.")
             result = connection.execute(
                 """UPDATE trips SET accepted_json = ?, preferences_json = COALESCE(?, preferences_json),\n                       version = version + 1
                    WHERE owner_id = ? AND trip_id = ? AND version = ?""",

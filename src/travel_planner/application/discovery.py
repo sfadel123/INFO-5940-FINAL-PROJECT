@@ -36,8 +36,33 @@ def bound_schema(contract, known):
             for field, spec in node.get("properties",{}).items():
                 if field in ("candidate","candidates","offers"):
                     target = spec.get("items",spec)
+                    if target.get("type")!="string":
+                        continue  # CandidateBatch contains objects, not venue references.
                     target.pop("pattern",None)
                     target["enum"] = sorted(known)
+    return schema
+
+
+def interactive_schema(contract,tools):
+    """Specialize the shared contracts with the capabilities of this turn."""
+    from datetime import timedelta
+    schema = bound_schema(contract,tools.known)
+    dates = [str(tools.prefs.start+timedelta(days=i))
+             for i in range((tools.prefs.end-tools.prefs.start).days+1)]
+    for node in [schema,*schema.get("$defs",{}).values()]:
+        props = node.get("properties",{})
+        for key,values in (("day",dates),("source",sorted(tools.visible)),("need",sorted(tools.context["needs"]))):
+            if key in props and values:
+                props[key] = dict(type="string",enum=values)
+        if "purpose" in props:
+            props["purpose"]["enum"].remove("baseline")
+        if "links" in props:
+            # Legacy topics are computed from verified links, never submitted as proof.
+            props.pop("interests",None)
+            if "interests" in node["required"]:
+                node["required"].remove("interests")
+            if not tools.context["needs"]:
+                props["links"]["maxItems"] = 0
     return schema
 
 
@@ -65,7 +90,7 @@ def contains(text, value):
     return bool(fold(value) and f" {fold(value)} " in f" {fold(text)} ")
 
 
-def listing_claim(row, claim, prefs, category, matched):
+def listing_claim(row, claim, prefs, category, matched, *, agent=False):
     """Resolve the source ourselves. Model excerpts and aliases cannot establish identity."""
     name = claim.name
     body, kind = section(name, row)
@@ -75,11 +100,33 @@ def listing_claim(row, claim, prefs, category, matched):
         if not body and contains(row["title"], name):
             body, kind = row["title"], "title_only"
     city = prefs.destination.partition(",")[0]
-    if (not body or re.search(r"[|<>]|https?://", name) or not specific(name, prefs.destination, body, category=="food")
+    if agent and kind=="session":
+        # section() already binds this provider's published product to its own block.
+        # Retain its name for identity without joining sibling descriptions.
+        if not contains(row["snippet"], name):
+            raise ValueError("Verify this session's published name.")
+        body = name+"\n"+body
+    if agent and kind=="title":
+        # An unheaded page may cover multiple listings. Preserve only a named span.
+        span = claim.evidence
+        if span and span in body and contains(span,name) and not re.search(r"[;•]|\n[-*]",span):
+            # A submitted fragment cannot remove price qualifiers or time constraints.
+            lines = [s for s in re.split(r"[;•\n]|(?<=\.)\s+",body) if span.strip(" .") in s]
+            if len(lines)==1:
+                body = lines[0]
+            elif span.strip()!=body.strip():
+                kind = "mention"
+        else:
+            kind = "mention"
+    # A matching published listing and independently named passage can establish
+    # identity without interpreting the name with the legacy English title rules.
+    named = agent and kind in ("title","heading","session","row") and contains(body,name) and (
+        contains(row["title"],name) or (claim.address and contains(body,claim.address)))
+    if (not body or re.search(r"[|<>]|https?://", name) or (not named and not specific(name, prefs.destination, body, category=="food"))
             or not contains(row["title"]+" "+body, name)
             or (not matched and not contains(row["title"]+" "+row["url"]+" "+body, city))):
         raise ValueError("Need a source identifying this venue in the destination")
-    if kind=="heading" and not matched and not supported_heading(name,body,row) and not (
+    if kind=="heading" and not named and not matched and not supported_heading(name,body,row) and not (
             claim.address and contains(body,claim.address)):
         raise ValueError("Confirm this heading with a named venue listing")
     if kind=="title_only" and fold(name)==fold(row["title"]) and not contains(row["snippet"],name):
@@ -105,6 +152,13 @@ def listing_claim(row, claim, prefs, category, matched):
         updates["price"] = None
         values = []
     omitted = {k for k,v in updates.items() if k!="evidence" and getattr(claim,k)!=v}
+    if agent and values:
+        # One overlapping term cannot authorize a different offer.
+        values = [o for o in values if o["evidence"].strip(" .") == claim.price.strip(" .")]
+        if len(values)!=1:
+            values = []
+            updates["price"] = None
+            omitted.add("price")
     return claim.model_copy(update=updates), values, omitted
 
 
@@ -127,10 +181,95 @@ class DiscoveryTools(FixtureTools):
         self.baseline_ids = set()
         self.deadline = time.monotonic()+180
         self.trace = adapter.trace
+        self.refactor = context.get("policy_version")==2
+        self.first_limit = None
+
+    def ensure_baseline(self):
+        from ..adapters.model import ModelResponseError
+        rows = self.adapter.research(f"top things to do in {self.prefs.destination}","en",
+                                     self.deadline-time.monotonic())
+        for raw in rows[:10]:
+            row = source_record(raw)
+            if row:
+                sid = "source_"+hashlib.sha256(json.dumps(row,sort_keys=True).encode()).hexdigest()[:20]
+                row.update(role="baseline",language="en",retrieved=self.catalog["operation_time"])
+                self.sources[sid] = row
+                self.baseline_ids.add(sid)
+                self.visible.add(sid)
+        if not self.baseline_ids:
+            raise ModelResponseError("No usable baseline. Retry before planning.")
+        self.catalog.update(baseline_used=True,baseline_ids=sorted(self.baseline_ids))
+        self.baseline = True
+
+    def register_record(self, raw):
+        from pydantic import ValidationError
+        from ..contracts import SupportedCandidate
+        from .turn_validation import shape
+        from copy import deepcopy
+        data = deepcopy(raw)
+        failures = []
+        try:
+            candidate = SupportedCandidate.model_validate(data)
+        except ValidationError as error:
+            failures = shape(error,SupportedCandidate)
+            bad_links = set()
+            for item in error.errors():
+                loc = item["loc"]
+                if len(loc)>=3 and loc[0]=="listings" and loc[2] in (
+                        "price","address","meeting","evidence","aliases","hours","includes"):
+                    data["listings"][loc[1]][loc[2]] = [] if loc[2]=="aliases" else None
+                elif len(loc)>=2 and loc[0]=="links" and isinstance(loc[1],int):
+                    bad_links.add(loc[1])
+                else:
+                    return outcome("conflict",issue="Correct the candidate fields",validation=failures)
+            if bad_links:
+                data["links"] = [l for i,l in enumerate(data["links"]) if i not in bad_links]
+            candidate = SupportedCandidate.model_validate(data)
+        if any(c.source not in self.visible for c in candidate.listings):
+            return outcome("conflict",issue="Choose a visible source ID from the search results")
+        result = self.register_venue(candidate)
+        if result.get("eligible"):
+            from .quality import supported_links
+            links = supported_links(self,self.venue(result["candidate"]))
+            result["verified_needs"] = sorted(links)
+            result["unsupported_links"] = [i for i,l in enumerate(candidate.links) if l.need not in links]
+        if failures:
+            result["validation"] = failures
+            result.setdefault("omitted",[]).extend(e["field"] for e in failures)
+        return result
+
+    def submit_candidates(self,args):
+        raw = args if isinstance(args,dict) else args.model_dump() if hasattr(args,"model_dump") else {}
+        batch = raw.get("candidates")
+        if set(raw)!={"candidates"} or not isinstance(batch,list) or not 1<=len(batch)<=5:
+            raise ValueError("Submit one to five candidates.")
+        items = []
+        for candidate in batch:
+            try:
+                items.append(self.register_record(candidate))
+            except ValueError:
+                items.append(outcome("conflict",issue="Check this candidate's fields"))
+        return outcome(items=items)
+
+    def capabilities(self):
+        from ..contracts import CandidateBatch, SupportedCandidate
+        spec = dict(CAPABILITIES)
+        spec["research"] = (Lookup,"Search public sources. Baseline already cached. Page 0 starts a search. No private data.")
+        spec["calculate_costs"] = (spec["calculate_costs"][0],"Pass distinct venue IDs in offers to compare verified costs. Unknown is not zero.")
+        spec["register_venue"] = (SupportedCandidate,"Submit one named establishment with its source ID. Use a named evidence span. Link each supported need ID to an exact feature phrase. Use null for unknowns.")
+        spec["submit_candidates"] = (CandidateBatch,"Register up to five independent candidates with feature links. Each returns its own venue ID or issue.")
+        return spec
 
     def research(self, args):
         matched = self.adapter.budget.slot.condition=="matched"
         key = ("packet",) if matched else (args.query,args.language)
+        if self.refactor and args.purpose=="baseline":
+            return outcome("denied",issue="Use existing baseline IDs",ids=sorted(self.baseline_ids))
+        if self.refactor:
+            cache = self.catalog.setdefault("queries_used",{})
+            cache_key = hashlib.sha256(json.dumps([args.query.strip().casefold(),args.language]).encode()).hexdigest()
+            if cache_key in cache:
+                self.pages[key] = cache[cache_key]
         if key not in self.pages:
             if args.page:
                 return outcome("unavailable",issue="start_at_page_zero")
@@ -140,7 +279,10 @@ class DiscoveryTools(FixtureTools):
                 baseline = args.purpose=="baseline"
                 if self.remaining<=0 or (baseline and self.baseline) or (
                         not baseline and not self.baseline and self.remaining==1):
+                    self.first_limit = self.first_limit or "search_limit"
                     return outcome("denied",issue="search_limit")
+                if self.refactor:
+                    self.reserve()
                 self.remaining -= 1
                 self.baseline |= baseline
                 self.catalog["baseline_used"] = self.baseline
@@ -151,7 +293,9 @@ class DiscoveryTools(FixtureTools):
                 source = source_record(item)
                 if source:
                     sid = "source_"+hashlib.sha256(json.dumps(source,sort_keys=True).encode()).hexdigest()[:20]
-                    self.sources[sid] = source
+                    if self.refactor:
+                        source.update(role=args.purpose,language=args.language,retrieved=self.catalog["operation_time"])
+                    self.sources.setdefault(sid,source)
                     if sid not in ids:
                         ids.append(sid)
             if matched:
@@ -159,6 +303,8 @@ class DiscoveryTools(FixtureTools):
             elif args.purpose=="baseline":
                 self.baseline_ids.update(ids)
             self.pages[key] = ids
+            if self.refactor:
+                cache[cache_key] = ids
         ids = self.pages[key]
         start = args.page*10
         results = []
@@ -223,6 +369,15 @@ class DiscoveryTools(FixtureTools):
             row = self.venue(key)
             fields = ("title","category","topics","hours","address","meeting","includes","reason")
             entries[key] = {field:row[field] for field in fields if field in row}
+            if self.refactor:
+                from .quality import supported_links
+                links = supported_links(self,row)
+                entries[key]["links"] = links
+                entries[key]["topics"] = [self.context["needs"][k]["value"] for k in links]
+                if set(entries[key]["topics"]) != set(row["topics"]):
+                    entries[key].pop("reason",None)
+            if row.get("session"):
+                entries[key]["session"] = row["session"]
             entries[key]["price"] = self.quote(key)
             entries[key]["sources"] = [claim["source"] for claim in row["claims"]]
         return entries
@@ -236,6 +391,8 @@ class DiscoveryTools(FixtureTools):
                                   "source_ evidence. Reading a source does not register a venue.")
 
     def read_source(self,args):
+        if self.refactor and args.source not in self.visible:
+            return outcome("conflict",issue="Choose a visible source ID")
         return self.inspect_venue(InspectEvidence(request=args))
 
     def register_venue(self,args):
@@ -274,11 +431,38 @@ class DiscoveryTools(FixtureTools):
             raise ValueError("Different establishments require separate parallel register_venue calls")
         bound, choices, omitted, verified = [], [], set(), {}
         for original in req.listings:
-            claim, prices, dropped = listing_claim(self.sources[original.source], original,
-                self.prefs, req.category, self.adapter.budget.slot.condition=="matched")
+            try:
+                claim, prices, dropped = listing_claim(self.sources[original.source], original,
+                    self.prefs, req.category, self.adapter.budget.slot.condition=="matched",agent=self.refactor)
+            except (KeyError,ValueError):
+                if not self.refactor:
+                    raise
+                omitted.add(original.source)
+                continue
             bound.append(claim)
             choices.extend(prices)
             omitted.update(dropped)
+        if not bound:
+            raise ValueError("Need a source identifying this venue in the destination")
+        prior = None
+        if self.refactor:
+            names = {fold(bound[0].name),*(fold(x) for x in bound[0].aliases)}
+            for candidate in sorted(self.known):
+                old = self.venue(candidate)
+                if old["category"] != req.category or not names.intersection(
+                        fold(x) for x in [old["title"],*old["aliases"]]):
+                    continue
+                address = bound[0].address
+                if address and old.get("address") and fold(address)!=fold(old["address"]):
+                    continue
+                if not (address and old.get("address")) and not any(
+                        self.sources[c.source]["url"] in old["sources"] for c in bound):
+                    raise ValueError("Ambiguous branch. Supply shared source or matching address.")
+                from ..contracts import Listing
+                prior = candidate
+                bound = [Listing.model_validate(c) for c in old["claims"]]+bound
+                choices = old["offers"]+[o for o in choices if o not in old["offers"]]
+                break
         first = bound[0]
         names = {fold(first.name), *(fold(n) for n in first.aliases)}
         for claim in bound:
@@ -292,13 +476,21 @@ class DiscoveryTools(FixtureTools):
                     omitted.add(field)
                     verified[field] = ""
         verified = {k:v for k,v in verified.items() if v}
-        allowed = topics([*self.prefs.interests,*self.context["preferences"].get("requested_activities",[])])
+        allowed = [] if self.refactor else topics([*self.prefs.interests,*self.context["preferences"].get("requested_activities",[])])
         interests = [x for x in allowed if any(fold(x)==fold(t) for t in req.interests)]
-        if any(contains(first.name,x) for x in (*self.prefs.avoid,*self.prefs.rejected)):
+        if any((fold(first.name)==fold(x) if self.refactor else contains(first.name,x))
+               for x in (*self.prefs.avoid,*self.prefs.rejected)):
             raise ValueError("Choose a venue outside the traveler exclusions")
         reason = "Suggested stop for " + ", ".join(interests) + "." if interests else "Suggested stop. Check details with the source."
+        if self.refactor:
+            reason = req.reason
+            interests = [n["value"] for k,n in self.context["needs"].items()
+                         if any(link.need==k for link in req.links)]
         req = req.model_copy(update={"listings":bound,"interests":interests,"reason":reason})
         key = "venue_"+hashlib.sha256(req.model_dump_json().encode()).hexdigest()[:20]
+        if self.refactor:
+            identity = [self.prefs.destination,req.category,fold(first.name),fold(verified.get("address",""))]
+            key = prior or "venue_"+hashlib.sha256(json.dumps(identity).encode()).hexdigest()[:20]
         labels = list(dict.fromkeys(n for c in req.listings for n in [c.name,*c.aliases] if n!=first.name))
         row = dict(title=first.name,destination=self.prefs.destination,category=req.category,
                    aliases=labels,topics=req.interests,passage=first.evidence,reason=req.reason,
@@ -310,6 +502,36 @@ class DiscoveryTools(FixtureTools):
         row["baseline"] = any(c.source in self.baseline_ids for c in req.listings)
         row["local"] = any(re.search(r"(?i)\b(?:locally owned|independently owned|family.run)\b",c.evidence)
                            for c in req.listings)
+        if self.refactor:
+            row["links"] = [l.model_dump() for l in req.links]
+            if prior:
+                row["links"].extend(l for l in old.get("links",[]) if l not in row["links"])
+            row["baseline"] |= any(self.sources[s]["url"] in row["sources"] or
+                any(contains(self.sources[s]["title"]+" "+self.sources[s]["snippet"],name)
+                    for name in [row["title"],*labels]) for s in self.baseline_ids)
+            row["local"] = row["local"] and not row["baseline"]
+            row["branch_id"] = key
+            row["experience_id"] = "experience_"+key.removeprefix("venue_")
+            row["provenance"] = []
+            for c in bound:
+                source = self.sources[c.source]
+                body,kind = section(c.name,source)
+                if kind=="session":
+                    provider = source["title"].rsplit(" | ",1)[-1]
+                    identity = [self.prefs.destination,fold(provider),fold(verified.get("address",""))]
+                    row["branch_id"] = "branch_"+hashlib.sha256(json.dumps(identity).encode()).hexdigest()[:20]
+                    from .research import session_terms
+                    terms = session_terms(body)
+                    if not terms or (row.get("session") and row["session"]!=terms):
+                        raise ValueError("Confirm a consistent published duration and start for this session.")
+                    row["session"] = terms
+                    row["minutes"] = terms["minutes"]
+                    row["hours"] = body
+                offset = source["snippet"].find(body if kind=="session" else c.evidence)
+                row["provenance"].append(dict(source=c.source, offset=offset if offset>=0 else None,
+                    length=len(body if kind=="session" else c.evidence), retrieved=source.get("retrieved"), role=source.get("role"),
+                    language=source.get("language")))
+            row["retrieved"] = old["retrieved"] if prior else self.catalog["operation_time"]
         selected = applicable(row)
         if (selected and selected["kind"]!="approximate" and
                 not any(o.get("season") or o["unit"] not in ("person","group") for o in choices)):
@@ -326,6 +548,8 @@ class DiscoveryTools(FixtureTools):
             "basis":"party" if item["unit"]=="group" else "person","from":item["kind"]=="from"})
 
     def check_geography(self,args):
+        if self.refactor and not self.context.get("geography_consent"):
+            return outcome("denied",issue="Geography consent required")
         result = super().check_geography(args)
         if result.get("legs"):
             self.travel_checks[(args.day,args.mode,tuple(args.candidates))] = dict(
@@ -356,6 +580,12 @@ class DiscoveryTools(FixtureTools):
             if isinstance(self.adapter,LiveTrial):
                 self.projection["note"] = self.projection["note"].removeprefix("Synthetic evaluation. ")
             enrich(self,self.projection)
+            if self.refactor:
+                from .quality import assess
+                assess(self,self.projection)
+                result["assessment"] = self.projection["assessment"]
+                result["advisory_fit"] = {a["source_id"]:a["fit"] for a in self.projection["activities"]}
+                result["unmatched"] = self.projection["unmatched_requests"]
             result["stops"] = [dict(candidate=a["source_id"],matches=a["matched_requests"],
                                 price=a["price_details"],location=a["location"],included=a["replaces"])
                                for a in self.projection["activities"]]

@@ -52,3 +52,12 @@ def test_dedicated_navigation_and_saved_selection(tmp_path):
         assert 'exchange("/sample/saved")' in resume
         assert "restore.click()" in resume and "/preview" not in resume
         assert "sessionStorage.setItem" in script and "beforeunload" in script
+
+
+def test_agent_chat_precedes_classic_routing(tmp_path):
+    with TestClient(create_demo(tmp_path/"isolated.sqlite")) as client:
+        js=client.get("/static/app.js").text.split("async function editSaved",1)[1]
+        agent=js.split("const path =",1)[0]
+        assert 'dataset.planner === "agent"' in agent and '"/draft"' in agent
+        assert "message, focus" in agent and "toLowerCase" not in agent
+        assert "Discard changes" in js and "Advisory fit" in js

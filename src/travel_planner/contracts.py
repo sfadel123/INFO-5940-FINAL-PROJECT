@@ -197,3 +197,122 @@ class EditIntent(PlannerInput):
     action: Literal["move","replace","remove","add","clarify","question"]
     candidate: Reference | None
     response: Annotated[str, Field(min_length=1,max_length=400)]
+
+
+# The same strict models supply the model-facing schema and domain deltas.
+# Null fields are unchanged. Withdrawal is always explicit.
+MoneyText = Annotated[str, Field(pattern=r"^(?:1000000000(?:\.0{1,6})?|(?:0|[1-9][0-9]{0,8})(?:\.[0-9]{1,6})?)$")]
+ClockText = Annotated[str, Field(pattern=r"^(?:[01][0-9]|2[0-3]):[0-5][0-9]$")]
+DayText = Annotated[str, Field(pattern=r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$")]
+Count = Annotated[int, Field(ge=0,le=12)]
+PartySize = Annotated[int, Field(ge=1,le=12)]
+DailyCount = Annotated[int, Field(ge=1,le=4)]
+CurrencyCode = Annotated[str, Field(pattern=r"^[A-Z]{3}$")]
+LodgingStatus = Literal["needed","booked","excluded","unknown"]
+NeedText = Annotated[str, Field(min_length=2,max_length=100)]
+
+
+class ChatFacts(PlannerInput):
+    destination: Annotated[str, Field(min_length=1,max_length=120)] | None = None
+    zone: Annotated[str, Field(min_length=1,max_length=100)] | None = None
+    adults: Count | None = None
+    children: Count | None = None
+    party_size: PartySize | None = None
+    group_description: ShortText | None = None
+    lodging_status: LodgingStatus | None = None
+    mode: Literal[*[m.value for m in AttractionMode]] | None = None
+    pace: Annotated[str, Field(min_length=1,max_length=80)] | None = None
+    activities_per_day: DailyCount | None = None
+    arrival_time: ClockText | None = None
+    departure_time: ClockText | None = None
+    currency: CurrencyCode | None = None
+    basis: Literal["person","group"] | None = None
+    overall: MoneyText | None = None
+    activities: MoneyText | None = None
+    food: MoneyText | None = None
+    lodging: MoneyText | None = None
+    hard_limit: bool | None = None
+    approximate: bool | None = None
+    budget_style: Literal[*[m.value for m in SpendingStyle]] | None = None
+
+
+class FactPatch(ChatFacts):
+    start: DayText | None = None
+    end: DayText | None = None
+
+
+FactKey = Literal[*FactPatch.model_fields]
+
+
+class NeedChange(PlannerInput):
+    replaces: Reference | None
+    field: Literal["interests", "requested_activities", "food_preferences", "dietary",
+                   "accessibility", "avoid", "transportation", "tentative", "context", "rest_date"]
+    value: NeedText | None
+    strength: Literal["wish", "required", "exclude", "tentative"]
+    frequency: Literal["once","general","ongoing","recurring","example"] | None
+    cadence: ShortText | None = None
+    quantity: Annotated[int, Field(ge=1)] | None = None
+    scope: ShortText
+
+
+class Change(PlannerInput):
+    action: Literal["move", "remove", "replace", "add", "keep"]
+    target: Reference | None
+    request: ShortText
+
+
+class TripDelta(PlannerInput):
+    reply: Annotated[str, Field(min_length=1, max_length=600)]
+    clear: list[FactKey] = Field(default_factory=list)
+    needs: list[NeedChange]
+
+    @classmethod
+    def wire_schema(cls):
+        schema = cls.model_json_schema()
+        for node in [schema,*schema["$defs"].values()]:
+            if "properties" in node:
+                node["required"] = list(node["properties"])
+                for field in node["properties"].values():
+                    field.pop("default",None)
+        return schema
+
+
+class Undated(PlannerInput):
+    duration_days: Annotated[int, Field(ge=1)] | None
+    flexible_dates: bool
+
+
+class Calendar(PlannerInput):
+    start: DayText
+    end: DayText
+
+
+class ChatUpdate(TripDelta):
+    facts: ChatFacts
+    timing: Undated | Calendar | None
+    prepare: bool
+
+
+class TravelerTurn(TripDelta):
+    intent: Literal["answer", "clarify", "update", "revise"]
+    facts: FactPatch
+    question_for: Literal["destination","dates","party","budget","lodging","interests",
+                          "conflict","optional","revision"] | None = None
+    changes: list[Change]
+
+
+class FitLink(PlannerInput):
+    need: Reference
+    source: Reference
+    feature: ShortText
+
+
+class SupportedCandidate(Nomination):
+    # Legacy topics are internal. Agent nominations supply evidence links.
+    interests: Annotated[list[ShortText], Field(max_length=12)] = Field(default_factory=list)
+    links: list[FitLink]
+
+
+class CandidateBatch(PlannerInput):
+    candidates: Annotated[list[SupportedCandidate], Field(min_length=1, max_length=5)]

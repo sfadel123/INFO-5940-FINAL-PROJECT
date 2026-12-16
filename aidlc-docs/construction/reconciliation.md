@@ -42,3 +42,15 @@ No known numbered answer, reached approval or substantive decision remains missi
 - The five decisions were consolidated later in local checkpoint 923a803. Separate gate commits and pushes were missed. Individual context resets remain unverified. Documentation recovery cannot retroactively satisfy those requirements.
 - Finish current verification, reconcile the final requirements, stories and design with implementation, complete Step 9 traceability and obtain generated-code approval. Then conduct formal Build and Test and obtain its approval. The recorded 270-test regression run is interim evidence.
 - Confirm final README scope and collaboration, fresh installation, remaining live checks and submission access. No new application tests were run for this documentation review.
+
+## 16 December 2026 · Publication supplement
+
+This supplement preserves the earlier recovery report and its limits. The baseline for this update is the later public checkpoint 839471f. The earlier 522 headers describe the recovery checkpoint only. Private be3b68c preserves 58 modified and eight newly tracked files before reconciliation. Private 1edac1a records the updated plan, workflow and evidence. Private hashes are provenance references, not public dependencies.
+
+The published [audit](../audit.md) preserves its earlier bytes. The additional 27 uniquely identified events include delayed entries, developer requests, implementation approvals, failures, financial authorization, comparative testing and this publication decision. The earlier read-only review was recorded on receipt of write authorization. The event identifiers and order match the local audit. This check does not certify every historical conversation or reset. No reconstructed timing or new stage approval is claimed.
+
+The public copy withholds three private traveler prompts and a pasted itinerary, retaining the decisions, reported failures, erratum and [comparison](U01/code/interactive-comparison.md). The test_advisor.py, test_streaming.py and test_preview_workflow.py copies use the previously sanitized review fixtures. The 134 application and script files match the private checkout byte for byte. Credentials, runtime stores, raw provider records and private ledgers are excluded. Aggregate cost history is retained for accountability.
+
+An isolated export of the staged application and public tests passed 448 offline checks using Python 3.12 and seed 5940 with one existing TestClient deprecation warning. It used prepared dependencies. This does not constitute a clean-laptop install, live evaluation or Build and Test. The subsequent guide and audit updates cover publication only.
+
+Separate early gate commits and pushes remain missed. Historical context resets remain unverified. Keep the PR unmerged and the default unchanged. Team review, approved implementation, coverage and traceability, outstanding gates, real build results, final documentation alignment, fresh setup, accessible repository and video links, and individual peer evaluations remain outstanding or unverified.

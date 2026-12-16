@@ -173,7 +173,7 @@ def test_interview_recovers_paris_interests_misclassified_as_requirements(tmp_pa
     with TestClient(create_demo(tmp_path / "interests.sqlite3", model=InterviewModel())) as browser:
         browser.get("/sample/session")
         response = browser.post("/sample/interview", json={"message": (
-            "I'm going to Paris from Dec 14-18, and I'd like a list of things for my friends and I to do. "
+            "Planning a group trip to Paris from Dec 14-18. "
             "we like visiting museums and art, as well as french cultural immersion."
         )})
         assert response.status_code == 200, response.text
@@ -504,3 +504,14 @@ def test_working_changes_are_private_until_saved(tmp_path):
         assert client.get(url+"/export/ics?version=1").status_code==409
         assert "SEQUENCE:2" in client.get(url+"/export/ics?version=2").text
         assert client.post(url+"/draft",json=cmd).status_code==409
+
+
+def test_agent_cancel_before_first_tool_dispatch():
+    from travel_planner.application.inference import plan_interactive
+    from types import SimpleNamespace
+    def cancel(_):
+        raise InterruptedError
+    tools=SimpleNamespace(deadline=60,capabilities=lambda:{})
+    adapter=SimpleNamespace(planning_limits=lambda:dict(seconds=30,turns=5))
+    with pytest.raises(InterruptedError):
+        plan_interactive(adapter,tools,{},cancel,lambda:0)

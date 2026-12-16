@@ -58,3 +58,13 @@ For approved synthetic runs only, check identity and replay, prepare and reserve
 A traveler turn can request information, clarify a fact, generate a draft or propose a targeted revision. The planner may request evidence and suggest corrections. Keep confirmed facts, tentative suggestions, exclusions and locked stops distinct. C03 revalidates any complete proposal against current evidence and trip version. Conflicts require correction or traveler review. Only explicit acceptance commits a validated change.
 
 [Proposed planning architecture and acceptance checks](../nfr-design/option-c-planning.md) · Implementation pending explicit approval.
+
+## 8091 design amendment · 15 December 2026
+
+[Approved D01–D07 design](../nfr-design/8091-planning-refactor.md) · Implementation pending.
+
+Load scoped current facts and version, interpret all clauses together, stage changes, investigate with available tools, compare alternatives, check a complete proposal, review and repair, then show one diff. Save only on explicit confirmation. A question alone proposes no write. Report lost capacity, partial dates and rejected operations individually.
+
+### 8091 pre-generation conversation · 16 December 2026
+
+Under FR-01/02/10 and the [intake amendment](../nfr-design/8091-planning-refactor.md#16-december-2026--user-led-intake-amendment-after-london), a plain answer or partial update completes an ordinary turn. Either may leave the draft unready. Undated duration and flexible timing replace stale dates without becoming calendar commitments. GPT requests preparation when appropriate. After validation only the owner's current confirmation enables generation. The post-generation proposal and persistence rules above continue unchanged.

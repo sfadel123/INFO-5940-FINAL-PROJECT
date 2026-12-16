@@ -1,5 +1,6 @@
 # Interactive GPT-led planner · December 15, 2026
 
+> Historical launch record. See [current configuration](../../../../README.md) and [monetary settlement](8091-transport.md) before interpreting earlier activation instructions or caps. No live operation is authorized by this record.
 [Open the planning agent](http://127.0.0.1:8091/) on the launch Mac. The top of the chat identifies the GPT-5.4 mini planning agent. [8090](http://127.0.0.1:8090/) remains the earlier Python-coordinated GPT planner. [8040](http://127.0.0.1:8040/) remains the primary Qwen application.
 
 Run from the working checkout in a separate Terminal tab with the existing private provider setup and ledgers.

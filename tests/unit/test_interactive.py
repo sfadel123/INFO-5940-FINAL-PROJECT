@@ -241,3 +241,78 @@ def test_agent_reply_routes_only_offered_calls_and_unambiguous_messages():
         agent_reply([answer,call],{"research"})
     with pytest.raises(ModelResponseError):
         agent_reply([dict(type="message",content=[dict(type="refusal")]),call],{"research"})
+
+
+def test_agent_product_limits_only_lower(monkeypatch):
+    from travel_planner.adapters.interactive import InteractiveAgent
+    from travel_planner.adapters.model import ModelResponseError
+    agent=object.__new__(InteractiveAgent)
+    monkeypatch.setenv("TROTTERS_AGENT_TURNS","4")
+    assert agent.planning_limits()["turns"]==4
+    monkeypatch.setenv("TROTTERS_AGENT_TURNS","16")
+    with pytest.raises(ModelResponseError):
+        agent.planning_limits()
+
+
+def test_uncertain_snapshot_once(tmp_path):
+    from scripts.interactive_gpt import account_uncertain
+    ledger=Ledger(tmp_path/"isolated")
+    budget=activate(ledger,"a"*64,3)
+    ticket=budget.reserve("interview_facts",b"private",500,1200)
+    held=budget.totals()["held"]
+    snapshot=ledger.fingerprint().split()[1]
+    with pytest.raises(Denied):
+        account_uncertain(ledger,budget.project,"wrong")
+    assert account_uncertain(ledger,budget.project,snapshot)==held
+    with pytest.raises(Denied):
+        account_uncertain(ledger,budget.project,snapshot)
+    with ledger.transaction() as db:
+        assert tuple(db.execute("SELECT attempt,estimated_input,output_limit,reserved FROM uncertain_reservations").fetchone())==(ticket,500,1200,held)
+        assert tuple(db.execute("SELECT inputs,outputs,amount,settled FROM trial_calls").fetchone())==(None,None,held,1)
+        assert budget.policy(db)["available"]==LIMIT-held
+    reopened=activate(ledger,budget.project,3)
+    assert reopened.totals()["pending"]==0 and reopened.totals()["spent"]==held
+    with pytest.raises(Denied):
+        budget.settle(ticket,b"private",Usage(500,0,1200))
+    assert reopened.totals()["spent"]==held
+
+
+def test_project_and_credit_admission(tmp_path):
+    from travel_planner.adapters.interactive import PRIOR
+    from travel_planner.application.inference_budget import PROJECT,USD
+    assert LIMIT+PRIOR==PROJECT==30*USD
+    ledger=Ledger(tmp_path/"allocation")
+    b=activate(ledger,"a"*64,4,coverage=1000)
+    with pytest.raises(Denied):
+        b.reserve("interview_facts",b"request",1,1200)
+    for spent in (3*USD+1,LIMIT-1):
+        with ledger.transaction() as db:
+            if spent==3*USD+1:
+                db.execute("INSERT INTO trial_calls VALUES('old','prior','digest','edit',1,0,1,?,1,0,0)",(spent,))
+            else:
+                db.execute("UPDATE trial_calls SET amount=? WHERE attempt='old'",(spent-other_spend,))
+            db.execute("UPDATE policy SET available=?",(LIMIT-spent,))
+        b=activate(ledger,b.project,4)
+        if spent==LIMIT-1:
+            with pytest.raises(Denied):
+                b.reserve("interview_facts",b"request",10,1200)
+        else:
+            t=b.reserve("interview_facts",b"request",10,1200)
+            b.settle(t,b"request",Usage(500,0,10))
+            other_spend=b.totals()["spent"]-spent
+
+
+def test_all_operations_use_money_and_bind_receipts(tmp_path):
+    from travel_planner.application.evaluation_budget import OUTPUT
+    from travel_planner.application.inference_budget import cost
+    b=activate(Ledger(tmp_path/"money"),"b"*64,4)
+    b.slot.arm="agent"
+    usage=Usage(800,200,15)
+    for i,(op,ceiling) in enumerate(OUTPUT.items(),1):
+        payload=op.encode()
+        t=b.reserve(op,payload,100,ceiling)
+        with pytest.raises(Denied):
+            b.settle(t,b"another",usage)
+        b.settle(t,payload,usage)
+        b.settle(t,payload,usage)
+        assert b.totals()["spent"]==i*cost(usage)

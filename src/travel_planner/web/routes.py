@@ -25,7 +25,7 @@ from ..adapters.search import SearchError
 from ..application.advisor import extraction_schema, merge, next_step, respond, review_action, review_summary
 from ..application.planning import InterviewConstraintKind, budget_split_only
 from ..application.revisions import BudgetRevisions
-from ..contracts import AttractionMode, Category, SpendingStyle
+from ..contracts import AttractionMode, Category, SpendingStyle, DailyCount, PartySize, CurrencyCode, LodgingStatus
 from ..application.trip_views import activity_id, revise_report, saved_view, snapshot
 from ..exports import calendar, html
 from ..geography.locations import PublicPlaces
@@ -44,7 +44,7 @@ class TripInput(BaseModel):
     zone: str = Field(max_length=100)
     start: date
     end: date
-    party_size: int = Field(ge=1, le=12)
+    party_size: PartySize
     requested_activities: list[ActivityRequest] = Field(default_factory=list, max_length=5)
     interests: list[str] = Field(default_factory=list, max_length=5)
     budgets: dict[Category, Decimal] = Field(default_factory=dict)
@@ -61,13 +61,13 @@ class TripInput(BaseModel):
     dietary: list[ActivityRequest] = Field(default_factory=list, max_length=8)
     transportation: list[ActivityRequest] = Field(default_factory=list, max_length=8)
     avoid: list[ActivityRequest] = Field(default_factory=list, max_length=12)
-    lodging_status: Literal["needed", "booked", "excluded", "unknown"] | None = None
+    lodging_status: LodgingStatus | None = None
     family_trip: bool = False
     stay_type: Literal["hotel","apartment","hostel"] | None = None
     lodging_booked: bool | None = None
     mode: AttractionMode = AttractionMode.MIXED
-    currency: str = Field(default="USD", pattern=r"^[A-Z]{3}$")
-    activities_per_day: int | None = Field(default=None, ge=1, le=4)
+    currency: CurrencyCode = "USD"
+    activities_per_day: DailyCount | None = None
     arrival_time: str | None = Field(default=None, pattern=r"^(?:[01]\d|2[0-3]):[0-5]\d$")
     departure_time: str | None = Field(default=None, pattern=r"^(?:[01]\d|2[0-3]):[0-5]\d$")
     pace: str | None = Field(default=None, max_length=80)
@@ -360,6 +360,29 @@ def sample_routes(trips, *, places=None, forecasts=None, routing=None):
 
     @routes.post("/interview")
     def interview(turn: InterviewTurn, request: Request):
+        if trips.interactive_agent:
+            from ..application.conversation import intake
+            identity = owner(request)
+            if turn.saved_trip_id:
+                raise HTTPException(409,"Use this itinerary’s draft to change a saved trip.")
+            with interview_lock:
+                prior = get_draft(identity,turn.draft_id) if turn.draft_id else None
+            try:
+                draft = intake(trips, turn.message, prior)
+            except ModelResponseError as exc:
+                raise HTTPException(503,"Chat paused. Prior answers preserved. "+str(exc)) from exc
+            except ValueError as exc:
+                raise HTTPException(422,str(exc)) from exc
+            with interview_lock:
+                if prior:
+                    get_draft(identity,turn.draft_id)
+                if identity not in interview_drafts and len(interview_drafts)>=128:
+                    interview_drafts.pop(next(iter(interview_drafts)))
+                draft.update(id=str(uuid4()),expires=monotonic()+1800)
+                interview_drafts[identity] = draft
+            return dict(draft_id=draft["id"],topic=draft["state"]["topic"],summary=draft["summary"],
+                        ready=draft["trip"] is not None,message=draft["message"],
+                        facts={k:v for k,v in draft["facts"].items() if k in TripInput.model_fields})
         agent = getattr(trips.model,"current_intake",False) is True or bool(trips.trial and trips.trial.budget.slot.arm=="agent")
         identity = owner(request)
         with interview_lock:
@@ -542,6 +565,8 @@ def sample_routes(trips, *, places=None, forecasts=None, routing=None):
 
     @routes.post("/trips/{trip_id}/chat-preview")
     def chat_preview(trip_id: str, change: ChatEdit, request: Request):
+        if trips.interactive_agent:
+            raise HTTPException(409,"Use the agent draft and confirm the preview.")
         from ..application.chat_edits import resolve
 
         identity = owner(request)
@@ -570,6 +595,8 @@ def sample_routes(trips, *, places=None, forecasts=None, routing=None):
 
     @routes.post("/trips/{trip_id}/budget-preview")
     def budget_preview(trip_id: str, change: BudgetInput, request: Request):
+        if trips.interactive_agent:
+            raise HTTPException(409,"Use the agent draft and confirm the preview.")
         try:
             return revisions.preview(owner(request), trip_id, change.request_id, change.expected_version, change.amount)
         except LookupError as exc:
@@ -581,6 +608,8 @@ def sample_routes(trips, *, places=None, forecasts=None, routing=None):
 
     @routes.post("/trips/{trip_id}/budget-confirm")
     def budget_confirm(trip_id: str, change: AcceptInput, request: Request):
+        if trips.interactive_agent:
+            raise HTTPException(409,"Use the agent draft and confirm the preview.")
         try:
             return revisions.confirm(owner(request), trip_id, change.request_id, change.expected_version)
         except LookupError as exc:
@@ -590,6 +619,8 @@ def sample_routes(trips, *, places=None, forecasts=None, routing=None):
 
     @routes.post("/trips/{trip_id}/move-preview")
     def move_preview(trip_id: str, change: MoveInput, request: Request):
+        if trips.interactive_agent:
+            raise HTTPException(409,"Use the agent draft and confirm the preview.")
         try:
             return revisions.move(owner(request), trip_id, change.request_id, change.expected_version,
                                   change.index, change.day)
@@ -602,6 +633,8 @@ def sample_routes(trips, *, places=None, forecasts=None, routing=None):
 
     @routes.post("/trips/{trip_id}/move-confirm")
     def move_confirm(trip_id: str, change: AcceptInput, request: Request):
+        if trips.interactive_agent:
+            raise HTTPException(409,"Use the agent draft and confirm the preview.")
         try:
             return revisions.confirm(owner(request), trip_id, change.request_id, change.expected_version, move=True)
         except LookupError as exc:
@@ -679,6 +712,7 @@ def sample_routes(trips, *, places=None, forecasts=None, routing=None):
     from ..application.working import revise
     drafts = {}
     draft_lock = Lock()
+    pending_questions = {}
 
     def working(identity, trip_id, command):
         try:
@@ -694,6 +728,8 @@ def sample_routes(trips, *, places=None, forecasts=None, routing=None):
                 if not entry or entry[0] <= monotonic():
                     raise HTTPException(409,"This draft expired. Reopen the trip.")
                 plan = deepcopy(entry[1])
+                if trips.interactive_agent:
+                    details = deepcopy(entry[2])
         elif row["accepted_json"]:
             plan = json.loads(row["accepted_json"])
         else:
@@ -716,6 +752,12 @@ def sample_routes(trips, *, places=None, forecasts=None, routing=None):
         try:
             if not repo.record_revision(identity,trip_id,change.request_id,digest(change.model_dump_json())):
                 raise VersionConflict("This request was already handled.")
+            question_key = (identity,trip_id,row["version"],change.token)
+            if trips.interactive_agent:
+                with draft_lock:
+                    expires, prompt = pending_questions.get(question_key,(0,None))
+                    if expires > monotonic():
+                        details["_pending"] = prompt
             result = revise(trips,identity,trip_id,details,plan,json.loads(row.get("report") or "{}"),
                             change.message,change.focus)
         except VersionConflict as e:
@@ -724,6 +766,13 @@ def sample_routes(trips, *, places=None, forecasts=None, routing=None):
             return {"message":str(e)}
         except ModelResponseError:
             return {"message":"No safe revision available. Your plan is unchanged."}
+        if trips.interactive_agent:
+            with draft_lock:
+                pending_questions.pop(question_key,None)
+                if result.pop("clarify",False):
+                    if len(pending_questions)>=128:
+                        pending_questions.pop(next(iter(pending_questions)))
+                    pending_questions[question_key] = monotonic()+1800,result.pop("pending",{})
         if "plan" in result:
             with draft_lock:
                 for k in [k for k,v in drafts.items() if v[0]<=monotonic()]:
@@ -731,7 +780,7 @@ def sample_routes(trips, *, places=None, forecasts=None, routing=None):
                 if len(drafts)>=128:
                     del drafts[next(iter(drafts))]
                 result["token"] = token_urlsafe(24)
-                drafts[identity,trip_id,row["version"],result["token"]] = monotonic()+3600,result["plan"]
+                drafts[identity,trip_id,row["version"],result["token"]] = monotonic()+3600,result["plan"],details
         return result
 
     @routes.post("/trips/{trip_id}/save-draft")
@@ -746,18 +795,21 @@ def sample_routes(trips, *, places=None, forecasts=None, routing=None):
             plan["lodging"] = plan["lodging_options"][change.lodging_index]
         if trips.offline is not None and (not trips.trial or trips.trial.budget.slot.arm=="agent"):
             from ..application.revisions import protect_visits
-            prior = json.loads(row["accepted_json"]) if row["accepted_json"] else details["live_preview"]
+            prior = json.loads(row["accepted_json"]) if row["accepted_json"] else json.loads(row["preferences_json"])["live_preview"]
             protected = set(protect_visits(prior,json.loads(row.get("report") or "{}")))
             if any(a["event_uid"] in protected and a not in plan["activities"] for a in prior["activities"]):
                 raise HTTPException(409,"A protected visit changed. Refresh your trip.")
             try:
+                details = deepcopy(details)
                 trips.offline_plan(identity,trip_id,details,verify=plan)
+                if "_catalog" in details:
+                    details["_catalog"]["visible_sources"] = sorted(details["_catalog"]["visible_sources"])
             except ValueError as exc:
                 raise HTTPException(409,"Refresh this preview.") from exc
         details["live_preview"] = plan
         try:
             version = repo.accept(identity,trip_id,change.request_id,digest(change.model_dump_json()),
-                                  row["version"],json.dumps(plan),preferences_json=json.dumps(details))
+                                  row["version"],json.dumps(plan),preferences_json=json.dumps(details),expected_report=row.get("report") if trips.interactive_agent else ...)
         except VersionConflict as e:
             raise HTTPException(409,str(e))
         return dict(version=version,plan=plan)

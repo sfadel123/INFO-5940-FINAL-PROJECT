@@ -27,3 +27,9 @@ Use one restricted project credential from the backend environment and an owner-
 Keep the current single local FastAPI process, browser, SQLite storage, local Ollama option and backend credential locations. The proposed orchestrator runs inside C03. No public tool endpoints, new infrastructure or new provider are introduced. Use a separate temporary store and blocked networking for offline evaluation. Restore the previous configuration without rewriting saved trips.
 
 [Proposed planning architecture and acceptance checks](../nfr-design/option-c-planning.md) · Implementation pending explicit approval.
+
+## 8091 design amendment · 15 December 2026
+
+[Approved D01–D07 design](../nfr-design/8091-planning-refactor.md) · Implementation pending.
+
+No deployment change. Keep loopback, existing providers, separate guest storage and shared metering. Distinguish interactive capability from fixture mode. D07 adds no routing service. No changes to 8040 or 8090. Enforce provider pacing across callers before any live geographic work.

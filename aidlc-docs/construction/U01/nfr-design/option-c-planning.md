@@ -65,3 +65,9 @@ Partial property testing applies. PBT-02 covers typed proposal and evidence seri
 ## Rollback
 
 Keep the new path isolated and disabled by default. On a failed check, stop new calls, settle or hold existing requests and return to the previously selected configuration. Preserve accepted trips and evidence. Use additive optional fields and verify old records load before promotion. Remove legacy behavior only after equivalent safety and improved measured outcomes.
+
+## 8091 design amendment · 15 December 2026
+
+[Approved D01–D07 design](8091-planning-refactor.md) · Implementation pending.
+
+The in-place 8091 refactor refines the earlier Option C. Preserve its tool and trust boundaries. The new amendment governs advisory scoring, shared capacity, allocation proposals and tool-enabled review. Earlier evaluation authorizations and measured outcomes remain historical.

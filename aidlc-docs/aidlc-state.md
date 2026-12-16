@@ -5,11 +5,11 @@
 - Project: Personalized Cultural Travel Planner
 - Requested methodology: AI-DLC v1.0.1, using installed AGENTS.md and .aidlc-rule-details
 - Start recording date: 2026-11-24T19:42:26Z
-- Last updated: 2026-12-15 (interactive planning agent)
+- Last updated: 2026-12-16 UTC (comparison and publication reconciliation)
 - Product type: Greenfield travel planner, with pre-existing standalone example code
 - Workspace routing: Brownfield = true under workspace-detection.md's existing-code rule; analysis limited to examples
 - Current stage: CONSTRUCTION — approved U01 Code Generation in progress
-- Next action: Await the team decision on the 8091 audit and Option C refinement. Implementation and further provider spending paused. Step 8.14 gated.
+- Next action: Review the [8090 proposal](construction/plans/U01-8090-stabilization.md) after the [comparison](construction/U01/code/interactive-comparison.md). Documentation and publication only approved. No implementation, live test, switch, merge or stage advancement. Earlier next actions below are dated history.
 - Stop boundary: Generated code awaits separate approval after implementation and verification.
 
 ## Current checkpoint · December 15, 2026
@@ -819,4 +819,58 @@ Both checkouts passed 359 tests with 85% coverage. [Review the v2 changes and co
 
 ## U01 · 8091 decision review, December 15
 - [x] Document the [active decision paths, limits and proposed GPT responsibilities](construction/U01/nfr-design/8091-decision-audit.md), including budget and location checks before selection. Historical tests and requirements retained.
-- [ ] Await [review decision](construction/plans/U01-8091-review.md) before implementation. No provider spend, new service, expanded limits, default change, stage transition or merge authorized by this review.
+- [x] Received [D01–D07 design decision](construction/plans/U01-8091-review.md) for planning only. No provider spend, new service, expanded limits, default change, stage transition or merge authorized by this review.
+
+## U01 · 8091 design amendment · 16 December 2026 UTC
+
+- [x] Accept D01 B, D02 B, D03 B, D04 B, D05 A, D06 B, D07 A as design decisions only. [Contract and policy](construction/U01/nfr-design/8091-planning-refactor.md).
+- [x] Amend affected requirements, stories, application interfaces, functional and nonfunctional designs, infrastructure boundaries and Step 8.13 planning. Retain all historical evidence. No new unit, Inception restart, provider, deployment, financial allocation or change to running applications.
+- [x] Prepare R0 and the 25-step sequence. Keep the first offline browser demonstration separate from a genuine live journey.
+- [x] Obtain explicit implementation and verification authority for steps 1–13 only. Keep later slices, paid testing, Git operations, 8.14, Step 9 closure, formal Build and Test, acceptance and PR merge gated.
+
+Security and Resiliency extensions remain disabled. Partial PBT applies to pure functions and serialization only. PBT-02/03/07/08/09 are planned for verification, with no pass claimed. Operations remains unstarted.
+
+## U01 · Interactive first handoff · 16 December 2026
+
+- [x] R1–R3 implemented in the local working tree under decision B. Offline verification and isolated browser rehearsal complete through step 13. [Evidence and limitations](construction/U01/code/implementation-verification.md#8091-r1r3-offline-handoff).
+- [x] Preserve all original evaluations. Focus development on the GPT-led path. Keep Qwen as current default and optional local recovery pending demonstrated reliability and separate provider approval.
+- [ ] Await handoff review. No R4–R7 implementation, live restart, API expenditure, Git publication, PR merge, 8.14, formal acceptance or Build and Test. The USD 30 ceiling and protected controls remain unchanged.
+
+## 16 December 2026 · Targeted R1–R3 refinements
+
+- [x] Team authorized compact confirmation, proactive diversity review and optional persistence. Verified the revised journey with scripted providers and the real frontend. [Evidence](construction/U01/code/implementation-verification.md#continuous-editing-rehearsal).
+- [ ] Team review pending. The same handoff boundary applies. Step 8.13 stays open. No live run, activation or implementation of R4–R7.
+
+## 16 December 2026 · Focused live interaction
+
+- [x] One focused live interaction authorized and attempted on 8091 after preflight. [Blocked at intake](construction/U01/code/implementation-verification.md#focused-live-paris-interaction--16-december-2026). No itinerary or diversity outcome. Earlier offline evidence remains separate.
+- [ ] Await direction on targeted intake repair and subsequent live attempt. No later slice, default change, Git publication or formal advancement.
+
+## 16 December 2026 · 8091 contract correction
+
+- [x] Authority limited to local R1–R3 contract corrections, offline checks and AI-DLC records. The prior Paris failure remains the live result.
+- [x] Typed intake and amendments, independent staging, bounded feedback and progress checks, scoped tool schemas, diagnostic metadata and offline contract checks. [Decision register and verification](construction/U01/code/implementation-verification.md#8091-contract-correction-and-decision-ownership).
+- [ ] Await approval. Running processes unchanged. No expenditure, R4–R7, provider default change, financial enforcement change, Git publication, formal acceptance, 8.14 or Build and Test.
+
+## 16 December 2026 · Conversational intake after London
+
+- [x] Retained London and Paris failures. Completed the authorized intake amendment and C1–C3 [offline checks](construction/U01/code/implementation-verification.md#8091-conversational-simplification). No update to running processes.
+- [ ] Next verification stays user-led and separately gated. No provider change, new expenditure, R4–R7, Git publication, Step 8.14, acceptance or Build and Test.
+
+## 16 December 2026 · R1–R3 transport
+
+The authorized user-led interaction stopped before generation. Delayed provider usage matches the discrepancy. The existing ledger blocks new calls. See [transport findings](construction/U01/code/8091-transport.md). Offline corrections complete, live verification pending. R4–R7 and formal gates remain closed.
+
+### Superseding reconciliation · 16 December 2026
+
+User authorized actual monetary settlement and removal of the USD 3 interactive cap. Original reservation fully accounted with uncertainty recorded. Zero pending. USD 28.66338540 project headroom. Verified renewed 8091 process after 448 offline checks. Live response unverified. See [evidence](construction/U01/code/8091-transport.md). R4–R7, publication and formal gates unchanged.
+
+## 16 December 2026 · Current handoff superseding prior next actions
+
+Construction U01 Code Generation. 8090 selected as the primary MVP development foundation. The [focused plan](construction/plans/U01-8090-stabilization.md) awaits approval. Preserve comparative evidence and remaining requirements. No implementation, new paid calls, commits, pushes or subsequent gates.
+
+## 16 December 2026 · Publication authorization
+
+- [x] Prior read-only review recorded as a delayed entry. The team then approved documentation reconciliation, comparative evidence, privacy review, recovery checkpoints and synchronization of existing work to frontend/trotters-mvp-public only. See audit event dec16-reconciliation-approved.
+- [x] Reconciled the current direction with the [comparison](construction/U01/code/interactive-comparison.md). Approval to publish supersedes the earlier publication hold for this checkpoint alone.
+- [ ] Await team review. The 8090 proposal remains unapproved. Preserve Qwen as default, 8091 work and remaining product obligations. Keep PR 1 unmerged. No live evaluation or stage change.

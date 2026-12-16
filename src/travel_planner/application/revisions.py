@@ -206,3 +206,38 @@ def revision_guard(plan, report, target, action, text):
             return
         raise ValueError("Change only the requested stop.")
     return check
+
+
+def compound_guard(plan, report, changes):
+    """Constrain the diff to the model's explicit operations and immutable commitments."""
+    before = {v["candidate"]:v for v in plan["agent_proposal"]["visits"]}
+    protected = set(protect_visits(plan, report))
+    actions = {}
+    additions = 0
+    for change in changes:
+        if change.action == "add":
+            if change.target:
+                raise ValueError("Additions need a new target.")
+            additions += 1
+            continue
+        key = change.target
+        if key not in before or key in actions:
+            raise ValueError("Please clarify the affected stops.")
+        if key in protected and change.action != "keep":
+            raise ValueError("This visit is protected. Review its booking or lock before changing it.")
+        actions[key] = change.action
+        additions += change.action=="replace"
+
+    def guard(proposal):
+        after = {v.candidate:v.model_dump() for v in proposal.visits}
+        for key, old in before.items():
+            action = actions.get(key,"keep")
+            if action=="keep" and after.get(key)!=old:
+                raise ValueError(f"Keep {key} unchanged.")
+            if action in ("replace","remove") and key in after:
+                raise ValueError(f"Remove {key} as requested.")
+            if action=="move" and (key not in after or after[key]==old):
+                raise ValueError(f"Move {key} without removing it.")
+        if len(after.keys()-before.keys()) != additions:
+            raise ValueError(f"Provide exactly {additions} new visits for this change.")
+    return guard

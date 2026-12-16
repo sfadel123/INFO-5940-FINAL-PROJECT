@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import sys
 import time
+from uuid import uuid4
 
 import httpx
 
@@ -122,8 +123,17 @@ class LiveTrial(Evaluation):
         try:
             check(end>start)
             with httpx.Client(timeout=end-start,trust_env=False,follow_redirects=False) as client:
-                response = client.post(url,content=raw,headers={"Authorization":"Bearer "+key,
-                                                               "Content-Type":"application/json"})
+                headers = {"Authorization":"Bearer "+key, "Content-Type":"application/json"}
+                if url != SEARCH and hasattr(self, "response_failure"):
+                    client_id = uuid4().hex
+                    headers["X-Client-Request-Id"] = client_id
+                    self.record_validation(stage="dispatch", endpoint=event["endpoint"],
+                                           client_id=client_id, at=int(time.time()))
+                response = client.post(url,content=raw,headers=headers)
+                if "X-Client-Request-Id" in headers:
+                    request_id = response.headers.get("x-request-id", "")
+                    self.record_validation(stage="http", client_id=client_id, status=response.status_code,
+                        request_id=request_id if re.fullmatch(r"req_[0-9a-f]{32}",request_id) else None)
                 event["status"] = response.status_code
                 response.raise_for_status()
                 check(len(response.content)<=262144)

@@ -209,3 +209,9 @@ Never return stack traces, secrets or raw source instructions as error text. Una
 C03 obtains a prepared immutable request and bound from C04, reserves via C14, invokes C04 once and settles usage via C14. Missing usage remains reserved. The existing local generate interface stays compatible.
 
 [Amended design](../../construction/U01/nfr-design/hosted-inference.md) · [U01 implementation approval pending](../../construction/plans/U01-code-generation-plan.md#step-8-amendment)
+
+## 8091 design amendment · 15 December 2026
+
+[Approved D01–D07 design](../../construction/U01/nfr-design/8091-planning-refactor.md) · Implementation pending.
+
+C03 accepts a turn with request ID, base version, optional draft and focus. C04 returns an answer, clarification, scoped changes or tool requests. C03 returns an outcome per call ID and independently validates the selected proposal. C14 accepts only a confirmed digest bound to the owner, trip, version and evidence revision. The linked amendment defines inputs and outputs for each tool.

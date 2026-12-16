@@ -47,7 +47,7 @@ def saved_view(row):
     for item in plan.get("activities", [plan]):
         if "intro" not in item and item.get("title"):
             item["intro"] = describe(item, details["destination"], details.get("evidence", {}))
-    return {**{k: details[k] for k in ("destination", "zone", "start", "end")},
+    return {**{k: details[k] for k in ("destination", "zone", "start", "end", "party_size") if k in details},
             "trip_id": row["trip_id"], "version": row["version"], "plan": plan, "report": report}
 
 

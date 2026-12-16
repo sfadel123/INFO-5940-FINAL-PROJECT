@@ -20,3 +20,9 @@ DEF-04, DEF-08, DEF-09, DEF-10 and DEF-11 retain implementation verification of 
 The C03 coordinator controls a shared attempt budget across interview, generation, review and revision. C04 returns typed output plus usage. C14 keeps an independent ledger. Existing domain validation remains authoritative.
 
 [Amended design](hosted-inference.md) · [U01 implementation approval pending](../../plans/U01-code-generation-plan.md#step-8-amendment)
+
+## 8091 design amendment · 15 December 2026
+
+[Approved D01–D07 design](8091-planning-refactor.md) · Implementation pending.
+
+One trip state and planning agent coordinate the existing service boundaries. C03 mediates C04 requests to C05/C06/C07/C12. C08 holds transient exchanges and C14 controls durable state. No direct model writes, new agent process or duplicate planner.

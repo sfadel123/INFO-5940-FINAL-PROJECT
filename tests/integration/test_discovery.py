@@ -190,3 +190,12 @@ def test_addition_requires_current_research_even_with_prior_catalog(agent_case):
     tools.research(Lookup(query="parques",language="es",purpose="activity",page=0))
     assert not tools.research_gaps()
     assert tools.validate_itinerary(proposal)["status"]=="ok"
+
+
+def test_batch_schema_accepts_objects_after_venue_registration():
+    from travel_planner.application.discovery import bound_schema
+    from travel_planner.contracts import CandidateBatch,Proposal
+    known={"venue_previous"}
+    items=bound_schema(CandidateBatch,known)["properties"]["candidates"]["items"]
+    assert "$ref" in items and "enum" not in items
+    assert bound_schema(Proposal,known)["$defs"]["Visit"]["properties"]["candidate"]["enum"]==list(known)

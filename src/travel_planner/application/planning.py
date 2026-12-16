@@ -291,6 +291,15 @@ def project_schedule(tools, proposal):
         key = visit.candidate
         data = tools.venue(key)
         cat = Category(data.get("category","activities"))
+        if getattr(tools,"refactor",False):
+            from .quality import supported_links
+            if data.get("session") and visit.start not in data["session"]["starts"]:
+                raise ValueError(f"{key} needs a published start from its session record")
+            supported = supported_links(tools,data)
+            for nid, need in tools.context["needs"].items():
+                applies = need["field"]=="accessibility" or (need["field"]=="dietary" and cat==Category.FOOD)
+                if applies and need["strength"]=="required" and nid not in supported:
+                    raise ValueError(f"{key} needs evidence for {nid} or a suitable alternative.")
         day = date.fromisoformat(visit.day)
         start = datetime.fromisoformat(visit.day+"T"+visit.start).replace(tzinfo=ZoneInfo(p.zone))
         end = start + timedelta(minutes=visit.minutes)
@@ -312,11 +321,13 @@ def project_schedule(tools, proposal):
         if any(same(identity,row) for row in rows):
             raise ValueError(f"{key} duplicates a venue")
         tags = " ".join([data["title"],*data.get("topics",[])])
-        if any(matches(x,tags) or fold(x)==fold(data["title"]) for x in (*p.avoid,*p.rejected)):
+        agent = getattr(tools,"refactor",False)
+        names = {fold(name) for name in [data["title"],*data.get("aliases",[])]}
+        if any((fold(x) in names or fold(x) in {fold(t) for t in data.get("topics",[])}) if agent
+               else matches(x,tags) or fold(x)==fold(data["title"]) for x in (*p.avoid,*p.rejected)):
             raise ValueError(f"{key} is excluded")
-        matched = [x for x in requests if matches(x,tags) or fold(x) in fold(tags)]
-        if dynamic:
-            matched = list(data["topics"])
+        matched = list(data["topics"]) if dynamic else [
+            x for x in requests if matches(x,tags) or fold(x) in fold(tags)]
         covered.update(matched)
         if cat == Category.ACTIVITIES:
             counts[day] += 1
@@ -341,7 +352,7 @@ def project_schedule(tools, proposal):
         evidence[key] = Evidence(tools.owner,tools.trip_id,data["url"],tools.retrieved)
         dollars = cost*usd if quote and quote["exact"] and usd else None
         row = dict(**identity, source_id=key, event_uid=key, source_url=data["url"],
-                   retrieved_at=tools.retrieved.isoformat(), starts_at=start.isoformat(), ends_at=end.isoformat(),
+                   retrieved_at=data.get("retrieved",tools.retrieved.isoformat()), starts_at=start.isoformat(), ends_at=end.isoformat(),
                    category=cat.value, duration_minutes=visit.minutes, slot="Experience" if visit.meal=="None" else visit.meal,
                    intro=data["passage"], matched_requests=matched, replaces=data.get("includes",[]),
                    characteristics=dict(subtype=data.get("subtype","visit"),meal="confirmed" if data.get("includes") else "unknown"),
@@ -349,6 +360,9 @@ def project_schedule(tools, proposal):
                    activity_cost_usd=str(display_cents(dollars)) if dollars is not None else None,
                    unrounded_cost_usd=str(dollars) if dollars is not None else None,
                    locked=data.get("locked",False), location=tools.points.get(key,{"status":"unresolved"}))
+        if getattr(tools,"refactor",False):
+            row.update(branch_id=data["branch_id"],experience_id=data["experience_id"],
+                       occurrence=dict(day=visit.day,start=visit.start,published=bool(data.get("session"))))
         if cost is not None and dollars is None:
             row.update(range_upper_per_person=str(cost/p.party_size),
                        range_lower_per_person=str(Decimal(quote["low"])*Decimal(quote["rate"])/p.party_size))

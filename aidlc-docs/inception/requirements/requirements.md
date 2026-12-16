@@ -371,3 +371,11 @@ Team authorization permits a controlled, synthetic comparison of local Qwen and 
 The proposed hosted planner must use authenticated Tavily to research confirmed priorities and explain any unresolved request. Preserve voice, account and saved-trip behavior. A draft must separate sourced facts, estimates and missing evidence. Strict constraints, verified group arithmetic, geographic consent, change approval and protected stops remain mandatory. US-01–13, US-19, US-21–27, US-30 and US-41 keep their existing acceptance criteria.
 
 [Proposed planning architecture and acceptance checks](../../construction/U01/nfr-design/option-c-planning.md) · Implementation pending explicit approval.
+
+## 8091 design amendment · 15 December 2026
+
+[Approved D01–D07 design](../../construction/U01/nfr-design/8091-planning-refactor.md) · Implementation pending.
+
+For the amended GPT-led product path, FR-03 permits min(6 + 2 × inclusive days, 18) authenticated discovery attempts per trip and up to ten results per attempt. One persistent pool covers activities, meals, lodging variants, requested nearby discovery, edits, languages and retries. A four-day trip has 14 attempts total, a ten-day trip 18. No new pool for edits, reloads or variants. FR-04 remains one separate cached baseline of up to ten results. D04 changes product design only. Existing legacy and historical evaluation policies remain intact.
+
+FR-28 retains the seven-factor 0–100 score as advisory. GPT may explain a different eligible choice to improve whole-trip fit. FR-01/02/10 allow GPT to propose a category split from a stated total. Preserve original currency, scope and basis. Confirm the allocation before using it. An unpriced spending style alone cannot establish numeric compliance. FR-08 and FR-23 retain existing times and direct-distance limitations. FR-13 supports compound changes in one confirmed diff. FR-22 still requires hotel-specific variants when lodging is unknown. All other requirements remain binding.

@@ -28,3 +28,9 @@ Preserve existing deadlines, partial property testing and local operation. Gate 
 Measure latency and cost across all turns and tool calls. Report omitted interests, unsupported claims, rejected matches, false pins and fallback use separately. Design targets include no unsupported confirmed facts, no unauthorized writes, no unaccounted charges and a bounded 90-second generation attempt. Test privacy, cancellation, prior-state recovery and compatibility with the existing local planner. Targets remain unverified.
 
 [Proposed planning architecture and acceptance checks](../nfr-design/option-c-planning.md) · Implementation pending explicit approval.
+
+## 8091 design amendment · 15 December 2026
+
+[Approved D01–D07 design](../nfr-design/8091-planning-refactor.md) · Implementation pending.
+
+For the amended GPT-led path only, D04 replaces discovery limits with min(6 + 2 × inclusive days, 18) shared attempts and ten results per attempt. Preserve baseline, privacy, deadlines, single-flight access, receipts, cancellation and all NFR-01–06 evidence obligations. No automatic adoption of experimental turn or response limits.

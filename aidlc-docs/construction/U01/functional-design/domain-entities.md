@@ -40,3 +40,9 @@ See [business rules](business-rules.md) for computation and [business logic](bus
 A usage attempt belongs to an anonymous run and itinerary with phase, rate, maximum cost and status. Pending becomes settled, uncertain or proven unsent. Reconcile uncertain attempts exactly once. Keep these records separate from traveler budgets and trip deletion.
 
 [Amended design](../nfr-design/hosted-inference.md) · [U01 implementation approval pending](../../plans/U01-code-generation-plan.md#step-8-amendment)
+
+## 8091 design amendment · 15 December 2026
+
+[Approved D01–D07 design](../nfr-design/8091-planning-refactor.md) · Implementation pending.
+
+Extend the existing trip snapshot with versioned active requirements, supersession references, party cohorts, scoped allocations, variant, evidence revision, independent claims and offers, public point roles, visits and coverage outcomes. A transient turn or consent grant cannot become durable chat or location history. The linked contract defines stable IDs and invariants.

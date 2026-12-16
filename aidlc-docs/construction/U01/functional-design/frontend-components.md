@@ -51,3 +51,9 @@ The prototype's sample traveler, mock records and inactive controls do not estab
 ### Step 8 review correction | December 15, 2026
 
 Render the destination, dates and nights, travelers, original budget with supplementary equivalent, accommodation, broad themes and requested experiences in the existing request card. A pending currency prompt can show a card but cannot start generation. Keep the existing composer for dictation and typed replies. Make changes prompts and focuses it. Preserve prior cards as history. A saved plan stays visible while proposed preference changes are under review. Stop or finish active generation before submitting another turn.
+
+## 8091 design amendment · 15 December 2026
+
+[Approved D01–D07 design](../nfr-design/8091-planning-refactor.md) · Implementation pending.
+
+The current composer sends free text without classification. Keep explicit controls, accessible progress, editable speech, focus and navigation. Show one preview diff, supported reasons, per-date gaps, uncertainty, budget deltas and permission status. Use the same selected version, visit IDs and point records for cards, map, saved views and exports.

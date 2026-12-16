@@ -45,3 +45,10 @@ def test_scoped_research_geography_and_costs():
     assert rated.quote("rose") is None
     offer.update(eligibility="all",basis="party")
     assert rated.quote("rose") is None
+
+
+def test_scoped_session_start_and_duration():
+    from travel_planner.application.research import session_terms
+    terms=session_terms("€80 /person 2.5 hours\nTimes: 9:30 AM, 1:00 PM")
+    assert terms==dict(minutes=150,starts=["09:30","13:00"])
+    assert session_terms("€80 /person 2 hours €60 /person 3 hours\nTimes: 9:30 AM") is None

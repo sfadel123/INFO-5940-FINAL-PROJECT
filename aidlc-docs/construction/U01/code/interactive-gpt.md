@@ -1,5 +1,6 @@
 # Interactive GPT workspace · 15 December 2026
 
+> Historical launch record. See [current configuration](../../../../README.md) and [monetary settlement](8091-transport.md) before interpreting earlier activation instructions or caps. No live operation is authorized by this record.
 Open [Trotters](http://127.0.0.1:8090/) in Chrome on the launch Mac. Choose **New trip** or **My trips** in the same guest profile. Keep its Terminal open. The launcher isolates browser sessions, trip storage and usage from the primary Qwen app on 8040. Account operations are disabled here.
 
 The temporary integration uses GPT-5.4 mini for intake, venue selection and review. Python coordinates authenticated Tavily searches and scheduling. The ordinary guest interface handles edits, maps, weather, budgets and persistence. Supported direct edits can execute without another model call. The separate tool-directed agent remains available for development. All [25 historical observations](step-8-13-v2-live.md) stand.

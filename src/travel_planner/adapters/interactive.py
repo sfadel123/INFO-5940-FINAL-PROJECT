@@ -1,5 +1,6 @@
 """Metered development transport for the regular guest planner."""
 import hashlib
+import httpx
 import json
 import os
 from pathlib import Path
@@ -13,19 +14,23 @@ from .live_trial import LiveTrial, public_rows
 from .model import ModelResponseError
 from .search import TavilySearch, SearchError
 from ..application.evaluation_budget import EvaluationBudget, OUTPUT
-from ..application.inference_budget import check, cost, LIMITS, RATE, USD, PROJECT, DEVELOPMENT
+from ..application.inference_budget import check, cost, LIMITS, PROJECT
 from ..config import load_pilot_key, ProviderSettings, HOSTED_MODEL
 from .model_schema import closed, decode
 from ..contracts import Usage
-from ..repositories.inference_ledger import Ledger
+from ..repositories.inference_ledger import Ledger, Denied
 
 ROOT = Path.home()/".trotters-interactive"
-LIMIT = 3*USD
 PRIOR = 793874100
+LIMIT = PROJECT - PRIOR
+# Worst-case input for the pinned GPT-5.4 mini, independent of token estimation.
+CONTEXT = 400_000
 
 
 class DevelopmentBudget(EvaluationBudget):
-    """New persistent allocation. Share the reservation/settlement format, never the study."""
+    """Interactive calls share one project balance, independent of study allocations."""
+    prior_limit = PROJECT
+
     def __init__(self,ledger,project):
         self.ledger,self.project = ledger,project
         self.slot = SimpleNamespace(arm="legacy",session=uuid4().hex)
@@ -53,7 +58,9 @@ class DevelopmentBudget(EvaluationBudget):
             spent,pending,used = db.execute("""SELECT coalesce(sum(amount),0),count(*)-sum(settled),
                 count(case when operation='research' then 1 end) FROM trial_calls""").fetchone()
             check(not frozen and not pending and p["prior"]==PRIOR and p["available"]>=amount)
-            check(spent+amount<=min(LIMIT,DEVELOPMENT-PRIOR,PROJECT-PRIOR))
+            # Never risk the last project or promotional funds on an estimate.
+            maximum = cost(Usage(CONTEXT-outputs,0,outputs)) if operation!="research" else 0
+            check(maximum<=min(LIMIT-spent,p["available"]))
             check(operation!="research" or used<credits)
             db.execute("INSERT INTO trial_calls VALUES(?,?,?,?,?,?,?,?,0,0,?)",
                        (ticket,self.slot.session,hashlib.sha256(payload).hexdigest(),operation,
@@ -109,6 +116,67 @@ class InteractiveGPT(LiveTrial):
 
 class InteractiveAgent(InteractiveGPT):
     """Live tool loop on the shared development ledger. No fixed study slots."""
+    def record_validation(self, **event):
+        # Callers supply schema paths, error codes and counters only.
+        try:
+            with (ROOT/"agent-tools.jsonl").open("a") as out:
+                print(json.dumps({"validation":event}),file=out)
+        except OSError:
+            self.trace.append(("validation_log_unavailable",event["stage"]))
+
+    def response_failure(self, stage, hold, op, metrics, exc):
+        # Never copy exception text, request data, provider messages or arbitrary fields.
+        counts = {k:v for k,v in metrics.items() if type(v) is int and 0<=v<=10**9}
+        reason = "response parsing"
+        if isinstance(exc, httpx.HTTPStatusError):
+            status = exc.response.status_code
+            reason = f"provider HTTP {status}"
+            if status in (400,422) and len(exc.response.content)<=262144:
+                try:
+                    error = exc.response.json()["error"]
+                    if error["code"] in ("invalid_function_parameters","invalid_json_schema"):
+                        reason = f"schema rejected HTTP {status}"
+                except (ValueError, KeyError, TypeError):
+                    pass
+        elif isinstance(exc, httpx.HTTPError):
+            reason = "transport timeout" if isinstance(exc,httpx.TimeoutException) else "transport failure"
+        elif stage=="settlement":
+            reason = "accounting failure"
+            if counts.get("outputs",0)>counts.get("output_limit",10**9):
+                reason = "output exceeded reservation"
+            elif len(counts)==5 and 0<=counts["cached"]<=counts["inputs"]:
+                actual = cost(Usage(counts["inputs"],counts["cached"],counts["outputs"]))
+                if actual>cost(Usage(counts["counted"],0,counts["output_limit"])):
+                    reason = "monetary reservation exceeded"
+        elif isinstance(exc, Denied):
+            reason = "policy denied"
+        elif stage=="encode":
+            reason = "request encoding or privacy filter"
+        elif stage in ("usage_total","model_check"):
+            reason = "receipt mismatch"
+        elif stage=="deadline":
+            reason = "deadline expired"
+        elif stage=="provider_failed":
+            reason = "provider failure"
+        elif stage=="completion":
+            reason = "completion unavailable"
+        self.record_validation(stage=stage, operation=op, reason=reason, hold=hold,
+                               at=int(time.time()), **counts)
+        failure = ModelResponseError(f"{stage} — {reason}. Reservation status: {hold}.")
+        failure.first_limit = f"{stage} {reason}"
+        return failure
+
+    def planning_limits(self):
+        """Operator may lower planning limits without changing financial enforcement."""
+        bounds = dict(turns=11, tools=32, repairs=3, seconds=180)
+        try:
+            values = {k:int(os.getenv("TROTTERS_AGENT_"+k.upper(),v)) for k,v in bounds.items()}
+        except ValueError as exc:
+            raise ModelResponseError("Invalid planning limits") from exc
+        if any(not 1<=values[k]<=v for k,v in bounds.items()):
+            raise ModelResponseError("Planning limits exceed approved bounds")
+        return values
+
     def __init__(self,budget,places):
         budget.slot = SimpleNamespace(arm="agent",condition="fresh",session=budget.slot.session,searches=18)
         super().__init__(budget)

@@ -44689,3 +44689,3148 @@ Ensure these capabilities operate consistently across international destinations
 **Context**: See construction/plans/U01-8091-review.md for choices. Decision pending. Paid work, provider changes, expanded product limits, route integration, Step 8.14 and formal gates remain separate.
 
 ---
+
+
+## Interaction | Construction U01 | Current source handoff
+
+**Timestamp**: 2026-12-16T03:58:12Z (UTC recording time)
+
+**User Input**:
+```text
+can you provide for me the current source code that shows that architecture behind this application
+```
+
+**AI Response**: Verified matching working and public src and scripts trees at public 839471f. Provided pinned GitHub archive and source links. No implementation or spending. Approval pending. Disabled security and resiliency extensions skipped. Property testing inapplicable to source handoff.
+
+**Context**: Construction U01 | Current source handoff
+
+<!-- audit-event 8091-source-request-dec16 -->
+
+---
+
+
+## Interaction | Construction U01 | Download guidance
+
+**Timestamp**: 2026-12-16T04:00:44Z (UTC recording time)
+
+**User Input**:
+```text
+how can i download that entire zip
+```
+
+**AI Response**: Provided a direct GitHub snapshot link and Mac download instructions. No implementation or spending.
+
+**Context**: Construction U01 | Download guidance
+
+<!-- audit-event 8091-zip-how-dec16 -->
+
+---
+
+
+## Interaction | Construction U01 | Independent review prompt
+
+**Timestamp**: 2026-12-16T04:01:47Z (UTC recording time)
+
+**User Input**:
+```text
+can you give me the exact prompt to send to another ChatGPT along with the zip so it can independently review the architecture and identify what's limiting GPT's effectiveness?
+```
+
+**AI Response**: Prepared a source-first review prompt with evidence requirements, regression cases and no implementation or spending. Approval pending.
+
+**Context**: Construction U01 | Independent review prompt
+
+<!-- audit-event 8091-independent-prompt-dec16 -->
+
+---
+
+
+## Interaction | Construction U01 | Source export
+
+**Timestamp**: 2026-12-16T04:07:55Z (UTC recording time)
+
+**User Input**:
+```text
+the src zip is very large, how do i attach the whole thing?
+```
+
+**AI Response**: Exported and checked two local ZIPs from public 839471f with src, scripts, tests and dependency files. Compact copy excludes only images and fonts from that set. No application changes or paid calls.
+
+**Context**: Construction U01 | Source export
+
+<!-- audit-event 8091-small-zip-dec16 -->
+
+---
+
+
+## Interaction | Construction U01 | Step 8.13 design decision
+
+**Timestamp**: 2026-12-16T04:40:56Z (UTC recording time)
+
+**User Input**:
+```text
+We approve D01–D07 as recommended. Proceed with the AI-DLC documentation amendments and detailed implementation plan, prioritizing a working interactive application. Wait for our approval before implementation.
+```
+
+**AI Response**: Accepted D01 B, D02 B, D03 B, D04 B, D05 A, D06 B, D07 A for documentation and planning only. Prepare the design amendment and ordered code plan. Implementation, tests, spending and publication remain paused. Security and Resiliency baseline extensions skipped per configuration. Partial PBT retained.
+
+**Context**: Construction U01 | Step 8.13 design decision
+
+<!-- audit-event 8091-d01-d07-approved -->
+
+---
+
+
+## Backfill | Construction U01 | Deferred request 1 of 2 preceding 8091-d01-d07-approved
+
+**Timestamp**: 2026-12-16T04:41:05Z (UTC recording time)
+
+**User Input**:
+```text
+# Trotters — Architectural Refactor Planning and AI-DLC Design Amendment
+
+We have conducted an independent architectural and source code review of the current Trotters application, specifically the GPT-led interactive implementation running on port 8091.
+
+The complete independent review is attached as:
+
+Trotters-8091-review.md
+
+Read the entire report carefully, including the decision-ownership matrix, source code findings, architectural recommendations, technical design, implementation roadmap, existing audit comparison, and appendices.
+
+We want to use this report as the foundation for a substantial architectural refactor of the existing GPT-led implementation.
+
+IMPORTANT: THIS IS A PLANNING AND DESIGN REQUEST ONLY.
+
+We are NOT authorizing implementation at this time.
+
+Do not modify application source code, tests, configuration, database schemas, runtime environments, or existing application behavior.
+
+Do not execute paid API calls, launch new application instances, initiate live evaluations, commit, push, merge, or advance to another AI-DLC stage.
+
+Do not modify repository files during this initial assessment, including audit.md or aidlc-state.md. Instead, identify the documentation changes that would be required and prepare their proposed contents for our review.
+
+We want to review and explicitly approve the proposed architectural amendment and implementation sequence before any changes are made.
+
+---
+
+# 1. Overall objective
+
+Our objective is to deliver a genuinely intelligent, reliable, conversational AI-powered travel planner that can successfully handle previously unseen destinations, traveler preferences, group compositions, budgets, and conversational corrections.
+
+The current implementation has accumulated substantial deterministic logic, historical model accommodations, evaluation restrictions, competing decision paths, validation layers, and data transformations.
+
+The independent review recommends Option B:
+
+A substantial refactor of the existing GPT-led architecture while preserving the existing frontend, backend infrastructure, reusable services, factual safeguards, financial controls, and persistence mechanisms.
+
+This is our preferred direction.
+
+However, do not blindly accept the independent review or assume every recommendation is correct.
+
+Independently verify the recommendations against:
+
+- The actual current repository.
+- The active 8091 execution path.
+- Previously approved architectural decisions.
+- The original Inception requirements.
+- Functional and nonfunctional requirements.
+- Approved amendments.
+- Existing application capabilities.
+- Mandatory university project deliverables.
+- The AI-DLC workflow and current project state.
+- Our remaining development time and financial constraints.
+
+Identify any findings that are incorrect, outdated, incomplete, incompatible with existing requirements, or unnecessarily complex.
+
+Where you disagree with the independent review, explain specifically why, cite the relevant source code or requirement, and propose a better alternative.
+
+Do not defend historical implementation decisions simply because they were previously approved or implemented.
+
+Our priority is a successful product that satisfies the original project objectives and mandatory requirements.
+
+---
+
+# 2. Preserve the AI-DLC process
+
+Before proposing implementation changes, inspect the current AI-DLC state and all relevant project documentation.
+
+Determine:
+
+- Our exact current AI-DLC stage, unit, phase and step.
+- The latest approved implementation sequence.
+- Which construction activities have been completed.
+- Which activities remain incomplete.
+- Which architectural decisions have already received approval.
+- Which decisions would be superseded by this refactor.
+- Which requirements are mandatory.
+- Which restrictions originated from previous technical decisions.
+- Which restrictions were introduced exclusively for evaluation purposes.
+- Which restrictions are discretionary implementation choices.
+- Which project artifacts require amendment.
+- Which approvals are necessary before proceeding.
+
+Review all relevant AI-DLC artifacts, including where applicable:
+
+- audit.md
+- aidlc-state.md
+- Original user requirements
+- Functional requirements
+- Nonfunctional requirements
+- Requirements verification records
+- User stories and acceptance criteria
+- Application design
+- Architecture decisions
+- Component responsibilities
+- Business logic models
+- Domain entities
+- Infrastructure design
+- Code generation plans
+- Construction plans
+- Step 8 implementation records
+- Previous experimental and evaluation approvals
+- Existing 8091 decision audit
+- Architectural amendment proposals
+- Testing and evaluation plans
+- Recovery and rollback documentation
+- University grading requirements and submission obligations
+
+Use the actual repository structure and authoritative records.
+
+Do not assume that the existence of completed documentation prevents an architectural amendment during Construction.
+
+Determine the correct AI-DLC-compliant mechanism for revisiting these decisions.
+
+We want to preserve completed work and decision history while documenting justified changes transparently.
+
+Specifically explain whether this refactor should be treated as:
+
+A. An amendment within the existing Construction and Code Generation stage.
+
+B. A controlled revision of relevant design activities followed by a return to Code Generation.
+
+C. An additional implementation increment within the existing unit.
+
+D. Another approach required by our actual AI-DLC process.
+
+Recommend the least disruptive compliant approach.
+
+Do not restart Inception or the entire AI-DLC process unless the governing workflow genuinely requires it.
+
+Do not advance the project state or mark activities complete without our approval.
+
+---
+
+# 3. Independently verify the current architecture
+
+Focus on the actual interactive implementation launched through:
+
+PYTHONPATH=.runtime/preview-deps:src:. python3.12 scripts/interactive_gpt.py --agent
+
+Port 8091 is our primary development target.
+
+Distinguish it from:
+
+- Port 8040 — original local Qwen implementation.
+- Port 8090 — previous Python-coordinated GPT implementation.
+- Offline evaluation implementations.
+- Historical comparison implementations.
+- Synthetic fixtures.
+- Evaluation-only transportation and spending restrictions.
+
+Compare the current repository against the version assessed in the independent review.
+
+Identify any code changes that have occurred since that review.
+
+Trace the actual execution path through:
+
+- Application launcher.
+- Dependency injection.
+- Frontend.
+- API routes.
+- Interview and intake.
+- Conversational routing.
+- Preference management.
+- GPT integration.
+- Tool execution.
+- Research.
+- Establishment registration.
+- Evidence verification.
+- Geographic lookup.
+- Pricing.
+- Currency conversion.
+- Scheduling.
+- Validation.
+- Quality review.
+- Conversational editing.
+- Persistence.
+- Frontend rendering.
+
+Verify all material findings before incorporating them into the plan.
+
+For each significant finding from the independent review, classify it as:
+
+- Confirmed.
+- Partially confirmed.
+- Already resolved.
+- Incorrect.
+- Requires runtime verification.
+- Conflicts with a mandatory requirement.
+
+Provide relevant source files, functions and line numbers.
+
+The original independent review inspected selected implementation sections across 43 files and performed targeted checks on another 15. Review additional relevant files where necessary to identify issues or dependencies that may have been missed.
+
+Do not repeat an exhaustive audit simply for the sake of producing documentation. Use the verification to inform concrete architectural decisions.
+
+---
+
+# 4. Establish the intended division of responsibilities
+
+Our preferred architectural principle is that GPT should own semantic reasoning, travel planning and recommendation decisions, while Python should provide trustworthy services, calculations, state management and enforceable safeguards.
+
+We want GPT to be capable of making decisions regarding:
+
+- Understanding natural-language requests.
+- Interpreting corrections and negation.
+- Identifying ambiguity.
+- Asking useful clarification questions.
+- Maintaining traveler preferences.
+- Understanding traveler relationships and group composition.
+- Understanding spending preferences.
+- Distinguishing preferences from strict requirements.
+- Determining research strategy.
+- Formulating search queries.
+- Identifying missing research.
+- Comparing alternative establishments.
+- Interpreting evidence.
+- Identifying official websites and relevant sources.
+- Researching prices and eligibility conditions.
+- Selecting activities and restaurants.
+- Personalizing recommendations.
+- Balancing interests across an itinerary.
+- Avoiding unnecessary repetition.
+- Deciding appropriate activity durations.
+- Geographic grouping.
+- Daily scheduling.
+- Budget allocation.
+- Comparing affordable alternatives.
+- Reviewing itinerary quality.
+- Making conversational revisions.
+- Deciding when additional research is necessary.
+- Explaining recommendations and unresolved issues.
+
+Python should primarily provide:
+
+- Secure provider integration.
+- Authentication and authorization.
+- Session and ownership enforcement.
+- Persistent application state.
+- Version control of itinerary drafts.
+- Tool execution.
+- Research retrieval.
+- Evidence storage and provenance.
+- Geographic lookup.
+- Coordinate validation.
+- Distance calculations.
+- Routing calculations where supported.
+- Weather retrieval.
+- Exchange-rate retrieval.
+- Reliable financial arithmetic.
+- Budget calculations.
+- Calendar and timezone validation.
+- Structural validation.
+- Enforcement of mandatory business requirements.
+- Factual safeguards.
+- Expenditure management.
+- Security and privacy.
+- Rendering data for the frontend.
+
+JavaScript should primarily provide:
+
+- User interaction.
+- Input submission.
+- Explicit user controls.
+- Display and visualization.
+- Map rendering.
+- Progress updates.
+- Draft comparison and confirmation.
+- Accessibility.
+- Navigation.
+- Presentation of authoritative server results.
+
+Challenge this proposed division wherever necessary.
+
+Identify exactly which decisions must remain deterministic, which decisions should move to GPT, and which require shared responsibility.
+
+For every proposed deterministic restriction, explain:
+
+1. The risk it prevents.
+2. Whether it is required by an approved requirement.
+3. Whether it can reject a legitimate GPT decision.
+4. Whether a less restrictive mechanism could provide equivalent protection.
+5. How GPT and the traveler will be informed when the restriction activates.
+
+Do not remove factual verification, security, privacy or financial safeguards simply to increase model autonomy.
+
+Do not allow Python to silently substitute its own recommendation, interpretation, schedule or price for an otherwise valid GPT decision.
+
+---
+
+# 5. Plan a unified conversational architecture
+
+One of our highest priorities is eliminating the fragmented conversational experience.
+
+The independent review identified multiple competing interpretation paths, including JavaScript keyword routing, Python intent detection, deterministic interview responses, separate editing logic and restrictive model schemas.
+
+Design a unified approach that allows the same planning intelligence to understand:
+
+- Initial trip requests.
+- Clarification responses.
+- Questions.
+- Preference changes.
+- Corrections.
+- Additions.
+- Removals.
+- Replacements.
+- Schedule changes.
+- Budget adjustments.
+- Requests for alternative recommendations.
+- Requests requiring additional research.
+- Multiple simultaneous changes.
+- Revisions to saved itineraries.
+
+The architecture should allow GPT to understand natural language in context, including indirect references, negative instructions and compound corrections.
+
+For example:
+
+"I don't want every restaurant to be a crêperie. Keep one, give me more variety for the remaining meals, and add a few art galleries and local experiences."
+
+The proposed architecture must be capable of interpreting and addressing all parts of this request in one coherent revision.
+
+It must not require the traveler to break a natural request into several predetermined commands unless there is genuine ambiguity or a necessary confirmation.
+
+Investigate and plan the removal or isolation of:
+
+- JavaScript semantic keyword routing.
+- Python keyword-based intent routing.
+- Predetermined conversational responses.
+- Single-action EditIntent restrictions.
+- Single-target revision restrictions.
+- Unnecessary focus-based vetoes.
+- Legacy saved-trip editing routes.
+- Unnecessary exact-phrase matching.
+- Restrictions preventing fresh research during questions or revisions.
+
+Explicit UI actions such as clicking Save, Discard, Stop, Confirm or navigation controls should remain deterministic.
+
+Design a single authoritative representation of current traveler requirements.
+
+It must support:
+
+- Stable requirement identities.
+- Original traveler intent.
+- Active and superseded preferences.
+- Explicit removals.
+- Corrections.
+- Strict requirements.
+- Soft preferences.
+- Tentative ideas.
+- Exclusions.
+- Frequency and quantity.
+- Group composition.
+- Budget scope and basis.
+- Pending clarification.
+- Relevant conversation references.
+- Saved and unsaved modifications.
+
+Explain how the architecture will preserve useful conversational context without repeatedly submitting obsolete instructions or unnecessarily large transcripts.
+
+Ensure that corrections remain effective after additional edits, saving, reopening and subsequent conversations.
+
+---
+
+# 6. Plan the GPT orchestration refactor
+
+Review the current planning loop and propose a simpler, genuinely GPT-led alternative within the existing application.
+
+GPT should be able to decide which permitted action is appropriate next, based on the traveler's needs and the evidence already gathered.
+
+Investigate:
+
+- Dynamic tool availability.
+- Forced research phases.
+- Forced registration phases.
+- Premature proposal generation.
+- Removal of tools following validation conflicts.
+- Early termination after successful validation.
+- Unprocessed calls in tool batches.
+- Artificial restrictions on research order.
+- Context reconstruction.
+- Loss of prior research.
+- Correction and retry behavior.
+- Tool-call and turn limits.
+- Recovery from invalid structured responses.
+- Tool availability during final review.
+- Model reasoning settings.
+- Output token settings.
+- OpenAI Responses API integration.
+
+Propose an architecture in which GPT can:
+
+1. Understand the current trip.
+2. Identify unresolved needs.
+3. Determine an appropriate research strategy.
+4. Research and compare alternatives.
+5. Establish supported candidates.
+6. Investigate missing attributes.
+7. Check geographic practicality.
+8. Evaluate costs and alternatives.
+9. Construct a proposed itinerary.
+10. Review the proposal against actual traveler requirements.
+11. Conduct further research if necessary.
+12. Repair specific problems.
+13. Return a complete or explicitly partial result.
+
+This should be an adaptable planning process rather than a rigid sequence that forces every trip through the same actions.
+
+Preserve bounded execution, cancellation, expenditure controls, validation, explicit recovery and non-progress detection.
+
+Evaluate whether restructuring the existing planning loop is preferable to replacing its internal implementation behind the existing service interface.
+
+Do not introduce a separate competing planner, unnecessary multi-agent architecture or additional orchestration framework.
+
+---
+
+# 7. Plan research and establishment verification improvements
+
+Design an application-wide approach to independent establishment discovery and verification.
+
+GPT should be able to investigate competing options using relevant research strategies, local terminology, official websites, tourism sources and other credible evidence.
+
+Review how the current implementation handles:
+
+- Research excerpts.
+- Source visibility.
+- Source truncation.
+- Search result limits.
+- Follow-up research.
+- Language selection.
+- Exact establishment names.
+- Alternative names.
+- Source attribution.
+- Evidence extraction.
+- Multiple establishments within one source.
+- Multiple sources referring to one establishment.
+- Conflicting information.
+- Official website identification.
+- Establishment registration failures.
+
+Separate establishment identity verification from individual factual attribute verification.
+
+A legitimate establishment should generally remain eligible when optional information is unavailable, provided traveler requirements are respected.
+
+For example, an establishment may have:
+
+- Verified identity.
+- Verified destination.
+- Unknown opening hours.
+- Unknown admission price.
+- An unverified address.
+- No confirmed official website.
+- Unresolved coordinates.
+
+Missing optional information should be communicated appropriately.
+
+It should not automatically eliminate the establishment unless that missing information prevents satisfaction of a mandatory requirement or safe scheduling commitment.
+
+Design a mechanism for:
+
+- Stable establishment identities.
+- Multiple branches.
+- Alternative names.
+- Distinct experiences at the same establishment.
+- Multiple supporting sources.
+- Field-level evidence.
+- Independent offer identities.
+- Conflicting claims.
+- Progressive enrichment of an existing establishment.
+- Targeted investigation of missing information.
+- Explicit uncertainty.
+
+Determine how Python can reliably verify evidence references without relying excessively on brittle keyword, heading or exact-string requirements.
+
+Maintain strong protections against:
+
+- Fabricated establishments.
+- Incorrect branches.
+- Misattributed prices.
+- Borrowed information from neighboring listings.
+- Unsupported factual claims.
+- Malicious or untrusted research content.
+- Prompt injection.
+
+Do not introduce curated destination-specific candidate lists.
+
+---
+
+# 8. Plan improvements to personalization and itinerary quality
+
+The independent review identified that the application can credit an establishment with satisfying a traveler interest based on model-supplied labels, while replacing GPT's personalized recommendation explanation with predetermined text.
+
+Address this directly.
+
+Design a quality assessment mechanism that distinguishes between:
+
+- A structurally valid itinerary.
+- A factually supported itinerary.
+- A personalized itinerary.
+- A geographically practical itinerary.
+- A financially feasible itinerary.
+- A complete itinerary.
+
+GPT should evaluate whether the actual establishments and experiences fulfill the traveler's requests.
+
+For example:
+
+- A restaurant should not satisfy a gallery request merely because it has an art tag.
+- A children's museum should not automatically satisfy an art museum request.
+- A preference for trying a particular food should not automatically apply to every meal.
+- A traveler asking for a cooking class should receive an actual supported cooking experience or an explicit explanation of why one could not be established.
+
+GPT should be permitted to provide meaningful, evidence-grounded explanations of why each establishment is appropriate for the traveler.
+
+Design a way to preserve the model's relevant reasoning and recommendation explanations without presenting unsupported factual statements.
+
+The planner should assess:
+
+- Coverage of every travel date.
+- Fulfillment of requested experiences.
+- Diversity of activities.
+- Diversity of meals.
+- Appropriate repetition.
+- Traveler pace.
+- Realistic geographic grouping.
+- Rest time.
+- Meal inclusions.
+- Cost and budget feasibility.
+- Missing information.
+- Outstanding traveler needs.
+
+Intentional free time must be distinguished from an incomplete itinerary caused by insufficient research or unsuccessful generation.
+
+Do not use arbitrary diversity quotas or destination-specific rules as a substitute for reasoning.
+
+---
+
+# 9. Plan geographic integration and map improvements
+
+Geographic practicality must become an input to itinerary construction.
+
+Investigate the independent finding that the agent's geographic consent and lookup state are disconnected from the frontend map workflow.
+
+Design a unified geographic architecture that allows GPT, with appropriate user permission, to:
+
+- Identify public establishment names.
+- Identify official and alternative names.
+- Identify public physical addresses.
+- Identify local-language names.
+- Distinguish establishments from tour meeting points.
+- Distinguish operator offices from activity locations.
+- Recognize pickup-only activities.
+- Request geographic lookups.
+- Receive meaningful information about unsuccessful lookups.
+- Research alternative supported addresses or names.
+- Resolve ambiguous establishments using additional evidence.
+- Compare geographic clusters.
+- Construct geographically coherent days.
+- Reassess affected locations following itinerary changes.
+
+Python should execute and validate geographic operations.
+
+The map and GPT planner should consume the same authorized geographic records wherever practical.
+
+Address:
+
+- Geographic consent.
+- Existing provider restrictions and usage policies.
+- Rate limiting.
+- Caching.
+- Lookup pagination.
+- Failed lookups.
+- Ambiguous matches.
+- Location persistence.
+- Refreshing locations after edits.
+- Map marker consistency.
+- Geographic accuracy.
+- Weather integration.
+- Direct distances versus actual route durations.
+
+Never invent coordinates, addresses, distances or travel times.
+
+Do not communicate straight-line distance calculations or walking multipliers as verified journey durations.
+
+Determine what can be achieved with our existing geographic services.
+
+Identify any capability that genuinely requires another integration, including its justification, cost implications and approval requirements.
+
+Do not add or activate new services.
+
+---
+
+# 10. Plan pricing, currency and budgeting improvements
+
+Financial planning must inform recommendation selection and itinerary construction from the beginning.
+
+Review the complete current pricing and budgeting architecture.
+
+Investigate how GPT could interpret supported international pricing information while Python performs deterministic calculations.
+
+The architecture should accommodate:
+
+- Local currencies.
+- International number formatting.
+- Published prices.
+- Price ranges.
+- Starting prices.
+- Free admission.
+- Adult prices.
+- Child prices.
+- Student prices.
+- Family tickets.
+- Group packages.
+- Per-person prices.
+- Per-group prices.
+- Room and nightly pricing.
+- Seasonal prices.
+- Conditional discounts.
+- Mandatory fees.
+- Booking requirements.
+- Applicable eligibility restrictions.
+- Unknown costs.
+- Supported estimates where permitted.
+
+Ensure that legitimate pricing evidence is not unnecessarily discarded because it does not match a narrow English pricing pattern.
+
+At the same time, ensure that recognizing one price within a source does not automatically validate unrelated prices or conditions within the same source.
+
+Design distinct, evidence-linked offer records that GPT can compare and Python can calculate reliably.
+
+The proposed financial architecture should support:
+
+- Original budget amounts and currencies.
+- Per-person versus whole-group budgets.
+- Daily versus trip-wide limits.
+- Category-specific budgets.
+- Strict limits versus spending preferences.
+- Budget allocation across categories.
+- Exchange-rate provenance and freshness.
+- Unrounded calculations.
+- Appropriate display rounding.
+- Cost comparison before choosing establishments.
+- Alternative recommendations when spending is excessive.
+- Remaining budget calculations.
+- Price coverage and uncertainty.
+- Consistency between itinerary, daily spending and budget visualizations.
+
+GPT should be capable of revisiting expensive recommendations and researching appropriate alternatives.
+
+Unknown prices must never be treated as zero.
+
+A partially priced itinerary must never be represented as conclusively within a strict budget.
+
+Do not fabricate prices or present unsupported estimates as verified.
+
+Review the current lodging implementation specifically.
+
+The independent report indicates that the active agent can request lodging information but cannot produce lodging options through its normal establishment and schedule contracts.
+
+Determine the exact implications for our mandatory requirements, and propose a compliant way to restore any missing lodging functionality without unnecessarily complicating the planning architecture.
+
+---
+
+# 11. Reassess operational restrictions and expenditure limits
+
+Our approved overall OpenAI project expenditure ceiling remains $30.
+
+We are willing to spend more per itinerary where doing so materially improves quality.
+
+However, this request does not authorize additional expenditure or changes to existing financial allocations.
+
+Review the actual current configuration for:
+
+- Project-wide expenditure.
+- Development allocations.
+- Evaluation allocations.
+- Remaining approved interactive expenditure.
+- Individual model call limits.
+- Input tokens.
+- Output tokens.
+- Reasoning effort.
+- Research allowances.
+- Tool-call limits.
+- Planning turns.
+- Correction attempts.
+- Timeouts.
+- Context size.
+- Evidence size.
+- Geographic lookup limits.
+- Tavily usage.
+
+Distinguish between:
+
+1. Mandatory financial and security safeguards.
+2. Mandatory product requirements.
+3. Experimental evaluation restrictions.
+4. Discretionary operational restrictions.
+5. Historical model accommodations.
+6. Architectural defects.
+
+Investigate any conflict between the original functional requirements concerning research limits and the expanded experimental allowances currently used on port 8091.
+
+Do not silently disregard the original requirements.
+
+Where an amendment may materially improve the product, explain:
+
+- The existing requirement.
+- Its original purpose.
+- The proposed change.
+- Why the change is justified.
+- Whether the original intention can still be satisfied.
+- Financial implications.
+- Quality implications.
+- AI-DLC documentation and approval requirements.
+
+Provide a recommended initial operating configuration and, if useful, a separately proposed higher-quality configuration for future controlled comparison.
+
+Do not assume that increasing every limit improves quality.
+
+Prioritize fixing architectural restrictions that waste existing capacity before recommending additional capacity.
+
+Keep the current GPT-5.4 mini model as the initial comparison baseline unless there is compelling evidence for a different recommendation.
+
+---
+
+# 12. Preserve the existing frontend and reusable infrastructure
+
+We want to preserve the existing redesigned frontend wherever practical.
+
+Do not propose a complete visual redesign or replacement of the frontend.
+
+Identify the minimum frontend changes necessary to support:
+
+- Unified conversational intelligence.
+- Accurate itinerary rendering.
+- Compound revisions.
+- Clear preview and confirmation.
+- Better progress feedback.
+- Partial itinerary disclosure.
+- Evidence-backed recommendations.
+- Accurate budget visualization.
+- Geographic consent.
+- Consistent maps.
+- Meaningful failure messages.
+- Saving and reopening.
+- Accessibility.
+
+Preserve all mandatory existing features and approved requirements.
+
+Identify reusable infrastructure, including:
+
+- FastAPI application structure.
+- SQLite persistence.
+- Authentication and session handling.
+- Existing provider adapters.
+- Authenticated Tavily integration.
+- OpenAI integration.
+- ECB exchange-rate integration.
+- Geographic lookup services.
+- Weather integration.
+- Financial arithmetic.
+- Evidence storage.
+- Existing visual components.
+- Export functionality.
+- Versioning and protected visits.
+- Expenditure safeguards.
+
+For each major component, recommend one of:
+
+- Retain unchanged.
+- Retain and simplify.
+- Refactor substantially.
+- Replace internally.
+- Isolate from the active agent.
+- Deprecate after verification.
+- Remove only after separate approval.
+
+Preserve the original Qwen implementation and previous GPT implementation as available alternatives and recovery references.
+
+Do not break their existing execution paths or delete historical work.
+
+Avoid creating another competing development server or a fourth persistent planning architecture.
+
+---
+
+# 13. Produce a concrete proposed technical design
+
+Provide an implementation-ready architectural proposal.
+
+Include:
+
+1. Current architecture diagram.
+2. Recommended architecture diagram.
+3. Proposed end-to-end execution flow.
+4. Current versus proposed decision-ownership matrix.
+5. Proposed module responsibilities.
+6. Proposed data contracts.
+7. Proposed traveler state representation.
+8. Proposed conversation and revision representation.
+9. Proposed establishment and evidence representation.
+10. Proposed offer and pricing representation.
+11. Proposed geographic representation.
+12. Proposed quality and completeness assessment.
+13. Proposed GPT-callable tool definitions.
+14. Example tool inputs and outputs.
+15. Recommended system and developer instructions.
+16. Recommended context management.
+17. Validation and repair architecture.
+18. Failure-handling and recovery strategy.
+19. Persistence and versioning strategy.
+20. Compatibility and rollback strategy.
+
+Use specific file names, functions and existing classes wherever possible.
+
+Include illustrative pseudocode and example JSON contracts when helpful.
+
+Do not implement the proposed code.
+
+Keep the design appropriate for a university MVP.
+
+Avoid:
+
+- Unnecessary multi-agent systems.
+- Complex orchestration frameworks.
+- Unnecessary databases.
+- Excessive abstraction layers.
+- Large speculative infrastructure changes.
+- Multiple overlapping sources of truth.
+- Destination-specific fixes.
+- Additional paid dependencies without justification.
+- Rebuilding working application components unnecessarily.
+
+For every proposed new component, explain why existing functionality cannot adequately fulfill that responsibility through a simpler modification.
+
+---
+
+# 14. Establish an application-wide regression and evaluation plan
+
+Use the following historical failures as mandatory regression cases for the future implementation.
+
+These cases must inform general architectural improvements. They must never become hardcoded destination-specific solutions.
+
+## Paris
+
+A traveler requests art, galleries, local experiences and an opportunity to eat crêpes.
+
+The application should:
+
+- Interpret the food request with appropriate frequency.
+- Recommend varied restaurants.
+- Include meaningful art and gallery experiences.
+- Include relevant local experiences.
+- Support geographic verification.
+- Accept compound conversational corrections.
+- Preserve unaffected itinerary elements.
+- Successfully save and reopen the revised plan.
+
+## Rome
+
+A family requests a four-day itinerary involving historical landmarks, art, museums and a cooking class.
+
+The application should:
+
+- Produce an appropriately populated four-day itinerary.
+- Address every requested interest with meaningful evidence.
+- Recommend varied restaurants.
+- Research appropriate prices.
+- Respect group composition.
+- Establish geographic practicality.
+- Identify unresolved costs.
+- Support fresh research during additions and revisions.
+- Preserve the revised itinerary after saving and reopening.
+
+## Tromsø
+
+A family requests cultural experiences, northern lights and reindeer activities.
+
+The application should:
+
+- Preserve corrected traveler counts and preferences.
+- Respect booked accommodation.
+- Interpret international pricing.
+- Handle NOK and relevant currency conversions.
+- Understand family and group pricing.
+- Distinguish tour meeting points and pickup arrangements.
+- Investigate legitimate establishments.
+- Identify seasonal and operating-hour restrictions.
+- Explicitly surface any conflict between nighttime experiences and existing mandatory scheduling restrictions.
+
+## Previously unseen destinations
+
+Include several held-out destinations that are selected independently of the implementation.
+
+Include cases involving:
+
+- Different languages.
+- Different currencies.
+- Ambiguous establishment names.
+- Multiple branches.
+- Incomplete research.
+- Limited geographic data.
+- Mixed-age families.
+- Student travelers.
+- Strict budgets.
+- Conditional discounts.
+- Unusual traveler preferences.
+- Multiple simultaneous revisions.
+- Unsupported or contradictory requirements.
+- Research provider failures.
+- Partial results.
+- Saving and reopening.
+
+Provide a meaningful evaluation plan combining:
+
+- Unit tests.
+- Property-based tests where appropriate.
+- Integration tests.
+- Offline mock-provider testing.
+- Browser-level end-to-end testing.
+- Separately approved live evaluations.
+- Human assessment of recommendation quality.
+
+Review existing automated tests for assertions that unintentionally reinforce undesirable deterministic behavior.
+
+Identify tests that should be retained, revised, replaced or supplemented.
+
+Do not weaken existing legitimate acceptance criteria merely to make the refactor pass.
+
+Prioritize actual successful browser journeys over the total number of automated tests.
+
+Propose measurable acceptance criteria for:
+
+- Traveler intent accuracy.
+- Correction accuracy.
+- Interest fulfillment.
+- Recommendation relevance.
+- Restaurant diversity.
+- Establishment legitimacy.
+- Geographic accuracy.
+- Pricing coverage.
+- Budget correctness.
+- Conversational editing.
+- Data persistence.
+- Generation speed.
+- Cost per successful itinerary.
+- Failure recovery.
+
+Separate mandatory acceptance criteria from aspirational quality metrics.
+
+Do not execute tests or live evaluations yet.
+
+---
+
+# 15. Create a prioritized AI-DLC-compliant implementation roadmap
+
+Provide a concrete, sequenced implementation plan that another engineer could follow.
+
+Use the independent review's proposed roadmap as a starting point, but revise it where necessary based on the current repository and AI-DLC requirements.
+
+Consider the following preliminary sequence:
+
+Increment 0 — Requirements reconciliation, architectural amendment and diagnostic planning.
+
+Increment 1 — Unified conversational routing and authoritative traveler state.
+
+Increment 2 — Compound conversational revisions and persistent corrections.
+
+Increment 3 — Separation of structural validity, factual support and itinerary completeness.
+
+Increment 4 — Establishment identity, evidence and research improvements.
+
+Increment 5 — GPT orchestration, tool availability and repair improvements.
+
+Increment 6 — Integrated geographic planning and map consistency.
+
+Increment 7 — International pricing, financial calculations and budget-aware selection.
+
+Increment 8 — Missing mandatory functionality, including lodging where applicable.
+
+Increment 9 — Frontend integration, uncertainty communication and persistence consistency.
+
+Increment 10 — Offline regression verification and browser journeys.
+
+Increment 11 — Separately authorized live evaluation and comparison.
+
+Increment 12 — Documentation reconciliation, acceptance evidence and remaining AI-DLC obligations.
+
+These are proposed organizational increments, not authorization to begin them.
+
+Combine, reorder or simplify them if a different sequence is technically preferable.
+
+Do not create unnecessary administrative overhead or duplicate existing AI-DLC step numbering.
+
+For each recommended increment, provide:
+
+- Objective.
+- User-facing problem resolved.
+- Relevant architectural decision.
+- Relevant requirement IDs.
+- Exact files and functions affected.
+- Proposed changes.
+- Dependencies.
+- Data contract changes.
+- Existing functionality that must be preserved.
+- Tests to introduce or revise.
+- Acceptance criteria.
+- Risks.
+- Rollback approach.
+- Estimated implementation complexity.
+- Required AI-DLC documentation.
+- Whether separate approval is required.
+
+Identify which increments should be completed together to avoid temporarily breaking the application.
+
+Where practical, maintain a working application at the end of each increment.
+
+Identify the smallest coherent implementation sequence that would materially improve the product.
+
+Distinguish:
+
+- Essential work required for a functional MVP.
+- Essential work required for university compliance.
+- High-value quality improvements.
+- Optional improvements.
+- Post-submission improvements.
+
+We have limited development time and want to avoid spending significant effort on architectural perfection that does not materially improve the product.
+
+---
+
+# 16. Identify required decisions and approvals
+
+At the end of the assessment, provide a consolidated decision register.
+
+For each decision requiring our input, include:
+
+- A unique decision ID.
+- The specific decision required.
+- Available options.
+- Your recommended option.
+- The reasoning behind your recommendation.
+- Benefits and drawbacks.
+- Impact on application quality.
+- Impact on existing functionality.
+- Impact on AI-DLC compliance.
+- Financial implications.
+- Whether the decision is reversible.
+
+Do not ask us to make routine engineering decisions that you can reasonably resolve through the existing requirements and technical evidence.
+
+Only escalate decisions involving meaningful architectural tradeoffs, requirement amendments, expenditure, additional external services, irreversible changes or mandatory AI-DLC approval gates.
+
+Clearly distinguish future authorization for:
+
+- Architectural design approval.
+- AI-DLC documentation amendments.
+- Offline implementation.
+- Offline testing.
+- Live API testing.
+- Changes to financial allocations.
+- Changes to mandatory product requirements.
+- Introduction of new external services.
+- Permanent model selection.
+- Legacy component removal.
+- Formal acceptance.
+- Advancement to Build and Test.
+- Git commits and pushes.
+- Pull request merging.
+
+Approval of one category must not be interpreted as approval of the others unless explicitly stated.
+
+---
+
+# 17. Required final response
+
+Provide a structured architectural planning report organized into the following sections:
+
+1. Executive assessment.
+2. Current AI-DLC state and approval boundaries.
+3. Independent review verification and disagreements.
+4. Requirements and architectural conflict analysis.
+5. Confirmed root causes of current application failures.
+6. Recommended target architecture.
+7. Current versus proposed decision ownership.
+8. Conversational intelligence and state management design.
+9. Research and establishment verification design.
+10. GPT orchestration and tool design.
+11. Geographic planning and map design.
+12. Pricing, budgeting and currency design.
+13. Personalization and itinerary quality design.
+14. Frontend and persistence integration.
+15. Operational limits and expenditure assessment.
+16. File-by-file refactor recommendations.
+17. Prioritized implementation roadmap.
+18. Regression and acceptance testing plan.
+19. AI-DLC documentation amendment plan.
+20. Risks, compatibility and rollback.
+21. Consolidated decisions requiring our approval.
+22. Recommended next action.
+
+Provide an explicit recommendation for the sequence you would follow if you were responsible for delivering this application within our remaining university project timeline.
+
+Do not merely summarize the attached independent review.
+
+Translate its findings into a technically specific, repository-aware, AI-DLC-compliant implementation plan.
+
+---
+
+# 18. Non-negotiable constraints
+
+For this request:
+
+- Planning and design only.
+- No application implementation.
+- No source code modifications.
+- No test modifications or execution.
+- No repository file modifications.
+- No AI-DLC state changes.
+- No paid API calls.
+- No live Tavily research.
+- No geographic service requests.
+- No server launches or restarts.
+- No access to credentials, secrets or private traveler information.
+- No expenditure authorization changes.
+- No new external integrations.
+- No destination-specific solutions.
+- No deletion of legacy implementations.
+- No Git commits, pushes or merges.
+- Do not merge pull request #1.
+- Preserve existing approvals and historical evidence.
+- Preserve all mandatory project requirements unless a specific amendment is subsequently approved.
+- Preserve the existing frontend wherever practical.
+- Preserve factual integrity, security and user control.
+
+If repository instructions normally require updating audit.md or aidlc-state.md during this activity, prepare the proposed entries in your response and identify when they must be recorded following approval. Do not write them yet.
+
+Do not treat any recommendation in the attached report as authorization to implement it.
+
+Stop after presenting the complete proposed plan and decision register.
+
+Wait for our explicit approval before beginning any implementation or documentation changes.
+
+Our ultimate objective is to make Trotters an intelligent travel planner in which GPT can genuinely understand, research, reason, compare, personalize, plan and revise, supported by reliable software engineering infrastructure.
+
+We want architectural simplicity, factual reliability, strong conversational intelligence and successful real-world user experiences.
+
+Please begin the read-only assessment and planning process.
+```
+
+**AI Response**: Read the supplied Trotters-8091-review.md and checked 388 numbered excerpts against source. Presented D01–D07 and a proposed R0–R7 plan. No changes or testing in that turn. Recording was prohibited until documentation approval. Initial backfill call failed before append, so these entries follow the approval in physical recording order.
+
+**Context**: Construction U01 | Deferred request 1 of 2 preceding 8091-d01-d07-approved Reconstructed from visible conversation order. Original time unavailable.
+
+<!-- audit-event 8091-plan-input-deferred -->
+
+---
+
+
+## Backfill | Construction U01 | Deferred request 2 of 2 preceding 8091-d01-d07-approved
+
+**Timestamp**: 2026-12-16T04:41:05Z (UTC recording time)
+
+**User Input**:
+```text
+How long do you believe this will take?
+```
+
+**AI Response**: Estimated 3–5 hours to a first improved interactive build, 7–13 hours for core work and another 4–8+ hours for mandatory obligations. Estimates only. No action authorized. Logging deferred under the read-only instruction.
+
+**Context**: Construction U01 | Deferred request 2 of 2 preceding 8091-d01-d07-approved Reconstructed from visible conversation order. Original time unavailable.
+
+<!-- audit-event 8091-time-deferred -->
+
+---
+
+## Construction U01 | Documentation outcome and approval prompt
+
+**Timestamp**: 2026-12-16T04:45:08Z
+
+**AI Response**: Recorded the seven design decisions and deferred interactions. Reconciled the D04 discovery pool, D03 scoring, D05 schedule, D06 budget confirmation and D07 limits across affected documents. Prepared 25 numbered steps in construction/plans/U01-code-generation-plan.md. The first handoff uses an isolated browser rehearsal, with live proof separately gated. The existing combined question was superseded. No code changes, tests, provider activity, commits or publication.
+
+**Approval prompt**: Do you approve the 25-step plan as the sequence for U01 and authorize offline implementation and offline verification through the first browser handoff at step 13?
+
+**Context**: construction/plans/U01-8091-review.md. A requests changes. B explicitly covers both offline implementation and offline verification for steps 1–13 only. C specifies other scope. No later work or formal gate authorized.
+
+---
+
+
+## Interaction | Construction U01 | R1–R3
+
+**Timestamp**: 2026-12-16T05:09:16Z (UTC recording time)
+
+**User Input**:
+```text
+Ok let's do this 
+
+- **Focus all remaining development on the GPT-led architecture.**
+- Preserve Qwen as a recovery option without investing additional development effort in it beyond necessary compatibility.
+- Make GPT-5.4 mini the default once the refactored application demonstrates reliable performance.
+- Retain Qwen as an optional local alternative for users without API credentials.
+
+We have reviewed the updated U01-code-generation-plan.md,
+including the complete Interactive refactor section and the
+8091-planning-refactor.md architectural amendment.
+
+We approve implementation of R1–R3, steps 1–13, including
+the associated AI-DLC documentation updates.
+
+We separately and explicitly authorize offline verification,
+automated offline testing, integration testing and the offline
+browser rehearsal using the actual application frontend and
+isolated provider responses.
+
+Proceed autonomously through these approved steps, including
+necessary corrections to implementation defects identified
+during offline verification.
+
+Our highest priority is a functional, integrated, GPT-led
+interactive application.
+
+Please preserve the following implementation principles:
+
+1. GPT must genuinely control semantic interpretation,
+   personalization, research strategy, establishment selection,
+   itinerary construction, conversational modifications and
+   quality review.
+
+2. Remove or isolate unnecessary deterministic decision logic
+   from the 8091 path rather than building additional layers
+   around existing restrictions.
+
+3. The seven-factor recommendation scoring system must remain
+   advisory. It must never silently override an otherwise
+   eligible GPT recommendation.
+
+4. Preserve factual verification, evidence provenance,
+   traveler requirements, security, privacy, expenditure
+   safeguards and protected itinerary commitments.
+
+5. Ensure operational limits are configurable and transparent.
+   Record the first binding limitation during verification.
+   Avoid unnecessary premature completion or removal of
+   research and repair capabilities.
+
+6. Preserve application-wide behavior. Do not introduce
+   destination-specific solutions, curated venue lists or
+   special cases for historical evaluation destinations.
+
+7. Preserve the existing frontend wherever practical, the
+   original Qwen implementation on 8040 and the previous GPT
+   implementation on 8090. Keep GPT-5.4 mini as the active
+   model for the 8091 refactor.
+
+8. Maintain accurate AI-DLC documentation throughout the
+   implementation. Preserve historical decisions, failed
+   evaluations and outstanding requirements.
+
+9. Prioritize the complete first usable browser journey.
+   Do not delay the integrated workflow for optional
+   architectural improvements or visual polish.
+
+10. Do not treat successful offline verification as proof
+    of successful live GPT reasoning or independent research.
+
+Continue through R1–R3 without requesting repeated approval
+for routine implementation decisions within this scope.
+
+At the completion of step 13, stop for the planned first
+handoff and present:
+
+- What has been implemented.
+- What deterministic logic has been removed or isolated.
+- Which decisions GPT now controls.
+- Results of the offline browser rehearsal.
+- Evidence of compound corrections, saving and reopening.
+- Remaining limitations and unresolved defects.
+- Outstanding geographic, pricing and lodging work.
+- Updated AI-DLC status.
+- Your recommended next implementation and live verification
+  sequence.
+
+R4–R7 remain planned but are not yet authorized for
+implementation.
+
+We do not authorize live provider calls, paid API calls,
+additional expenditure, changes to protected financial
+enforcement, new external services, permanent model changes,
+legacy removal, Git commits or pushes, PR merging, formal
+acceptance or advancement to Build and Test.
+
+Preserve the existing $30 project expenditure ceiling.
+
+Please begin the authorized implementation and offline
+verification now.
+```
+
+**AI Response**: Authorized steps 1–13 and offline verification. Model change conditional on future decision. No live calls or publication.
+
+**Context**: Construction U01 | R1–R3
+
+<!-- audit-event 8091-r1-r3-go -->
+
+---
+
+## Implementation handoff | Construction U01 | R1–R3
+
+Recorded 2026-12-16T05:29:18+00:00 UTC
+
+The team authorized steps 1–13 and offline tests only. Implemented active traveler facts, scoped compound drafts, independent evidence checks, advisory scores, shared research accounting, adaptive tool review and atomic save checks in the agent path. Kept the existing frontend and reused unchanged validators and transport controls. Corrected defects during isolated verification. See [browser results, limits and remaining risks](construction/U01/code/implementation-verification.md#8091-r1r3-offline-handoff). The final offline suite passed 405 tests with one deprecation warning. Synthetic responses establish wiring only.
+
+Stopped at the first handoff. Temporary loopback rehearsal closed. Existing applications untouched. No new services, live calls, spending, ledger policy changes, default changes, commits, pushes, PR operations or stage advances. Qwen remains a recovery option. GPT promotion depends on reliability and separate authorization. Steps 14–25 remain pending.
+
+---
+
+
+## Interaction | Construction U01 | R1–R3 offline refinements
+
+**Timestamp**: 2026-12-16T05:37:42Z (UTC recording time)
+
+**User Input**:
+```text
+Thank you for completing the R1–R3 implementation and offline
+browser rehearsal.
+
+We are pleased with the architectural progress. However, after
+observing the simulated browser workflow, we have three concerns
+that we want addressed before proceeding to live evaluation or
+R4–R5.
+
+Please investigate these concerns against the actual refactored
+implementation and distinguish between limitations of the scripted
+offline scenario, remaining architectural limitations and frontend
+UX issues.
+
+We authorize targeted R1–R3 corrections and associated offline
+verification for the following items, subject to the existing
+AI-DLC requirements and approved architectural boundaries.
+
+1. SIMPLIFY THE TRIP CONFIRMATION SUMMARY
+
+The trip confirmation summary currently exposes too many
+individual categories, labels and information bubbles.
+
+Fields such as Mode, Food Preferences and other internal
+classifications make the experience feel unnecessarily technical
+and complicated.
+
+We want the summary to be concise, natural, visually clean and
+comprehensive.
+
+For example:
+
+Your trip to York
+
+June 12, 2030 · 2 adults · $120 per person
+
+You're interested in exploring York's printmaking scene and
+trying pancakes. Your accommodation is already booked and
+excluded from your budget.
+
+Does everything look right, or would you like to change anything?
+
+[Build my itinerary] [View details]
+
+Use this as an illustrative UX direction, not a destination-specific
+template.
+
+The default summary should communicate the essential information
+without presenting every internal preference field separately.
+
+Where appropriate, GPT should produce a concise and personalized
+natural-language summary grounded in the authoritative traveler
+requirements.
+
+Python should verify consistency with confirmed facts.
+
+Preserve all underlying structured requirements and mandatory
+confirmation obligations.
+
+Keep important constraints, unresolved ambiguities, strict limits
+and material exclusions visible.
+
+Additional nonessential information may be placed in an expandable
+View details section.
+
+Do not remove underlying information simply to simplify the UI.
+
+2. PREVENT REPETITIVE RECOMMENDATIONS DURING INITIAL GENERATION
+
+We understand that the offline York scenario appears to have
+deliberately included two pancake restaurants to test whether the
+application could process a subsequent compound correction.
+
+Please confirm whether this repetition was explicitly scripted
+into the offline fixture.
+
+Our concern is that the application should proactively avoid
+unnecessary repetition during initial generation.
+
+The traveler should not need to correct an obviously repetitive
+itinerary before receiving appropriate recommendations.
+
+Review the actual current GPT instructions, traveler requirement
+representation, frequency handling, research strategy, candidate
+selection, quality assessment and final review process.
+
+Determine whether GPT is currently equipped to distinguish
+between:
+
+- A one-time experience.
+- A general preference.
+- An ongoing interest.
+- An explicit recurring request.
+- A strict requirement.
+- An exclusion.
+- An example of something the traveler might enjoy.
+
+For example:
+
+"I want to try pancakes" should generally be interpreted as an
+opportunity to try pancakes.
+
+"I want pancakes every morning" should be understood as an
+intentional recurring request.
+
+"I enjoy Italian food" should influence recommendations without
+automatically dominating every meal.
+
+"I want to experience local cuisine" may appropriately influence
+multiple meals.
+
+These are illustrative examples only.
+
+Do not introduce pancake-specific rules, destination-specific
+logic, hardcoded cuisine limits or universal numerical frequency
+restrictions.
+
+GPT should interpret the appropriate frequency and importance
+of each preference contextually.
+
+The planner should proactively evaluate whether the initial
+itinerary:
+
+- Overrepresents a particular food, activity or interest.
+- Neglects other requested experiences.
+- Contains unnecessarily similar establishments.
+- Provides meaningful variety.
+- Reflects the traveler's actual priorities.
+- Appropriately distinguishes intentional repetition from
+  accidental repetition.
+
+When the initial itinerary is unnecessarily repetitive, GPT
+should be able to conduct additional research and improve it
+before presenting it to the traveler, subject to remaining
+authorized resources.
+
+Preserve the existing deliberately repetitive regression case
+because it tests conversational recovery.
+
+Additionally, introduce an independent offline scenario that
+tests whether the quality review and repair architecture can
+identify and address unnecessary repetition before the first
+itinerary is presented.
+
+Do not claim that scripted offline tests demonstrate actual
+model intelligence.
+
+Include initial recommendation diversity and preference frequency
+as explicit criteria in the forthcoming live evaluation.
+
+3. CONTINUOUS CONVERSATIONAL EDITING WITHOUT SAVING
+
+During the browser demonstration, it appeared that the traveler
+needed to save the itinerary before continuing to make changes.
+
+The implementation report states that compound edits before
+saving were successfully verified.
+
+Please clarify whether saving was performed exclusively to test
+persistence or whether any current application behavior requires
+saving before further conversational interaction.
+
+Our intended experience is a continuous conversation.
+
+After generating an itinerary, the traveler should immediately
+be able to continue chatting and request additional modifications.
+
+They should be able to:
+
+- Ask questions about the itinerary.
+- Request additional recommendations.
+- Replace establishments.
+- Remove activities.
+- Change multiple details simultaneously.
+- Request fresh research.
+- Modify preferences.
+- Adjust the schedule.
+- Make successive revisions.
+- Review and apply changes.
+- Discard changes.
+- Continue interacting without saving.
+
+Saving should be an optional persistence action that the traveler
+can perform whenever they are ready.
+
+It must not be a prerequisite for continuing the conversation.
+
+Distinguish between applying changes to the current working
+itinerary and permanently saving an itinerary.
+
+Preserve explicit acceptance requirements, protected visits,
+version checks, ownership, rollback and safeguards against
+unintended modifications.
+
+Review the frontend experience as well as backend functionality.
+
+The chat composer should remain visible or readily accessible
+after generation, and it should be obvious that the traveler
+can continue interacting naturally.
+
+The prominence or placement of the Save Trip button should not
+suggest that saving is required before editing.
+
+Perform an additional offline browser rehearsal demonstrating:
+
+1. Entering an initial trip request.
+2. Receiving a concise confirmation summary.
+3. Generating an itinerary.
+4. Requesting a compound modification without saving.
+5. Applying the proposed changes.
+6. Making another conversational modification without saving.
+7. Asking a question about the updated itinerary.
+8. Making a further modification requiring simulated fresh
+   research.
+9. Saving the trip for the first time.
+10. Refreshing and reopening the final accepted itinerary.
+
+Verify that intermediate modifications, preferences and
+corrections survive throughout this workflow.
+
+4. IMPLEMENTATION AND AUTHORIZATION BOUNDARIES
+
+Treat these as targeted refinements to R1–R3.
+
+Preserve the approved architecture, application-wide approach,
+AI-DLC documentation and existing functionality.
+
+Do not introduce additional deterministic conversational
+interpretation or unnecessary architectural complexity.
+
+Do not compensate for model limitations through destination-specific
+rules or scripted production responses.
+
+We authorize the necessary targeted implementation corrections,
+offline automated tests, offline browser verification and
+corresponding AI-DLC documentation updates.
+
+Do not initiate live provider calls, paid evaluations, server
+restarts involving live providers, R4–R7 implementation, Git
+commits, pushes, merges or subsequent AI-DLC stages.
+
+After completing these refinements, present:
+
+- Which observed behaviors were deliberately scripted.
+- Which issues were genuine implementation or UX limitations.
+- What was corrected.
+- How initial recommendation diversity is addressed.
+- How unsaved conversational revisions are maintained.
+- The results of the updated offline browser rehearsal.
+- Remaining uncertainties requiring live GPT verification.
+
+Please include screenshots of the revised confirmation summary,
+the initial itinerary and the continuous editing experience.
+
+Stop for our review before proceeding to live evaluation.
+```
+
+**AI Response**: Authorized summary, diversity review, unsaved revision UX and offline verification only. Preserve later gates. Results appended at handoff.
+
+**Context**: Construction U01 | R1–R3 offline refinements
+
+<!-- audit-event r13-targeted-ux-20261216 -->
+
+---
+
+## Targeted R1–R3 follow-up | Construction U01
+
+Recorded 2026-12-16T05:45:17+00:00 UTC
+
+Verified the original scripted repetition and optional save behavior. Changed the summary, frequency guidance, evidence review and apply, discard, undo and save controls. Rehearsed three unsaved modifications, a question, simulated research and first save with refresh. Verified rollback separately. [Recorded results](construction/U01/code/implementation-verification.md#continuous-editing-rehearsal) and extended future first-presentation observations. Offline suite passed 412 tests. Stopped for review with no live providers, spending, further implementation slices, Git publication or stage change.
+
+---
+
+
+## Interaction | Construction U01 | Step 8.13
+
+**Timestamp**: 2026-12-16T05:48:01Z (UTC recording time)
+
+**User Input**:
+```text
+Let's proceed with a focused live interaction
+```
+
+**AI Response**: One focused live interaction authorized within remaining existing limits. Verify launch prerequisites first. No broader change or publication.
+
+**Context**: Construction U01 | Step 8.13
+
+<!-- audit-event r13-focused-live-start -->
+
+---
+
+## Focused live interaction outcome | Construction U01 | Step 8.13
+
+Recorded 2026-12-16T05:50:46Z UTC
+
+The previous 8091 listener served revision 41 with expired admission. Requested a user-side restart of 8091 only and confirmation of the launcher conditions. Confirmed updated agent revision 43, renewed window and promotional coverage. One Paris conversation stopped at validation after five settled interview calls. USD 0.00882825 estimated, no research or generation. Reproduced validation errors offline with illustrative inputs. [Evidence](construction/U01/code/implementation-verification.md#focused-live-paris-interaction--16-december-2026). No application code changes, additional sessions, publication or gate advance.
+
+---
+
+
+## Interaction | Construction U01 | R1–R3 contract corrections
+
+**Timestamp**: 2026-12-16T05:55:27Z (UTC recording time)
+
+**User Input**:
+```text
+I am concerned about the outcome of this live interaction.
+
+The purpose of the independent architectural review and the
+subsequent R1–R3 refactor was specifically to eliminate
+unnecessary deterministic interference, improve GPT's ability
+to interpret traveler requests and prevent situations where
+valid traveler information is rejected or lost.
+
+The first genuine live interaction failed before itinerary
+generation despite the traveler providing a comprehensive,
+clear and understandable request.
+
+The fact that 405 automated tests passed while this ordinary
+live interaction failed also raises concerns about whether our
+current verification strategy adequately represents actual
+model behavior.
+
+I agree that the immediate intake defect must be corrected.
+
+However, I do not want another narrowly targeted correction
+that resolves only the specific representations encountered
+in this Paris example.
+
+We need an application-wide correction of the underlying
+contract and validation problem.
+
+We authorize the following corrective work within R1–R3,
+including necessary source code changes, AI-DLC documentation
+updates and offline verification.
+
+Do not proceed with R4–R7 yet.
+
+1. INVESTIGATE WHY THE ORIGINAL REFACTOR DID NOT PREVENT THIS
+
+Review the actual refactored implementation against the original
+independent architectural review and approved R1–R3 objectives.
+
+Identify which architectural problems have genuinely been
+resolved and which remain.
+
+Specifically investigate:
+
+- Where GPT's semantic decisions are still rejected,
+  overridden, intercepted or silently modified.
+- Where GPT is required to predict an internal representation
+  that is not enforced by its structured output schema.
+- Where one invalid field can cause otherwise correct
+  information to be lost.
+- Where Python continues to make semantic decisions that
+  should belong to GPT.
+- Where deterministic clarification logic can override
+  sufficiently complete traveler information.
+- Where application defaults are incorrectly treated as
+  missing traveler requirements.
+- Where technical validation failures are incorrectly
+  presented as traveler ambiguity.
+- Where the implemented architecture differs from the
+  approved architectural design.
+
+Distinguish confirmed defects from hypotheses.
+
+Do not claim to know the exact rejected live model values
+when that evidence was not recorded.
+
+2. CORRECT THE MODEL-TO-APPLICATION DATA CONTRACT
+   APPLICATION-WIDE
+
+Audit every active GPT input and output contract in the
+refactored 8091 implementation.
+
+This includes:
+
+- Initial intake.
+- Traveler preferences.
+- Traveler counts and group composition.
+- Budget interpretation.
+- Dates and duration.
+- Accommodation status.
+- Preference strength.
+- Frequency and quantity.
+- Activity pace.
+- Research tool arguments.
+- Establishment registration.
+- Evidence and claim interpretation.
+- Price and currency representations.
+- Geographic tool arguments.
+- Schedule generation.
+- Quality review.
+- Conversational modifications.
+- Compound revisions.
+
+For every model-generated field, determine:
+
+- What representation GPT is instructed to provide.
+- What representation the structured schema permits.
+- What representation Python actually expects.
+- Whether these representations are compatible.
+- Whether unknown, unspecified, tentative and flexible
+  information can be expressed appropriately.
+- What happens when validation fails.
+
+Correct mismatches at their architectural source.
+
+Use properly typed OpenAI structured output and function
+calling schemas wherever appropriate.
+
+The model should not be permitted or instructed to return
+arbitrary free-form values for fields that require integers,
+booleans, constrained enumerations or other specific types.
+
+At the same time, do not force nuanced traveler preferences
+into unnecessarily restrictive representations.
+
+For example, an unspecified daily activity count must be
+representable without forcing the traveler to provide an
+arbitrary integer.
+
+A flexible preference should be representable without
+inventing a strict numerical constraint.
+
+An approximate budget should preserve its approximate nature.
+
+A description of group composition should remain available
+alongside the validated numerical traveler count.
+
+Prefer a single authoritative typed contract from which model
+schemas, backend validation and relevant frontend representations
+are derived wherever technically appropriate.
+
+Avoid maintaining multiple independently defined contracts
+that can become inconsistent.
+
+3. PRESERVE VALID INFORMATION DURING VALIDATION
+
+A single invalid or unsupported field must not erase otherwise
+correct information from the same traveler message.
+
+Design field-level validation and recovery that:
+
+- Preserves supported, independently valid facts.
+- Preserves previously confirmed requirements.
+- Identifies the exact field or related group of fields
+  that failed.
+- Distinguishes formatting failures from semantic conflicts.
+- Allows internal correction of invalid representations.
+- Prevents stale values from overriding legitimate corrections.
+- Prevents contradictory related facts from being committed
+  independently.
+- Preserves the accepted itinerary during failed amendments.
+
+If the model correctly identifies Paris, May 15, two adults,
+art galleries, local experiences, crêpes, booked accommodation
+and a €150 budget, an invalid representation of daily pace
+must not cause the destination, traveler count or other
+independent facts to disappear.
+
+Do not implement this through an expanding collection of
+hardcoded English phrase conversions, destination-specific
+exceptions or keyword-based repair rules.
+
+4. DISTINGUISH TECHNICAL RECOVERY FROM TRAVELER CLARIFICATION
+
+The traveler should never have to correct an internal
+disagreement between the LLM output schema and Python's
+expected data representation.
+
+When a representation fails validation, determine whether
+the original traveler message already provides enough
+information to resolve it.
+
+If the value can be safely corrected through deterministic
+type handling or bounded GPT-assisted internal repair, do so
+without asking the traveler to repeat themselves.
+
+Expose precise, actionable validation feedback to GPT.
+
+Keep internal repairs within approved resource, privacy,
+financial and retry limits.
+
+Do not automatically retry uncertain paid dispatches.
+
+If technical recovery is exhausted, report an honest technical
+problem while preserving valid information.
+
+Do not disguise an application error as missing traveler
+information.
+
+Only ask the traveler a clarification question when there is
+genuine unresolved ambiguity, missing mandatory information,
+a material contradiction or a required confirmation.
+
+5. REASSESS WHAT INFORMATION IS ACTUALLY REQUIRED
+
+Review every condition that prevents an adequately specified
+trip from progressing to generation.
+
+For each required field, identify the corresponding approved
+functional requirement, business rule or genuine technical
+dependency.
+
+Determine whether the application currently requires the
+traveler to explicitly specify information that GPT could
+reasonably infer, propose or leave unspecified.
+
+Examples include:
+
+- Whether an approximate budget is strict.
+- An exact number of activities per day.
+- Individual category allocations.
+- A predetermined travel mode.
+- An explicit numerical pace.
+- Information that is already stated in natural language.
+
+Preserve mandatory requirements.
+
+Where a proposed budget allocation requires confirmation,
+GPT should propose an appropriate allocation for confirmation
+rather than requiring the traveler to calculate it.
+
+If existing mandatory requirements prevent a natural
+interaction, identify the specific conflict and recommend
+an appropriate AI-DLC amendment.
+
+Do not silently change approved requirements.
+
+6. PREVENT REPETITIVE CLARIFICATION LOOPS
+
+Implement reliable progress tracking for conversational intake.
+
+The application must recognize when:
+
+- A requested fact has already been provided.
+- A traveler has already answered a clarification.
+- The same validation issue has occurred repeatedly.
+- A clarification would not produce meaningful new information.
+- The underlying issue is technical rather than semantic.
+
+Do not repeatedly ask for information that is already available
+in the active traveler state or current user message.
+
+Do not allow an invalid field to trigger a sequence of unrelated
+clarification questions.
+
+Preserve conversational continuity.
+
+7. VERIFY THE ACTUAL DIVISION OF GPT AND PYTHON RESPONSIBILITY
+
+Provide an updated decision-ownership assessment after making
+these corrections.
+
+For each remaining deterministic rule in the active intake and
+planning path, explain whether it is:
+
+- A mandatory product requirement.
+- A security or privacy safeguard.
+- A factual integrity safeguard.
+- A financial safeguard.
+- A structural data requirement.
+- A discretionary implementation decision.
+- A legacy accommodation.
+
+Remove or simplify unnecessary deterministic semantic
+intervention.
+
+GPT should interpret what the traveler means.
+
+Python should validate trustworthy representations, perform
+reliable calculations and enforce actual application invariants.
+
+Do not make Python a second competing natural-language
+interpreter.
+
+8. IMPROVE THE OFFLINE VERIFICATION STRATEGY
+
+Investigate why the existing offline automated tests failed
+to expose this defect.
+
+Do not simply add a test with the exact expected response
+for the Paris request.
+
+Introduce contract-level verification that tests whether
+valid model schema outputs are compatible with downstream
+application expectations.
+
+Include appropriate tests for:
+
+- Optional and unspecified values.
+- Flexible preferences.
+- Approximate and strict budgets.
+- Group composition and traveler counts.
+- Multiple valid facts alongside one invalid field.
+- Previously confirmed information surviving a correction.
+- Internal repair of malformed representations.
+- Repeated clarification prevention.
+- Compound requests.
+- Different languages and currency formats.
+- Natural messages containing sufficient information.
+- Downstream planning tool contracts.
+- Model output that is schema-valid but semantically incomplete.
+- Typed serialization and deserialization round trips.
+
+Use property-based testing where appropriate.
+
+Distinguish tests that verify integration wiring from tests
+that genuinely assess model behavior.
+
+Do not use scripted successful outputs as evidence that
+GPT independently understands real travelers.
+
+9. USE THE FAILED PARIS REQUEST AS AN END-TO-END REGRESSION
+
+The following request should be retained as a regression
+scenario:
+
+[Private Paris regression text and itinerary details withheld. Retain a single food wish, variety, budget scope and lodging exclusion.]
+
+The application should be capable of reaching a concise,
+accurate confirmation summary without unnecessary clarification.
+
+Do not implement any Paris-specific behavior.
+
+Verify equivalent behavior using substantially different
+requests, destinations, traveler compositions and preferences.
+
+10. IMPROVE DIAGNOSTIC VISIBILITY
+
+The current inability to identify exact causes of live failures
+makes it unnecessarily difficult to distinguish model mistakes
+from application defects.
+
+Improve privacy-preserving diagnostics to capture:
+
+- The processing stage.
+- The affected field.
+- Expected data type.
+- Received data type.
+- Validation failure category.
+- Whether the field was retained, rejected or repaired.
+- Whether other valid facts survived.
+- Whether GPT received corrective feedback.
+- Whether a clarification resulted from application logic
+  or model interpretation.
+- The first binding operational limit.
+
+Do not persist credentials, private traveler messages,
+raw provider payloads or sensitive personal information.
+
+11. AUTHORIZATION AND STOPPING BOUNDARY
+
+We authorize these application-wide contract corrections
+within the existing R1–R3 scope, associated AI-DLC
+documentation updates and offline verification.
+
+Do not implement R4–R7 functionality.
+
+Do not change protected financial controls, mandatory product
+requirements, providers or model selection without separate
+approval.
+
+Do not execute additional live provider calls, paid API calls,
+Git commits, pushes, merges or server restarts at this stage.
+
+Once the corrections are complete, present:
+
+1. The actual underlying root causes.
+2. Why the previous implementation and tests missed them.
+3. Every model-to-application contract mismatch identified.
+4. Which deterministic restrictions were removed or retained.
+5. How independently valid traveler information is preserved.
+6. How unnecessary clarification loops are prevented.
+7. How internal technical recovery works.
+8. What offline verification demonstrated.
+9. Remaining limitations requiring live verification.
+10. A proposed focused live verification sequence.
+
+Stop for approval before another live interaction.
+
+Our objective is to resolve the underlying architectural
+problem once, across the entire application, without continuing
+a cycle of destination-specific or representation-specific
+patches.
+```
+
+**AI Response**: Authorized offline contract correction and verification only. No live calls, restarts, financial policy changes, commits or subsequent slices.
+
+**Context**: Construction U01 | R1–R3 contract corrections
+
+<!-- audit-event r13-contract-20261216 -->
+
+---
+
+## Outcome | Construction U01 · R1–R3 contract corrections
+
+**Timestamp**: 2026-12-16T06:12:13Z (UTC recording time)
+
+**AI Response**: Completed the local corrective work authorized in r13-contract-20261216. Replaced generic string facts, staged independent changes and related groups, separated technical correction from clarification, scoped planning schemas and recorded redacted outcomes. Preserved the failed live result. The exact rejected live values remain unknown. Offline checks passed 433 tests, including the scripted Paris confirmation, Spanish group allocation, malformed fields, no-progress and saved-trip failure cases. No live reasoning or browser result claimed. See construction/U01/code/implementation-verification.md, 8091 contract correction and decision ownership. No paid calls, restart, provider or financial change, commit, push, merge or advancement. Await approval before additional live work.
+
+<!-- audit-event r13-contract-outcome-20261216 -->
+
+---
+
+
+## Interaction | Construction U01 | Independent traveler verification
+
+**Timestamp**: 2026-12-16T06:18:59Z (UTC recording time)
+
+**User Input**:
+```text
+We approve one focused live interactive verification using the corrected 8091 implementation.
+
+However, I would like to choose the destination and submit the traveler request myself through the actual application.
+
+I want to evaluate whether the architectural corrections generalize to a previously unseen destination and a naturally written request that has not been used during development or offline verification.
+
+Please verify authenticated provider availability, remaining expenditure and promotional coverage, and restart only the corrected 8091 application.
+
+Open the application for me and allow me to conduct the interaction independently.
+
+Do not submit a traveler request on my behalf, preconfigure the destination, prepare destination-specific research, modify the application in anticipation of my request or guide me toward particular wording.
+
+Preserve privacy-safe diagnostic information so that we can investigate any failures afterward.
+
+Maintain all existing financial safeguards and the $30 project expenditure ceiling.
+
+Do not begin R4–R7, make additional implementation changes, or initiate other live evaluations.
+
+Retain the original Paris request as a subsequent regression test.
+
+Once the corrected application is ready, let me know and wait for me to interact with it.
+```
+
+**AI Response**: Authorized one user-led interaction. Verified promotional balance and ledger. Mac Terminal required to renew authenticated access because the restricted shell cannot resolve provider hosts. No traveler request, implementation or additional evaluation.
+
+**Context**: Construction U01 | Independent traveler verification
+
+<!-- audit-event r13-user-led-20261216 -->
+
+---
+
+## Outcome | Construction U01 · User-led verification setup
+
+**Timestamp**: 2026-12-16T06:20:01Z
+
+**AI Response**: Verified promotional coverage, fresh 8091 listener in the corrected checkout and authenticated launcher renewal to 07:19:49 UTC with 39 local research permits and USD 2.473653 interactive allowance. Reserved all traveler input for the user. Keep Paris for later. No implementation or other evaluation.
+
+---
+
+
+## Interaction | Construction U01 | User-led 8091 intake result
+
+**Timestamp**: 2026-12-16T06:22:11Z (UTC recording time)
+
+**User Input**:
+```text
+It just returned this: 
+
+1. [Private London intake withheld. Incomplete duration-based request.]
+2. **trotters**I couldn’t validate the update. I kept the valid details for review. No itinerary changes were applied.
+```
+
+**AI Response**: Read-only diagnosis. Both completed interview replies retained destination, party fields, spending style and four needs. Budget amount and lodging status were unresolved. Neither response used the clarification route. Internal repair bound first. Start and end populated despite duration-only input, provenance unknown. Two settled calls cost USD 0.00589875. No recommendation research, changes, restart or repeat. Recommend separating missing facts from technical errors and representing duration independently. Await review.
+
+**Context**: Construction U01 | User-led 8091 intake result
+
+<!-- audit-event r13-london-intake-20261216 -->
+
+---
+
+
+## Interaction | Construction U01 | R1–R3 conversational intake
+
+**Timestamp**: 2026-12-16T06:34:56Z (UTC recording time)
+
+**User Input**:
+```text
+I want to take a step back and simplify our approach.
+
+We have now conducted multiple architectural assessments,
+implemented substantial refactoring, corrected data contracts
+and passed over 400 automated tests. Despite this, two ordinary
+live traveler requests have failed before itinerary generation.
+
+We cannot continue going through repeated cycles of adding
+validation, testing scripted responses, encountering a new
+live failure and adding further restrictions.
+
+I want to prioritize working software and architectural
+simplicity.
+
+We are authorizing a focused simplification or replacement
+of the conversational intake layer within the existing
+GPT-led 8091 application, subject to our AI-DLC requirements.
+
+I do not want another comprehensive architectural assessment
+or a new application-wide refactor.
+
+OUR OBJECTIVE
+
+Trotters should feel as natural as having a conversation
+with ChatGPT about planning a vacation.
+
+A traveler should be able to begin with an incomplete,
+informal request, discuss their preferences, ask questions,
+provide corrections and gradually establish their trip details.
+
+Once sufficient information is available and the traveler
+confirms the trip, GPT should independently research the web
+using authenticated Tavily, evaluate actual establishments,
+and generate a personalized, evidence-backed itinerary through
+our existing planning architecture.
+
+We are simplifying the conversation leading up to itinerary
+generation. We are not removing research, establishment
+verification, structured itinerary generation, financial
+calculations, maps, persistence or factual safeguards.
+
+ARCHITECTURAL DIRECTION
+
+Give GPT-5.4 mini primary responsibility for conducting the
+conversation, understanding traveler intent, interpreting
+corrections, determining what information is missing and
+asking appropriate follow-up questions.
+
+Allow GPT to respond naturally during ordinary conversation.
+
+Preserve relevant conversational context and authoritative
+traveler decisions without forcing the model to construct
+a complete itinerary-ready trip specification after every
+message.
+
+An incomplete conversation is a valid application state.
+
+Missing information is not a technical validation failure.
+
+The application should distinguish between information that
+has not yet been provided, information intentionally left
+flexible and information that is actually invalid.
+
+Preserve independently valid information throughout the
+conversation.
+
+Use structured outputs where they provide genuine value,
+including authoritative state updates, tool calls, trip
+confirmation and itinerary generation.
+
+Enforce mandatory generation requirements at the appropriate
+boundary before generating the itinerary.
+
+Consider whether a simpler native OpenAI Responses API
+conversation with relevant context, optional incremental
+state updates and an explicit trip preparation or confirmation
+operation can replace the existing intake machinery.
+
+You may bypass, consolidate or replace existing conversational
+components on the 8091 path where this produces a simpler and
+more reliable implementation.
+
+Do not retain unnecessary complexity solely because it was
+previously implemented.
+
+Do not introduce:
+
+- Additional keyword-based natural-language interpretation.
+- Destination-specific fixes.
+- Extensive phrase-normalization dictionaries.
+- Predetermined conversational scripts.
+- Additional competing interpreters.
+- Unnecessary mandatory fields.
+- More layers of validation and fallback logic to compensate
+  for unnecessary existing restrictions.
+- Additional AI agents or orchestration frameworks.
+
+Prefer removing unnecessary logic over adding exceptions.
+
+Python should provide reliable application infrastructure,
+tool execution, persistence, calculations, security, factual
+verification and enforcement of actual mandatory requirements.
+
+It should not act as a second natural-language interpreter
+that continuously overrides GPT.
+
+PRESERVE EXISTING WORK
+
+Preserve the following wherever practical:
+
+- Existing redesigned frontend.
+- GPT-5.4 mini integration.
+- Authenticated Tavily web research.
+- Existing evidence and establishment services.
+- GPT-led itinerary generation.
+- Conversational revisions.
+- Geographic and financial services.
+- SQLite persistence.
+- Existing security and expenditure safeguards.
+- Historical implementations on 8040 and 8090.
+
+Do not create another competing application or planner.
+
+Keep the changes focused on the conversational boundary
+unless a directly related integration defect must be resolved.
+
+AI-DLC COMPLIANCE
+
+Continue following the existing AI-DLC process.
+
+Review the relevant approved requirements and distinguish
+mandatory product behavior from historical implementation
+decisions.
+
+Document the justified architectural simplification and
+update the affected design records, code generation plan,
+audit.md and aidlc-state.md as appropriate.
+
+Preserve requirements traceability, previous decisions,
+historical failures and outstanding obligations.
+
+We authorize the necessary design documentation amendments,
+implementation and offline verification within this corrective
+R1–R3 scope, wherever permitted by the governing workflow.
+
+If a genuine mandatory approval gate or material requirement
+change is encountered, identify it specifically before
+proceeding with the affected work.
+
+Do not restart the entire AI-DLC process unnecessarily.
+
+VERIFICATION PRIORITY
+
+The primary measure of success is whether an ordinary traveler
+can successfully interact with the actual application.
+
+Keep appropriate automated tests, but do not prioritize
+increasing the test count.
+
+Verify that:
+
+1. A traveler can begin with an incomplete request.
+2. GPT can ask natural follow-up questions.
+3. Missing information does not produce technical errors.
+4. Previously provided information is retained.
+5. A duration does not result in invented calendar dates.
+6. Corrections replace outdated information.
+7. Flexible preferences do not require arbitrary numerical
+   answers.
+8. Travelers are not required to repeat information.
+9. The application can reach a concise trip confirmation.
+10. The confirmed trip passes correctly into the existing
+    web-researched itinerary generation workflow.
+
+Include the previous London and Paris failures as regression
+cases, but do not optimize specifically for those messages.
+
+Once the simplified implementation is complete and essential
+offline checks pass, stop for a focused live verification.
+
+I want to personally enter a previously unseen traveler
+request through the actual application without giving you
+the destination or wording beforehand.
+
+Do not use scripted provider responses as evidence that
+the live GPT conversation works.
+
+FINAL HANDOFF
+
+Keep the completion report concise.
+
+Explain:
+
+- What you removed or simplified.
+- What GPT now controls.
+- What Python still controls and why.
+- Whether any new restrictions were introduced.
+- Whether the conversational architecture is materially
+  simpler than before.
+- What remains unverified.
+- How we can begin the next genuine live interaction.
+
+Do not proceed to R4–R7 yet.
+
+Do not execute additional paid provider calls or initiate
+live testing until separately approved.
+
+Preserve the existing $30 project ceiling and all financial
+controls.
+
+Do not commit, push, merge, change the permanent default
+provider or advance to formal acceptance or Build and Test.
+
+Please prioritize the smallest reliable implementation that
+achieves this objective.
+
+We need a working conversational travel planner, not another
+increasingly elaborate intake system.
+```
+
+**AI Response**: Authorized focused design amendment, implementation and offline checks. Keep independent live interaction, restart, later slices, financial and provider changes, Git actions and formal gates on hold.
+
+**Context**: Construction U01 | R1–R3 conversational intake
+
+<!-- audit-event r13-chat-simplify-20261216 -->
+
+---
+
+## Outcome | Construction U01 · R1–R3 conversational intake
+
+**Timestamp**: 2026-12-16T06:40:50Z
+
+**AI Response**: Completed the authorized design, implementation and offline checks. Replaced compulsory structured intake with natural text and an optional update_trip operation. Preserved independent changes, undated timing, explicit preparation and traveler confirmation. Retained previous live failures. In-process regressions and full offline checks passed. Live model behavior remains unknown. No provider calls, server restart, financial or model changes, Git actions or stage advancement. Await a separately approved user-led interaction.
+
+<!-- audit-event r13-chat-simplify-outcome-20261216 -->
+
+---
+
+
+## Interaction | Construction U01 | User-led live interaction after simplification
+
+**Timestamp**: 2026-12-16T06:41:56Z (UTC recording time)
+
+**User Input**:
+```text
+Let's do a live interaction
+```
+
+**AI Response**: Authorized one user-led interaction. Checked grants and ledger. Request Mac Terminal restart of 8091 only for provider checks because shell cannot resolve provider hosts. Leave traveler input to user.
+
+**Context**: Construction U01 | User-led live interaction after simplification
+
+<!-- audit-event r13-simple-user-live-20261216 -->
+
+---
+
+## Outcome | Construction U01 · Simplified intake activation
+
+**Timestamp**: 2026-12-16T06:42:27Z
+
+**AI Response**: Observed a new listener on 8091 in the amended checkout with authenticated launcher renewal through 07:42:21 UTC, USD 2.46775425 interactive allowance and 39 local research permits. No traveler message submitted by the assistant. Live conversational outcome pending user interaction.
+
+---
+
+
+## Interaction | Construction U01 | Live user-led Rome intake
+
+**Timestamp**: 2026-12-16T06:46:43Z (UTC recording time)
+
+**User Input**:
+```text
+Why did it just do this again: 
+
+1. [Private Rome intake withheld. See settlement evidence.]
+2. **trotters**Chat paused. Prior answers preserved. Unusable or unadmitted evaluation response
+```
+
+**AI Response**: Read-only investigation. Token preflight admitted 1993 inputs and 2000 maximum outputs. USD 0.01049475 held, no settled receipt or retry. Provider dashboard at 06:46 UTC matched 365 earlier settled calls and 1454490 tokens. Recent errors unavailable. Failure before traveler validation. Do not infer a charge or clear the hold. No code changes, restart, research or repeat.
+
+**Context**: Construction U01 | Live user-led Rome intake
+
+<!-- audit-event r13-rome-user-chat-20261216 -->
+
+---
+
+
+## Interaction | Construction U01 | 8091 transport
+
+**Timestamp**: 2026-12-16T06:53:11Z (UTC recording time)
+
+**User Input**:
+```text
+We have now experienced three consecutive failed live
+interactions across Paris, London and Rome, without reaching
+itinerary generation.
+
+I do not want another architectural redesign, conversational
+refactor or speculative correction at this stage.
+
+The immediate objective is to establish reliable, observable
+communication between the interactive Trotters application
+and the OpenAI Responses API.
+
+Please proceed with the following:
+
+1. Reconcile the outstanding financial reservation according
+   to the approved expenditure policy. Do not assume that an
+   absent dashboard entry establishes that the request was
+   never charged. Do not reset or bypass financial safeguards.
+
+2. Inspect the actual OpenAI request construction, tool
+   definitions, structured response schemas, transport,
+   response parsing and usage accounting used by the latest
+   8091 implementation.
+
+3. Compare the implementation against current official
+   OpenAI Responses API documentation.
+
+4. Identify which inherited evaluation-specific mechanisms
+   remain active in the interactive application and whether
+   they are necessary.
+
+5. Replace generic error suppression with privacy-preserving,
+   stage-specific diagnostics that distinguish provider
+   rejection, schema incompatibility, transport failure,
+   response parsing and accounting failure.
+
+6. Verify the actual request payload structure offline,
+   including all newly introduced tool schemas.
+
+7. Correct any demonstrated integration defects through
+   the smallest appropriate change.
+
+Do not modify the conversational intelligence, traveler
+interpretation, research strategy or itinerary planning
+architecture unless there is direct evidence that a specific
+component caused this failure.
+
+Do not introduce additional validation layers or speculative
+fallback mechanisms.
+
+We authorize the necessary targeted transport diagnostics,
+integration corrections, offline verification and associated
+AI-DLC documentation updates.
+
+Do not execute additional paid calls until the outstanding
+reservation has been safely reconciled and we have reviewed
+the proposed live verification.
+
+Additionally, prepare a fresh sanitized ZIP containing the
+complete current source code, including all uncommitted
+R1–R3 changes, subsequent contract corrections, conversational
+simplification, provider adapters, frontend, tests and relevant
+AI-DLC design and implementation records.
+
+Exclude credentials, API keys, environment files, databases,
+financial ledgers, private traveler information, runtime
+dependencies, virtual environments, caches and Git history.
+
+Name the archive Trotters-8091-current-review.zip.
+
+Do not commit, push, merge or advance to subsequent stages.
+
+Report the findings concisely and provide the ZIP for an
+independent source code review.
+```
+
+**AI Response**: Read-only reconciliation, transport diagnostics and offline verification authorized. Retain unresolved holds. Prepare a sanitized source review copy. No live dispatch or stage change.
+
+**Context**: Construction U01 | 8091 transport
+
+<!-- audit-event r13-transport-20261216 -->
+
+---
+
+## 2026-12-16T06:57:07Z · U01 Step 13 transport outcome
+
+Read-only billing review matched delayed usage above the preflight count. No release or adjustment. Aligned count parameters and added private stage diagnostics. 443 offline tests passed. Sanitized review copy authorized. No live calls, provider restart, commits, publication or gate advancement. See [transport findings](construction/U01/code/8091-transport.md).
+
+
+## Interaction | Construction U01 | R1–R3 financial correction
+
+**Timestamp**: 2026-12-16T07:16:35Z (UTC recording time)
+
+**User Input**:
+```text
+I approve proceeding with the financial accounting correction and reconciliation of the outstanding reservation.
+
+
+
+We have spent considerable time resolving architectural restrictions inherited from earlier implementations and controlled evaluations. I want this correction to simplify the application and improve reliability without introducing additional unnecessary complexity.
+
+
+
+Our immediate objective is to achieve a functional, reliable, end-to-end GPT-led travel planning experience.
+
+
+
+Please follow the existing AI-DLC process throughout this correction.
+
+### 1. Resolve the outstanding financial reservation
+
+I authorize an audited reconciliation of the outstanding Rome reservation.
+
+- Preserve the original reservation and available evidence.
+- Prevent duplicate settlement.
+- If exact request-level reconciliation cannot be established, use a conservative accounting approach that retains the full reserved amount against our expenditure allowance while recording the uncertainty.
+- Do not fabricate receipts, erase expenditure history or reset financial records.
+- Restore normal application operation once reconciliation is safely completed.
+
+### 2. Permanently correct the financial accounting mechanism
+
+The application should enforce monetary expenditure limits without unnecessarily rejecting legitimate GPT responses.
+
+
+
+A valid provider response should not be rejected solely because actual input-token usage exceeds its predicted count when:
+
+- Provider usage information is valid.
+- The request and response are correctly associated.
+- Actual monetary expenditure remains within the authorized reservation.
+- Applicable project expenditure limits are respected.
+- Genuine safety requirements are satisfied.
+
+Treat predicted input-token counts as estimates for expenditure authorization rather than exact settlement requirements.
+
+
+
+Ensure that the application can safely accommodate reasonable discrepancies without compromising the overall expenditure ceiling.
+
+
+
+**This must be an application-wide correction.** Rome is exclusively a historical regression case. Do not introduce destination-specific, prompt-specific, workflow-specific or fixed token-discrepancy exceptions.
+
+
+
+The corrected mechanism must apply consistently across all GPT operations, including intake, clarification, research, planning, generation, review and conversational editing.
+
+### 3. Simplify expenditure restrictions
+
+I explicitly authorize removal of the separate $3 interactive expenditure cap.
+
+
+
+The financial policy should be:
+
+- Maintain the approved $30 overall project expenditure ceiling.
+- Never exceed available promotional API credits.
+- Allow the interactive application to use the remaining approved project allowance, accounting for prior expenditure and existing financial commitments.
+- Consolidate redundant internal expenditure allocations where appropriate.
+- Preserve reliable expenditure tracking and protection against uncontrolled execution.
+- Preserve appropriate safeguards against genuinely unknown or unauthorized expenditure.
+
+Quality, reliability and functionality are higher priorities than minimizing expenditure within the approved allowance.
+
+
+
+Do not artificially restrict GPT's intelligence, research or planning capabilities solely to save fractions of a cent.
+
+### 4. Avoid further architectural complexity
+
+Prefer removing or simplifying existing restrictions over introducing additional mechanisms.
+
+
+
+Do not introduce:
+
+- Additional accounting frameworks.
+- Unnecessary abstraction layers.
+- Destination-specific corrections.
+- Hardcoded token discrepancy tolerances.
+- Additional conversational validation.
+- New deterministic planning rules.
+- Additional approval requirements beyond the applicable AI-DLC process.
+
+Inspect whether inherited evaluation-specific financial mechanisms remain necessary for the interactive application. Simplify or isolate them where appropriate.
+
+
+
+Preserve the existing GPT-led planning architecture, frontend, conversational intelligence, research capabilities and factual integrity safeguards.
+
+
+
+Do not undertake another general architectural redesign.
+
+### 5. Correct and verify automated tests
+
+Review existing tests that enforce unnecessarily restrictive behavior, particularly the above-count settlement case in `test_8091_transport.py`.
+
+
+
+Verify that:
+
+- Higher-than-predicted input usage within an authorized monetary reservation succeeds.
+- Valid GPT responses reach the conversational application.
+- Genuine financial overruns remain protected against.
+- Missing or invalid usage information is handled safely.
+- Duplicate settlement is prevented.
+- The separate $3 interactive cap no longer restricts execution.
+- The overall $30 project ceiling remains enforced.
+- Previously unseen destinations and ordinary traveler requests require no special handling.
+
+Do not preserve undesirable application behavior simply because existing automated tests expect it.
+
+### 6. Verify the actual interactive application
+
+Once implementation and offline verification are complete:
+
+- Confirm that the corrected implementation is active on port 8091.
+- Restart the application if necessary and safe.
+- Confirm that no unresolved financial reservations prevent normal execution.
+- Confirm that the OpenAI and authenticated Tavily integrations are configured correctly without exposing credentials.
+- Confirm that the application is ready for a live browser interaction.
+
+I will personally enter the next traveler request using a destination of my choosing.
+
+
+
+Do not initiate additional paid API requests until I begin the live interaction.
+
+
+
+Following a successful conversational response, our next objective will be to verify an entire researched itinerary through the actual browser, including establishment discovery, personalization, geographic mapping, budgeting and conversational modifications.
+
+### 7. AI-DLC and reporting
+
+Maintain the required AI-DLC documentation and record this authorization and the resulting implementation decisions.
+
+
+
+Upon completion, provide a concise report explaining:
+
+- The confirmed root cause and any remaining uncertainty.
+- What was removed or simplified.
+- Which financial restrictions remain.
+- How the outstanding reservation was reconciled.
+- The remaining approved expenditure allowance.
+- What was verified offline.
+- What still requires live verification.
+- Whether the application is ready for me to interact with.
+
+Do not commit, push or advance unrelated implementation stages without separate authorization.
+
+
+
+**Please proceed with the authorized correction now. Do not conduct another broad architectural assessment or return another speculative proposal unless you encounter a genuine blocker requiring my decision.**
+```
+
+**AI Response**: Authorized full conservative disposition of the reviewed snapshot, actual monetary settlement, project-wide interactive headroom, offline checks and 8091 restart. The first paid message is reserved to the traveler. Existing extension settings retained, disabled security and resiliency extensions skipped. No new gate.
+
+**Context**: Construction U01 | R1–R3 financial correction
+
+<!-- audit-event monetary-settlement-20261216 -->
+
+---
+
+## 2026-12-16T07:17:09Z · U01 accounting verification
+
+Sandbox blocked direct private writes. Operator ran the snapshot-bound correction and restarted 8091. Verified original estimates retained, unknown usage null, full USD 0.01049475 counted once, zero pending, intact receipt anchor and USD 28.66338540 available. 448 offline checks passed with one existing dependency warning. No paid requests, no publication or gate advancement. [Evidence](construction/U01/code/8091-transport.md).
+
+
+## Interaction | Construction U01 | comparative diagnostic
+
+**Timestamp**: 2026-12-16T07:32:41Z (UTC recording time)
+
+**User Input**:
+```text
+Before proceeding with further architectural changes, I would like to revisit the original Qwen implementation for comparison.
+
+
+
+Please locate and verify the original local Qwen-powered Trotters application previously running on port 8040.
+
+
+
+My objective is to interact with the earlier working implementation again and compare its behavior against the current GPT-led implementation.
+
+
+
+Please:
+
+1. Verify whether the original Qwen implementation remains intact and independently executable.
+2. Identify whether recent GPT-related changes have affected its shared application components.
+3. Verify that Ollama and the appropriate local Qwen model are available.
+4. Launch the original Qwen application on port 8040 using its appropriate configuration.
+5. Preserve authenticated Tavily research and existing external integrations where supported by the original implementation.
+6. Preserve the current GPT-led application on port 8091, including its session, diagnostic evidence and uncommitted source code.
+7. Ensure the Qwen application does not invoke paid OpenAI inference.
+8. Provide the local browser URL once the application is ready for me to interact with.
+
+If the original implementation cannot be launched independently from the current working tree, investigate whether it can be run from an isolated historical Git worktree or separate local directory without disturbing ongoing development.
+
+
+
+Do not revert the repository, discard changes, overwrite existing files, commit, push or modify either architecture.
+
+
+
+Follow the applicable AI-DLC process and treat this as a comparative diagnostic exercise.
+
+
+
+I will personally submit the same Rome request through the browser.
+
+
+
+Please proceed with launching the comparison application without making implementation changes.
+```
+
+**AI Response**: Reused the existing local 8040 listener. Authenticated strict status, Tavily account verification without search and a prompt-free Ollama load of qwen3:4b succeeded. Running HTML, JS, CSS and API schema match pre-hosted fbc0d40. Booted isolated temporary historical sources and current local factory without inference. Shared source changed, so exact running backend revision is unproven. Local factory excludes hosted inference. No traveler message submitted, no changes to architecture, session on 8091, Git history or workflow stage. Security and Resiliency extensions remain disabled. User will compare interactively.
+
+**Context**: Construction U01 | comparative diagnostic
+
+<!-- audit-event comparison-local-8040-20261216 -->
+
+---
+
+
+## Interaction | Construction U01 | Qwen authentication clarification
+
+**Timestamp**: 2026-12-16T07:33:45Z (UTC recording time)
+
+**User Input**:
+```text
+I you don't need to connect to my tavily api key on 8040?
+```
+
+**AI Response**: 8040 reports authenticated strict mode with search still untested. Existing private configuration passed the separate account check. No key re-entry needed, no new search or stage change.
+
+**Context**: Construction U01 | Qwen authentication clarification
+
+<!-- audit-event qwen-auth-8040-20261216 -->
+
+---
+
+
+## Interaction | Construction U01 | three-way comparative diagnostic
+
+**Timestamp**: 2026-12-16T07:56:12Z (UTC recording time)
+
+**User Input**:
+```text
+I have completed the live Qwen comparison on port 8040.
+
+>
+> The resulting itinerary was substantially more complete and usable than the recent GPT-led itinerary on port 8091.
+>
+> Qwen produced 12 scheduled stops across three days, including monuments, museums, restaurants and a cooking class. The GPT-led implementation produced only one activity.
+>
+> However, the Qwen implementation still demonstrated significant weaknesses:
+>
+> - Slow generation.
+> - Predetermined and occasionally irrelevant conversational responses.
+> - Incorrect interpretation of a numerical value as a budget.
+> - Duplicate recommendations involving the same physical establishment under different names.
+> - Only three mapped locations across twelve scheduled stops.
+> - Repeated identical activity durations.
+> - Generic activity descriptions.
+> - Incomplete pricing.
+> - Incorrectly unmatched traveler interests.
+> - Unnecessary daily expenditure estimates in itinerary headings.
+
+>
+>
+> This comparison raises the possibility that the original planning architecture provides a more reliable foundation than the current GPT-led implementation.
+>
+> **Before making further implementation changes, I would like to test the previous Python-coordinated GPT implementation on port 8090.**
+>
+> Please complete the following.
+>
+> ### 1. Verify the Qwen execution
+>
+> Establish which model, research provider, authenticated Tavily configuration, geographic services and planning components were actually used during the latest 8040 interaction.
+>
+> Identify the approximate generation time and where that time was spent, using existing diagnostic evidence.
+>
+> Determine which conversational responses originated from Python templates and which originated from Qwen.
+>
+> Preserve the current implementation and diagnostic evidence.
+>
+> ### 2. Launch the Python-coordinated GPT implementation
+>
+> Locate and verify the previous implementation designed to run on port 8090.
+>
+> Confirm:
+>
+> - Whether it uses GPT-5.4 mini.
+> - Whether it retains the original Python-coordinated research and scheduling infrastructure.
+> - Whether it supports authenticated Tavily research.
+> - Whether it supports geographic lookup, pricing, budgeting, conversational modifications and persistence.
+> - Whether it uses the corrected financial accounting mechanism.
+> - Whether it can operate independently without interfering with ports 8040 and 8091.
+>
+> Provide a concise explanation of the actual architectural differences between the three implementations.
+>
+> Launch port 8090 for a user-led browser comparison if it can be done safely within existing financial authorization.
+>
+> Do not initiate paid GPT requests on my behalf. I will personally submit the traveler request.
+>
+> ### 3. Preserve all existing implementations
+>
+> Do not revert the repository, overwrite existing work, discard uncommitted changes, implement architectural modifications or disturb the existing 8040 and 8091 sessions.
+>
+> If isolation is necessary, use an appropriate separate local directory or historical worktree.
+>
+> ### 4. Evaluation objective
+>
+> Our objective is to determine whether the most effective implementation for our university MVP is:
+>
+> - The original Qwen implementation with targeted improvements.
+> - The Python-coordinated GPT implementation with targeted improvements.
+> - The current GPT-led implementation with substantial simplification.
+> - A selective hybrid retaining the strongest demonstrated components of the existing implementations.
+>
+> Do not assume that the most recent architecture is automatically the most appropriate.
+>
+> Follow the applicable AI-DLC process and treat this as a comparative diagnostic exercise.
+>
+> Do not implement corrections, commit, push or advance implementation stages.
+>
+> Please proceed with preparing the 8090 comparison.
+```
+
+**AI Response**: Inspected existing 8040 Rome draft, chat, map, historical code and Ollama timings without changing sessions. Verified 12 entries, 212.11 seconds, seven authenticated search attempts, seven selections, one review, three web checks. Matched visible prompts to Python templates and final notification to JavaScript. Reproduced possible quote-to-budget error offline. Original raw model extraction unavailable. Operator restarted 8090 with shared corrected settlement. Verified separate GPT guest frontend, authenticated strict search and new listener, no pending holds at startup. No assistant inference, implementation changes, commits or gate movement. Security and resiliency extensions remain disabled. Await user-led results.
+
+**Context**: Construction U01 | three-way comparative diagnostic
+
+<!-- audit-event compare-coordinated-8090-20261216 -->
+
+---
+
+
+## Interaction | Construction U01 | user-led 8090 comparison
+
+**Timestamp**: 2026-12-16T08:03:14Z (UTC recording time)
+
+**User Input**:
+```text
+I just proceeded with my test on 8090, it summarized my requests well, and generated me a full itinerary. It did, however repeat many places. There were also issues with map generation:&#x20;
+
+[Private itinerary transcript withheld. See the comparison and the original transcription erratum below.]
+```
+
+**AI Response**: Read-only review of the saved preview, sources, ledger and browser. 15 slots, 27.12 s, seven authenticated searches attempted. Five meal labels all trace to Cleto-related sources. One pin, three unsuccessful, eleven pending. Cooking class retained in requirements and research but unscheduled. No provider dispatch, code change or stage transition.
+
+**Context**: Construction U01 | user-led 8090 comparison
+
+<!-- audit-event rome-8090-result-20261216 -->
+
+---
+
+## 2026-12-16T08:03:23Z · Transcription erratum for rome-8090-result-20261216
+
+The preceding manual transcript introduced an extra About this place heading for Turtle Fountain. For Moriondo the original gap was “1h 50m until the next stop · includes travel and free time” and the details included “Open time before the next stop. Take a café break or browse nearby shops.” For Monday dinner the text after hours was “Page and venue name checked” with the following original links rather than a restricted-site notice. These corrections preserve the original observation.
+
+     [About this place](https://roma-pass.com/eat-cheap-rome)
+
+     [Venue page](https://www.tavily.com/knowledge/company/xdLFaMpm12Z6)
+
+     Page and venue name checked
+
+
+## Interaction | Construction U01 | 8090 MVP planning only
+
+**Timestamp**: 2026-12-16T08:12:36Z (UTC recording time)
+
+**User Input**:
+```text
+We agree that 8090 should become our primary MVP foundation. Its conversational intake, generation speed and ability to produce a populated itinerary are satisfactory. We want to preserve these strengths.
+
+
+
+Please prepare a focused implementation plan addressing the following confirmed problems:
+
+1. **Establishment identification and diversity:** Prevent invalid establishment names and unintended duplicates. Ensure suitable alternatives are discovered rather than simply removing duplicate stops.
+2. **Requested experiences:** Ensure explicitly requested experiences are appropriately researched, selected and scheduled when suitable options exist. Correct duplicated and misclassified traveler preferences.
+3. **Geographic coverage:** Automatically process all eligible establishments through geographic lookup after consent, without requiring repeated manual clicks. Ensure map indicators accurately reflect verified locations.
+4. **Pricing:** Improve existing research interpretation and distinguish unknown prices from free admission. Preserve reliable arithmetic and currency conversion.
+5. **Personalization:** Improve generic activity descriptions and unrealistic default durations using available research and GPT judgment.
+6. **Frontend:** Remove estimated daily expenditure from day headings while preserving individual prices and the budget tab. Reduce repetitive technical messages.
+
+Improve the existing final quality review where necessary to catch these problems before presenting an itinerary.
+
+
+
+Preserve the current 8090 architecture, frontend, satisfactory conversational behavior and generation speed wherever practical. A modest increase in generation time is acceptable if it materially improves quality.
+
+
+
+Prefer simplifying and improving existing mechanisms. Avoid new planning architectures, additional agents, excessive validation layers, destination-specific fixes and unnecessary abstractions.
+
+
+
+Maintain factual integrity, existing financial safeguards and mandatory project requirements.
+
+
+
+Follow the applicable AI-DLC process. Provide a concise implementation plan identifying the proposed changes, relevant modules, priorities and acceptance criteria.
+
+
+
+Also provide a sanitized ZIP of the current 8090 implementation for independent review.
+
+
+
+Do not implement application changes, initiate paid requests, commit or push until I approve the plan.
+```
+
+**AI Response**: User selected the coordinated 8090 foundation. Prepare prioritized amendments and sanitized review archive. Approval pending before application changes, paid tests or publication. No provider default change, 8091 implementation or stage advancement. Security and Resiliency extensions remain disabled. Retain scoped property checks.
+
+**Context**: Construction U01 | 8090 MVP planning only
+
+<!-- audit-event u01-8090-foundation-plan-20261216 -->
+
+---
+
+## 2026-12-16T08:14:48Z · 8090 implementation plan handoff
+
+Delivered U01-8090-stabilization.md and Trotters-8090-current-review.zip. Checked 210 archive hashes, current application and launcher parity, three sanitized test copies and 448 passing offline tests in isolation. Existing TestClient warning. Await approval. No application edits, paid calls or Git publication.
+
+
+## Backfill | U01 Code Generation · postponed at explicit read-only request
+
+**Timestamp**: 2026-12-16T08:28:11Z (UTC recording time)
+
+**User Input**:
+```text
+Before proceeding with further implementation, I want to verify that we are fully compliant with our AI-DLC documentation and GitHub requirements.
+
+
+
+Please conduct a comprehensive read-only verification of our project records.
+
+
+
+**1. AI-DLC documentation**
+
+
+
+Verify that `audit.md`, `aidlc-state.md`, implementation plans and all applicable AI-DLC artifacts accurately reflect our development history, including:
+
+- Original Qwen implementation.
+- GPT-5.4 mini integration and authorization.
+- Financial policy changes and approvals.
+- Development of 8090 and 8091.
+- Architectural reassessments and refactoring.
+- Failed and successful live evaluations.
+- Paris, London, Rome and Tromsø regression findings.
+- Financial accounting corrections.
+- Comparative testing of 8040, 8090 and 8091.
+- Our preliminary decision to prioritize 8090.
+- All applicable user approvals, implementation decisions and verification results.
+
+Identify missing, incomplete, outdated or contradictory records. Distinguish completed work from proposed work and preserve historical decisions.
+
+
+
+**2. GitHub synchronization**
+
+
+
+Verify the actual local repository against the remote GitHub repository.
+
+
+
+Report:
+
+- Current local and remote branches.
+- Latest local and remote commit hashes and timestamps.
+- Uncommitted modifications.
+- Untracked project files.
+- Commits that have not been pushed.
+- Documentation changes not visible on GitHub.
+- Whether the remote repository contains the latest working application.
+- Current pull request and merge status.
+
+**3. Submission readiness**
+
+
+
+Determine whether our professor could currently access the appropriate GitHub branch and reconstruct our development process, decisions, approvals, implementation history and evaluation evidence from the submitted artifacts.
+
+
+
+Verify compliance against the actual applicable AI-DLC requirements and any available course instructions.
+
+
+
+Provide a checklist distinguishing complete, incomplete and unverified requirements.
+
+
+
+**4. Recommended remediation**
+
+
+
+Identify exactly what needs to be documented, corrected, committed or pushed before further development.
+
+
+
+Do not fabricate historical approvals, backdate records or reconstruct unavailable evidence as fact.
+
+
+
+Ensure credentials, private information, API keys and sensitive runtime records remain excluded from GitHub.
+
+
+
+Do not modify files, commit, push, merge, switch branches or advance AI-DLC stages yet. Return your findings for my approval first.
+```
+
+**AI Response**: Verified the public branch at 839471f and open draft PR 1, 66 unpublished files, stale workflow instructions, historical gate deviations and pending course evidence. Recommended documentation reconciliation, privacy review and separate publication without implementation. Requested approval for that scope only.
+
+**Context**: U01 Code Generation · postponed at explicit read-only request Reconstructed from visible conversation order. Original time unavailable.
+
+<!-- audit-event dec16-readonly-compliance -->
+
+---
+
+
+## Interaction | U01 Code Generation · publication only
+
+**Timestamp**: 2026-12-16T08:28:11Z (UTC recording time)
+
+**User Input**:
+```text
+We approve the documentation reconciliation, comparative evidence consolidation, privacy review, recoverable Git checkpoints and synchronization of the existing completed work to `frontend/trotters-mvp-public`.
+
+Preserve all historical decisions, approvals, failed evaluations and outstanding requirements. Do not fabricate missing evidence or backdate records.
+
+Verify GitHub synchronization and PR #1 while keeping it unmerged.
+
+Do not implement the proposed 8090 stabilization changes, initiate paid requests, change the permanent provider or advance formal AI-DLC stages.
+
+Return the completed reconciliation and publication results for our review before further development.
+```
+
+**AI Response**: Preserved all 66 files in private checkpoint be3b68c. Authorized scope covers records and sanitized publication of existing work only. Keep pending implementation, paid testing, default selection, merge and formal gates closed. Verification follows separately.
+
+**Context**: U01 Code Generation · publication only
+
+<!-- audit-event dec16-reconciliation-approved -->
+
+---
+
+## 2026-12-16T08:33:11Z · U01 publication preparation
+
+The previous read-only review requested approval for documentation reconciliation, comparison evidence, privacy review, recovery checkpoints and publication only. The team granted that scope in dec16-reconciliation-approved. Private be3b68c retained all 66 files. Private 1edac1a reconciled the controlling state, comparison, scope and delivery obligations. Public 839471f remains the base. Its audit prefix and historical reconciliation are retained. Three public regression fixtures differ for privacy. All 134 source and script files matched. Isolated staged export passed 448 tests with one TestClient warning. No live testing, implementation, default change, merge or stage advancement. Remote verification follows the push.

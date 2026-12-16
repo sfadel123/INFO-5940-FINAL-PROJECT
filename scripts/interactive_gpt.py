@@ -11,7 +11,7 @@ from fastapi import Request, Response
 from travel_planner.adapters.interactive import DevelopmentBudget, InteractiveAgent, InteractiveGPT, InteractiveSearch, ROOT, PRIOR, LIMIT
 from travel_planner.adapters.live_trial import remaining, ROOT as STUDY
 from travel_planner.adapters.search import TavilySearch
-from travel_planner.application.inference_budget import check, reconcile, report, RATE
+from travel_planner.application.inference_budget import check, reconcile, report, RATE, USD
 from travel_planner.config import load_pilot_key
 from travel_planner.geography.locations import PublicPlaces
 from travel_planner.geography.weather import PublicForecasts
@@ -22,25 +22,50 @@ PORT = 8090
 HOST = f"127.0.0.1:{PORT}"
 
 
-def activate(ledger,project,credits):
-    check(credits>0)
+def account_uncertain(ledger,project,snapshot):
+    """Operator-only close of one reviewed snapshot. No invented token receipt."""
+    with ledger.transaction() as db:
+        check(ledger.fingerprint().split()[1]==snapshot)
+        policy=db.execute("SELECT * FROM policy").fetchone()
+        check(policy["project"]==project and policy["rate"]==RATE and policy["prior"]==PRIOR
+              and not policy["frozen"] and not db.execute("SELECT frozen FROM trial_policy").fetchone()[0])
+        pending=db.execute("SELECT * FROM trial_calls WHERE settled=0").fetchall()
+        check(len(pending)==1)
+        row=pending[0]
+        spent=db.execute("SELECT coalesce(sum(amount),0) FROM trial_calls").fetchone()[0]
+        check(0<row["amount"]<=policy["available"] and spent<=LIMIT)
+        db.execute("""CREATE TABLE IF NOT EXISTS uncertain_reservations (
+            attempt TEXT PRIMARY KEY, snapshot TEXT UNIQUE, recorded INTEGER,
+            estimated_input INTEGER, output_limit INTEGER, reserved INTEGER, reason TEXT) STRICT""")
+        db.execute("INSERT INTO uncertain_reservations VALUES(?,?,?,?,?,?,?)",
+                   (row["attempt"],snapshot,int(time.time()),row["inputs"],row["outputs"],
+                    row["amount"],"Full reservation retained. Individual receipt unavailable."))
+        check(db.execute("""UPDATE trial_calls SET settled=1,inputs=NULL,cached=NULL,outputs=NULL
+                         WHERE attempt=? AND settled=0""",(row["attempt"],)).rowcount==1)
+        db.execute("UPDATE policy SET available=available-? WHERE id=1",(row["amount"],))
+        return row["amount"]
+
+
+def activate(ledger,project,credits,*,coverage=LIMIT):
+    check(credits>0 and type(coverage) is int and coverage>0)
     budget = DevelopmentBudget(ledger,project)
     expiry = int(time.time())+3600
     if not ledger.root.exists():
         ledger.initialize(project)
-        reconcile(ledger,project,PRIOR,LIMIT,expiry,RATE,isolated=True)
+        reconcile(ledger,project,PRIOR,min(LIMIT,coverage),expiry,RATE,isolated=True)
         budget.initialize(min(credits,100))
     else:
         with ledger.transaction() as db:
             spent,pending,used = db.execute("""SELECT coalesce(sum(amount),0),count(*)-sum(settled),
                 count(case when operation='research' then 1 end) FROM trial_calls""").fetchone()
             check(not pending and spent<LIMIT)
-            check(tuple(db.execute("SELECT project,rate,prior,available,frozen FROM policy").fetchone())
-                  ==(project,RATE,PRIOR,LIMIT-spent,0))
+            policy=db.execute("SELECT * FROM policy").fetchone()
+            check(policy["project"]==project and policy["rate"]==RATE and policy["prior"]==PRIOR
+                  and not policy["frozen"] and 0<=policy["available"]<=LIMIT-spent)
             cap,frozen = db.execute("SELECT credits,frozen FROM trial_policy").fetchone()
             check(not frozen and used<cap<=100)
             db.execute("UPDATE trial_policy SET credits=?",(min(cap,used+credits),))
-            db.execute("UPDATE policy SET expires=?",(expiry,))
+            db.execute("UPDATE policy SET expires=?, available=?",(expiry,min(coverage,LIMIT-spent)))
     budget.preflight()
     return budget
 
@@ -81,8 +106,10 @@ def protect(app, *, port=PORT):
 
 def run():
     import uvicorn
-    agent = sys.argv[1:]==["--agent"]
-    check(agent or not sys.argv[1:])
+    args = sys.argv[1:]
+    snapshot = args[2] if len(args)==3 and args[:2]==["--agent","--account-uncertain"] else None
+    agent = args==["--agent"] or snapshot is not None
+    check(agent or not args)
     if agent:
         # Check before renewing the shared window or displaying a startup URL.
         with socket.socket() as probe:
@@ -112,13 +139,23 @@ def run():
         check(tuple(db.execute("SELECT project,rate,frozen FROM policy").fetchone())==(project,RATE,0))
         spent,pending=db.execute("SELECT sum(amount),sum(1-settled) FROM trial_calls").fetchone()
         check(not pending and spent+status["prior"]+status["settled"]==PRIOR)
-    print("Confirm dedicated project, no other usage, and USD 3 promotional coverage for the next hour.")
-    check(input("Type verified to start: ").strip()=="verified")
+    ledger=Ledger(ROOT)
+    if snapshot is not None:
+        retained=account_uncertain(ledger,project,snapshot)
+        print(f"Uncertain reservation accounted once at full value USD {retained/USD:.9f}.")
+    print("Confirm dedicated project, no other usage and promotional coverage for the next hour.")
+    answer=input("Enter verified for USD 30 or more, or the smaller verified balance in whole USD: ").strip()
+    coverage=LIMIT if answer=="verified" else int(answer)*USD
+    check(coverage>0)
     credits=remaining(TavilySearch()._key)
-    budget=activate(Ledger(ROOT),project,credits)
+    budget=activate(ledger,project,credits,coverage=coverage)
+    with ledger.transaction() as db:
+        available=budget.policy(db)["available"]
+    print(f"Monetary settlement active. USD {available/USD:.9f} available. No pending calls. Tavily free capacity {credits}.")
     places = PublicPlaces()
     if agent:
         model = InteractiveAgent(budget,places)
+        print("Interactive planning limits",model.planning_limits())
         app = protect(_assemble(ROOT/"agent.sqlite",model,InteractiveSearch(model),places,
                       PublicForecasts(),None,offline=(model,{})),port=8091)
         print("GPT-5.4 mini planning agent · authenticated Tavily · http://127.0.0.1:8091/ · keep open. Shared paid window 60 minutes.",flush=True)

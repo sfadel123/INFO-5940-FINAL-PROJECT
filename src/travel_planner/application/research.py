@@ -125,6 +125,18 @@ def offers(source):
             yield name, body
 
 
+def session_terms(body):
+    """Parse the structured time block already recognized by offers()."""
+    from decimal import Decimal
+    lengths = set(re.findall(r"(?i)/\s*person\s+(\d+(?:\.5)?) hours?\b",body))
+    starts = set()
+    for block in re.findall(r"(?i)Times:\s*([^\n]+)",body):
+        for hour,minute,period in re.findall(r"(?i)\b(1[0-2]|0?[1-9]):([0-5]\d)\s*([ap]m)\b",block):
+            starts.add(f"{int(hour)%12+(12 if period.lower()=='pm' else 0):02}:{minute}")
+    if len(lengths)==1 and starts:
+        return dict(minutes=int(Decimal(lengths.pop())*60),starts=sorted(starts))
+
+
 def section(name, source):
     """A model may nominate a name, never borrow a neighboring record's facts."""
     snippet = source["snippet"]

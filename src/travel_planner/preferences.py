@@ -12,11 +12,11 @@ def trip_days(start: date, end: date) -> int:
     return (end - start).days + 1
 
 
-def discovery_cap(start: date, end: date) -> int:
+def discovery_cap(start: date, end: date, *, agent=False) -> int:
     days = trip_days(start, end)
     if not 1 <= days <= 10:
         raise ValueError("Trip must last one to ten days")
-    return min(2 * days, 10)
+    return min(6 + 2 * days, 18) if agent else min(2 * days, 10)
 
 
 def validate_trip(trip: TripPreferences, local_today: date, *, new_trip: bool = True) -> None:

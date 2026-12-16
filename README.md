@@ -11,6 +11,20 @@ Collaborators:
 
 Coding Agent: OpenAI Codex | AI-DLC Version: v1.0.1
 
+## Development status · 16 December 2026
+
+Start with the [workflow state](aidlc-docs/aidlc-state.md), [comparison and outstanding requirements](aidlc-docs/construction/U01/code/interactive-comparison.md) and [approved work sequence](aidlc-docs/construction/plans/U01-code-generation-plan.md). The team reviewed working previews, challenged duplicate and missing recommendations, and selected 8090 for further planning. Implementation of the new proposal awaits approval. Code Generation remains open.
+
+| Local port | Role | Entry point |
+|---|---|---|
+| 8040 | Default local Qwen3:4b planner with Python scheduling | Follow setup below. |
+| 8090 | GPT-5.4 mini intake, selection and review with Python research coordination and scheduling | scripts/interactive_gpt.py without flags |
+| 8091 | Experimental GPT-5.4 mini planning agent with Python tools | Same script with --agent |
+
+For an already authorized operator on a configured Mac, the hosted command from the checkout is `PYTHONPATH=src:. python3.12 scripts/interactive_gpt.py` in the activated environment. Hosted modes require the existing private project credential, authenticated Tavily, prior accounting records, promotional coverage and a time-limited admission check. A fresh clone lacks these records. Do not create dummy ledgers or bypass checks. Use 8040 for local setup. Hosted operations can incur charges. This publication grants no live testing permission.
+
+The earlier pilot and planned-scope sections below are historical. The [settlement record](aidlc-docs/construction/U01/code/8091-transport.md) supersedes previous interactive limits. The current preview still has duplicate, coverage and pricing defects. The clean-laptop check and formal Build and Test remain pending.
+
 ## Current demo and setup
 
 Construction is in progress. The demo supports typed and spoken trip planning, live source searches, itinerary previews and saved trips in a browser session. Verified accounts and reusable profiles are still planned. Review the [implementation evidence](aidlc-docs/construction/U01/code/implementation-verification.md) for limits on prices, opening hours and testing.

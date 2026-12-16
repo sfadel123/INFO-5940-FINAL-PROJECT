@@ -82,7 +82,7 @@ def test_caps_and_consistency(tmp_path):
     reconcile(ledger,"project",0,USD,int(time.time())+90,RATE,isolated=True)
     hold(ledger)
     with pytest.raises(Denied):
-        settle(ledger,"0"*32,Usage(16001,0,0))
+        settle(ledger,"0"*32,Usage(16001,0,1200))
     assert report(ledger)["frozen"] and report(ledger)["held"]==17_400_000
     with pytest.raises(Denied):
         hold(ledger,1)
@@ -135,3 +135,18 @@ def test_revised_caps_apply_across_independent_runs(tmp_path, monkeypatch):
     monkeypatch.setattr(policy,"CITY",17_399_999)
     with pytest.raises(Denied):
         attempt(4,"tromso")
+
+
+def test_unsettled_agent_request_survives_reopen(tmp_path):
+    from scripts.interactive_gpt import activate
+    from travel_planner.application.evaluation_budget import OUTPUT
+    from types import SimpleNamespace
+    ledger=Ledger(tmp_path/"agent-only")
+    project="a"*64
+    budget=activate(ledger,project,3)
+    budget.slot=SimpleNamespace(arm="agent",session="b"*32)
+    budget.reserve("proposal",b"isolated",240,OUTPUT["proposal"])
+    with pytest.raises(Denied):
+        activate(Ledger(ledger.root),project,3)
+    with ledger.transaction() as db:
+        assert db.execute("SELECT COUNT(*) FROM trial_calls WHERE settled=0").fetchone()[0]==1

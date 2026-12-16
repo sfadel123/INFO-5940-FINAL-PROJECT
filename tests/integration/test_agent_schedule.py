@@ -83,3 +83,19 @@ def test_tool_chain_and_address(agent_case,trips):
     with pytest.raises(ValueError,match="Evidence changed"):
         trips.accept("org",tid,"stale",0)
     assert not trips.repository.saved_trips("org")
+
+
+def test_protected_visit_and_implicit_keeps():
+    from travel_planner.application.revisions import compound_guard
+    from travel_planner.contracts import Change,Proposal
+    visits=[dict(candidate=k,day="2030-01-01",start=t,minutes=60,meal="None")
+            for k,t in [("a","10:00"),("b","12:00")]]
+    plan=dict(agent_proposal=dict(visits=visits),activities=[
+        dict(event_uid=v["candidate"],booked=i==0,starts_at=v["day"]+"T"+v["start"]+"+00:00")
+        for i,v in enumerate(visits)])
+    with pytest.raises(ValueError,match="protected"):
+        compound_guard(plan,{},[Change(action="remove",target="a",request="remove it")])
+    guard=compound_guard(plan,{},[Change(action="move",target="b",request="later")])
+    guard(Proposal(visits=[visits[0],dict(visits[1],start="14:00")]))
+    with pytest.raises(ValueError,match="Keep"):
+        guard(Proposal(visits=[dict(visits[0],start="09:00"),dict(visits[1],start="14:00")]))

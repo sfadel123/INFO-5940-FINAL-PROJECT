@@ -181,3 +181,40 @@ def test_operator_browser_blocks_arbitrary_text(tmp_path):
         assert client.post("/sample/trips/stream",json={}).status_code==403
         assert client.post("/sample/interview",json={"message":PROMPTS[0]}).status_code==200
         assert client.post("/sample/interview",json={"message":PROMPTS[0]}).status_code==403
+
+
+def test_explicit_contradiction_leaves_prior_group_untouched():
+    import pytest
+    from travel_planner.contracts import TravelerTurn
+    from travel_planner.application.trip_state import apply_turn
+    old=dict(turn=1,facts=dict(party_size=5,adults=3,children=2),needs={},retired=[])
+    turn=TravelerTurn(intent="update",reply="Check",needs=[],changes=[],
+        facts=dict(party_size=3,adults=2))
+    with pytest.raises(ValueError,match="disagree"):
+        apply_turn(old,turn)
+    assert old["facts"]["party_size"]==5
+
+
+def test_summary_preserves_strict_constraints_and_uses_current_facts():
+    from travel_planner.application.trip_state import confirmation
+    facts=dict(destination="Ghent, Belgium",party_size=4,adults=2,children=2,hard_limit=True,
+        currency="EUR",basis="group",lodging="0",lodging_status="booked",activities="150",food="100")
+    needs={str(i):dict(field=field,value=value,scope="trip",frequency=None,strength=strength)
+           for i,(field,value,strength) in enumerate([("dietary","nut allergy","required"),
+               ("avoid","stairs","exclude"),("interests","weaving","wish"),("interests","opera","tentative")])}
+    card=confirmation(dict(facts=facts,needs=needs))
+    assert card["total"]=="250" and card["essentials"]["hard_limit"]
+    assert card["essentials"]["children"]==2 and card["essentials"]["basis"]=="group"
+    assert "weaving" in card["description"] and "opera" not in card["description"]
+    assert "opera" in str(card["rows"])
+    assert "nut allergy" in str(card["constraints"]) and "Avoid stairs" in card["constraints"]
+
+
+def test_clarification_never_becomes_implicit_agreement(monkeypatch):
+    from travel_planner.application import conversation
+    monkeypatch.setattr(conversation,"interpret",lambda *args,**kwargs:"Which country?")
+    monkeypatch.setattr(conversation,"details_for",lambda *args:{"destination":"Ambiguous"})
+    state=dict(facts={},turn=1,needs={},optional_questions=3)
+    result=conversation.intake(None,"I am unsure",dict(state=dict(traveler=state)))
+    assert result["trip"] is None and result["summary"] is None
+    assert result["message"]=="Which country?"

@@ -25,7 +25,7 @@ def test_hold_replay_scope_and_expiry(tmp_path,monkeypatch):
     data=b"test"
     key=b.reserve("proposal",data,24000,6000)
     assert b.totals()["held"]==45000000
-    for invalid in (Usage(24001,0,100),Usage(1,1,6001),None):
+    for invalid in (Usage(24001,0,6000),Usage(1,1,6001),None):
         with pytest.raises(Denied):
             b.settle(key,data,invalid)
     with pytest.raises(Denied):

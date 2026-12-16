@@ -155,6 +155,7 @@ def _assemble(database,model,search,places,forecasts,routing,*,offline=None):
     app.include_router(sample_routes(trips, places=places, forecasts=forecasts, routing=routing))
     html = (directory / "templates/index.html").read_bytes()
     if agent:
+        html = html.replace(b"<body", b'<body data-planner="agent"', 1)
         html = html.replace(b"<!-- source-status -->",b"<p>GPT-5.4 mini planning agent &middot; Live Tavily tools &middot; Guest</p>")
     elif offline:
         html = html.replace(b"<!-- source-status -->",b"<p>Controlled live evaluation</p>" if live_trial else b"<p>Offline evaluation. All results are fictional.</p>")

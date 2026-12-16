@@ -34,6 +34,8 @@ class Slot:
 
 
 class EvaluationBudget:
+    prior_limit = min(DEVELOPMENT,PROJECT-EVALUATION-SAFETY-DEMONSTRATIONS)
+
     def __init__(self, ledger, project, slot):
         slot.validate()
         self.ledger, self.project, self.slot = ledger, project, slot
@@ -45,7 +47,7 @@ class EvaluationBudget:
         prior = summary(db)
         check(p["project"]==self.project and not p["frozen"] and p["rate"]==RATE)
         check(time.time()<p["expires"] and not prior["held"])
-        check(p["prior"]+prior["settled"]<=min(DEVELOPMENT,PROJECT-EVALUATION-SAFETY-DEMONSTRATIONS))
+        check(p["prior"]+prior["settled"]<=self.prior_limit)
         return p
 
     def initialize(self, free_searches):
@@ -146,7 +148,8 @@ class EvaluationBudget:
                 db.execute("UPDATE trial_policy SET frozen=1")
             else:
                 check((row["operation"]=="research")== (usage.inputs==0))
-                check(usage.inputs<=row["inputs"] and usage.outputs<=row["outputs"] and amount<=row["amount"])
+                # Counted input is an estimate. The monetary hold and requested output are binding.
+                check(usage.outputs<=row["outputs"] and amount<=row["amount"])
                 db.execute("UPDATE trial_calls SET inputs=?,cached=?,outputs=?,amount=?,settled=1 WHERE attempt=?",
                            (*counts,amount,attempt))
                 db.execute("UPDATE policy SET available=available-?",(amount,))

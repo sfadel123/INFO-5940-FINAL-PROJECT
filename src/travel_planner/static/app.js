@@ -102,7 +102,7 @@ function showPreview(result, data) {
     renderPlan();
     save.disabled = false;
     preview.hidden = false;
-    status.textContent = selected.plan.cached_sources ? "Preview from previously retrieved sources. Check details before booking." : "Your itinerary is ready.";
+    status.textContent = selected.plan.assessment?.status || (selected.plan.cached_sources ? "Preview from previously retrieved sources. Check details before booking." : "Your itinerary is ready.");
 }
 
 form.addEventListener("submit", async (event) => {
@@ -234,7 +234,8 @@ messageInput.onkeydown = event => {
 };
 function showChat(active) {
     document.body.classList.toggle("chatting", active);
-    messageInput.placeholder = active ? "Message trotters…" : "Plan a five-day trip to Rome with my friends...";
+    messageInput.placeholder = active && editing?.plan?.assessment ?
+        "Ask a question or change your trip…" : active ? "Message trotters…" : "Plan a five-day trip to Rome with my friends...";
     messageInput.setAttribute("aria-label",active ? "Message trotters" : "Describe your dream trip");
 }
 
@@ -277,6 +278,48 @@ function showTripSummary(summary) {
     const line = document.createElement("li");
     line.dataset.speaker = "Planner";
     line.className = "trip-review";
+    if (summary.compact) {
+        line.classList.add("compact-review");
+        const f = summary.essentials;
+        const money = n => new Intl.NumberFormat("en-US",{style:"currency",currency:f.currency,
+            currencyDisplay:"symbol",minimumFractionDigits:0,
+            maximumFractionDigits:6}).format(n);
+        const dates = [...new Set([f.start,f.end])].map(d=>pretty(d,{month:"long",day:"numeric",year:"numeric"})).join(" – ");
+        const people = f.adults!=null && f.children!=null ?
+            [f.adults && f.adults+(f.adults===1?" adult":" adults"),f.children && f.children+(f.children===1?" child":" children")].filter(Boolean).join(", ") :
+            f.party_size+(f.party_size===1?" traveler":" travelers");
+        if (summary.answer) historyElement("p",summary.answer,line);
+        historyElement("h3","Your trip to "+summary.title,line);
+        const basis = f.basis==="group"?" for the group":" per person";
+        historyElement("p",[dates,people,(f.hard_limit?"Strict limit of ":f.approximate?"About ":"")+money(summary.total)+basis].join(" · "),line).className="trip-essentials";
+        if (f.group_description) historyElement("p",f.group_description,line);
+        if (f.party_size>1) historyElement("p",f.basis==="group" ?
+            money(summary.total/f.party_size)+" per person on average" :
+            money(summary.total*f.party_size)+" for the group",line);
+        historyElement("p",summary.description,line);
+        for (const text of summary.constraints) historyElement("p",text,line).className="important";
+        const split=["activities","food","lodging"].filter(k=>Number(f[k])>0 || k!=="lodging")
+            .map(k=>money(f[k])+" "+k).join(" · ");
+        historyElement("p","Proposed split"+basis+" · "+split,line).className="trip-split";
+        if (f.party_size>1) {
+            const group=f.basis==="group";
+            historyElement("p",(group?"Per person":"For the group")+" · "+["activities","food","lodging"]
+                .map(k=>money(group?f[k]/f.party_size:f[k]*f.party_size)+" "+k).join(" · "),line).className="trip-split";
+        }
+        historyElement("p",summary.question,line);
+        const detail=historyElement("details","",line);
+        historyElement("summary","View details",detail);
+        const list=historyElement("dl","",detail);
+        for(const [label,value] of summary.rows) {
+            historyElement("dt",label,list);
+            historyElement("dd",value,list);
+        }
+        document.querySelector("#make-changes").hidden=true;
+        line.append(buildActions,detail);
+        conversation.append(line);
+        conversation.scrollTop=conversation.scrollHeight;
+        return;
+    }
     const city = interviewDraft.facts?.destination || "";
     if (/^(rome|roma)(, (italy|italia))?$/i.test(city.trim())) {
         const image = historyElement("img", "", line);
@@ -342,7 +385,7 @@ interviewForm.addEventListener("submit", async event => {
         thinking.hidden = true;
         if (interviewDraft.action === "preview") await buildInterview();
     } catch (error) {
-        chatLine("Planner", editing && /overlap|thirty-minute buffer/i.test(error.message)
+        chatLine("Planner", document.body.dataset.planner !== 'agent' && editing && /overlap|thirty-minute buffer/i.test(error.message)
             ? "That time conflicts with another stop. I left your plan unchanged. Try moving the stop to a different day."
             : error.message);
         confirmInterview.hidden = true;
@@ -383,7 +426,7 @@ async function buildInterview() {
         if (revision !== tripRevision) return;
         const {start, end} = interviewDraft.facts;
         showPreview(result, new Map([["start", start], ["end", end], ["destination", interviewDraft.facts.destination], ["party_size", interviewDraft.facts.party_size]]));
-        chatLine("Planner", "Your itinerary is ready. Want a slower pace or a different activity? Tell me here and we can adjust it.");
+        chatLine("Planner", result.plan.assessment ? [result.plan.assessment.status,...result.plan.assessment.issues,"Keep chatting to change your trip. Save whenever you’re ready."].join(" · ") : "Your itinerary is ready. Want a slower pace or a different activity? Tell me here and we can adjust it.");
         confirmInterview.hidden = true;
     } catch (error) {
         if (revision !== tripRevision) return;
@@ -661,7 +704,7 @@ form.addEventListener("input", () => {
 });
 
 save.addEventListener("click", async () => {
-    if (!selected || saving) return;
+    if (!selected || saving || selected.proposed || sendMessage.disabled) return;
     saving = true;
     save.disabled = true;
     const candidate = selected;
@@ -678,6 +721,7 @@ save.addEventListener("click", async () => {
         });
         if (selected !== candidate) return;
         delete candidate.token;
+        delete candidate.original;
         candidate.version = saved.version;
         candidate.plan = saved.plan;
         lastSaved = candidate;
@@ -711,6 +755,23 @@ function startEditing(trip) {
 }
 
 async function editSaved(trip, message) {
+    if (document.body.dataset.planner === "agent") {
+        const result = await exchange("/sample/trips/"+encodeURIComponent(trip.trip_id)+"/draft", {
+            request_id:crypto.randomUUID(), expected_version:trip.version,
+            token:trip.token, message, focus:trip.focus
+        });
+        if (editing !== trip) return;
+        if (result.plan) {
+            selected = editing = {...trip,...result,original:trip.proposed ? trip.original : trip,proposed:true,
+                data:new Map([...trip.data,...Object.entries(result.plan.trip_fields || {})]),
+                requestId:crypto.randomUUID()};
+            renderPlan();
+            save.disabled = false;
+            status.textContent = "Review this proposal or keep chatting.";
+        }
+        chatLine("Planner",result.message);
+        return;
+    }
     const path = "/sample/trips/" + encodeURIComponent(trip.trip_id) + "/";
     const answer = message.toLowerCase().trim().replace(/[.!]+$/, "");
     const pending = pendingEdit;
@@ -1060,6 +1121,42 @@ function renderPlan() {
 
     if (selected.plan.activities) {
         addGeography(mapArea, selected, "/sample/trips/" + encodeURIComponent(selected.trip_id));
+    }
+    const actions = document.querySelector("#agent-actions");
+    actions.replaceChildren();
+    actions.hidden = true;
+    if (selected.plan.assessment && document.body.dataset.planner==="agent") {
+        const trip = selected;
+        save.hidden = Boolean(trip.proposed || (trip.version && !trip.token));
+        save.textContent = trip.version ? "Save changes" : "Save trip";
+        preview.querySelector("h2").textContent = trip.proposed ? "Proposed changes" :
+            trip.token ? "Working itinerary · unsaved" : trip.version ? "Saved itinerary" : "Working itinerary";
+        if (trip.token && trip.original) {
+            actions.hidden=false;
+            const act = (label,handler)=>{
+                const button=historyElement("button",label,actions);
+                button.type="button";
+                button.onclick=()=>{
+                    if (saving || selected!==trip || sendMessage.disabled) return;
+                    handler();
+                    save.disabled=Boolean(selected.version && !selected.token);
+                    renderPlan();
+                    messageInput.focus();
+                };
+            };
+            if (trip.proposed) act("Apply changes",()=>{
+                trip.proposed=false;
+                chatLine("Planner","Applied to your working trip. Keep chatting or save to reopen it later.");
+                status.textContent="Changes applied · not saved";
+            });
+            act(trip.proposed?"Discard changes":"Undo last change",()=>{
+                selected=editing=trip.original;
+                status.textContent=selected.token?"Previous working itinerary restored.":
+                    selected.version?"Saved itinerary restored.":"Original preview restored.";
+                chatLine("Planner",status.textContent);
+            });
+        }
+        return;
     }
     save.hidden = Boolean(selected.version && !selected.token);
     save.textContent = selected.version ? "Accept and save changes" : "Accept and save plan";
@@ -1635,6 +1732,13 @@ function workspace(trip) {
     const people=data.get("party_size") || trip.party_size;
     el("span",pretty(start)+" – "+pretty(end,{month:"short",day:"numeric",year:"numeric"})+
         " · "+dates.length+(dates.length===1?" day":" days")+(people?" · "+people+(+people===1?" traveler":" travelers"):""),hero);
+    if (plan.assessment) {
+        const info = el("p",[plan.assessment.status,...plan.assessment.issues,...(plan.rest_days||[]).map(d=>d+" · planned rest")].join(" · "),hero);
+        if(plan.run?.warning) info.textContent+=" · Review interrupted: "+plan.run.warning;
+        if(plan.run) info.textContent+=" · "+plan.run.searches_left+" searches left at preview";
+        info.className="agent-status";
+        info.setAttribute("role","status");
+    }
     const nodes={Itinerary:stages,Map:mapPanel,Budget:budget};
     b.show=(name,day=b.day)=>{
         b.view=name;
@@ -1719,6 +1823,11 @@ function workspace(trip) {
             copy.append(title);
             const desc=intro?.querySelector("p");
             if(desc) copy.append(desc);
+            if (a.fit) {
+                if (a.fit.higher_registered) el("small","Another registered option scored higher. This stop was selected for the proposed schedule.",copy);
+                const unknown=Object.keys(a.fit.factors).filter(k=>a.fit.factors[k]===null);
+                el("small","Advisory fit "+a.fit.score+"/100"+(unknown.length?" · Unknown: "+unknown.join(", "):""),copy);
+            }
             if(a.intro?.example) intro?.querySelector("details")?.remove();
             const tags=el("div","",copy);
             tags.className="tags";

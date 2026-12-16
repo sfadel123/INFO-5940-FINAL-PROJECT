@@ -132,3 +132,44 @@ def test_service_sentence_follows_closure():
     assert visit_slot(date(2026, 12, 14), hours, time(13), time(15), 75) is None
     assert visit_slot(date(2026, 12, 14), hours, time(12, 30), time(15), 75) == time(12, 30)
     assert visit_slot(date(2026, 12, 19), hours, time(19), time(22), 75) is None
+
+
+def test_rest_day_requires_explicit_approval_and_meals_never_count_as_activities():
+    from types import SimpleNamespace
+    from travel_planner.application.quality import assess
+    prefs=SimpleNamespace(start=date(2031,1,3),end=date(2031,1,4),activities_per_day=1,
+                          party_size=2,lodging_booked=True,mode=AttractionMode.MIXED)
+    need=dict(field="rest_date",value="2031-01-04",strength="tentative",scope="trip")
+    data=dict(category="food",claims=[{}],passage="Menu")
+    tools=SimpleNamespace(prefs=prefs,context=dict(needs={"n":need}),known=["v"],
+                          venue=lambda k:data,quote=lambda k:None)
+    plan=dict(activities=[dict(source_id="v",starts_at="2031-01-03T12:00",category="food",
+                               intro={},price_details=None)],meal_gaps=[])
+    assess(tools,plan)
+    assert len(plan["assessment"]["issues"])==2
+    need["strength"]="required"
+    assess(tools,plan)
+    assert plan["rest_days"]==["2031-01-04"]
+    assert len(plan["assessment"]["issues"])==1
+    assert "0 activities" in plan["assessment"]["issues"][0]
+
+
+@pytest.mark.parametrize("frequency,flag", [("once",True),("general",False),("ongoing",False),
+                                             ("recurring every evening",False)])
+def test_contextual_repeats_are_advisory(frequency,flag):
+    from types import SimpleNamespace
+    from travel_planner.application.quality import assess
+    prefs=SimpleNamespace(start=date(2031,1,3),end=date(2031,1,4),activities_per_day=1,
+                          party_size=2,lodging_booked=True,mode=AttractionMode.MIXED)
+    need=dict(field="interests",value="crafts",strength="wish",frequency=frequency,scope="trip")
+    def venue(k):
+        return dict(category="activities",title=k,claims=[dict(source=k,evidence="a loom demonstration")],
+                    topics=["crafts"],reason="Try weaving.",links=[dict(source=k,feature="loom demonstration",need="n")])
+    tools=SimpleNamespace(prefs=prefs,context=dict(needs={"n":need}),known=["a","b"],
+                          venue=venue,quote=lambda k:None)
+    plan=dict(activities=[dict(source_id=k,starts_at=f"2031-01-0{i}T12:00",category="activities",
+                               intro={},price_details=None) for i,k in enumerate(["a","b"],3)],meal_gaps=[])
+    assess(tools,plan)
+    assert bool(plan["assessment"]["issues"])==flag
+    assert len(plan["assessment"]["variety"]["n"]["matches"])==2
+    assert [a["source_id"] for a in plan["activities"]]==["a","b"]

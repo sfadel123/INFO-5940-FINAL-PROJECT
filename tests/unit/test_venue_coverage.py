@@ -91,3 +91,16 @@ def test_pass_and_repeated_subheading_are_not_visits():
              price_quote=None,topic="museum",matched_requests=[])
     from types import SimpleNamespace
     assert not enrich(row,{"one":source},SimpleNamespace(destination="Lisbon"))
+
+
+def test_agent_fit_requires_the_same_listing_and_category():
+    from types import SimpleNamespace
+    from travel_planner.application.quality import supported_links
+    tools=SimpleNamespace(context=dict(needs={"n":dict(strength="wish",value="art",field="interests")}))
+    row=dict(title="Cloud Pavilion",category="activities",
+             claims=[dict(source="source_x",evidence="Cloud Pavilion has a glass collection")],
+             links=[dict(source="source_x",need="n",feature="glass collection")])
+    assert supported_links(tools,row)=={"n":"glass collection"}
+    assert not supported_links(tools,dict(row,category="food"))
+    for source,feature in [("source_y","glass collection"),("source_x","art"),("source_x","glass painting")]:
+        assert not supported_links(tools,dict(row,links=[dict(source=source,feature=feature,need="n")]))

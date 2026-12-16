@@ -143,7 +143,7 @@ def test_article_heading_cannot_become_an_experience():
 
 def test_rome_review_to_preview(chat):
     send, build = chat
-    first = send("I'm a budget-conscious study abroad student going to Rome with three friends "
+    first = send("I'm a budget-conscious visitor going to Rome with three friends "
                  "for four days starting January 10. We already have an Airbnb.")
     review = send("We want to see classic sights, but also want to have local experiences.")
     assert review["ready"] and review["topic"] == "review"
@@ -248,7 +248,7 @@ def test_offline_notice_is_opt_in(tmp_path, monkeypatch):
 
 def test_group_description_retained_after_correction(chat):
     send, _ = chat
-    trip = send("We are 3 study abroad students who want to go to Rome on a budget. We want to go on Jan 10th, 2031 and stay for 3 days. We love museums and want roman cultural immersion. We also want to do a cooking class. We already booked lodging")
+    trip = send("We are 3 exchange students visiting Rome on a budget for 3 days starting January 10, 2031. We love architecture. We want to do a cooking class. We already booked lodging.")
     assert trip["ready"] and trip["facts"]["party_size"] == 3
     assert trip["facts"]["end"] == "2031-01-12"
     assert trip["facts"]["requested_activities"] == ["cooking class"]

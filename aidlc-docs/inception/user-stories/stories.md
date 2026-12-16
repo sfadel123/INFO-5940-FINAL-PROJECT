@@ -893,3 +893,11 @@ Apply these additional checks to the mapped criteria without renumbering the 41 
 - US-12/13/18–20/35. Given denial, cancellation, duplicate submission or reopening, preserve authorized saved state. No automatic repeat charge, profile disclosure or change of provider.
 
 [Amended design](../../construction/U01/nfr-design/hosted-inference.md) · [U01 implementation approval pending](../../construction/plans/U01-code-generation-plan.md#step-8-amendment)
+
+## 8091 design amendment · 15 December 2026
+
+[Approved D01–D07 design](../../construction/U01/nfr-design/8091-planning-refactor.md) · Implementation pending.
+
+For 8091, US-22.AC1–3 and US-29.AC1 use the amended FR-03 shared pool of min(6 + 2 × inclusive days, 18) attempts with at most ten results each. Ten days or three hotel variants never confer more than 18 total attempts. The separate FR-04 baseline is unchanged. Earlier numeric examples remain legacy references.
+
+US-02/07/41 require confirmation of any proposed split and retention of original budget basis. US-03/23 keep the score visible and require an explanation when whole-trip fit changes the selection. US-09/10/11/30 require one preview accounting for each clause, with no silent partial application. US-05/06/24–27 distinguish intentional rest, unavailable evidence, lodging variants and unresolved locations. Preserve all existing criterion IDs.

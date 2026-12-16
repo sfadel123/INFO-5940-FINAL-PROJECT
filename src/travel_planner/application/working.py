@@ -50,6 +50,9 @@ def identify(text, rows, prefs, focus):
 
 
 def revise(trips, owner, key, details, plan, report, message, focus=None):
+    if getattr(trips,"interactive_agent",False):
+        from .conversation import revise_agent
+        return revise_agent(trips, owner, key, details, plan, report, message, focus)
     text = message.lower().strip()
     prefs = trips._preferences(details)
     rows = plan["activities"]

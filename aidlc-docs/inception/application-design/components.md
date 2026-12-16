@@ -55,3 +55,9 @@ Provider controls, data lifecycles, limits and remaining decisions are consolida
 C03 owns provider policy and operation identity. C04 owns local and hosted transports. C14 owns durable usage reservations. These remain internal responsibilities within the fourteen modules.
 
 [Amended design](../../construction/U01/nfr-design/hosted-inference.md) · [U01 implementation approval pending](../../construction/plans/U01-code-generation-plan.md#step-8-amendment)
+
+## 8091 design amendment · 15 December 2026
+
+[Approved D01–D07 design](../../construction/U01/nfr-design/8091-planning-refactor.md) · Implementation pending.
+
+On 8091 C04 directs semantic choices, research, selection, revisions and review through C03. C01 submits prose unchanged. C02 validates facts. C05/C06/C07/C12 supply evidence, arithmetic, validation and geography. C14 enforces durable versions and permits. Earlier Python ownership of semantic sequencing is superseded for this path only.

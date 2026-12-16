@@ -178,21 +178,32 @@ class SampleTrips:
         prefs = self.check_details(details)
         current = self.repository.load(owner,trip_id)
         if self.interactive_agent:
-            catalog = self.repository.agent_catalog(owner,trip_id)
+            catalog = details.get("_catalog") or self.repository.agent_catalog(owner,trip_id)
+            if catalog:
+                catalog["visible_sources"] = set(catalog.get("visible_sources",[]))
             if not catalog:
                 if previous or verify:
                     raise ValueError("Missing trip evidence. Rebuild the itinerary.")
-                catalog = dict(venues={},consent=False)
+                catalog = dict(venues={},consent=False,policy_version=2)
                 snapshot = self.rates(self.now().date(),5)
                 if snapshot:
                     catalog.update(rate_day=snapshot[0].isoformat(),rates={k:str(v) for k,v in snapshot[1].items()})
-        cap = discovery_cap(prefs.start,prefs.end)
+        cap = discovery_cap(prefs.start,prefs.end,agent=self.interactive_agent)
         def reserve():
-            self.repository.reserve_discovery(owner,trip_id,cap)
+            self.repository.reserve_discovery(owner,trip_id,cap,version=current["version"] if self.interactive_agent else 0)
         prior = previous or verify or {}
         from .application.advisor import traveler_preferences
         context = dict(preferences=traveler_preferences(details),
             schedule=prior.get("agent_proposal",{}), message=message)
+        if self.interactive_agent and catalog.get("policy_version")==2:
+            context["policy_version"] = 2
+            if not verify:
+                catalog["operation_time"] = self.now().isoformat()
+            context["needs"] = details.get("traveler",{}).get("needs",{})
+            context["party"] = {k:v for k,v in details.get("traveler",{}).get("facts",{}).items()
+                                if k in ("adults","children","group_description")}
+            context["budget_terms"] = {k:v for k,v in details.get("traveler",{}).get("facts",{}).items()
+                                       if k in ("approximate","basis","overall","hard_limit","currency","activities","food","lodging")}
         if previous:
             from .application.revisions import protect_visits
             context["protected"] = list(protect_visits(previous,json.loads(current.get("report") or "{}")))
@@ -211,7 +222,8 @@ class SampleTrips:
             if prior else self.now())
         if self.trial:
             if self.interactive_agent:
-                tools.remaining = 6 if previous else min(18,6+2*((prefs.end-prefs.start).days+1))
+                tools.remaining = max(0,cap-current["attempts"]) if catalog.get("policy_version")==2 else 0
+                tools.baseline_ids.update(catalog.get("baseline_ids",[]))
             else:
                 tools.remaining -= adapter.budget.used_searches()
             tools.baseline = bool(catalog.get("baseline_used"))
@@ -220,24 +232,32 @@ class SampleTrips:
         tools.points = {a["source_id"]:a["location"] for a in prior.get("activities",[])}
         if verify is not None:
             tools.validate_itinerary(Proposal.model_validate(verify["agent_proposal"]))
+            if tools.projection and self.interactive_agent and "run" in catalog:
+                from .application.quality import attach_run
+                attach_run(tools.projection,catalog["run"])
             if tools.projection != verify:
                 raise ValueError("Evidence changed. Request a fresh preview.")
             return verify
         if not self.model_slot.acquire(blocking=False):
             raise ModelResponseError("Offline planner busy")
         try:
+            if self.interactive_agent and not tools.baseline:
+                if progress:
+                    progress("Checking the destination baseline…")
+                tools.ensure_baseline()
             plan_offline(adapter,tools,context,progress)
             if self.interactive_agent:
                 if not tools.projection or not tools.known:
                     raise ModelResponseError("No verified schedule returned")
-                self.repository.agent_catalog(owner,trip_id,catalog)
+                catalog["run"] = tools.projection["run"]
+                details["_catalog"] = {**catalog,"visible_sources":sorted(tools.visible)}
             return tools.projection
         finally:
             self.model_slot.release()
             if self.interactive_agent:
                 from .adapters.interactive import ROOT
                 with (ROOT/"agent-tools.jsonl").open("a") as out:
-                    print(json.dumps(dict(edit=bool(previous),events=tools.events,known=len(tools.known),
+                    print(json.dumps(dict(edit=bool(previous),events=tools.events,first_limit=getattr(tools,"first_limit",None),known=len(tools.known),
                                           rates=bool(tools.rates))),file=out)
 
     def _live_preview(self, owner, trip_id, details, preferences, progress, *, fallback=None):

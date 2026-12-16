@@ -29,3 +29,9 @@ Qualify Qwen on the reference laptop before relying on model-dependent code, usi
 Use atomic reservation, idempotent settlement, explicit failure and reconciliation after ambiguous outcomes. Disable hosted retries. Preserve one active model operation and all tighter deadlines. Enforce offline ordinary tests.
 
 [Amended design](hosted-inference.md) · [U01 implementation approval pending](../../plans/U01-code-generation-plan.md#step-8-amendment)
+
+## 8091 design amendment · 15 December 2026
+
+[Approved D01–D07 design](8091-planning-refactor.md) · Implementation pending.
+
+Reserve shared trip permits before dispatch, including retries. Preserve consumption after failure. Return typed issues keyed by request and tool ID. Bind accepted versions to immutable evidence and rate snapshots. A repairable failure may reopen permitted tools. Preserve the last safe draft and disclose unresolved work. Authorization and spending failures stop outbound work.

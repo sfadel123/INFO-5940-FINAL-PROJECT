@@ -67,37 +67,71 @@ class Evaluation:
             raise ModelResponseError("Search unavailable. No fallback.") from None
 
     def responses(self, body, op, seconds):
-        raw = encode(body)
         start = time.monotonic()
         end = start+seconds
+        stage, hold = "encode", "none"
+        metrics = {}
         try:
+            raw = encode(body)
+            stage = "preflight"
             self.budget.preflight()
+            stage = "count"
             count = self.post("https://api.openai.com/v1/responses/input_tokens",
-                              encode({k:body[k] for k in ("model","input","tools","text","reasoning","truncation","tool_choice") if k in body}),end)
+                              encode({k:body[k] for k in ("model","input","tools","text","reasoning","truncation","tool_choice","parallel_tool_calls") if k in body}),end)
             counted = time.monotonic()
-            ticket = self.budget.reserve(op,raw,count["input_tokens"],body["max_output_tokens"])
+            stage = "count_parse"
+            inputs = count["input_tokens"]
+            metrics.update(counted=inputs, output_limit=body["max_output_tokens"])
+            stage = "reserve"
+            ticket = self.budget.reserve(op,raw,inputs,body["max_output_tokens"])
+            stage, hold = "create", "reserved"
             reply = self.post("https://api.openai.com/v1/responses",raw,end,ticket)
+            stage = "usage_parse"
+            if reply.get("status")=="failed" and not reply.get("usage"):
+                stage = "provider_failed"
+                raise ValueError
             u = reply["usage"]
             usage = Usage(u["input_tokens"],u["input_tokens_details"]["cached_tokens"],u["output_tokens"])
-            if u["total_tokens"]!=usage.inputs+usage.outputs or reply["model"]!=HOSTED_MODEL:
+            metrics.update(inputs=usage.inputs, cached=usage.cached, outputs=usage.outputs)
+            stage = "usage_total"
+            if u["total_tokens"]!=usage.inputs+usage.outputs:
                 raise ValueError
+            stage = "model_check"
+            if reply["model"]!=HOSTED_MODEL:
+                raise ValueError
+            stage = "settlement"
             self.budget.settle(ticket,raw,usage)
+            stage, hold = "completion", "settled"
             self.trace.append(dict(operation=op,count_seconds=counted-start,seconds=time.monotonic()-counted,
                                    inputs=usage.inputs,cached=usage.cached,outputs=usage.outputs))
-            if reply["status"]!="completed" or time.monotonic()>end:
+            if reply["status"]!="completed":
                 raise ValueError
+            stage = "deadline"
+            if time.monotonic()>end:
+                raise ValueError
+            stage = "output_parse"
             output = [x for x in reply["output"] if x["type"]!="reasoning"]
             if not output:
                 raise ValueError
             return output
-        except (Denied, KeyError, TypeError, ValueError, httpx.HTTPError):
+        except (Denied, KeyError, TypeError, ValueError, AttributeError, httpx.HTTPError, ModelResponseError) as exc:
+            if hasattr(self, "response_failure"):
+                raise self.response_failure(stage, hold, op, metrics, exc) from None
+            if isinstance(exc, ModelResponseError):
+                raise
             raise ModelResponseError("Unusable or unadmitted evaluation response") from None
 
     def structured(self, history, schema, name, seconds, tools=(), *, require_tool=False):
         body = dict(model=HOSTED_MODEL,store=False,input=history,tools=list(tools),
                     service_tier="default",reasoning={"effort":"none"},background=False,
-                    max_output_tokens=OUTPUT[name],truncation="disabled",
-                    text={"format":dict(type="json_schema",name=name,strict=True,schema=schema)})
+                    max_output_tokens=OUTPUT[name],truncation="disabled")
+        if schema is not None:
+            body["text"] = {"format":dict(type="json_schema",name=name,strict=True,schema=schema)}
+        else:
+            # Interview only. Prose is a complete response, with one optional state tool.
+            if name!="interview" or not tools:
+                raise ModelResponseError("Missing response contract")
+            body["parallel_tool_calls"] = False
         if require_tool:
             body["tool_choice"] = "required"
         return self.responses(body,name,seconds)

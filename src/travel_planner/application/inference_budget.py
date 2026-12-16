@@ -104,7 +104,7 @@ def settle(ledger, attempt, usage, *, proven_unsent=False):
             if counts == (row["inputs"],row["cached"],row["outputs"]):
                 return
             db.execute("UPDATE policy SET frozen=1")
-        elif usage.inputs > 16000 or usage.outputs > LIMITS[row["operation"]] or amount > row["reserved"]:
+        elif usage.outputs > LIMITS[row["operation"]] or amount > row["reserved"]:
             # Retain the hold and freeze if a receipt contradicts the proven bounds.
             db.execute("UPDATE policy SET frozen=1")
         else:

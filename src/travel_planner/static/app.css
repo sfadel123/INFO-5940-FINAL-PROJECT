@@ -426,3 +426,29 @@ body main>section#profile:not(#trip-conversation){max-width:880px}
 #profile-status button,#history-status button{margin-inline:12px}
 #account-form #identity-fields{max-width:100%}
 #account-form #identity-fields label:not(.check){max-width:520px}
+
+.agent-status {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: .92rem;
+    line-height: 1.45;
+}
+.agent-status[role="status"] { max-width: 60ch; }
+
+/* Interactive trip review and working-copy controls */
+#conversation li.compact-review { padding:22px 24px; border-radius:22px }
+#conversation .compact-review h3 { margin:0; font-size:clamp(21px,2.2vw,28px) }
+#conversation .compact-review p { margin:12px 0; font-size:15px; line-height:1.5 }
+#conversation .compact-review .trip-essentials { margin-top:6px; color:var(--purple); font-weight:650 }
+#conversation .compact-review .trip-split { font-size:13px; color:#61596a }
+#conversation .compact-review .important { font-weight:650 }
+.compact-review #build-actions:not([hidden]),.compact-review details { display:inline-block; vertical-align:middle; margin:5px 12px 0 0 }
+.compact-review details[open] { display:block }
+.compact-review summary { color:var(--purple); font-weight:650; font-size:14px; padding:10px 0 }
+#conversation .compact-review dl { display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:8px;overflow-wrap:anywhere }
+#conversation .compact-review dl dt { position:static;clip-path:none;font-size:13px }
+body[data-planner="agent"] #preview #save { background:white;color:var(--purple);border:1px solid var(--border) }
+#agent-actions:not([hidden]) { display:flex; flex-wrap:wrap;gap:4px;padding:6px 0 }
+#preview #agent-actions button:first-child:not(:only-child) { background:var(--purple);color:white }
+body[data-planner="agent"] main:has(#preview:not([hidden])) #conversation li.compact-review { padding:16px }
+body[data-planner="agent"] #preview .ws-bar { height:auto;flex:none }
