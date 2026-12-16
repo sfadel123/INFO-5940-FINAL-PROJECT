@@ -119,8 +119,10 @@ def _assemble(database,model,search,places,forecasts,routing,*,offline=None):
             search = TavilySearch(key, keyless=source == "keyless")
     mode = ("cached-only" if cached_only else search.mode if isinstance(search, TavilySearch)
             else "injected" if search is not None else "missing")
+    from .adapters.live_trial import LiveTrial
+    live_trial = offline and type(model) is LiveTrial
     if offline:
-        mode = "offline"
+        mode = "authenticated" if live_trial else "offline"
     if strict and mode != "authenticated" and not offline:
         raise ConfigurationError("Authenticated Tavily required. Check credentials and disable offline mode.")
     logger = logging.getLogger("uvicorn.error")
@@ -147,7 +149,7 @@ def _assemble(database,model,search,places,forecasts,routing,*,offline=None):
     app.include_router(sample_routes(trips, places=places, forecasts=forecasts, routing=routing))
     html = (directory / "templates/index.html").read_bytes()
     if offline:
-        html = html.replace(b"<!-- source-status -->",b"<p>Offline evaluation. All results are fictional.</p>")
+        html = html.replace(b"<!-- source-status -->",b"<p>Controlled live evaluation</p>" if live_trial else b"<p>Offline evaluation. All results are fictional.</p>")
     if cached_only:
         html = html.replace(
             b"<!-- source-status -->",

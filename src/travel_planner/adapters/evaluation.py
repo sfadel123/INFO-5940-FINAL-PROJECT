@@ -33,7 +33,7 @@ class Evaluation:
         self.trace = []
         self.tools_used = 0
 
-    def post(self, url, raw, end):
+    def post(self, url, raw, end, ticket=None):
         require_offline_planner()
         remaining = end-time.monotonic()
         if type(self.transport) is not httpx.MockTransport or remaining<=0:
@@ -54,7 +54,7 @@ class Evaluation:
         start = time.monotonic()
         try:
             ticket = self.budget.reserve("research",raw)
-            reply = self.post("https://api.tavily.com/search",raw,start+min(30,remaining))
+            reply = self.post("https://api.tavily.com/search",raw,start+min(30,remaining),ticket)
             if not isinstance(reply["results"],list):
                 raise ValueError
             self.budget.settle(ticket,raw,Usage(0,0,0))
@@ -74,7 +74,7 @@ class Evaluation:
                               encode({k:body[k] for k in ("model","input","tools","text","reasoning","truncation")}),end)
             counted = time.monotonic()
             ticket = self.budget.reserve(op,raw,count["input_tokens"],body["max_output_tokens"])
-            reply = self.post("https://api.openai.com/v1/responses",raw,end)
+            reply = self.post("https://api.openai.com/v1/responses",raw,end,ticket)
             u = reply["usage"]
             usage = Usage(u["input_tokens"],u["input_tokens_details"]["cached_tokens"],u["output_tokens"])
             if u["total_tokens"]!=usage.inputs+usage.outputs or reply["model"]!=HOSTED_MODEL:

@@ -5,11 +5,11 @@
 - Project: Personalized Cultural Travel Planner
 - Requested methodology: AI-DLC v1.0.1, using installed AGENTS.md and .aidlc-rule-details
 - Start recording date: 2026-11-24T19:42:26Z
-- Last updated: 2026-12-15 (Step 8.13 offline readiness)
+- Last updated: 2026-12-15 (Step 8.13 live authorization)
 - Product type: Greenfield travel planner, with pre-existing standalone example code
 - Workspace routing: Brownfield = true under workspace-detection.md's existing-code rule; analysis limited to examples
 - Current stage: CONSTRUCTION — approved U01 Code Generation in progress
-- Next action: Review [offline results](construction/U01/code/step-8-13-readiness.md) and outstanding prerequisites. Live dispatch prohibited. Qwen remains the default.
+- Next action: Verify live preflight and execute the [controlled protocol](construction/plans/U01-step-8-13.md) within the evaluation allocation. Qwen remains the default.
 - Stop boundary: Generated code awaits separate approval after implementation and verification.
 
 ## Current checkpoint · December 15, 2026
@@ -777,4 +777,9 @@ Use existing credits only. USD 15 maximum, USD 12 application ceiling including 
 - [x] R1 · Isolated evaluation ledger and mock-only wire adapter. Four budget tests passed, including concurrency and receipt holds.
 - [x] R2 · Dynamic listings, source spans, localized prices and scheduling verified with seven new discovery cases. No live research.
 - [x] R3 · Integrated trial interview, source-led planning, scoped draft editing, map and budget data, save/reopen and rollback. Both suites passed 346 tests at 85% coverage. Live gate closed.
-- [ ] Verify provider coverage, frozen case evidence and operator connection before seeking live approval. Step 8.14 and formal stage advancement remain blocked.
+
+### Step 8.13 · Controlled evaluation
+
+- [x] Team accepted offline work and authorized live integration and controlled evaluation only. Qwen remains default. PR #1 stays open.
+- [ ] Verify all dispatch conditions and preserve initial evidence. Step 8.14 and formal stage advancement remain blocked.
+- [x] L1 · Live runner isolated. Both offline suites passed 350 tests at 85% coverage. Launch and authenticated usage check pending.

@@ -97,8 +97,9 @@ def plan_offline(adapter, tools, context, progress=None, *, clock=time.monotonic
     from .planning_tools import TOOLS
     import re
     from ..adapters.evaluation import Evaluation
+    from ..adapters.live_trial import LiveTrial
     from .discovery import CAPABILITIES, schema_tools
-    dynamic = type(adapter) is Evaluation
+    dynamic = type(adapter) in (Evaluation, LiveTrial)
     capabilities = CAPABILITIES if dynamic else TOOLS
     if not dynamic and type(adapter) is not OfflineResponses:
         raise ModelResponseError("Synthetic planner required")

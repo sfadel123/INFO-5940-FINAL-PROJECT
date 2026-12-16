@@ -43584,3 +43584,159 @@ Option B approved
 **Context**: Question 2 remains deferred. Promotional balances, case evidence, operator connection, browser behavior and live quality remain unverified. No live approval requested.
 
 ---
+
+
+## Interaction | Construction U01 | Step 8.13 live authorization
+
+**Timestamp**: 2026-12-16T00:41:04Z (UTC recording time)
+
+**User Input**:
+```text
+## Authorization — Step 8.13 controlled live evaluation
+
+We accept the completed offline implementation and authorize the remaining Step 8.13 live integration and controlled performance evaluation.
+
+
+
+We authorize connecting the evaluation adapter to GPT-5.4 mini, authenticated Tavily and the existing approved external services, subject to the established expenditure safeguards.
+
+### 1. Live integration and expenditure
+
+- Verify available promotional credits and applicable expiration dates.
+- Preserve the $30 overall project expenditure ceiling.
+- Authorize up to $5 from the approved evaluation allocation, subject to remaining balances.
+- Preserve persistent expenditure accounting.
+- Verify authenticated Tavily usage and remaining search capacity.
+- Avoid unnecessarily restrictive token and research limits that compromise recommendation quality.
+- Do not introduce additional paid services.
+
+### 2. Conduct genuine end-to-end testing
+
+Execute the previously established evaluation protocol using live services, including Tromsø, Mendoza, Busan and three previously unseen destinations.
+
+
+
+Use realistic traveler requests with different budgets, interests, currencies and group compositions.
+
+
+
+Evaluate the actual application through the browser, including:
+
+- Conversational intake and preference recognition.
+- Personalized itinerary generation.
+- Specific restaurant and activity recommendations.
+- Meaningful venue descriptions.
+- International pricing and currency conversion.
+- Interactive map and geographic accuracy.
+- Budget visualization.
+- Weather integration.
+- Conversational editing before and after saving.
+- Saving, reopening and refreshing itineraries.
+- Frontend rendering and navigation.
+
+Do not substitute synthetic responses, hardcoded establishments or curated destination-specific data for live evaluation.
+
+### 3. Verify GPT's decision-making authority
+
+We specifically want to establish whether GPT is genuinely directing research, interpreting evidence, choosing establishments, organizing daily schedules and revising its recommendations.
+
+
+
+Identify any remaining instances where Python unnecessarily restricts GPT's judgment, discards legitimate evidence or overrides suitable recommendations.
+
+
+
+Distinguish between necessary factual validation and unnecessary restrictions.
+
+### 4. Evaluate itinerary quality
+
+For each destination, provide the actual generated itinerary and assess whether it would be useful to a real traveler.
+
+
+
+Report:
+
+- Requested interests fulfilled.
+- Unique and identifiable establishments.
+- Restaurant suitability.
+- Duplicate recommendations.
+- Appropriate visit durations and daily balance.
+- Geographic coherence.
+- Verified map locations.
+- Supported prices and currency conversions.
+- Venue-specific links.
+- Unresolved information.
+- Successful conversational modifications.
+
+Do not evaluate success exclusively through automated tests or successful API responses.
+
+### 5. Performance and expenditure reporting
+
+Provide a comparative results table showing:
+
+- Total generation time.
+- GPT inference time.
+- Tavily research time.
+- Application processing time.
+- API requests and token consumption.
+- Tavily credits consumed.
+- Estimated expenditure per itinerary.
+- Total expenditure and remaining project allowance.
+- Retries, failures and timeouts.
+
+Compare the revised GPT-led architecture against the previous implementation wherever equivalent evidence is available.
+
+### 6. Diagnose remaining problems
+
+If problems arise, trace their underlying causes across research, model interpretation, evidence processing, validation, persistence and frontend rendering.
+
+
+
+We want application-wide, generalizable solutions. Avoid introducing destination-specific exceptions or accumulating deterministic rules for individual test failures.
+
+
+
+Document the initial evaluation results before implementing corrective changes so we retain an honest comparison.
+
+### 7. AI-DLC and GitHub
+
+- Record our authorization and evaluation results in the appropriate AI-DLC documents.
+- Update `audit.md` and `aidlc-state.md`.
+- Maintain recoverable Git checkpoints.
+- Commit, publish and verify appropriate changes through `frontend/trotters-mvp-public`.
+- Keep PR #1 unmerged.
+- Protect credentials and private information.
+
+Preserve Qwen as the current default during evaluation and keep the existing primary application available.
+
+### 8. Final recommendation
+
+After completing the evaluation, provide an evidence-based recommendation regarding:
+
+- Whether GPT-5.4 mini should become our primary planning agent.
+- Whether authenticated Tavily adequately supports our research requirements.
+- Which remaining Python restrictions should be simplified or removed.
+- Which outstanding issues require correction before formal acceptance.
+- Whether the revised architecture is ready for Step 8.14.
+
+**We authorize Step 8.13 live integration and controlled evaluation only. Step 8.14, permanent provider changes, legacy removal and formal acceptance remain separately gated.**
+
+
+
+Proceed with the authorized work.
+```
+
+**AI Response**: Accept offline readiness. Authorize isolated integration and controlled comparison only, up to USD 5 subject to balances. Retain tighter protocol caps, verify promotional coverage, capture initial outcomes before corrections and preserve Qwen, PR #1 and formal gates. Security and Resiliency extensions disabled and skipped. Partial PBT retained.
+
+**Context**: Construction U01 | Step 8.13 live authorization
+
+<!-- audit-event u01-813-live-authority-1215 -->
+
+---
+
+## Construction U01 · 8.13 operator launch
+**Timestamp**: 2026-12-16T00:49:04Z
+**AI Response**: Verified grant coverage through January 13, 2027 and rounded dashboard usage matching 48 settled requests. No unsettled pilot holds. Checked published snapshot and rates. Private comparison JSON scan found no prior references to the three new destinations. Added isolated, receipt-bound launch with authenticated usage preflight and no automatic retry. Shell cannot resolve provider hosts. Request one local operator launch of scripts/evaluate_813.py from the working checkout with preview dependencies and Python 3.12. No keys in chat. This is a technical launch under existing authority.
+**Context**: Live results pending. No application corrections, default change or gate advancement.
+
+---

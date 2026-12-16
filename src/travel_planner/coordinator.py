@@ -57,8 +57,9 @@ class SampleTrips:
 
     def __init__(self, repository, model=None, search=None, *, rates=fetch_snapshot, cached_only=False, require_live=False, offline=None):
         from .adapters.evaluation import Evaluation
+        from .adapters.live_trial import LiveTrial
         self.offline = offline
-        self.trial = offline[0] if offline and type(offline[0]) is Evaluation else None
+        self.trial = offline[0] if offline and type(offline[0]) in (Evaluation, LiveTrial) else None
         self.evaluation_trip = None
         self.evaluation_lock = Lock()
         self.repository = repository
@@ -158,8 +159,12 @@ class SampleTrips:
         from .application.inference import plan_offline
         from .contracts import Proposal
         from .config import require_offline_planner
-        require_offline_planner()
         adapter, catalog = self.offline
+        from .adapters.live_trial import LiveTrial
+        if type(adapter) is LiveTrial:
+            adapter.check_scope()
+        else:
+            require_offline_planner()
         prefs = self.check_details(details)
         current = self.repository.load(owner,trip_id)
         cap = discovery_cap(prefs.start,prefs.end)
