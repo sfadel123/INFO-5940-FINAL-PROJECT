@@ -129,3 +129,28 @@ def test_add_protects_all_original_visits():
     for visits in [[new],[first],[dict(first,minutes=70),new]]:
         with pytest.raises(ValueError):
             guard(Proposal(visits=visits))
+
+
+def test_busy_agent_port_stops_before_credit_check(monkeypatch):
+    import errno
+    from scripts import interactive_gpt as launcher
+    from unittest.mock import MagicMock
+    probe = MagicMock()
+    probe.__enter__.return_value.bind.side_effect = OSError(errno.EADDRINUSE, "busy")
+    monkeypatch.setattr(launcher.sys, "argv", ["interactive_gpt.py", "--agent"])
+    monkeypatch.setattr(launcher.socket, "socket", lambda: probe)
+    with pytest.raises(SystemExit, match="8091 is already in use"):
+        launcher.run()
+
+
+def test_public_research_handles_are_redacted_before_agent_dispatch():
+    from travel_planner.adapters.live_trial import public_rows
+    from travel_planner.adapters.evaluation import encode, ModelResponseError
+    row = dict(title="Gallery @Museum", content="Tickets @ desk. Contact hello@example.org",
+               url="https://example.org/gallery?ref=campaign")
+    with pytest.raises(ModelResponseError, match="contact"):
+        encode(row)
+    cleaned, = public_rows([row])
+    assert b"Tickets" in encode(cleaned) and b"@" not in encode(cleaned)
+    with pytest.raises(ModelResponseError, match="size"):
+        encode({"title":"a"*131073})

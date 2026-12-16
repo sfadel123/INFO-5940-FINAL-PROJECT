@@ -20,7 +20,7 @@ SEARCH = "https://api.tavily.com/search"
 RESPONSES = "https://api.openai.com/v1/responses"
 COUNT = RESPONSES + "/input_tokens"
 ROOT = Path.home()/".trotters-evaluation-813"
-CONTACT = re.compile(r"(?i)\S+@\S+|https?://\S+|\+\d[\d. ()-]{8,}|(?:sk-|tvly-|bearer )\S+")
+CONTACT = re.compile(r"(?i)\S*@\S*|https?://\S+|\+\d[\d. ()-]{8,}|(?:sk-|tvly-|bearer )\S*")
 
 
 def capacity(data):

@@ -16,8 +16,10 @@ from ..repositories.inference_ledger import Denied
 
 def encode(body):
     raw = json.dumps(body,ensure_ascii=False,separators=(",",":"),allow_nan=False).encode()
-    if len(raw)>131072 or re.search(rb"(?i)sk-[a-z0-9_-]{12,}|tvly-|bearer |@|https?://[^\s\x22]*[?#]",raw):
-        raise ModelResponseError("Unsafe or oversized evaluation request")
+    if len(raw)>131072:
+        raise ModelResponseError("Request exceeds the evidence size limit")
+    if re.search(rb"(?i)sk-[a-z0-9_-]{12,}|tvly-|bearer |@|https?://[^\s\x22]*[?#]",raw):
+        raise ModelResponseError("Request blocked by the contact or credential filter")
     return raw
 
 

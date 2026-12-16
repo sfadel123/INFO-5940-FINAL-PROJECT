@@ -44506,3 +44506,41 @@ Keep Step 8.14 and permanent provider selection separately gated.
 **AI Response**: Preserved the original Rome screenshots. Checked duplicate identity handling offline. Observed the same listener after the ledger window renewed and clarified that only the 8091 process needs to stop before relaunch. The other comparison servers remain available. Step 8.14 stays gated.
 
 ---
+
+
+## Interaction | Construction U01 | Agent launch
+
+**Timestamp**: 2026-12-16T02:56:09Z (UTC recording time)
+
+**User Input**:
+```text
+GPT-5.4 mini planning agent · authenticated Tavily · http://127.0.0.1:8091/ · keep open. Shared paid window 60 minutes.
+```
+
+**AI Response**: Verified the agent listener and ran the first Rome request.
+
+**Context**: Construction U01 | Agent launch
+
+<!-- audit-event u01-8091-ready -->
+
+---
+
+
+## Interaction | Construction U01 | Agent relaunch
+
+**Timestamp**: 2026-12-16T02:56:09Z (UTC recording time)
+
+**User Input**:
+```text
+Confirm dedicated project, no other usage, and USD 3 promotional coverage for the next hour.
+Type verified to start: verified
+GPT-5.4 mini planning agent · authenticated Tavily · http://127.0.0.1:8091/ · keep open. Shared paid window 60 minutes.
+```
+
+**AI Response**: Confirmed changed listener. Corrected intake, two searches, then the request guard stopped generation. Added handle redaction, separate guard reasons and a busy-port check. Requested restart of 8091 alone to verify.
+
+**Context**: Construction U01 | Agent relaunch
+
+<!-- audit-event u01-8091-ready-repair -->
+
+---

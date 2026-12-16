@@ -25,3 +25,9 @@ The correction surfaces missing distinct choices to GPT, directs it back to rese
 [Browser intake](../evidence/rome-agent/intake.jpg) · [First generation stopped](../evidence/rome-agent/first-failure.jpg)
 
 A new credit window does not prove that the new process owns the port. Stop the previous 8091 server with Control+C before relaunching. Confirm a different listener before repeating the Rome journey.
+
+## Rome · second observation
+
+[Corrected intake](../evidence/rome-agent/corrected-intake.jpg) · [Guard stopped dispatch](../evidence/rome-agent/request-guard.jpg)
+
+A different listener served the same browser request. It recognized the cooking class separately and made two authenticated searches. Generation ended at 3.345 seconds before extraction. Two model calls including intake cost an estimated USD 0.00334155. The old error combined size and privacy failures. No raw provider text was retained, so the triggering substring or size cannot be established. Offline reproduction confirmed that a standalone at sign or social handle in a public excerpt could pass redaction and then block an entire request. Redaction now removes those tokens before dispatch. The final filter and byte limit remain enforced with separate messages. Startup now checks for an occupied agent port before renewing credit authorization.

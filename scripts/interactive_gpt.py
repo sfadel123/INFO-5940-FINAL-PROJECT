@@ -3,6 +3,7 @@ import hashlib
 import logging
 import os
 from pathlib import Path
+import socket
 import sys
 import time
 
@@ -80,6 +81,19 @@ def protect(app, *, port=PORT):
 
 def run():
     import uvicorn
+    agent = sys.argv[1:]==["--agent"]
+    check(agent or not sys.argv[1:])
+    if agent:
+        # Check before renewing the shared window or displaying a startup URL.
+        with socket.socket() as probe:
+            probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            try:
+                probe.bind(("127.0.0.1", 8091))
+            except OSError as exc:
+                import errno
+                if exc.errno == errno.EADDRINUSE:
+                    sys.exit("8091 is already in use. Stop the old 8091 server with Control+C before restarting. Leave 8040 and 8090 running.")
+                raise
     check(sys.stdin.isatty() and "pytest" not in sys.modules and not any(os.getenv(k) for k in
           ("CI","PYTEST_CURRENT_TEST","OPENAI_API_KEY","OPENAI_LOG","OPENAI_BASE_URL",
            "TRAVEL_OFFLINE_AGENT","TRAVEL_CACHED_ONLY")))
@@ -102,8 +116,6 @@ def run():
     check(input("Type verified to start: ").strip()=="verified")
     credits=remaining(TavilySearch()._key)
     budget=activate(Ledger(ROOT),project,credits)
-    agent = sys.argv[1:]==["--agent"]
-    check(agent or not sys.argv[1:])
     places = PublicPlaces()
     if agent:
         model = InteractiveAgent(budget,places)
