@@ -161,7 +161,7 @@ def direct_listings(sources, requests):
                     yield dict(source_id=key, venue=literal[0])
 
 
-def candidates_from(entries, sources, baseline, preferences, requests, *, discovery=False):
+def candidates_from(entries, sources, baseline, preferences, requests, *, discovery=False, verify_headings=False):
     candidates = []
     fields = ("source_id", "venue", "price_quote", "hours_quote", "detail_quote")
     entries = [*direct_listings(sources, requests),
@@ -212,6 +212,10 @@ def candidates_from(entries, sources, baseline, preferences, requests, *, discov
         ):
             continue
         local_text, kind = section(name, source)
+        if verify_headings and kind == "heading":
+            from .research import supported_heading
+            if not supported_heading(name, local_text, source):
+                continue
         if food:
             evidence = identify(name, source, city, local_text, kind, entry, sources)
             if not evidence:

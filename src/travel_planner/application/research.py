@@ -242,3 +242,14 @@ def listing_hours(text, proposed):
             return "; ".join(m[0] for m in matches)
         return "; ".join([raw, *(m[0] for m in closed if m[0] not in raw)])
     return raw
+
+
+def supported_heading(name, body, source):
+    """A section heading alone can be navigation on another venue's page."""
+    label = normalized(name)
+    outside = source["title"] + " " + source["url"] + " " + HEADING.sub(" ", source["snippet"])
+    return bool(label and (
+        f" {label} " in f" {normalized(outside)} "
+        or re.search(CULTURE + "|" + MEAL, name, re.I)
+        or re.search(r"(?im)^\s*(?:address|location)\s*:\s*\S+", body)
+    ))

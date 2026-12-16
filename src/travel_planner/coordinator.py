@@ -76,7 +76,7 @@ class SampleTrips:
             raise ModelResponseError("The local model is unavailable or busy. Try again.")
         try:
             prompt = pilot_prompt() if self.replay_selection or getattr(self.model,"hosted",False) is True else PROMPT
-            if self.trial and self.trial.budget.slot.arm=="agent":
+            if getattr(self.model,"current_intake",False) is True or (self.trial and self.trial.budget.slot.arm=="agent"):
                 from .application.advisor import agent_prompt
                 prompt = agent_prompt()
                 previous_reply, history = None, ()
@@ -115,6 +115,8 @@ class SampleTrips:
             plan = self.offline_plan(owner,trip_id,details,progress=progress)
             self.repository.save_preview(owner,trip_id,json.dumps({**details,"live_preview":plan},default=str))
             return plan,trip_id
+        if getattr(self.model,"current_intake",False) is True and not details.get("use_live_sources"):
+            raise ValueError("Live research is required.")
         if details.get("use_live_sources"):
             try:
                 return self._live_preview(owner, trip_id, details, preferences, progress)
@@ -575,7 +577,8 @@ class SampleTrips:
             phase("Checking citations and opening hours…")
             if not cached:
                 retrieved_at = datetime.now(timezone.utc)
-            choices = candidates_from(venues, by_id, baseline, preferences, requests)
+            choices = candidates_from(venues, by_id, baseline, preferences, requests,
+                                      verify_headings=getattr(self.model, "current_intake", False) is True)
             # A publisher alone cannot identify a tour operator in live research.
             if isinstance(self.search, TavilySearch) or cached:
                 choices = [c for c in choices if not c.get("provider_unconfirmed")]

@@ -40,7 +40,7 @@ def test_unseeded_flow(tmp_path,agent_case,condition):
     day=agent_case.details["start"]
     name="Jardín Lunar"
     evidence=f"## {name}\nCalle Norte 9\nNOK 2 350 per person"
-    packet=[dict(title="Outdoor walks",url="https://example.org/walk",content=evidence)]
+    packet=[dict(title="Outdoor walks in Mendoza",url="https://example.org/walk",content=evidence)]
     state={}
     def handle(request):
         assert request.headers["authorization"]=="Bearer offline"

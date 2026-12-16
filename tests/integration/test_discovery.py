@@ -35,10 +35,13 @@ def discover(agent_case,price="ARS 1.234,50 por persona"):
 
 def test_long_source_unseen_location_and_facts(agent_case):
     tools,claim=discover(agent_case)
-    for bad in [dict(address="fake"),dict(name="unrelated"),dict(price="USD 30 per person"),
-                dict(source="bad"),dict(includes="lunch")]:
+    for bad in [dict(name="unrelated"),dict(source="bad")]:
         assert tools.inspect_venue(nomination({**claim,**bad}))["status"]=="conflict"
     assert not tools.known
+    partial=tools.inspect_venue(nomination(dict(claim,address="fake",price="USD 30 per person",
+        includes="lunch",hours="open daily",evidence="an inaccurate paraphrase")))
+    assert partial["eligible"] and partial["omitted"]==["address","hours","includes","price"]
+    assert not partial["offers"] and not tools.venue(partial["candidate"]).get("address")
     result=tools.inspect_venue(nomination(claim))
     key=result["candidate"]
     assert tools.quote(key)["low"]=="2469.00" and tools.quote(key)["party"] is None
@@ -52,7 +55,7 @@ def test_long_source_unseen_location_and_facts(agent_case):
     assert plan["location"]["coordinates"]==[-32.0,-68.0]
     assert plan["planning_ranges"]["ARS"]["total"]["party"]==["2469.00"]*2
     assert plan["cost_summary"]["total"]["unknown"]==1
-    assert "shady garden" in plan["intro"]["description"]
+    assert "shady garden" not in plan["intro"]["description"]
 
 
 @pytest.mark.parametrize("price,kind",[
@@ -114,7 +117,6 @@ def test_registry_rejects_evidence_and_invented_ids(agent_case):
         return tools.register_venue(Nomination(listings=[{**claim,"evidence":None,**updates}],
                             category="activities",interests=["parks"],reason="Relax among the trees."))
     assert submit(name="Invented Plaza")["status"]=="conflict"
-    assert submit(price="USD 30 per person")["status"]=="conflict"
     assert not tools.known
     key = submit()["candidate"]
     assert key.startswith("venue_") and submit()["candidate"]==key
@@ -149,3 +151,16 @@ def test_explicit_reversal_and_separate_notes():
     assert revised["interests"]==["ceramics","opera"] and not revised["avoid"]
     assert revised["context"]==["reunion","morning rest"]
     assert original["context"]==["reunion","afternoon rest"]
+
+
+def test_fresh_evidence_needs_destination_and_keeps_unpriced_identity(agent_case):
+    tools,claim=discover(agent_case)
+    tools.adapter.budget.slot.condition="fresh"
+    row=tools.sources[claim["source"]]
+    row.update(title="Riverside galleries",snippet="Visitors can tour the Musée du Rivage on foot.")
+    item=dict(claim,name="Musee du Rivage",evidence=None,price=None,address=None)
+    assert tools.inspect_venue(nomination(item))["status"]=="conflict"
+    row["title"]="Riverside galleries in Mendoza"
+    result=tools.inspect_venue(nomination(item))
+    assert result["eligible"] and tools.quote(result["candidate"]) is None
+    assert not tools.venue(result["candidate"]).get("hours")

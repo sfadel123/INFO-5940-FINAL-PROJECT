@@ -360,7 +360,7 @@ def sample_routes(trips, *, places=None, forecasts=None, routing=None):
 
     @routes.post("/interview")
     def interview(turn: InterviewTurn, request: Request):
-        agent = bool(trips.trial and trips.trial.budget.slot.arm=="agent")
+        agent = getattr(trips.model,"current_intake",False) is True or bool(trips.trial and trips.trial.budget.slot.arm=="agent")
         identity = owner(request)
         with interview_lock:
             prior = get_draft(identity, turn.draft_id) if turn.draft_id else None

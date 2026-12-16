@@ -10,7 +10,8 @@ from ..contracts import Inspection, InspectEvidence, Lookup, Passage, Nomination
 from ..currency.costs import display_cents, usd_per_unit
 from ..currency.offers import applicable, offers, price_record
 from .planning_tools import FixtureTools, TOOLS, outcome
-from .research import section, topics
+from .research import section, topics, supported_heading
+from .venue_quality import specific
 from .trip_views import public_link
 from .venue_record import fold
 
@@ -18,8 +19,8 @@ CAPABILITIES = {**TOOLS,
     "research": (Lookup, "Returns source_ evidence only. Start each search at page 0. In matched mode "
                  "all queries share one packet, so change page to see more."),
     "read_source": (Passage, "Read a source_ passage at an offset. This never creates a venue."),
-    "register_venue": (Nomination, "Verify ONE named establishment using source_ IDs and exact listing text. "
-                       "For a dedicated title, heading or table row, use null evidence to bind the section automatically. "
+    "register_venue": (Nomination, "Verify ONE named establishment using source_ IDs and its published name. "
+                       "Evidence may be null. Python locates the listing and drops unsupported attributes independently. "
                        "Submit calls in parallel. Use null for unsupported fields. "
                        "Returns a venue_ candidate only after verification."),
     "inspect_venue": (Inspection, "Read a registered venue_ candidate. Use read_source for source_ IDs."),
@@ -60,31 +61,51 @@ def source_record(raw):
     return row
 
 
-def listing_claim(row, claim, prefs, category):
-    passage = claim.evidence
-    body, kind = section(claim.name,row)
-    if not body and claim.name in row["snippet"]:
+def contains(text, value):
+    return bool(fold(value) and f" {fold(value)} " in f" {fold(text)} ")
+
+
+def listing_claim(row, claim, prefs, category, matched):
+    """Resolve the source ourselves. Model excerpts and aliases cannot establish identity."""
+    name = claim.name
+    body, kind = section(name, row)
+    if not body:
+        body = next((line for line in row["snippet"].splitlines() if contains(line, name)), "")
         kind = "mention"
-        body = next(line for line in row["snippet"].splitlines() if claim.name in line)
-    if (passage not in body or not fold(claim.name) or
-            (claim.name not in passage and claim.name!=row["title"]) or
-            any(value and value not in passage for value in
-                [claim.address,claim.meeting,claim.hours,claim.price,*claim.aliases])):
-        raise ValueError("Unbound listing or field")
-    if kind=="mention" and re.search(r"\n|[;•]|\.\s+[A-Z]",passage):
-        raise ValueError("Use a single named listing or a dedicated source")
+        if not body and contains(row["title"], name):
+            body, kind = row["title"], "title_only"
+    city = prefs.destination.partition(",")[0]
+    if (not body or re.search(r"[|<>]|https?://", name) or not specific(name, prefs.destination, body, category=="food")
+            or not contains(row["title"]+" "+body, name)
+            or (not matched and not contains(row["title"]+" "+row["url"]+" "+body, city))):
+        raise ValueError("Need a source identifying this venue in the destination")
+    if kind=="heading" and not matched and not supported_heading(name,body,row) and not (
+            claim.address and contains(body,claim.address)):
+        raise ValueError("Confirm this heading with a named venue listing")
+    if kind=="title_only" and fold(name)==fold(row["title"]) and not contains(row["snippet"],name):
+        raise ValueError("Find a listing for the establishment within this page")
+    if kind=="mention":
+        # A directory can mention multiple venues on one line. Keep identity only.
+        body = next((s for s in re.split(r"[;•\n]|(?<=\.)\s+",body) if contains(s,name)),name)
+    facts = body if kind not in ("mention","title_only") else ""
+    updates = {"evidence":body}
+    for field in ("address","meeting","hours"):
+        value = getattr(claim,field)
+        if value and not re.search(r"(?<!\w)"+re.escape(" ".join(value.split()))+r"(?!\w)",
+                                   " ".join(facts.split()),re.I):
+            updates[field] = None
+    updates["aliases"] = [a for a in claim.aliases if contains(facts,a) and
+                          (fold(a)==fold(name) or re.search(re.escape(name)+r"\s*\("+re.escape(a)+r"\)",facts,re.I))]
     if claim.includes and not re.search(
-            rf"(?i)\b(?:includes? (?:a |full )?{claim.includes}|{claim.includes} included)\b",passage):
-        raise ValueError("Full meal inclusion unconfirmed")
-    if not claim.price:
-        return []
-    # Parse the source line independently, including qualifiers outside the quoted substring.
-    values = offers(body,row["url"],prefs.zone,category)
-    linked = [o for o in values if claim.price.strip(" .") in o["evidence"] or
-              o["evidence"].strip(" .") in claim.price]
-    if not linked:
-        raise ValueError("Price requires a complete supported amount and unit")
-    return values if kind in ("heading","title","row","listing") else linked
+            rf"(?i)\b(?:includes? (?:a |full )?{claim.includes}|{claim.includes} included)\b",facts):
+        updates["includes"] = None
+    values = offers(facts,row["url"],prefs.zone,category) if facts and claim.price else []
+    if claim.price and not any(claim.price.strip(" .") in o["evidence"] or
+                               o["evidence"].strip(" .") in claim.price for o in values):
+        updates["price"] = None
+        values = []
+    omitted = {k for k,v in updates.items() if k!="evidence" and getattr(claim,k)!=v}
+    return claim.model_copy(update=updates), values, omitted
 
 
 class DiscoveryTools(FixtureTools):
@@ -147,7 +168,7 @@ class DiscoveryTools(FixtureTools):
         self.search_log[(key,args.page)] = dict(query=key[0],page=args.page,more=start+10<len(ids))
         self.trace.append(dict(operation="evidence",purpose=args.purpose,page=args.page,sources=[(r["source"],r["length"],r["truncated"]) for r in results]))
         return outcome("ok" if results else "unavailable",sources=results,
-                       next_action="Use register_venue with exact listing evidence before scheduling.",more=start+10<len(ids),
+                       next_action="Use register_venue with a named source before scheduling.",more=start+10<len(ids),
                        searches_left=self.remaining)
 
     def venue(self,key):
@@ -209,7 +230,7 @@ class DiscoveryTools(FixtureTools):
         except (ValueError,KeyError) as error:
             result = outcome("conflict",issue=str(error) if isinstance(error,ValueError) else "Unknown source")
             result["action"] = ("Submit one establishment per register_venue call. Use read_source "
-                                "to check the exact listing and leave unsupported optional fields null.")
+                                "to check the name and destination and leave unsupported optional fields null.")
         self.trace.append(dict(operation="nomination",sources=[l.source for l in req.listings],
                                status=result["status"],candidate=result.get("candidate"),issue=result.get("issue")))
         return result
@@ -219,30 +240,32 @@ class DiscoveryTools(FixtureTools):
         names = {fold(first.name),*(fold(n) for n in first.aliases)}
         if any(not names.intersection(fold(n) for n in [c.name,*c.aliases]) for c in req.listings):
             raise ValueError("Different establishments require separate parallel register_venue calls")
-        bound = []
-        for claim in req.listings:
-            if claim.evidence is None:
-                body, kind = section(claim.name,self.sources[claim.source])
-                if kind not in ("title","heading","row","session") or not 2<=len(body)<=4000:
-                    raise ValueError("Provide an exact named passage for this source")
-                claim = claim.model_copy(update={"evidence":body})
+        bound, choices, omitted, verified = [], [], set(), {}
+        for original in req.listings:
+            claim, prices, dropped = listing_claim(self.sources[original.source], original,
+                self.prefs, req.category, self.adapter.budget.slot.condition=="matched")
             bound.append(claim)
-        req = req.model_copy(update={"listings":bound})
-        first = req.listings[0]
-        verified = {}
-        choices = []
-        for claim in req.listings:
-            source = self.sources[claim.source]
-            choices.extend(listing_claim(source,claim,self.prefs,req.category))
+            choices.extend(prices)
+            omitted.update(dropped)
+        first = bound[0]
+        names = {fold(first.name), *(fold(n) for n in first.aliases)}
+        for claim in bound:
+            if not names.intersection(fold(n) for n in [claim.name,*claim.aliases]):
+                raise ValueError("Different establishments require separate parallel register_venue calls")
             for field in ("address","meeting","hours","includes"):
                 value = getattr(claim,field)
                 if value and fold(verified.setdefault(field,value))!=fold(value):
-                    raise ValueError("Conflicting "+field)
-        if re.search(r"(?i)https?://|@|[<>]",req.reason):
-            raise ValueError("Use plain explanation text")
+                    if field=="address":
+                        raise ValueError("Conflicting addresses. Verify the branch")
+                    omitted.add(field)
+                    verified[field] = ""
+        verified = {k:v for k,v in verified.items() if v}
         allowed = topics([*self.prefs.interests,*self.context["preferences"].get("requested_activities",[])])
-        if any(x not in allowed for x in req.interests):
-            raise ValueError("Unknown traveler preference")
+        interests = [x for x in allowed if any(fold(x)==fold(t) for t in req.interests)]
+        if any(contains(first.name,x) for x in (*self.prefs.avoid,*self.prefs.rejected)):
+            raise ValueError("Choose a venue outside the traveler exclusions")
+        reason = "Suggested stop for " + ", ".join(interests) + "." if interests else "Suggested stop. Check details with the source."
+        req = req.model_copy(update={"listings":bound,"interests":interests,"reason":reason})
         key = "venue_"+hashlib.sha256(req.model_dump_json().encode()).hexdigest()[:20]
         labels = list(dict.fromkeys(n for c in req.listings for n in [c.name,*c.aliases] if n!=first.name))
         row = dict(title=first.name,destination=self.prefs.destination,category=req.category,
@@ -261,7 +284,7 @@ class DiscoveryTools(FixtureTools):
             row["selected"] = selected
         self.catalog["venues"][key] = row
         self.known.add(key)
-        return outcome(candidate=key,eligible=True,title=first.name,offers=choices,price_conflict=row.get("price_conflict",False))
+        return outcome(candidate=key,eligible=True,omitted=sorted(omitted),title=first.name,offers=choices,price_conflict=row.get("price_conflict",False))
 
     def quote(self,key):
         item = self.venue(key).get("selected")

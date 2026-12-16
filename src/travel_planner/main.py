@@ -150,6 +150,8 @@ def _assemble(database,model,search,places,forecasts,routing,*,offline=None):
     html = (directory / "templates/index.html").read_bytes()
     if offline:
         html = html.replace(b"<!-- source-status -->",b"<p>Controlled live evaluation</p>" if live_trial else b"<p>Offline evaluation. All results are fictional.</p>")
+    if getattr(local_model,"current_intake",False) is True:
+        html = html.replace(b"<!-- source-status -->",b"<p>GPT-5.4 mini &middot; Live Tavily research &middot; Guest workspace</p>")
     if cached_only:
         html = html.replace(
             b"<!-- source-status -->",

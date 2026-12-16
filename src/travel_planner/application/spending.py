@@ -144,7 +144,14 @@ def update_spending(facts, current, reply, model, state):
         facts["currency"] = currency
     if model.get("currency") and re.search(rf"\b{model['currency']}\b", text, re.I) and not specs:
         currency = facts["currency"] = model["currency"]
-    if state.get("topic") == "currency":
+    if re.search(r"\d",text) or state.get("topic") == "currency":
+        from babel.numbers import get_currency_name
+        names = {get_currency_name(c,count=n,locale="en").casefold():c for c in CODES for n in (1,2)}
+        for name, code in sorted(names.items(),key=lambda pair:-len(pair[0])):
+            if name.isascii() and len(name)>3 and re.search(r"\b"+re.escape(name)+r"\b",text):
+                text = re.sub(r"\b"+re.escape(name)+r"\b",code,text)
+                if state.get("topic")=="currency":
+                    currency = facts["currency"] = code
         for name, code in {"us dollars":"USD","euros":"EUR","british pounds":"GBP","norwegian kroner":"NOK",
                            "canadian dollars":"CAD","australian dollars":"AUD"}.items():
             if re.search(rf"\b{name}\b",text):

@@ -17,7 +17,9 @@ DEADLINES = {"day_review":25, "live_venues":60, "interview_facts":35, "schedule_
 
 def invoke(model, messages, **kwargs):
     if getattr(model, "hosted", False) is True and not isinstance(model, Pilot):
-        raise ModelResponseError("Unscoped inference denied")
+        from ..adapters.interactive import InteractiveGPT
+        if type(model) is not InteractiveGPT:
+            raise ModelResponseError("Unscoped inference denied")
     return model.generate(messages, **kwargs)
 
 

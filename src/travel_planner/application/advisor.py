@@ -59,7 +59,10 @@ The current facts and pending topic replace conversation history. Return only ch
 the latest reply. For occasion, party_description, routine and travel_purpose use a short verbatim
 phrase for that topic only, never a transcript, budget, lodging decision, party count, dates or
 interest list. Each new phrase replaces the old entry for its topic. Use remove for exact retractions.
-An already booked stay remains booked when the traveler also says not to look for lodging."""
+An already booked stay remains booked when the traveler also says not to look for lodging.
+For a clear city and country derive zone even if unstated. This applies to regional clarifications
+of an existing destination too. Leave it empty only if ambiguous. Separate preferences from strict
+requirements. Keep each cited requirement scoped to the words that make that requirement essential."""
 
 
 def extraction_schema(*, agent=False):
@@ -140,6 +143,9 @@ def group_size(text, topic, model, state):
     quote = model.get("party_quote", "").lower().replace("’", "'").strip()
     if direct and (len(set(direct)) > 1 or size is None):
         size = direct[-1]
+    if (proposed and quote and quote in text and proposed in direct and
+            re.search(rf"\b{GROUP_SUBJECT}\s+{COUNT}\s+of us\b", text)):
+        size = proposed
     if size is None and proposed and (not quote or quote in text):
         for n, before, _ in options:
             # A cited count can use an unfamiliar noun. A coincidental number alone is insufficient.
@@ -165,7 +171,8 @@ def travelers(text, topic):
         return 2
     ages = re.findall(rf"\b({COUNT})\s+(?:adults?|kids?|children|child|teens?)\b", text)
     if ages:
-        return sum(map(number, ages))
+        children = re.findall(rf"\b(?:(?:a|an|one) {COUNT}[- ]year[- ]old|(?:a|an) (?:child|kid|teen))\b", text)
+        return sum(map(number, ages)) + len(children)
     match = re.search(rf"\b(?:with|bringing|taking)\s+(?:(?:my|our)\s+)?({COUNT}|a|an)?\s*(?:friends?|partner|spouse|husband|wife|boyfriend|girlfriend|siblings?|sisters?|brothers?|roommates?)\b", text)
     if match and (match[1] or not match[0].endswith("s")):
         return 1 + (1 if match[1] in (None, "a", "an") else number(match[1]))
@@ -469,15 +476,20 @@ def merge(current, model, reply, state, unsupported, *, agent=False):
         proposed.pop("destination", None)
     if not proposed.get("destination"):
         proposed.pop("destination", None)
+    if agent and topic=="zone" and current.get("destination"):
+        from .planning import territory_zones
+        country = [k for k in territory_zones() if re.search(rf"(?<!\w){re.escape(k)}(?!\w)", text)]
+        if len(country)==1 and "," not in proposed.get("destination",""):
+            proposed["destination"] = current["destination"].partition(",")[0]+", "+country[0].title()
     recover_destination(current, proposed, reply)
     if re.search(r"\btroms[øo],?\s+norway\b", text):
         proposed.update(destination="Tromsø, Norway", zone="Europe/Oslo")
     candidate = proposed.get("destination")
-    if candidate and not (current.get("destination") and candidate.lower() != current["destination"].lower()
+    if candidate and not (topic!="zone" and current.get("destination") and candidate.lower() != current["destination"].lower()
                           and not re.search(r"\b(?:destination|instead|change|switch|actually|going to|trip to|rather)\b", text)):
         if candidate.lower() != current.get("destination", "").lower():
             facts.pop("zone", None)
-            if current.get("destination"):
+            if current.get("destination") and candidate.partition(",")[0].casefold()!=current["destination"].partition(",")[0].casefold():
                 facts.pop("requested_activities", None)
                 facts.pop("lodging_booked", None)
                 facts.pop("lodging_status", None)
@@ -539,11 +551,12 @@ def merge(current, model, reply, state, unsupported, *, agent=False):
             state["discovery"] = True
     proposed_constraints = list(model.get("unsupported_requirements", []))
     withdrawn = list(model.get("withdrawn_requirements", []))
-    for clause in re.split(r"[.!?;]", text):
+    for clause in re.split(r"[.!?;]|,\s+|\band\b" if agent else r"[.!?;]", text):
         for kind in ("dietary", "accessibility"):
             evidence = {"kind": kind, "quote": clause.strip()[:240]}
-            proposed_constraints.append(evidence)
-            withdrawn.append(evidence)
+            if re.search(CONSTRAINT_EVIDENCE[kind][1], clause):
+                proposed_constraints.append(evidence)
+                withdrawn.append(evidence)
     unsupported = update_interview_constraints(unsupported, proposed_constraints, withdrawn, text)
     for label, verb in (("arrival_time", r"arriv(?:al|ing|e|es)|land(?:ing|s)?"),
                         ("departure_time", r"depart(?:ure|ing|s)?|leav(?:e|ing)|fly out")):
@@ -694,6 +707,8 @@ def respond(f, state, model, prior, prompt, reply):
             prompt = f"Shall I build your itinerary for {city}?"
     elif prior.get("state", {}).get("topic") == topic and not state.get("party_conflict"):
         prompt = {"party": "How many people should I plan for, including you?",
+                  "zone": "Which nearby major city shares the destination’s local time?",
+                  "restriction": "I can’t guarantee that requirement. I’ll keep it in place unless you explicitly make it optional.",
                   "dates": "A start date and the number of days would work too.",
                   "budget": "A rough spending style is enough. Should I keep it flexible?",
                   "interests": "Would you like me to pick a mix of popular sights and local favorites?",
