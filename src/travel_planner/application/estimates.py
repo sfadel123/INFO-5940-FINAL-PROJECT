@@ -133,6 +133,9 @@ def rank_candidates(preferences, candidates, rates, get_price):
                 continue
             seen.add(key)
         first.append(item)
+    if candidates and all("_rank" in item for item in candidates):
+        # The score explains tradeoffs. The model's chosen sequence is authoritative.
+        return sorted(candidates,key=lambda item:item["_rank"])
     return first + later
 
 

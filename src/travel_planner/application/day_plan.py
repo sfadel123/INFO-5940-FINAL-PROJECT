@@ -164,7 +164,7 @@ def direct_listings(sources, requests):
 def candidates_from(entries, sources, baseline, preferences, requests, *, discovery=False, verify_headings=False, nominated_only=False):
     candidates = []
     fields = ("source_id", "venue", "price_quote", "hours_quote", "detail_quote",
-              "estimate_minutes", "fit_interest", "public_address", "meal_quote", "meal_period")
+              "operator_quote", "same_as", "local_alias", "estimate_minutes", "fit_interest", "public_address", "meal_quote", "meal_period")
     city = getattr(preferences, "destination", "")
     nominations = [{k:e.get(k) for k in fields} for e in entries if isinstance(e,dict)]
     if nominated_only:
@@ -266,7 +266,10 @@ def candidates_from(entries, sources, baseline, preferences, requests, *, discov
         # Explicit operator attribution is stronger than a price or an opening time.
         attributed = (nominated_only and kind in ("session","title","heading","listing")
                       and re.search(r"(?i)\b(?:operated|provided|hosted) by [^.,|\n]{3,65}",local_text))
-        if not food and not admissible(name, local_text, kind, food, city, attributed=bool(attributed)):
+        operator = source_excerpt(entry.get("operator_quote"),local_text) if nominated_only else None
+        if not operator or len(operator)<3 or kind not in ("title","session","listing","heading"):
+            operator = None
+        if not food and not admissible(name, local_text, kind, food, city, attributed=bool(attributed or operator)):
             continue
         snippet = " ".join(local_text.split())
         overlap = baseline_match(name, source, baseline)
@@ -355,7 +358,7 @@ def candidates_from(entries, sources, baseline, preferences, requests, *, discov
                 continue
             for clock in re.findall(r"\b(?:0?[1-9]|1[0-2]):[0-5]\d\s*[AP]M\b", re.split(r"Times:", snippet, flags=re.I)[-1], re.I):
                 sessions.append(datetime.strptime(clock.replace(" ", ""), "%I:%M%p").strftime("%H:%M"))
-            if not sessions or not duration or (not nominated_only and not (quote or scoped_offers)):
+            if not sessions or (not duration and not (nominated_only and entry.get("estimate_minutes"))) or (not nominated_only and not (quote or scoped_offers)):
                 continue
         closed_day = None
         if isinstance(entry.get("closed"), str):
@@ -397,6 +400,15 @@ def candidates_from(entries, sources, baseline, preferences, requests, *, discov
             row.update(price_quote=None,hours_quote=None)
         if nominated_only:
             row["_rank"] = ranks[normalized(entry["venue"])]
+            if operator:
+                row["operator_quote"] = operator
+            alias = source_excerpt(entry.get("local_alias"),local_text)
+            if alias and len(alias)>2:
+                row["local_alias"] = alias
+            if entry.get("same_as") and normalized(entry["same_as"]) in ranks:
+                row["same_as"] = entry["same_as"]
+            if food and entry.get("meal_period") in ("breakfast","lunch","dinner"):
+                row["meal_period"] = entry["meal_period"]
             meal = source_excerpt(entry.get("meal_quote"),local_text)
             if not food and meal and kind in ("title","heading","session","listing"):
                 row["meal_quote"] = meal
@@ -443,6 +455,8 @@ def candidates_from(entries, sources, baseline, preferences, requests, *, discov
     for candidate in sorted(candidates, key=priority):
         body = candidate.pop("_scope", "")
         venue_record.bind(candidate, city, body, base_labels)
+        if candidate.get("local_alias"):
+            candidate["aliases"].append(candidate["local_alias"])
         name = candidate["canonical_name"]
         if candidate["category"] == "food":
             # Ignore a trailing locality only if it agrees with the known destination.
@@ -541,7 +555,7 @@ def layout(preferences, candidates, sources, owner, trip_id, retrieved, rates, r
     target = preferences.activities_per_day or target
     enrich(preferences, candidates, sources, cached_place)
     bounds = {day: day_bounds(day, preferences.start, preferences.end, preferences.arrival_time,
-                              preferences.departure_time) for day in days}
+                              preferences.departure_time, extended=any("_rank" in a for a in candidates)) for day in days}
     items, itinerary, flags, evidence, names = [], [], [], {}, set()
     costs = {category: [] for category in Category}
     fulfilled = set()
@@ -587,37 +601,32 @@ def layout(preferences, candidates, sources, owner, trip_id, retrieved, rates, r
                 (overall is None or sum(reserved.values()) + amount <= overall * scale))
 
     ranked = rank_candidates(preferences, candidates, rates, candidate_price)
-    # Anchor visits before choosing nearby meals. Keep explicit requests first.
-    # Resolve multi-purpose experiences before committing restaurant costs.
-    ranked.sort(key=lambda a: (a["category"] == "food", not a["matched_requests"],
-                               not a.get("session_times") and a["characteristics"]["meal"] not in ("listed", "likely"),
-                               not a["characteristics"]["interested"]))
-    # Keep high-interest anchors, then mix in other subtypes before repeats.
-    seen_types = {}
-    def variety(row):
-        kind = row["characteristics"]["subtype"]
-        seen_types[kind] = seen_types.get(kind, 0) + 1
-        quota = (len(days)+1)//2 if row["characteristics"]["interested"] else 1
-        return (row["category"] == "food", not row["matched_requests"],
-                kind not in ("restaurant", "visit") and seen_types[kind] > quota)
-    ranked.sort(key=variety)
-    ranked.sort(key=lambda a: (a["category"] == "food", not a["matched_requests"],
-                               a.get("_suggestion") != "prefer", a.get("_rank",0)))
-    # Represent each nominated interest before repeating it at equal priority.
-    seen_interests = set()
-    def coverage_order(row):
-        topic = row.get("fit_interest")
-        repeated = bool(topic and topic in seen_interests)
-        seen_interests.add(topic)
-        return (row["category"]=="food", not row["matched_requests"],row.get("_suggestion")!="prefer",repeated)
-    if any(a.get("_rank") is not None for a in ranked):
-        ranked.sort(key=coverage_order)
+    if any("_rank" in a for a in ranked):
+        ranked.sort(key=lambda a: (a.get("_suggestion")!="prefer", not a["matched_requests"],
+                                   a.get("_rank",0)))
+    else:
+        # Anchor visits before choosing nearby meals. Keep explicit requests first.
+        # Resolve multi-purpose experiences before committing restaurant costs.
+        ranked.sort(key=lambda a: (a["category"] == "food", not a["matched_requests"],
+                                   not a.get("session_times") and a["characteristics"]["meal"] not in ("listed", "likely"),
+                                   not a["characteristics"]["interested"]))
+        # Keep high-interest anchors, then mix in other subtypes before repeats.
+        seen_types = {}
+        def variety(row):
+            kind = row["characteristics"]["subtype"]
+            seen_types[kind] = seen_types.get(kind, 0) + 1
+            quota = (len(days)+1)//2 if row["characteristics"]["interested"] else 1
+            return (row["category"] == "food", not row["matched_requests"],
+                    kind not in ("restaurant", "visit") and seen_types[kind] > quota)
+        ranked.sort(key=variety)
+        ranked.sort(key=lambda a: (a["category"] == "food", not a["matched_requests"],
+                                   a.get("_suggestion") != "prefer", a.get("_rank",0)))
     for candidate in ranked:
         if any(matches(term, candidate["title"]) for term in preferences.avoid):
             continue
         if not candidate.get("_repeat") and candidate["matched_requests"] and set(candidate["matched_requests"]) <= fulfilled:
             continue
-        if not candidate.get("_repeat") and candidate.get("lesson") in lessons and not candidate["matched_requests"]:
+        if "_rank" not in candidate and not candidate.get("_repeat") and candidate.get("lesson") in lessons and not candidate["matched_requests"]:
             continue
         category = Category(candidate["category"])
         food = category is Category.FOOD
@@ -651,7 +660,11 @@ def layout(preferences, candidates, sources, owner, trip_id, retrieved, rates, r
             continue
 
         best = None
-        for hour in ([13, 19] if food else [None]):
+        periods = {"breakfast":9, "lunch":13, "dinner":19}
+        preferred = periods.get(candidate.get("meal_period")) if "_rank" in candidate else None
+        if food and service and "_rank" in candidate and not preferred and not candidate.get("meal_prices"):
+            preferred = service
+        for hour in (([preferred] if preferred and not candidate.get("meal_prices") else [13,19]) if food else [None]):
             if service and hour != service:
                 continue
             if food:
@@ -675,7 +688,7 @@ def layout(preferences, candidates, sources, owner, trip_id, retrieved, rates, r
                 if hour==19 and re.search(r"\b(?:lunch|daytime|breakfast|brunch)\b",service_text,re.I) and not re.search(r"\b(?:dinner|evening)\b",service_text,re.I):
                     continue
             if food and re.search(r"\b(?:dinner only|lunch only)\b", service_text, re.I):
-                if ("dinner only" in service_text.lower()) != (hour == 19):
+                if hour == 9 or ("dinner only" in service_text.lower()) != (hour == 19):
                     continue
             for day in days:
                 if preferences.daily_limits:
@@ -715,9 +728,9 @@ def layout(preferences, candidates, sources, owner, trip_id, retrieved, rates, r
         activity = {**candidate, "event_uid": uuid4().hex, "event_sequence": 0,
                     "starts_at": start.isoformat(), "ends_at": end.isoformat(),
                     "retrieved_at": retrieved.isoformat(), "duration_minutes": duration,
-                    "slot": ("Lunch" if hour == 13 else "Dinner") if food else "Experience",
+                    "slot": {9:"Breakfast",13:"Lunch",19:"Dinner"}[hour] if food else "Experience",
                     "activity_cost_usd": None}
-        if food and not candidate.get("stated_minutes") and candidate["characteristics"]["subtype"] == "restaurant":
+        if food and not candidate.get("stated_minutes") and not candidate.get("estimate_minutes") and candidate["characteristics"]["subtype"] == "restaurant":
             activity["characteristics"] = dict(activity["characteristics"], minimum=45 if hour == 13 else 60,
                                                maximum=90 if hour == 13 else 120)
         if candidate.get("session_times"):

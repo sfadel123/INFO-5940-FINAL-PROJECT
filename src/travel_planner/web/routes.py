@@ -97,7 +97,24 @@ class InterviewConstraint(BaseModel):
     quote: str = Field(min_length=1, max_length=240)
 
 
+class SpendingLimit(BaseModel):
+    category: Literal["overall","activities","food","lodging"]
+    amount: str = Field(pattern=r"^[0-9]{1,9}(?:[.][0-9]{1,6})?$")
+    daily: bool
+    strict: bool
+    basis: Literal["group","person","unknown"]
+
+
 class InterviewFacts(BaseModel):
+    public_searches: list[dict[str,str]] | None = None
+    limits: list[SpendingLimit] | None = None
+    clear_limits: list[str] | None = None
+    family_trip: bool | None = None
+    discovery: bool | None = None
+    arrival_time: str | None = None
+    departure_time: str | None = None
+    activities_per_day: DailyCount | None = None
+    stay_type: Literal["hotel","hostel","apartment"] | None = None
     occasion: ActivityRequest | None = None
     party_description: ActivityRequest | None = None
     routine: ActivityRequest | None = None
@@ -383,11 +400,13 @@ def sample_routes(trips, *, places=None, forecasts=None, routing=None):
             return dict(draft_id=draft["id"],topic=draft["state"]["topic"],summary=draft["summary"],
                         ready=draft["trip"] is not None,message=draft["message"],
                         facts={k:v for k,v in draft["facts"].items() if k in TripInput.model_fields})
-        agent = getattr(trips.model,"current_intake",False) is True or bool(trips.trial and trips.trial.budget.slot.arm=="agent")
+        from ..application.advisor import coordinated_schema, coordinated_merge
+        coordinated = getattr(trips.model,"current_intake",False) is True
+        agent = coordinated or bool(trips.trial and trips.trial.budget.slot.arm=="agent")
         identity = owner(request)
         with interview_lock:
             prior = get_draft(identity, turn.draft_id) if turn.draft_id else None
-            if prior and prior["trip"] is not None:
+            if not coordinated and prior and prior["trip"] is not None:
                 state = prior["state"]
                 action = review_action(turn.message, state["topic"], state.get("inquiry"))
                 if action:
@@ -437,18 +456,19 @@ def sample_routes(trips, *, places=None, forecasts=None, routing=None):
         previous = prior or {}
         state = deepcopy(previous.get("state", {}))
         try:
-            schema = extraction_schema(agent=agent)
+            schema = coordinated_schema() if coordinated else extraction_schema(agent=agent)
             active = dict(current)
             if agent:
                 active.pop("context",None)
                 active.update(state.get("notes",{}))
                 active["pending_topic"] = state.get("topic")
-            result = {} if budget_split_only(turn.message) else trips.interview(
+            shortcut = not coordinated and budget_split_only(turn.message)
+            result = {} if shortcut else trips.interview(
                 turn.message, {**active, **({"budget_specs": state["limits"]} if state.get("limits") else {})}, unsupported, schema,
                 previous_reply=previous.get("last_reply"), history=history,
             )
             proposed = usable_interview_facts(result)
-            extraction = ("rules" if budget_split_only(turn.message) else
+            extraction = ("rules" if shortcut else
                           "model" if all(k in result for k in schema["required"]) else "partial")
         except ModelResponseError as exc:
             if getattr(exc,"safe_detail",None):
@@ -459,7 +479,13 @@ def sample_routes(trips, *, places=None, forecasts=None, routing=None):
             if getattr(trips.model,"current_intake",False) is True:
                 raise HTTPException(503,"Chat paused during trip intake. Prior answers are unchanged.")
             raise HTTPException(503,"Evaluation interview interrupted. Prior answers are unchanged.")
-        facts, unsupported = merge(current, proposed, turn.message, state, unsupported,agent=agent)
+        if coordinated:
+            facts, unsupported = coordinated_merge(current,proposed,state,unsupported)
+            invalid = [k for k,v in result.items() if v and k not in proposed]
+            if invalid:
+                state["problem"] = "Please clarify " + ", ".join(k.replace("_"," ") for k in invalid) + "."
+        else:
+            facts, unsupported = merge(current, proposed, turn.message, state, unsupported,agent=agent)
         if (getattr(trips.model,"current_intake",False) is True and facts.get("destination")
                 and not facts.get("zone") and not state.get("choose_city")
                 and state.get("zone_checked")!=facts["destination"]):
@@ -480,8 +506,10 @@ def sample_routes(trips, *, places=None, forecasts=None, routing=None):
                 if key not in facts and value.lower() not in {"none", "prefer not to share"}:
                     facts[key] = [value]
         topic, prompt = next_step(facts, unsupported, state)
+        if coordinated and state.get("problem"):
+            topic,prompt = "clarify",state["problem"]
         valid_trip = None
-        if topic in {"review", "interests"}:
+        if topic in {"review", "interests"} and not (coordinated and state.get("inquiry")):
             try:
                 confirmed = {key: value for key, value in facts.items() if key in TripInput.model_fields}
                 valid_trip = TripInput.model_validate({**confirmed, "use_live_sources": True}).model_dump()
@@ -489,6 +517,8 @@ def sample_routes(trips, *, places=None, forecasts=None, routing=None):
                 valid_trip["budget_specs"] = deepcopy(state.get("limits", {}))
                 if agent:
                     valid_trip["agent_notes"] = dict(state.get("notes",{}))
+                    if coordinated:
+                        valid_trip["public_searches"] = state.get("public_searches",[])
             except (ValueError, KeyError) as exc:
                 valid_trip = None
                 topic = "clarify"
@@ -504,6 +534,8 @@ def sample_routes(trips, *, places=None, forecasts=None, routing=None):
             if extraction == "unavailable" and not pending_currency:
                 summary["question"] = "I could only process part of that message. Does this look right, or would you like to change anything?"
             message = "\n".join([summary["title"], *(f"{k}: {v}" for k, v in summary["rows"]), summary["question"]])
+        elif coordinated:
+            message = " ".join(filter(None,(proposed.get("advisor_note"), proposed.get("question") or prompt)))
         else:
             message = respond(facts, state, proposed, previous, prompt, turn.message)
         draft_id = str(uuid4())

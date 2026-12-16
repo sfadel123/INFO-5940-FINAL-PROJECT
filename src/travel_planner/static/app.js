@@ -432,7 +432,9 @@ async function buildInterview() {
         if (consent) consent.checked=false;
         showPreview(result, new Map([["start", start], ["end", end], ["destination", interviewDraft.facts.destination], ["party_size", interviewDraft.facts.party_size]]));
         const missing=result.plan.unmatched_requests || [];
-        chatLine("Planner", autoMap && missing.length ? "I made a partial itinerary. I couldn’t schedule "+missing.join(", ")+". You can ask me to look again." : result.plan.assessment ? [result.plan.assessment.status,...result.plan.assessment.issues,"Keep chatting to change your trip. Save whenever you’re ready."].join(" · ") : "Your itinerary is ready. Want a slower pace or a different activity? Tell me here and we can adjust it.");
+        const checks=result.plan.day_review?.final_schedule;
+        const concerns=checks && (checks.duplicates || checks.empty_days || checks.outstanding);
+        chatLine("Planner", autoMap && !missing.length && concerns ? "I made a partial itinerary. Some visits or gaps still need review. You can ask me to revise it." : autoMap && missing.length ? "I made a partial itinerary. I couldn’t schedule "+missing.join(", ")+". You can ask me to look again." : result.plan.assessment ? [result.plan.assessment.status,...result.plan.assessment.issues,"Keep chatting to change your trip. Save whenever you’re ready."].join(" · ") : "Your itinerary is ready. Want a slower pace or a different activity? Tell me here and we can adjust it.");
         confirmInterview.hidden = true;
     } catch (error) {
         if (revision !== tripRevision) return;
@@ -762,12 +764,13 @@ function startEditing(trip) {
 }
 
 async function editSaved(trip, message) {
-    if (document.body.dataset.planner === "agent") {
+    if (autoMap || document.body.dataset.planner === "agent") {
         const result = await exchange("/sample/trips/"+encodeURIComponent(trip.trip_id)+"/draft", {
             request_id:crypto.randomUUID(), expected_version:trip.version,
             token:trip.token, message, focus:trip.focus
         });
         if (editing !== trip) return;
+        if (autoMap && result.replan) return true;
         if (result.plan) {
             selected = editing = {...trip,...result,original:trip.proposed ? trip.original : trip,proposed:true,
                 data:new Map([...trip.data,...Object.entries(result.plan.trip_fields || {})]),
@@ -1132,7 +1135,7 @@ function renderPlan() {
     const actions = document.querySelector("#agent-actions");
     actions.replaceChildren();
     actions.hidden = true;
-    if (selected.plan.assessment && document.body.dataset.planner==="agent") {
+    if (autoMap || (selected.plan.assessment && document.body.dataset.planner==="agent")) {
         const trip = selected;
         save.hidden = Boolean(trip.proposed || (trip.version && !trip.token));
         save.textContent = trip.version ? "Save changes" : "Save trip";

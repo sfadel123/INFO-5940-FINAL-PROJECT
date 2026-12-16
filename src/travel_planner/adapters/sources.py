@@ -4,7 +4,7 @@ from ipaddress import ip_address
 from urllib.parse import urlsplit, urlunsplit
 
 
-def collect_sources(results):
+def collect_sources(results, *, snippet_limit=1600):
     sources = {}
     for result in results:
         if not isinstance(result, dict):
@@ -30,7 +30,7 @@ def collect_sources(results):
             key = urlunsplit(("https", parsed.netloc.lower(), parsed.path.rstrip("/"), parsed.query, ""))
         except ValueError:
             continue
-        sources.setdefault(key, {"title": title.strip()[:180], "url": key, "snippet": snippet.strip()[:1600]})
+        sources.setdefault(key, {"title": title.strip()[:180], "url": key, "snippet": snippet.strip()[:snippet_limit]})
     return list(sources.values())
 
 

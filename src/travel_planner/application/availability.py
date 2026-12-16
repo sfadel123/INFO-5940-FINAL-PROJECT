@@ -30,7 +30,7 @@ def allows(row, start, minutes, service):
         if (start.hour,start.minute) > (h,m):
             return False
     if service:
-        label = "lunch" if service == 13 else "dinner"
+        label = {9:"breakfast",13:"lunch",19:"dinner"}[service]
         found = re.search(r"\b"+label+r"(?: service)?\s*(?:from|:)?\s*"+SPAN+r"(?!\s*[ap]m)",body,re.I)
         if found:
             from datetime import time

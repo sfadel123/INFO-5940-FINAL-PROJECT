@@ -953,3 +953,11 @@ Traveler verification reached generation but failed quality expectations for gro
 ## 8090 scope decision · 16 December 2026
 
 Construction U01 · Code Generation · Step 8. Audit dec16-scope-authority approves the 8090 target, division of responsibilities and reviewed Git synchronization. [29 requirements](inception/requirements/requirements.md#8090-scope-decision--16-december-2026) and [41 stories](inception/user-stories/stories.md#8090-scope-decision--16-december-2026) reconciled. The earlier FR-03/04 concern was an oversight. Existing dec16-8090-flex-approved already includes the baseline in 40 searches. Weather remains withdrawn. FR-15 model-selection limits are distinct. Module 48 failures remain open. [Nine-step P1–P3 plan](construction/plans/U01-code-generation-plan.md#8090-scope-decision--16-december-2026) awaits explicit approval. No code, live retry, formal acceptance, Build and Test, provider change or merge in this checkpoint.
+
+Planning complete for the 8090 scope amendment. dec16-8090-authority-build approves steps 1–9. Implementation underway within Step 8.
+
+P1 offline checkpoint. 31 checks passed after correcting the HTTP fixture to encode retractions as remove. Party totals, corrections, compound removal and stale versions exercised. Live behavior unverified.
+
+8090 P2 implemented. Offline adapter and coordinator checks passed including expanded public search, translated identities, branch conflicts and operator evidence. Full regression and browser verification follow in P3.
+
+8090 module 49 P1–P3 implemented under dec16-8090-authority-build. Offline browser and 493 checks passed with one dependency warning. See [verification](construction/U01/code/implementation-verification.md). Live quality remains unverified. Construction U01 Step 8 stays open. No final code approval or Build and Test.

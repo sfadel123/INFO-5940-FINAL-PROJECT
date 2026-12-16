@@ -128,14 +128,14 @@ def revise(trips, owner, key, details, plan, report, message, focus=None, *, ver
     def place(fixed, candidate, day, slot, early=0, late=1320):
         if not prefs.start <= day <= prefs.end or day < today:
             return
-        service = {"Lunch":13,"Dinner":19}.get(slot)
+        service = {"Breakfast":9,"Lunch":13,"Dinner":19}.get(slot)
         trial = layout(prefs,[dict(deepcopy(candidate), _targeted=True)],sources,owner,key,datetime.fromisoformat(plan["retrieved_at"]),
                        rates,rate_day,rate,trips.cached_place,fixed=fixed,on_day=day,service=service,
                        earliest=early,latest=late)
         items, result, flags, evidence, costs, _ = trial
         if len(result)!=len(fixed)+1 or result[-1]["slot"]!=slot:
             return
-        validate_proposal(prefs,owner,key,items,evidence,{k:v or [None] for k,v in costs.items()},flags,budget_rate=rate)
+        validate_proposal(prefs,owner,key,items,evidence,{k:v or [None] for k,v in costs.items()},flags,budget_rate=rate,coordinated=coordinated)
         new = result[-1]
         new.pop("_targeted", None)
         new["intro"] = describe(new,prefs.destination,sources)
@@ -199,10 +199,51 @@ def revise(trips, owner, key, details, plan, report, message, focus=None, *, ver
         intent = consult_stops(trips,message,rows,resolving=True,context={"focused_stop":selected})
         if not intent:
             return dict(message="The planner is busy. Please try again shortly.")
+        if intent["intent"]=="other":
+            return dict(message=consult_stops(trips,message,rows,context={"focused_stop":selected}))
+        if intent["intent"]=="clarify":
+            return dict(message=intent.get("question") or "Which visit or day did you mean?")
+        if intent["intent"]=="replan":
+            if any(protected(a) for a in rows):
+                return dict(message="A full rebuild could change protected stops. Please request specific edits.")
+            return dict(replan=True)
+        if intent["intent"]=="adjust":
+            ops = intent.get("adjustments",[])
+            ids = {op["target"] for op in ops}
+            if not ops or len(ids)!=len(ops) or any(not 1<=i<=len(rows) or protected(rows[i-1]) for i in ids):
+                return dict(message="Check the selected visits and their protections. Nothing changed.")
+            removed = {op["target"] for op in ops if op["action"]!="repeat"}
+            fixed = [a for i,a in enumerate(rows,1) if i not in removed]
+            summary = []
+            for op in ops:
+                old = rows[op["target"]-1]
+                summary.append(op["action"]+" "+old["title"])
+                if op["action"]=="remove":
+                    continue
+                try:
+                    day = date.fromisoformat(op["day"])
+                except ValueError:
+                    return dict(message="Which day should I use? Nothing changed.")
+                minute = op["minute"]
+                if op["action"]=="repeat":
+                    new = place(fixed,dict(old,_repeat=True),day,old["slot"],max(0,minute))
+                    if new and minute>=0 and new["starts_at"][11:16]!=f"{minute//60:02}:{minute%60:02}":
+                        new = None
+                else:
+                    new = relocate(old,fixed,day,exact=minute if minute>=0 else None)
+                if not new:
+                    return dict(message="I couldn't fit all changes. Your itinerary is unchanged.")
+                fixed.append(new)
+            if not fixed:
+                return dict(message="That would leave no visits. Nothing changed.")
+            return finish(fixed,"Proposed changes · "+", ".join(summary))
         if intent["intent"]=="add":
             # Use the same schedule, research, and explicit save as replacements.
             days = [prefs.start+timedelta(days=i) for i in range((prefs.end-prefs.start).days+1)]
             days.sort(key=lambda day:sum(day_of(a)==day for a in rows))
+            if intent.get("day"):
+                days = [d for d in days if str(d)==intent["day"]]
+            slot = intent.get("slot","Experience")
             for fresh in ([True] if intent["fresh"] else [False,True]):
                 pool = candidates
                 if fresh:
@@ -211,7 +252,7 @@ def revise(trips, owner, key, details, plan, report, message, focus=None, *, ver
                     if (topic and topic.casefold() in text and topic.casefold()!=text
                             and re.fullmatch(r"[^\W\d_]+(?:[ ’'-][^\W\d_]+)*",topic)):
                         missing = [topic]
-                    target = dict(category="activities",title="New activity",matched_requests=missing)
+                    target = dict(category="activities" if slot=="Experience" else "food",title=slot,matched_requests=missing)
                     extra = research_alternatives(trips,owner,key,version,prefs,target,message,
                                                   [a["title"] for a in rows],sources)
                     if not extra:
@@ -221,15 +262,15 @@ def revise(trips, owner, key, details, plan, report, message, focus=None, *, ver
                                            nominated_only=True,verify_headings=True)
                 options = []
                 for c in pool:
-                    if c.get("provider_unconfirmed") or c["category"]!="activities" or any(same(c,a) for a in rows):
+                    if c.get("provider_unconfirmed") or (c["category"]=="food") != (slot!="Experience") or any(same(c,a) for a in rows):
                         continue
                     for day in days:
-                        new = place(rows,c,day,"Experience")
+                        new = place(rows,c,day,slot)
                         if new:
                             options.append(new)
                 if options:
                     ranked = consult_stops(trips,message,options,selecting=True,context=dict(
-                        existing=[a["title"] for a in rows],interests=prefs.interests,avoid=prefs.avoid))
+                        addition=True,existing=[a["title"] for a in rows],interests=prefs.interests,avoid=prefs.avoid))
                     if ranked:
                         new = ranked[0]
                         return finish([*rows,new],"Proposed addition: "+new["title"]+" on "+str(day_of(new))+".",new)

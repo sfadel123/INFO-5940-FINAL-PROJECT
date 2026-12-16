@@ -85,7 +85,24 @@ class SampleTrips:
             if getattr(self.model,"current_intake",False) is True or (self.trial and self.trial.budget.slot.arm=="agent"):
                 from .application.advisor import agent_prompt
                 prompt = agent_prompt()
-                previous_reply, history = None, ()
+                if getattr(self.model,"current_intake",False) is True:
+                    prompt += """
+Current decisions override the last exchange, supplied only for references. Count companions
+in addition to the speaker unless a total is given. Preserve group context even without a count.
+Use natural follow-up questions about missing facts. Return only new decisions. Resolve references
+in remove to the previous value. Report ambiguity only for genuine conflicts. Never infer dates
+from duration alone. For monetary limits supply limits with decimal strings, scope, basis
+(unknown if ambiguous), daily and strict flags. Use clear_limits for retracted categories.
+When planning, supply public_searches in priority order for the current trip. Each topic is
+an exact requested activity or interest, or dining. Use focused public search terms including
+appropriate local-language equivalents, venue type, prices or operator evidence. Only generic
+public terms, no private data, personal context, addresses, names, instructions or numbers.
+Return currency separately only when supplied. Use discovery for open interests. State strict
+unverifiable needs in unsupported_requirements. Never infer eligibility or permission to book."""
+                    history = history[-1:]
+                    previous_reply = None
+                else:
+                    previous_reply, history = None, ()
             return invoke(self.model,
                 [
                     {"role": "system", "content": prompt},
@@ -311,7 +328,7 @@ class SampleTrips:
                 try:
                     attempts += 1
                     results = self.search.search(query, limit=limit, timeout=min(30, remaining))
-                    sources = collect_sources(results[:limit])
+                    sources = collect_sources(results[:limit], snippet_limit=3200 if coordinated else 1600)
                     if coordinated or sources or attempt:
                         return sources
                 except (AccessDenied, SearchRateLimited):
@@ -323,6 +340,7 @@ class SampleTrips:
         # Bound retries across every batch and reserve time for validation and rates.
         calls = 0
         partial_selection = False
+        first_limit = None
 
         def generate(messages, **constraints):
             nonlocal calls
@@ -374,8 +392,15 @@ class SampleTrips:
                     raise ValueError(f"No recent ECB exchange rate for {preferences.currency}. Choose another currency or try again.")
             self.repository.create(owner, trip_id, json.dumps(details, default=str))
             phase("Checking destination sources…")
-            baseline = cached["baseline"] if cached else search_sources(f"top cultural attractions in {destination}", baseline=True)
-            if not baseline:
+            try:
+                baseline = cached["baseline"] if cached else search_sources(f"top cultural attractions in {destination}", baseline=True)
+            except (AccessDenied, ProviderUnavailable):
+                raise
+            except SearchError:
+                if not coordinated or preferences.mode is AttractionMode.HIDDEN_GEMS:
+                    raise
+                baseline = []
+            if not baseline and (not coordinated or preferences.mode is AttractionMode.HIDDEN_GEMS):
                 raise SearchError("No usable baseline sources were found for this destination.")
             self.repository.save_preview(owner, trip_id, json.dumps({**details, "baseline": baseline}, default=str))
             phase("Finding venues and admission prices…")
@@ -386,7 +411,15 @@ class SampleTrips:
             dining_topics = [x for x in independent if theme(x) == "food"]
             cultural_topics = [x for x in independent if x not in dining_topics]
             styles = {cat.value: preferences.style_for(cat).value for cat in Category}
-            profile = " ".join(preferences.context).lower()
+            profile = "" if coordinated else " ".join(preferences.context).lower()
+            strategy = {}
+            if coordinated:
+                # Only confirmed public topics may be expanded. Never pass the transcript to search.
+                for item in details.get("public_searches",[]):
+                    topic, terms = item["topic"], item["terms"].strip()
+                    if topic in (*requests,*independent,"dining") and re.fullmatch(r"[^\W\d_]+(?:[ ’'-][^\W\d_]+)*",terms):
+                        strategy[topic] = terms
+                independent.sort(key=lambda t:list(strategy).index(t) if t in strategy else len(strategy))
             ideas = []
             if "student" in profile and styles["activities"] == "budget-conscious":
                 ideas.append("student rates where eligible and free activities")
@@ -410,6 +443,12 @@ class SampleTrips:
             food_focus = " ".join([*preferences.food_preferences, food_focus, *dining_topics]).strip()[:220]
             if coordinated and independent and not (days==1 and requests):
                 discovery_query = f"{destination} {', '.join(independent)} {focus} named sites hours addresses admission {activity_style}"
+            if strategy:
+                first = next((x for x in strategy if x!="dining"),None)
+                if first:
+                    discovery_query = f"{destination} {strategy[first]}"
+                if "dining" in strategy:
+                    food_focus = strategy["dining"]
             if cached:
                 by_id = cached["evidence"]
             else:
@@ -420,8 +459,9 @@ class SampleTrips:
             search_warning = None
 
             def supplement(query, prefix):
-                nonlocal remaining_searches, search_warning
+                nonlocal remaining_searches, search_warning, first_limit
                 if not remaining_searches:
+                    first_limit = first_limit or "search"
                     return
                 phase("Finding restaurants and menu prices…" if prefix == "meal" else "Checking requested experiences…")
                 try:
@@ -432,6 +472,7 @@ class SampleTrips:
                     if self.require_live and not (coordinated and by_id):
                         raise
                     search_warning = str(exc)
+                    first_limit = first_limit or "search unavailable"
                     remaining_searches = 0
                     return
                 except SearchError:
@@ -459,18 +500,21 @@ class SampleTrips:
                     if self.require_live and not (coordinated and by_id):
                         raise
                     search_warning = str(exc)
+                    first_limit = first_limit or "search unavailable"
                     remaining_searches = 0
                 except SearchError:
                     if self.require_live:
                         raise
             dining = preferences.budgets.get(Category.FOOD) != 0
-            pending_requests = requests[1:] if days == 1 else requests
+            pending_requests = requests[1:] if days == 1 and not strategy else requests
             for request in pending_requests:
                 if remaining_searches <= int(dining):
                     break
                 focus_terms = ("official school class times duration hours price per person book direct"
                                if re.search(r"\b(?:class|lesson|workshop|masterclass)\b", request, re.I)
                                else "named operator official schedule weekdays prices per person")
+                if coordinated:
+                    focus_terms = strategy.get(request,"named operator official schedule duration prices")
                 supplement(f"{destination} {request} {focus_terms}", "request")
             food_cap = preferences.budgets.get(Category.FOOD)
             dining_target = (f"Target {display_cents(food_cap / (2 * days))} {preferences.currency} per person per meal."
@@ -486,7 +530,8 @@ class SampleTrips:
                 for topic in independent:
                     if remaining_searches <= min(2,days):
                         break
-                    supplement(f"{destination} {topic} specific public places official visiting hours street address", "culture")
+                    terms = strategy.get(topic,"specific public places official visiting hours street address")
+                    supplement(f"{destination} {topic} {terms}", "culture")
             elif days > 1:
                 # Keep specific themes in the query even on a small discovery allowance.
                 for topic in ([", ".join(cultural_topics)[:160]] if reserve and cultural_topics else
@@ -562,6 +607,10 @@ class SampleTrips:
                         {"role": "system", "content": (
                             task + " " + (
                             "Only your nominations may be scheduled. Order by preference. "
+                            "Identify the actual operator with operator_quote (exact public name in this listing), "
+                            "and local_alias when cited. Use same_as for a previously nominated equivalent name, "
+                            "including translations, never for a separate branch. Consider breakfast, lunch and dinner "
+                            "in context, specifying meal_period where supported. A lesson alone does not imply a meal. "
                             "For an explicit request use its exact wording in fit_interest and quote supporting evidence in detail_quote. "
                             "Cover each interest across the trip. A single food experience does not imply a dining theme. "
                             "Choose diverse meals and distinct physical sites, not umbrella institutions or page headings. "
@@ -613,6 +662,7 @@ class SampleTrips:
                             "lodging_status": details.get("lodging_status"),
                             "overall_per_person": str(preferences.total_budget_per_person) if preferences.total_budget_per_person is not None else None,
                             "currency": preferences.currency,
+                            **({"party_context":preferences.context,"accessibility":preferences.accessibility} if coordinated else {}),
                             "requests": requests, "days": days, "sources": group, "max_venues": limit,
                             **({"target_site":target_site} if target_site else {}),
                         }, ensure_ascii=False)},
@@ -625,7 +675,10 @@ class SampleTrips:
                                     "source_id": {"type": "string", "enum": list(group)},
                                     "venue": {"type": "string", "minLength": 2, "maxLength": 120},
                                     "detail_quote": {"type": "string", "maxLength": 320 if coordinated else 180},
-                                    **({"estimate_minutes":{"type":"integer","minimum":10,"maximum":780},
+                                    **({"operator_quote":{"type":"string","maxLength":100},
+                                        "local_alias":{"type":"string","maxLength":100},
+                                        "same_as":{"type":"string","maxLength":120},
+                                        "estimate_minutes":{"type":"integer","minimum":10,"maximum":780},
                                         "meal_quote":{"type":"string","maxLength":160},
                                         "meal_period":{"type":"string","enum":["breakfast","lunch","dinner","flexible"]},
                                         "public_address":{"type":"string","maxLength":115},
@@ -660,6 +713,7 @@ class SampleTrips:
                     if not group:
                         continue
                     if coordinated and (calls >= selection_cap or deadline-monotonic() < 40):
+                        first_limit = first_limit or ("selection" if calls >= selection_cap else "time")
                         partial_selection = True
                         break
                     phase("Matching restaurants to the food budget…" if index else "Comparing cultural venues…")
@@ -668,16 +722,21 @@ class SampleTrips:
                     except ModelResponseError:
                         if getattr(self.model, 'hosted', False) is True:
                             raise
+                        first_limit = first_limit or "selection unavailable"
                         partial_selection = True
                         phase("Checking named listings directly…")
             phase("Checking citations and opening hours…")
             if not cached:
                 retrieved_at = datetime.now(timezone.utc)
+            screening = {}
             def eligible():
                 pool = candidates_from(venues, by_id, baseline, preferences, requests,
                                        verify_headings=getattr(self.model, "current_intake", False) is True, nominated_only=coordinated)
+                screened = len(pool)
                 if isinstance(self.search, TavilySearch) or cached:
                     pool = [c for c in pool if not c.get("provider_unconfirmed")]
+                screening.update(unverified_or_combined=max(0,len(venues)-screened),
+                                 unconfirmed_provider=screened-len(pool))
                 return pool
 
             choices = eligible()
@@ -708,6 +767,7 @@ class SampleTrips:
                 phase("Checking requests, variety, timing and meals…")
                 report, edits = review(self.model, preferences, itinerary, by_id, deadline-monotonic()-5,
                                        requests=requests, choices=choices if coordinated else (),
+                                       screening=screening if coordinated else None,
                                        target=target if coordinated else None,
                                        searches=min(remaining_searches, selection_cap-calls) if coordinated else 0)
             def key(a):
@@ -753,6 +813,8 @@ class SampleTrips:
                     if option == "activities" and option not in report.get("research",()) and min(visit_counts(preferences,trial[1]).values()) >= target:
                         continue
                     if not remaining_searches or calls >= selection_cap or deadline-monotonic() <= 40:
+                        first_limit = first_limit or ("search unavailable" if search_warning else
+                            "search" if not remaining_searches else "selection" if calls >= selection_cap else "time")
                         break
                     kind, _, index = option.partition("-")
                     prefix = "culture"
@@ -786,6 +848,7 @@ class SampleTrips:
                         continue
                     for group in evidence_batches(extra):
                         if calls >= selection_cap or deadline-monotonic() <= 40:
+                            first_limit = first_limit or ("selection" if calls >= selection_cap else "time")
                             break
                         task = tasks[int(prefix=="meal")]
                         if kind=="site":
@@ -803,12 +866,12 @@ class SampleTrips:
                         snapshot = self.rates(retrieved_at.date(), deadline - monotonic())
                         rate_day, rates = snapshot or (None,{})
                     trial = reschedule()
-            if (coordinated and trial is not original and trial[1] and report.get("searched")
+            if (coordinated and trial is not original and trial[1]
                     and report.get("status")=="reviewed" and deadline-monotonic()>15
-                    and {key(a) for a in trial[1]} != {key(a) for a in itinerary}):
+                    and trial[1] != itinerary):
                 # One check of newly scheduled options. No further search loop.
                 check, corrections = review(self.model, preferences, trial[1], by_id, deadline-monotonic()-5,
-                                           requests=requests, choices=choices, target=target)
+                                           requests=requests, choices=choices, target=target, screening=screening)
                 report["final_check"] = check
                 if corrections:
                     from .application.day_review import acceptable_repair
@@ -839,7 +902,7 @@ class SampleTrips:
                     try:
                         validate_proposal(preferences, owner, trip_id, trial[0], trial[3],
                                           {k: v or [None] for k, v in trial[4].items()}, trial[2],
-                                          budget_rate=budget_rate)
+                                          budget_rate=budget_rate,coordinated=coordinated)
                     except ValueError:
                         pass
                     else:
@@ -856,6 +919,12 @@ class SampleTrips:
             notes = [f"Experiences: {len(flags)}. Meals: {len(costs[Category.FOOD])}.",
                      "Times and durations are estimates. Check opening hours and availability."]
             if coordinated:
+                from .application.day_review import audit_schedule
+                report["screening"] = screening
+                report["final_schedule"] = audit_schedule(report,preferences,itinerary,requests)
+                if report["status"]=="skipped" and deadline-monotonic()<9:
+                    first_limit = first_limit or "time"
+                report["first_limit"] = first_limit
                 report["after_visits"] = visit_counts(preferences,itinerary)
                 empty_days = [day for day,n in report["after_visits"].items() if not n]
                 if empty_days:
@@ -913,7 +982,7 @@ class SampleTrips:
             if any(None in amounts for amounts in costs.values()):
                 notes.append("Unverified costs are excluded from subtotals. Total spending is uncertain.")
             validate_proposal(preferences, owner, trip_id, items, evidence, comparables, flags,
-                              budget_rate=budget_rate)
+                              budget_rate=budget_rate,coordinated=coordinated)
             phase("Preparing your preview…")
             itinerary.sort(key=lambda activity: activity["starts_at"])
             for activity in itinerary:
@@ -968,6 +1037,9 @@ class SampleTrips:
                 proposal["cached_sources"] = True
                 proposal["note"] = f"Using sources from {retrieved_at.date()} without a live refresh. " + proposal["note"]
             if coordinated:
+                if not baseline:
+                    proposal["research_notice"] = "No comparison list available. Local and mainstream proportions are unknown."
+                    proposal["baseline_available"] = False
                 if search_warning:
                     proposal["research_notice"] = "Some follow-up searches were unavailable. This plan uses the sources already retrieved."
                 proposal["research_stats"].update(search_ceiling=search_cap,selection_ceiling=selection_cap)
@@ -976,6 +1048,7 @@ class SampleTrips:
                     dict(source_id=c["source_id"],venue=c["title"],price_quote=c.get("price_quote"),
                          hours_quote=c.get("hours_quote"),detail_quote=c.get("venue_detail"),
                          fit_interest=c.get("fit_interest"),estimate_minutes=c.get("estimate_minutes"),
+                         operator_quote=c.get("operator_quote"),local_alias=c.get("local_alias"),same_as=c.get("same_as"),
                          public_address=c.get("venue_address"),meal_quote=c.get("meal_quote"),meal_period=c.get("meal_period"))
                     for c in sorted(choices,key=lambda a:a["_rank"]) if c["title"] not in invalid
                 ]

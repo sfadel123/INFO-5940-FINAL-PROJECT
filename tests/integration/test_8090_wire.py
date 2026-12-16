@@ -10,7 +10,7 @@ from travel_planner.application.chat_edits import consult_stops
 def test_production_boolean(tmp_path,monkeypatch,fresh):
     def reply(body):
         assert body["text"]["format"]["name"]=="schedule_edits"
-        return json.dumps(dict(resolution=dict(intent="replace",targets=[1],topic="",fresh=fresh)))
+        return json.dumps(encode_fixture(body["text"]["format"]["schema"],dict(resolution=dict(intent="replace",targets=[1],topic="",fresh=fresh))))
     trips,_,_=wire(tmp_path,monkeypatch,adapter=InteractiveGPT,reply=reply)
     result=consult_stops(trips,"Swap the studio",[dict(title="Studio")],resolving=True)
     assert result["fresh"] is fresh and trips.model.budget.totals()["pending"]==0
@@ -21,7 +21,7 @@ def encode_fixture(node, data):
     if "anyOf" in node:
         if data is None:
             return {"state":"unchanged","value":None}
-        return encode_fixture(node["anyOf"][1],{"state":"set","value":data})
+        return encode_fixture(node["anyOf"][1],{"state":node["anyOf"][1]["properties"]["state"]["enum"][0],"value":data})
     if node.get("type")=="object":
         return {k:encode_fixture(v,data.get(k)) for k,v in node["properties"].items()}
     if node.get("type")=="array":
@@ -34,7 +34,7 @@ MESSAGE = ("Two adults visiting Bristol June 10 to June 12, 2030. We want museum
 PORT=8187
 
 
-def rehearsal(tmp_path, monkeypatch):
+def rehearsal(tmp_path, monkeypatch, turns=None):
     from test_coordinated_mvp import Sources
     from travel_planner.main import _assemble
     from travel_planner.geography.locations import PublicPlaces
@@ -44,6 +44,7 @@ def rehearsal(tmp_path, monkeypatch):
     operations=[]
     def search(query):
         operations.append("search")
+        if "textile ateliers" in query: operations.append("expanded")
         if "alternatives names" in query:
             assert "sculpture gallery" in query and "Research and add" not in query
             return [dict(title="Harbor Gallery",url="https://example.org/harbor",
@@ -58,18 +59,27 @@ def rehearsal(tmp_path, monkeypatch):
             data=dict(destination="Bristol",zone="Europe/London",start="2030-06-10",end="2030-06-12",
                       party_size=2,party_quote="Two adults",interests=["museums"],food_preferences=[],
                       requested_activities=["weaving workshop"],context=[],budget_style="moderate",
-                      lodging_status="booked",lodging_quote="hotel is booked",activities_per_day=3)
+                      lodging_status="booked",lodging_quote="hotel is booked",activities_per_day=3,public_searches=[dict(topic="weaving workshop",terms="textile ateliers")])
+            if turns is not None:
+                data=dict(destination="",zone="",interests=[],food_preferences=[],requested_activities=[],
+                          party_size=None,party_quote="") | turns.pop(0)
         elif name=="live_venues":
             sources=json.loads(body["input"][1]["content"])["sources"]
-            data=dict(venues=[dict(source_id=k,venue=v["title"],detail_quote=v["snippet"].split(". ")[0]+".",
+            data=dict(venues=[dict(source_id=k,venue=v["title"],detail_quote=v["snippet"].split(". ")[0].rstrip(".")+".",
                        estimate_minutes=60) for k,v in sources.items()][:fmt["schema"]["properties"]["venues"]["maxItems"]])
         elif name=="day_review":
             data=dict(findings=[],research=[])
         else:
             assert name=="schedule_edits"
             stops=json.loads(body["input"][1]["content"])["stops"]
-            data=dict(resolution=dict(intent="add",targets=[],topic="sculpture gallery",fresh=True),
-                      choices=[i for i,a in enumerate(stops,1) if a["title"]=="Harbor Gallery"][:1])
+            request=json.loads(body["input"][1]["content"])["request"]
+            data=dict(answer="The gallery is on the working itinerary.",resolution=dict(intent="add",targets=[],topic="sculpture gallery",fresh=True),
+                      choices=[dict(index=i,quote="Harbor Gallery displays local sculpture") for i,a in enumerate(stops,1) if a["title"]=="Harbor Gallery"][:1])
+            if request=="Which gallery is included?":
+                data["resolution"]=dict(intent="other",targets=[],topic="",fresh=False)
+            if request=="Remove the first two stops.":
+                data["resolution"]=dict(intent="adjust",targets=[],topic="",fresh=False,adjustments=[
+                    dict(action="remove",target=i,day="",minute=-1) for i in (1,2)])
         return json.dumps(encode_fixture(fmt["schema"],data))
     monkeypatch.setattr(launcher,"ROOT",tmp_path)
     monkeypatch.setattr(link_availability,"fetch_status",lambda *a,**kw:(None,None))
@@ -100,6 +110,9 @@ def test_guest_journey(tmp_path,monkeypatch):
         assert result.get("plan"),result
         path="/sample/trips/"+result["trip_id"]
         assert not result["plan"]["unmatched_requests"]
+        assert "expanded" in ops
+        final=result["plan"]["day_review"]["final_schedule"]
+        assert final["duplicates"]==final["missing_requests"]==final["empty_days"]==0
         with monkeypatch.context() as timing:
             timing.setattr("time.sleep",lambda _:None)
             geo=client.post(path+"/geography",json=dict(request_id="map",expected_version=0,page=0)).json()
@@ -113,6 +126,12 @@ def test_guest_journey(tmp_path,monkeypatch):
         saved=client.post(path+"/save-draft",json=dict(token=draft["token"],expected_version=0,request_id="save"))
         assert saved.is_success and saved.json()["version"]==1
         assert "Harbor Gallery" in client.get("/sample/saved").text
+        edit=dict(message="Remove the first two stops.",request_id="compound",expected_version=1)
+        changed=client.post(path+"/draft",json=edit).json()
+        assert len(changed["plan"]["activities"])==len(draft["plan"]["activities"])-2
+        question=dict(message="Which gallery is included?",request_id="question",expected_version=1,token=changed["token"])
+        assert "gallery" in client.post(path+"/draft",json=question).json()["message"]
+        assert client.post(path+"/draft",json=dict(edit,request_id="stale",expected_version=0)).status_code==409
         assert {"search","live_venues","day_review","schedule_edits","interview_facts"}<=set(ops)
         assert model.budget.totals()["pending"]==0
 
@@ -121,7 +140,7 @@ def test_guest_journey(tmp_path,monkeypatch):
 def test_malformed_boolean_keeps_settlement_private(tmp_path,monkeypatch,bad):
     from travel_planner.adapters.model import ModelResponseError
     def reply(body):
-        return json.dumps(dict(resolution=dict(intent="replace",targets=[1],topic="",fresh=bad)))
+        return json.dumps(encode_fixture(body["text"]["format"]["schema"],dict(resolution=dict(intent="replace",targets=[1],topic="",fresh=bad))))
     trips,_,events=wire(tmp_path,monkeypatch,adapter=InteractiveGPT,reply=reply)
     with pytest.raises(ModelResponseError) as error:
         consult_stops(trips,"PRIVATE",[dict(title="Studio")],resolving=True)
@@ -200,3 +219,42 @@ if __name__ == "__main__":
 
         print("Offline demonstration only. Use http://127.0.0.1:8187/ with this fixture:",MESSAGE)
         uvicorn.run(app,host="127.0.0.1",port=PORT,access_log=False,log_level="warning")
+
+def test_hosted_multi_turn_decisions(tmp_path,monkeypatch):
+    from fastapi.testclient import TestClient
+    turns=[dict(destination="Ghent",zone="Europe/Brussels",duration_days=3,interests=["art"],
+                party_description="friends",question="What date should I use?"),
+           dict(start="2030-04-12",question="How many including you?"),
+           dict(party_size=3,party_quote="2 other friends",currency="EUR",
+                limits=[dict(category="overall",amount="420",basis="group",daily=True,strict=True)]),
+           dict(ambiguity="Which group size should I use?"),
+           dict(party_size=4,party_quote="four of us",remove=["art"],interests=["gardens"])]
+    app,model,ops=rehearsal(tmp_path,monkeypatch,turns)
+    origin=f"http://127.0.0.1:{PORT}"
+    with TestClient(app,base_url=origin,headers={"origin":origin}) as client:
+        client.get("/sample/session")
+        draft={}
+        def say(message):
+            response=client.post("/sample/interview",json=dict(message=message,draft_id=draft.get("draft_id")))
+            assert response.is_success,response.text
+            draft.update(response.json())
+            return draft["facts"]
+        assert "start" not in say("Ghent for 3 days with friends. We like art.")
+        assert say("April 12 2030")["end"]=="2030-04-14"
+        facts=say("I have 2 other friends coming. Maximum EUR 420 daily for all of us.")
+        assert facts["party_size"]==3 and facts["daily_limits"]["overall"]=="140"
+        assert draft["ready"]
+        say("Actually three or four of us.")
+        assert not draft["ready"]
+        facts=say("Four of us. Gardens instead of art.")
+        assert facts["interests"]==["gardens"] and facts["daily_limits"]["overall"]=="105"
+        assert draft["ready"] and "search" not in ops
+
+
+def test_addition_rejects_invented_evidence(tmp_path,monkeypatch):
+    def reply(body):
+        return json.dumps(dict(choices=[dict(index=1,quote="Offers a pottery lesson")]))
+    trips,_,_=wire(tmp_path,monkeypatch,adapter=InteractiveGPT,reply=reply)
+    assert consult_stops(trips,"Add a pottery lesson",[dict(title="Ceramics Collection",
+        venue_detail="Ceramics Collection displays historical earthenware.")],
+        selecting=True,context=dict(addition=True))==[]

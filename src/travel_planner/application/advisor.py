@@ -908,3 +908,105 @@ def agent_preferences(facts, model, reply, state):
             kept.append(value)
         if field in facts:
             facts[field] = kept
+
+
+def coordinated_schema():
+    schema = extraction_schema(agent=True)
+    limit = dict(category=dict(enum=["overall","food","activities","lodging"]),
+                 amount=dict(type="string",maxLength=24), basis=dict(enum=["person","group","unknown"]),
+                 daily=dict(type="boolean"),strict=dict(type="boolean"))
+    schema["properties"].update(
+        limits=dict(type="array",maxItems=4,items=dict(type="object",properties=limit,
+                    required=list(limit),additionalProperties=False)),
+        clear_limits=dict(type="array",items=limit["category"],maxItems=4),
+        public_searches=dict(type="array",maxItems=8,items=dict(type="object",additionalProperties=False,
+            properties=dict(topic=dict(type="string",maxLength=100),terms=dict(type="string",maxLength=110)),
+            required=["topic","terms"])),
+        discovery=dict(type="boolean"),family_trip=dict(type="boolean"),
+        arrival_time=dict(type="string"),departure_time=dict(type="string"),
+        activities_per_day=dict(type="integer",minimum=1,maximum=4),
+        include_transport=dict(type="boolean"),mode=dict(enum=["hidden_gems","mixed","iconic"]),
+        stay_type=dict(enum=["hotel","hostel","apartment"]))
+    return schema
+
+
+def coordinated_merge(current, changes, state, unsupported):
+    """Apply a typed delta. Only the model sees and interprets traveler prose."""
+    from .spending import calculate_limits
+    facts = dict(current)
+    state["inquiry"] = changes.get("intent") == "ask"
+    state.pop("problem", None)
+    if state["inquiry"]:
+        return facts, unsupported
+    state["problem"] = changes.get("ambiguity") or ""
+    if changes.get("destination") and changes["destination"].casefold() != current.get("destination","").casefold():
+        facts.pop("zone", None)
+        state.pop("zone_checked", None)
+    for k in ("destination","zone","party_size","start","end","duration_days","pace","budget_style",
+              "arrival_time","departure_time","activities_per_day","mode","lodging_status","stay_type",
+              "include_transport","family_trip"):
+        if k in changes and changes[k] != "":
+            facts[k] = changes[k]
+    if facts.get("zone"):
+        try:
+            ZoneInfo(facts["zone"])
+        except (ValueError,ZoneInfoNotFoundError):
+            facts.pop("zone")
+    if changes.get("lodging_status"):
+        status = changes["lodging_status"]
+        facts.pop("lodging_booked",None)
+        if status in ("needed","booked"):
+            facts["lodging_booked"] = status == "booked"
+        if status != "needed":
+            facts.pop("stay_type",None)
+    if "end" in changes:
+        if "duration_days" not in changes:
+            facts.pop("duration_days",None)
+    elif facts.get("start") and facts.get("duration_days"):
+        facts["end"] = (date.fromisoformat(facts["start"])+timedelta(days=facts["duration_days"]-1)).isoformat()
+    if any(changes.get(k) for k in ("destination","remove","requested_activities","interests","food_preferences")):
+        state.pop("public_searches",None)
+    if changes.get("public_searches"):
+        state["public_searches"] = changes["public_searches"]
+    notes = state.setdefault("notes",{})
+    removed = {x.casefold() for x in changes.get("remove",[])}
+    for k in NOTE_FIELDS:
+        if notes.get(k,"").casefold() in removed:
+            notes.pop(k,None)
+        if changes.get(k):
+            notes[k] = changes[k]
+    facts["context"] = list(dict.fromkeys(notes.values()))
+    if "discovery" in changes:
+        state["discovery"] = changes["discovery"]
+    for k in ("requested_activities","interests","food_preferences","dietary","accessibility",
+              "transportation","avoid","tentative","rejected"):
+        values = [v for v in facts.get(k,[]) if v.casefold() not in removed]
+        values.extend(changes.get(k,[]))
+        if values or k in facts:
+            facts[k] = list(dict.fromkeys(values))
+    withdrawn = {v["kind"] for v in changes.get("withdrawn_requirements",[])}
+    unsupported = [u for u in unsupported if u not in withdrawn]
+    unsupported.extend(u["kind"] for u in changes.get("unsupported_requirements",[]) if u["kind"] not in unsupported)
+    specs = state.setdefault("limits",{})
+    updates = changes.get("limits",[])
+    clearing = changes.get("clear_limits",[])
+    if (changes.get("currency") and facts.get("currency") not in (None,changes["currency"])
+            and set(specs)-set(clearing)-{v["category"] for v in updates}):
+        state["mixed_currency"] = True
+    else:
+        if changes.get("currency"):
+            facts["currency"] = changes["currency"]
+            state.pop("mixed_currency",None)
+        for k in clearing:
+            specs.pop(k,None)
+        for item in updates:
+            spec = dict(item)
+            if spec["basis"]=="unknown":
+                spec["basis"]=None
+            specs[spec.pop("category")] = spec
+        if changes.get("budget_basis"):
+            for spec in specs.values():
+                if not spec["basis"]:
+                    spec["basis"]=changes["budget_basis"]
+    calculate_limits(facts,specs)
+    return facts,unsupported

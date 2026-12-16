@@ -106,6 +106,13 @@ def incompatible(a,b):
     for k in ("venue_address","meeting_address","listed_by"):
         if k=="venue_address" and a.get(k) and b.get(k) and same_street(a[k],b[k]):
             continue
+        if k=="venue_address" and a.get(k) and b.get(k):
+            # An abbreviated street without a building number isn't a different branch.
+            left,right = (fold(r[k].split(",")[0]).split() for r in (a,b))
+            if (any(w.isdigit() for w in left) != any(w.isdigit() for w in right)
+                    and any(len(w)>3 and w in right for w in left)
+                    and fold(a["title"])==fold(b["title"])):
+                continue
         if a.get(k) and b.get(k) and fold(a[k]) != fold(b[k]):
             return True
     if a.get("coordinates") and b.get("coordinates"):
@@ -118,6 +125,8 @@ def incompatible(a,b):
 def same(a,b):
     if incompatible(a,b):
         return False
+    if any(x.get("same_as") and fold(x["same_as"])==fold(y["title"]) for x,y in ((a,b),(b,a))):
+        return True
     if a.get("category")==b.get("category"):
         if (a.get("venue_address") and b.get("venue_address") and same_street(a["venue_address"],b["venue_address"])
                 and fold(a["title"].split(",")[0])==fold(b["title"].split(",")[0])):

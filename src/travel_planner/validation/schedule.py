@@ -7,7 +7,7 @@ from zoneinfo import ZoneInfo
 from ..contracts import Category, ScheduledItem
 
 
-def validate_schedule(items: list[ScheduledItem], start: date, end: date, zone: str) -> None:
+def validate_schedule(items: list[ScheduledItem], start: date, end: date, zone: str, *, coordinated=False) -> None:
     local_zone = ZoneInfo(zone)
     daily_counts: dict[date, int] = {}
     seen: set[str] = set()
@@ -26,21 +26,20 @@ def validate_schedule(items: list[ScheduledItem], start: date, end: date, zone: 
         if (
             not start <= day <= end
             or local_end.date() != day
-            or local_start.time() < time(9)
-            or local_end.time() > time(22)
+            or (not coordinated and (local_start.time() < time(9) or local_end.time() > time(22)))
             or end_instant <= start_instant
             or item.category not in {Category.ACTIVITIES, Category.FOOD}
         ):
             raise ValueError("Schedule item is outside its allowed window")
         if item.category is Category.ACTIVITIES:
             daily_counts[day] = daily_counts.get(day, 0) + 1
-            if daily_counts[day] > 4:
+            if not coordinated and daily_counts[day] > 4:
                 raise ValueError("Schedule at most four activities per day")
         slots.append((start_instant, end_instant, day))
     slots.sort()
     for previous, current in zip(slots, slots[1:]):
-        if current[2] == previous[2] and current[0] - previous[1] < timedelta(minutes=30):
-            raise ValueError("Scheduled items require a thirty-minute buffer")
+        if current[2] == previous[2] and current[0] - previous[1] < timedelta(minutes=15 if coordinated else 30):
+            raise ValueError("Insufficient transfer time" if coordinated else "Scheduled items require a thirty-minute buffer")
 
 
 _WEEKDAYS = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")

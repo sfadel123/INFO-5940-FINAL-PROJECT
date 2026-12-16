@@ -75,7 +75,7 @@ def describe(stop, destination, sources):
                 summary = f"{detail.rstrip('.')}. A match for your interest in {fit}."
             return dict(description=summary, photo=PHOTOS["Restaurant" if food else "Town square"], example=True)
     place = INDEX.get((normalized(destination.split(",")[0]), normalized(re.split(" [–—] ", title)[0])))
-    if place and not food:
+    if place and not food and "_rank" not in stop:
         photo, summary = place
         article = "Museum of the Ara Pacis" if photo.startswith("Ara Pacis") else photo
         return dict(description=summary, photo=PHOTOS[photo], example=False,

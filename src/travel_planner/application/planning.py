@@ -23,7 +23,7 @@ def validate_confirmed_preferences(preferences, now=None):
 
 
 def validate_proposal(preferences, owner_id, trip_id, activities, evidence, comparables, flags,
-                      *, budget_rate=Decimal(1)):
+                      *, budget_rate=Decimal(1), coordinated=False):
     if set(evidence) != {item.item_id for item in activities}:
         raise ValueError("Every scheduled item requires exactly one evidence reference")
     for source in evidence.values():
@@ -32,7 +32,7 @@ def validate_proposal(preferences, owner_id, trip_id, activities, evidence, comp
     if len(flags) != activity_count:
         raise ValueError("Every activity requires a locality and baseline assessment")
     validate_mode(preferences.mode, flags)
-    validate_schedule(activities, preferences.start, preferences.end, preferences.zone)
+    validate_schedule(activities, preferences.start, preferences.end, preferences.zone, coordinated=coordinated)
     category_caps = {
         category: budget * preferences.party_size * budget_rate
         for category, budget in preferences.budgets.items()

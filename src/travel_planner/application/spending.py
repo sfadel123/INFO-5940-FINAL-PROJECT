@@ -176,6 +176,13 @@ def update_spending(facts, current, reply, model, state):
             facts["currency"] = next(iter(units))
         specs.update(updates)
 
+    calculate_limits(facts, specs)
+    if "lodging" in facts["budgets"] and not Decimal(facts["budgets"]["lodging"]):
+        if "lodging_status" not in facts:
+            facts.setdefault("lodging_booked", True)
+
+
+def calculate_limits(facts, specs):
     facts.pop("daily_limits", None)
     facts["budgets"] = {}
     facts.pop("total_budget_per_person", None)
@@ -202,6 +209,3 @@ def update_spending(facts, current, reply, model, state):
             facts.setdefault("daily_limits", {})[cat] = format(daily_value.normalize(), "f")
         target = facts if cat == "overall" else facts["budgets"]
         target["total_budget_per_person" if cat == "overall" else cat] = format(amount.normalize(), "f")
-    if "lodging" in facts["budgets"] and not Decimal(facts["budgets"]["lodging"]):
-        if "lodging_status" not in facts:
-            facts.setdefault("lodging_booked", True)

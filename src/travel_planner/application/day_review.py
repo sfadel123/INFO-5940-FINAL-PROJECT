@@ -25,7 +25,7 @@ def visit_counts(prefs, rows):
     return counts
 
 
-def review(model, prefs, itinerary, sources, seconds, *, requests=(), choices=(), target=None, searches=0):
+def review(model, prefs, itinerary, sources, seconds, *, requests=(), choices=(), target=None, searches=0, screening=None):
     rows = sorted(itinerary, key=lambda a: a["starts_at"])
     data = dict(destination=prefs.destination, dates=[prefs.start, prefs.end], pace=prefs.pace,
                 interests=prefs.interests, context=prefs.context, party=prefs.party_size,
@@ -33,6 +33,8 @@ def review(model, prefs, itinerary, sources, seconds, *, requests=(), choices=()
                         {k.value: v for k, v in prefs.budgets.items()}, prefs.daily_limits],
                 foods_to_try=prefs.food_preferences, travel=prefs.transportation, dietary=prefs.dietary, avoid=prefs.avoid,
                 boundaries=[prefs.arrival_time, prefs.departure_time], stops=[])
+    if screening is not None:
+        data["candidate_screening"] = screening
     schema = SCHEMA
     options = {}
     if target:
@@ -209,7 +211,7 @@ def annotate(rows, details):
             notes = []
             c = a.get("characteristics", {})
             covered = set(a.get("replaces", []))
-            if a["slot"] in ("Lunch", "Dinner"):
+            if a["slot"] in ("Breakfast", "Lunch", "Dinner"):
                 covered.add(a["slot"].lower())
             if occupied & covered:
                 raise ValueError("This would duplicate a meal. Change the day or request a separate meal.")
@@ -239,3 +241,16 @@ def annotate(rows, details):
                 notes.append(f"Open time {when}. {idea}")
             a["context_note"] = " ".join(notes)
     return empty
+
+
+def audit_schedule(report, prefs, rows, requests):
+    """Check what will actually be displayed, including any accepted repairs."""
+    from .day_plan import overlaps
+    from .establishments import meal_gaps
+    duplicates = sum(any(overlaps(row, prior) for prior in rows[:i]) for i,row in enumerate(rows))
+    missing = [r for r in requests if not any(r in a["matched_requests"] for a in rows)]
+    concerns = [f for check in (report,report.get("final_check",{})) for f in check.get("findings",[])
+                if f["action"] in ("check","replace") and any(a["title"]==f["title"] for a in rows)]
+    return dict(duplicates=duplicates,missing_requests=len(missing),open_meals=len(meal_gaps(prefs,rows)),
+                empty_days=sum(n==0 for n in visit_counts(prefs,rows).values()),
+                outstanding=len({f["title"] for f in concerns}))

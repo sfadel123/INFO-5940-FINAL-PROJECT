@@ -379,6 +379,7 @@ def test_optional_search_exhausted_after_review_keeps_plan(tmp_path,monkeypatch)
         result=json.loads(out.text.splitlines()[-1])
         assert result["type"]=="result",result
         plan=result["plan"]
+        assert plan["day_review"]["first_limit"]=="search unavailable"
         assert search.failed==1 and plan["activities"] and not plan["unmatched_requests"]
         assert "sources already retrieved" in plan["research_notice"]
         assert "search capacity" in plan["note"] and plan["day_review"]["searched"]==[]
@@ -404,7 +405,7 @@ def test_coordinated_review_can_research_past_twelve_batches(tmp_path,monkeypatc
         def generate(self,messages,schema_name,**kw):
             data=json.loads(messages[1]["content"])
             if schema_name=="day_review":
-                keys=[k for k in data["research_options"] if k.startswith("site-")]
+                keys=[k for k in data.get("research_options",{}) if k.startswith("site-")]
                 return dict(findings=[],research=keys)
             if data.get("target_site"):
                 return dict(venues=[])
@@ -495,3 +496,23 @@ def test_map_opt_in_is_before_first_render_and_resets():
     assert build.index("if (consent?.checked")<build.index("lookupPermissions.add")<build.index("showPreview(")
     assert 'document.querySelector("#preload-venues").checked=false' in script
     assert "autoMap ? !pausedMaps.has(trip.trip_id)" in script
+
+
+def test_nominated_translations_respect_branch_evidence():
+    from travel_planner.application.day_plan import overlaps
+    a=dict(title="Museo della Seta",category="activities",venue_address="Via Alba 21")
+    b=dict(a,title="Silk Museum",same_as=a["title"])
+    assert overlaps(b,a) and overlaps(a,b)
+    assert not overlaps(dict(b,venue_address="Via Alba 22"),a)
+
+
+def test_operator_must_be_in_local_evidence():
+    from travel_planner.application.day_plan import candidates_from
+    source=dict(title="River Cooking Class",snippet="River Cooking Class. Organiza Taller Azul. Learn to cook.",
+                url="https://example.org/class")
+    def options(quote):
+        return candidates_from([dict(source_id="request-1",venue=source["title"],operator_quote=quote)],
+            {"request-1":source},[],SampleTrips._preferences(trip()),["cooking class"],
+            verify_headings=True,nominated_only=True)
+    assert options("Organiza Taller Azul")[0]["operator_quote"]=="Organiza Taller Azul"
+    assert not any(row.get("operator_quote") for row in options("Invented Operator"))

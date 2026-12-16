@@ -174,3 +174,9 @@ The browser rejects hosted settings. Leave `TRAVEL_INFERENCE_PROVIDER=local`, `T
 The [approved scope](aidlc-docs/inception/requirements/requirements.md#8090-scope-decision--16-december-2026) and [story amendments](aidlc-docs/inception/user-stories/stories.md#8090-scope-decision--16-december-2026) supersede older demo plans for 8090. The local guest journey prioritizes reliable conversation, researched visits and dining, maps, budgets, edits and saved trips. Mandatory email onboarding, multiple hotel-specific itineraries, device-based nearby discovery, recaps and weather are outside this MVP.
 
 The current module 48 run exposed party-count, duplicate, missing experience and edit failures. The [next implementation plan](aidlc-docs/construction/plans/U01-code-generation-plan.md#8090-scope-decision--16-december-2026) awaits approval. No new behavior or completed Build and Test is claimed. The [prior review](reports/8090-decision-review.md) describes the earlier build. Its search-policy concern was resolved by the existing 8090 amendment.
+
+### 8090 coordinated MVP verification
+
+The U01 P1–P3 increment uses structured GPT decisions for conversation, research terms, nominations, edits and review. Python checks evidence, feasibility, costs, ownership and explicit application of edits. The approved project ceiling and provider prerequisites still apply.
+
+For an isolated rehearsal with the test dependencies installed, run `PYTHONPATH=src:. python3.12 tests/integration/test_8090_wire.py` from the repository root. Open the printed loopback URL on port 8187 and check for OFFLINE SIMULATION. Use the printed fixture request. This test isolates guest cookies and temporary storage, blocks network connections from the server and supplies simulated provider responses. Stop it with Control+C. See [implementation evidence](aidlc-docs/construction/U01/code/implementation-verification.md) for verification limits.

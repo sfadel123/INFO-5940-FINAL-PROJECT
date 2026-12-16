@@ -107,12 +107,15 @@ def typical_minutes(row, service, relaxed):
 MEAL_WINDOWS = {"lunch":(660,990,45), "dinner":(1020,1320,60)}
 
 
-def day_bounds(day, start, end, arrival, departure):
+def day_bounds(day, start, end, arrival, departure, *, extended=False):
     def minutes(clock):
         value = time.fromisoformat(clock)
         return value.hour * 60 + value.minute
-    first = max(540, minutes(arrival) + 30) if day == start and arrival else 540
-    last = min(1320, minutes(departure) - 30) if day == end and departure else 1320
+    first,last = (0,1439) if extended else (540,1320)
+    if day==start and arrival:
+        first = max(first,minutes(arrival)+30)
+    if day==end and departure:
+        last = min(last,minutes(departure)-30)
     return first, last
 
 
@@ -120,19 +123,20 @@ def options(day, zone, row, service, duration, items, placed, relaxed, target, b
     """Test preferred starts and gap boundaries. Never shift a listed session."""
     same = [(x, a) for x, a in zip(items, placed) if x.start.date() == day]
     visits = sum(a["category"] == "activities" for _, a in same)
-    slot_name = {13: "Lunch", 19: "Dinner"}.get(service)
+    slot_name = {9: "Breakfast", 13: "Lunch", 19: "Dinner"}.get(service)
     c = row["characteristics"]
     kind = c["subtype"]
     if kind == "brunch" and service == 19:
         return
     if service and any(a["slot"] == slot_name or slot_name.lower() in a.get("replaces", []) for _, a in same):
         return
-    if not service and visits >= 4:
+    if not service and visits >= 4 and not ("_rank" in row and row["matched_requests"]
+            and not c["explicit_count"]):
         return
     if not service and visits >= target and not (row.get("_targeted") and not c["explicit_count"]):
         # A short stop need not consume a whole half-day. Respect explicit caps.
         minutes = sum(a["duration_minutes"] for _, a in same if a["category"] == "activities")
-        if c["explicit_count"] or minutes + duration > (210 if relaxed else 420 if c["packed"] else 300):
+        if c["explicit_count"] or (not ("_rank" in row and row["matched_requests"]) and minutes + duration > (210 if relaxed else 420 if c["packed"] else 300)):
             return
     if day.strftime("%a").lower() in row.get("excluded_days", []):
         return
@@ -155,10 +159,13 @@ def options(day, zone, row, service, duration, items, placed, relaxed, target, b
     for (_, a), miles in zip(same, distances):
         # Straight-line distance is a lower bound, never a verified route.
         transfer = int(miles * (25 if c["walking"] else 10) + 10) if miles is not None else 30
-        gaps.append(max(45 if relaxed else 30, a["characteristics"]["recovery"], c["recovery"], transfer))
+        short_walk = "_rank" in row and miles is not None and miles < 0.25
+        gaps.append(max(45 if relaxed else 15 if short_walk else 30, a["characteristics"]["recovery"], c["recovery"], transfer))
     first, last = {13: (690, 930), 19: (1080, 1320)}.get(service, (540, 1320))
     if service and "_rank" in row:
-        first,last,_ = MEAL_WINDOWS["lunch" if service==13 else "dinner"]
+        first,last,_ = (540,690,30) if service==9 else MEAL_WINDOWS["lunch" if service==13 else "dinner"]
+    if "_rank" in row and row.get("session_times") and not service:
+        first,last = bounds
     if kind == "brunch":
         first = 600
     first, last = max(first, bounds[0]), min(last, bounds[1])
@@ -188,6 +195,8 @@ def options(day, zone, row, service, duration, items, placed, relaxed, target, b
              }.get(period, 900 if occupied else morning)
     if service and kind != "brunch":
         ideal = (780 if relaxed else 750) if service == 13 else (1170 if relaxed else 1140)
+        if service == 9:
+            ideal = morning
         ideal += {"earlier dining": -30, "later dining": 45}.get(row.get("_suggestion"), 0)
     starts = {first, max(first, ideal), last - duration}
     for (x, _), gap in zip(same, gaps):
