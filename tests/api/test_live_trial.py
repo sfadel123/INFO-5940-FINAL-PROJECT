@@ -64,3 +64,20 @@ def test_browser_isolation(tmp_path,monkeypatch):
         assert c.get("/sample/saved").json()==[]
         assert c.post("/advance?case=tromso").status_code==403
         assert c.post("/sample/interview",json={"message":"outside"},headers={"origin":"http://"+HOST}).status_code==403
+
+
+def test_resume_refuses_wrong_checkpoint(tmp_path):
+    from scripts.evaluate_813 import continue_unused
+    b = budget(tmp_path)
+    with pytest.raises(Denied):
+        continue_unused(b.ledger,b.project,100)
+    assert b.totals()["calls"]==0
+
+
+def test_round_down_partial_capacity():
+    data = dict(account=dict(current_plan="Free",plan_limit=1000,plan_usage=900.2,paygo_usage=0),
+                key=dict(limit=None,usage=10))
+    assert capacity(data)==99
+    data["account"]["plan_usage"]=True
+    with pytest.raises(Denied):
+        capacity(data)

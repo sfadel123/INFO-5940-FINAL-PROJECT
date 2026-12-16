@@ -783,3 +783,5 @@ Use existing credits only. USD 15 maximum, USD 12 application ceiling including 
 - [x] Team accepted offline work and authorized live integration and controlled evaluation only. Qwen remains default. PR #1 stays open.
 - [ ] Verify all dispatch conditions and preserve initial evidence. Step 8.14 and formal stage advancement remain blocked.
 - [x] L1 · Live runner isolated. Both offline suites passed 350 tests at 85% coverage. Launch and authenticated usage check pending.
+- [x] 8.13 admission · Grant, ledger, free search capacity, case provenance and rollback checked. [Initial results](construction/U01/code/step-8-13-live.md) preserved. Primary verified on 8040. Seven sessions opened. No unresolved holds at this checkpoint.
+- [ ] Complete remaining controlled sessions, review failures and verify publication. No Step 8.14 authorization.

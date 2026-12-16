@@ -15,7 +15,7 @@ from fastapi.responses import HTMLResponse, Response
 import httpx
 
 from travel_planner.adapters.evaluation import ComparisonSearch
-from travel_planner.adapters.live_trial import LiveTrial, ROOT, remaining
+from travel_planner.adapters.live_trial import LiveTrial, ROOT, remaining, public_rows
 from travel_planner.adapters.search import TavilySearch
 from travel_planner.application.evaluation_budget import CEILING, DAYS, EvaluationBudget, Slot
 from travel_planner.application.inference_budget import RATE, check, reconcile, report
@@ -185,7 +185,12 @@ class Study:
         if self.current:
             city,p,turns = self.cases[self.index]
             self.current[1].budget.preflight()
-            if self.index%2==0:
+            if self.current[1].budget.slot.arm=="legacy":
+                groups = self.current[1].groups
+                if groups and groups[0]:
+                    self.packets[city] = groups
+                    self.current[1].record("freeze",groups=groups,hash=digest(groups))
+            elif self.index%2==0:
                 self.control(city,p,turns,"legacy","fresh")
             if city in self.packets:
                 for arm in (("agent","legacy") if self.index%2 else ("legacy","agent")):
@@ -255,7 +260,7 @@ def server(study):
             return "End of recorded cases."
         city,p,turns = study.cases[study.index]
         items = "".join("<li>"+escape(t)+"</li>" for t in turns+list(EDITS))
-        return (f"<h1>{city}</h1><a href='/'>Open planner</a><ol>{items}</ol>"
+        return (f"<h1>{city} · {study.current[1].budget.slot.arm}</h1><a href='/'>Open planner</a><ol>{items}</ol>"
                 f"<form method='post' action='/advance?case={city}'><button>Close this case and run controls</button></form>")
 
     @app.post("/advance",response_class=HTMLResponse)
@@ -277,8 +282,41 @@ def server(study):
     return app
 
 
+def continue_unused(ledger,project,available):
+    """Resume from the exact published seven-session interruption without reissuing a call."""
+    with ledger.transaction() as db:
+        expected = {("tromso",a,c) for a in ("agent","legacy") for c in ("fresh","matched")}
+        expected.update({("mendoza","legacy","fresh"),("mendoza","agent","fresh"),("busan","agent","fresh")})
+        check({tuple(r) for r in db.execute("SELECT city,arm,condition FROM trial_sessions")}==expected)
+        check(tuple(db.execute("SELECT COUNT(*),SUM(amount),SUM(settled) FROM trial_calls").fetchone())
+              ==(72,171213900,72))
+        check(available>=100-13)
+    before = json.loads((ROOT/"study.jsonl").read_text().splitlines()[0])
+    xml = before["ecb"].encode()
+    study = Study(ledger,project,xml)
+    check(before["hash"]==digest([study.cases,EDITS,HOSTED_MODEL,sha256(xml).hexdigest()]))
+    check(parse_snapshot(xml,date.today()))
+    study.index = 2
+    study.current = study.application("busan","legacy","fresh")
+    # No fresh Mendoza packet exists. Use the entire authenticated 8.7 regression packet.
+    case = next(c for c in json.loads((BASE/"tests/fixtures/inference_scenarios.json").read_text())
+                if c["city"]=="mendoza")
+    raw = (BASE/".runtime/inference-private/mendoza.json").read_bytes()
+    check(sha256(raw).hexdigest()==case["hash"])
+    prior = json.loads(raw)
+    groups = [list(public_rows(dict(row,content=row["snippet"]) for row in group))
+              for group in (prior["baseline"],prior["evidence"].values())]
+    check([len(g) for g in groups]==[10,10])
+    study.packets["mendoza"] = groups
+    record("study","resume",available=available,packet=digest(groups))
+    study.index = 1
+    for arm in ("legacy","agent"):
+        study.control(*study.cases[1],arm,"matched")
+    study.index = 2
+    return study
+
+
 def run():
-    import uvicorn
     check(sys.stdin.isatty() and "pytest" not in sys.modules and not any(os.getenv(k) for k in
           ("CI","PYTEST_CURRENT_TEST","OPENAI_API_KEY","OPENAI_LOG","OPENAI_BASE_URL",
            "TRAVEL_OFFLINE_AGENT","TRAVEL_CACHED_ONLY")))
@@ -298,7 +336,11 @@ def run():
     print("Checking authenticated Tavily capacity.",flush=True)
     available = remaining(TavilySearch()._key)
     print(f"Available plan credits: {available}. Trial ceiling: 100.",flush=True)
-    check(available>=100)
+    if sys.argv[1:]==["--continue-unused"]:
+        print("Checking existing ledger and starting unopened Mendoza controls.",flush=True)
+        study = continue_unused(Ledger(ROOT),project,available)
+        return serve(study)
+    check(len(sys.argv)==1 and available>=100)
     with httpx.Client(trust_env=False,timeout=10) as client:
         xml = client.get(ECB_URL).raise_for_status().content
     check(len(xml)<=65536 and parse_snapshot(xml,date.today()))
@@ -317,6 +359,11 @@ def run():
     record("study","start",prior=prior,available=available,model=HOSTED_MODEL,
            ecb=xml.decode(),cases=study.cases,hash=digest([study.cases,EDITS,HOSTED_MODEL,sha256(xml).hexdigest()]))
     study.advance()
+    serve(study)
+
+
+def serve(study):
+    import uvicorn
     print(f"Ready at http://{HOST}/trial. Keep this open. Control-C stops evaluation.",flush=True)
     uvicorn.run(server(study),host="127.0.0.1",port=PORT,access_log=False,log_config=None)
 
@@ -324,5 +371,7 @@ def run():
 if __name__=="__main__":
     try:
         run()
+    except httpx.HTTPStatusError as exc:
+        sys.exit(f"Usage or rate check stopped with HTTP {exc.response.status_code}")
     except Exception as exc:
         sys.exit("Stopped safely. Review preflight: "+type(exc).__name__)

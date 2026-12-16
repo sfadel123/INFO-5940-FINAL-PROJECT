@@ -43740,3 +43740,53 @@ Proceed with the authorized work.
 **Context**: Live results pending. No application corrections, default change or gate advancement.
 
 ---
+
+
+## Interaction | Construction U01 | Step 8.13 operator readiness
+
+**Timestamp**: 2026-12-16T00:51:26Z (UTC recording time)
+
+**User Input**:
+```text
+1
+```
+
+**AI Response**: Option 1 reports ready. Verified authenticated preflight and live browser intake. Isolated runner checkpoint ca0dbb5 synchronized with public branch.
+
+**Context**: Construction U01 | Step 8.13 operator readiness
+
+<!-- audit-event u01-813-operator-1215 -->
+
+---
+
+## U01 · 8.13 primary availability
+**Timestamp**: 2026-12-16T00:56:13Z
+**AI Response**: Chrome reported connection refused on 8040 and no primary listener was present. Existing Qwen launch reached authenticated configuration but sandbox denied port binding. Request a separate Terminal launch of the unchanged primary while preserving 8083. Mendoza stopped before search dispatch in both fresh sessions. Request a credential-free status check of Tavily usage.
+**Context**: Technical recovery only. No new approval requested.
+
+---
+
+
+## Interaction | Construction U01 | Primary availability
+
+**Timestamp**: 2026-12-16T00:57:16Z (UTC recording time)
+
+**User Input**:
+```text
+1
+```
+
+**AI Response**: Option 1. User reports Tavily authentication passed and primary app running. Verified 8040 listener. No defaults changed.
+
+**Context**: Construction U01 | Primary availability
+
+<!-- audit-event u01-813-primary-1215 -->
+
+---
+
+## Construction U01 · 8.13 first observations
+**Timestamp**: 2026-12-16T00:57:47Z
+**AI Response**: Preserved initial seven sessions, including failures, before any runner recovery. Controlled data and private traces retained. Request only a local diagnostic of numeric Tavily usage fields and status, followed by continuation of unused slots on the same ledger if verified. No repeated generation or new spend limit.
+**Context**: Technical launch. Blocked shell network and missing exception details at the usage boundary.
+
+---

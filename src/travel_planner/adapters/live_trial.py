@@ -26,7 +26,7 @@ CONTACT = re.compile(r"(?i)\S+@\S+|https?://\S+|\+\d[\d. ()-]{8,}|(?:sk-|tvly-|b
 def capacity(data):
     account, key = data["account"], data["key"]
     def number(n):
-        check(type(n) is int and n >= 0)
+        check(type(n) in (int,float) and 0 <= n < 10**12)
         return n
     check(account["current_plan"].casefold() in {"free","researcher","research"})
     check(number(account["paygo_usage"]) == 0)
@@ -34,14 +34,23 @@ def capacity(data):
     if key["limit"] is not None:
         available = min(available, number(key["limit"]) - number(key["usage"]))
     check(available >= 0)
-    return available
+    return int(available)
 
 
 def remaining(key):
     with httpx.Client(trust_env=False,timeout=15) as client:
         result = client.get("https://api.tavily.com/usage",headers={"Authorization":"Bearer "+key})
         result.raise_for_status()
-        return capacity(result.json())
+        data = result.json()
+        try:
+            return capacity(data)
+        except Exception:
+            print("Usage unavailable. Numeric fields only:", {
+                name: {k: v if type(v) in (int,float) else type(v).__name__
+                       for k,v in data.get(name,{}).items() if k in
+                       ("plan_limit","plan_usage","limit","usage","paygo_usage")}
+                for name in ("account","key")},flush=True)
+            raise
 
 
 def public_rows(rows):
@@ -97,7 +106,9 @@ class LiveTrial(Evaluation):
         self.used.add(ticket)
 
     def research(self,*args,**kwargs):
-        check(remaining(self.search_key)>0)
+        # Account headroom is checked against the entire unspent search allocation
+        # at launch. Avoid repeated usage-endpoint probes within a bounded trial.
+        self.budget.preflight()
         rows = list(public_rows(super().research(*args,**kwargs)))
         self.groups.append(rows)
         return rows
