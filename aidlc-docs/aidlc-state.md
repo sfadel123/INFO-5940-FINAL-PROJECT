@@ -799,3 +799,5 @@ Both checkouts passed 359 tests with 85% coverage. [Review the v2 changes and co
 - [x] Complete renewed provider checks, browser and technical comparisons. Default Qwen and Step 8.14 gate unchanged.
 
 [Live v2 report](construction/U01/code/step-8-13-v2-live.md) · 25 observations including supplemental. Zero of 12 original agent sessions completed. Seven new control plans. USD 0.704172 evaluation and USD 0.79387410 project. No outstanding holds. Qwen remains default. Step 8.14 gated.
+
+- [x] Post-measurement local-time inference and offline verification. Both checkouts passed 365 tests at 85% coverage. Captured Yogyakarta input still needs a city-level inference. No paid retest. Critical venue registration, party count and dietary handling remain open.

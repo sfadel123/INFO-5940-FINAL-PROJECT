@@ -44171,3 +44171,10 @@ Matched pair closed.
 **AI Response**: Completed all 18 new sessions. Verified all seven original hashes and five paired packet hashes. Preserved schedules, intake failures, comparison limitations and unmet criteria. 279 settlements, no holds. USD 0.53295810 new. No browser itinerary available to screenshot. Hold provider promotion and Step 8.14. Keep Qwen and PR draft. The private operator path is redacted in the public copy.
 
 ---
+
+## Construction U01 · Local-time follow-up
+**Timestamp**: 2026-12-16T01:56:47Z
+
+**AI Response**: Preserved measured results before adjusting territory-based time inference. Replayed four captured destination inputs offline. Three resolved and Yogyakarta remains ambiguous without further inference. Both checkouts passed 365 tests at 85% coverage. No live retest, stage advancement, merge or provider change. Recommend fixing venue binding and intake before considering promotion.
+
+---

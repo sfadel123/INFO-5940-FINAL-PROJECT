@@ -25,7 +25,9 @@ Give lodging_status and lodging_quote (verbatim evidence) only for a new stay de
 excluded means the traveler handles it, booked includes private arrangements. Copy the full budget_quote including units and scope. For scope answers quote the reply and set budget_basis.
 Use interests for broad themes, requested_activities for distinct experiences even when optional, never sentence fragments.
 Use intent change for editing, ask for a question and advisor_note for a short conversational answer.
-Omit unknown fields. Use ISO dates and an IANA zone. Include exact quotes for hard constraints.
+Omit unknown fields. Use ISO dates. Infer the local IANA zone from a clear destination even when the traveler
+does not mention time. This derived field is an exception to quoting only stated facts.
+If ambiguous, ask for the region, never a zone identifier. Include exact quotes for hard constraints.
 You may answer a question briefly or ask one useful question about an unknown essential. Never invent facts,
 prices, inclusions or bookings. Skip advice and questions when ready to review. No technical terms."""
 

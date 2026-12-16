@@ -22,3 +22,33 @@ def test_only_issued_identifiers_are_schedulable(values):
     choices=schema["$defs"]["Visit"]["properties"]["candidate"]["enum"]
     assert choices==sorted(known)
     assert not set(choices).intersection("source_"+v.hex() for v in values)
+
+
+@given(st.sampled_from([("Busan, South Korea","Asia/Seoul"),("Kaohsiung, Taiwan","Asia/Taipei"),
+                        ("Tbilisi, Georgia","Asia/Tbilisi"),("Bergen, Norway","Europe/Oslo"),
+                        ("Nara, Japan","Asia/Tokyo"),("Mendoza, Argentina","America/Argentina/Mendoza")]),
+       st.sampled_from(["","Europe/London","invalid"]))
+def test_local_zone_from_territory(case,suggestion):
+    from travel_planner.application.planning import destination_zone
+    from zoneinfo import ZoneInfo
+    place,expected=case
+    assert destination_zone(place,suggestion)==expected
+    assert ZoneInfo(destination_zone(place.lower(),suggestion)).key==expected
+
+
+def test_multizone_destination_requires_local_evidence():
+    from travel_planner.application.planning import destination_zone, recover_destination
+    assert destination_zone("Yogyakarta, Indonesia") is None
+    assert destination_zone("Yogyakarta, Indonesia","Asia/Jakarta")=="Asia/Jakarta"
+    assert destination_zone("Paris, Texas") is None
+    proposed={"destination":"Yogyakarta, Indonesia","zone":"Europe/Paris"}
+    recover_destination({},proposed,"Plan a trip to Yogyakarta, Indonesia.")
+    assert "zone" not in proposed
+
+
+def test_no_technical_reply_for_single_zone_trip():
+    from travel_planner.application.advisor import merge
+    for destination,zone in (("Busan, South Korea","Asia/Seoul"),("Kaohsiung, Taiwan","Asia/Taipei"),
+                             ("Tbilisi, Georgia","Asia/Tbilisi"),("Malmö, Sweden","Europe/Stockholm")):
+        facts,_=merge({},dict(destination=destination,zone=""),"Plan a trip to "+destination+".",{},[],agent=True)
+        assert facts["destination"]==destination and facts["zone"]==zone

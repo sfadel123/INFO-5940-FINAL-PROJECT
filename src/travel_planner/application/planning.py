@@ -192,6 +192,35 @@ def city_zones():
     return result
 
 
+@cache
+def territory_zones():
+    """Use installed CLDR territory data without sending travel details elsewhere."""
+    from babel import Locale
+    from babel.core import get_global
+
+    territories = Locale("en").territories
+    installed = available_timezones()
+    return {territories[code].casefold(): tuple(zones)
+            for code, zones in get_global("territory_zones").items()
+            if code in territories and len(code) == 2 and zones and all(z in installed for z in zones)}
+
+
+def destination_zone(destination, suggested=None):
+    city, separator, country = destination.strip().rpartition(",")
+    if not separator:
+        return city_zones().get(country.casefold()) or suggested
+    zones = territory_zones().get(country.strip().casefold())
+    if not zones or not city.strip():
+        return suggested
+    if len(zones) == 1:
+        return zones[0]
+    label = city.split(",")[0].strip().casefold()
+    exact = [z for z in zones if z.rsplit("/", 1)[-1].replace("_", " ").casefold() == label]
+    if len(exact) == 1:
+        return exact[0]
+    return suggested if suggested in zones else None
+
+
 def recover_destination(current, proposed, reply):
     # Match complete place phrases only. Never take "Paris" from "Paris, Texas".
     match = re.search(
@@ -214,7 +243,7 @@ def recover_destination(current, proposed, reply):
         proposed["destination"] = city
     destination = proposed.get("destination") or current.get("destination")
     if destination and (destination != current.get("destination") or not current.get("zone")):
-        zone = city_zones().get(destination.strip().casefold())
+        zone = destination_zone(destination, proposed.pop("zone", None))
         if zone:
             proposed["zone"] = zone
 
