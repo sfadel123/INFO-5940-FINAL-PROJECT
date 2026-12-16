@@ -44626,3 +44626,21 @@ I tried and it says: Could not read the tool call during proposal (KeyError).
 **AI Response**: Reproduced the error class offline with a progress message and a schedule. Verified the 27-call transition, ambiguous replies, refused messages and tool scope. Historical observations remain unchanged. Security and Resiliency baselines skipped under disabled configuration. Requested a single 8091 reload because the listener imports code at startup. No repeated evaluation or gate change.
 
 ---
+
+
+## Interaction | Construction U01 | Paris diagnosis
+
+**Timestamp**: 2026-12-16T03:25:16Z (UTC recording time)
+
+**User Input**:
+```text
+Why are a lot of places not able to located on the map, we're not understanding. Also, just because we mentioned crepes, does not mean we want every restaurant we eat at to be a creperie. There were also no galleries or local stops suggested. Also, when trying to edit, the llm is reapeating the same message. I'm not understanding what the issue here is. Is it underlying archetecture? These things should be intuitive. Is it because we're putting a budget cap?
+```
+
+**AI Response**: Reviewed the saved guest plan, evidence, browser, edit routing and ledger. The monetary caps did not bind. Narrow search, duplicate registrations, unchecked interest labels and forced composition limited variety. A cancellation rule intercepted the edits before model dispatch. A pending map lookup raised coverage from three to four of five. One name returned no results. No paid calls, code changes, saved trip edits or gate changes. Disabled extensions skipped per state.
+
+**Context**: Construction U01 | Paris diagnosis
+
+<!-- audit-event u01-paris-quality-1215 -->
+
+---
