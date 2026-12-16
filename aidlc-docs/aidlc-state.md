@@ -9,7 +9,7 @@
 - Product type: Greenfield travel planner, with pre-existing standalone example code
 - Workspace routing: Brownfield = true under workspace-detection.md's existing-code rule; analysis limited to examples
 - Current stage: CONSTRUCTION — approved U01 Code Generation in progress
-- Next action: Confirm schedule review recovery on the isolated 8091 agent. Step 8.14 gated.
+- Next action: Review Rome coverage, missing prices, map matches and generic descriptions before any further gate. Step 8.14 gated.
 - Stop boundary: Generated code awaits separate approval after implementation and verification.
 
 ## Current checkpoint · December 15, 2026
@@ -812,5 +812,6 @@ Both checkouts passed 359 tests with 85% coverage. [Review the v2 changes and co
 ## U01 · Interactive agent · Code Generation
 - [x] Connect [the GPT-led planner](construction/U01/code/interactive-agent.md) with shared allowance and isolated guest data. Preserve 8040, 8090 and earlier evaluations.
 - [x] Retain the first Rome failure and test the targeted discovery repair offline.
-- [ ] Confirm a complete itinerary, pricing, map, researched addition and persistence live. Step 8.14, provider selection and formal acceptance remain gated.
-- [x] Reproduce and repair loss of the valid draft during interactive review. Live confirmation is pending.
+- [ ] Close remaining itinerary coverage, pricing and geographic gaps. Step 8.14, provider selection and formal acceptance remain gated.
+- [x] Reproduce and repair loss of the valid draft during interactive review. Live GPT review confirmed the Rome draft and two additions.
+- [x] Verify 8091 Rome preview, fresh lunch and museum edits, saving and reopening. See [observed schedule and limits](construction/U01/code/interactive-agent.md). No formal gate advanced.

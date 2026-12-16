@@ -44576,3 +44576,28 @@ It says this: **trotters**The planner returned an invalid tool request or schedu
 **AI Response**: Security Baseline skipped per disabled setting. Tested draft confirmation, valid replacement and recovery after invalid meal or invalid structure. Requested one 8091-only restart to load the review repair because the running server imports Python once and the sandbox cannot bind the service. Same operator checks, no new spending authority.
 
 ---
+
+
+## Interaction | Construction U01 | Review retry
+
+**Timestamp**: 2026-12-16T03:07:41Z (UTC recording time)
+
+**User Input**:
+```text
+1
+```
+
+**AI Response**: Verified a new 8091 process and started one fresh Rome generation after the existing browser draft had expired. Other ports unchanged.
+
+**Context**: Construction U01 | Review retry
+
+<!-- audit-event u01-review-restart-1215 -->
+
+---
+
+## Construction U01 · Rome browser recovery
+**Timestamp**: 2026-12-16T03:11:33Z
+
+**AI Response**: Verified review repair 1ede5fa on draft PR 1. A fresh Rome conversation generated three distinct stops in 50.146 seconds. Saved and reopened the trip. Two fresh researched edits added lunch and a children's museum. All five visits survived a refresh. The successful journey cost an estimated USD 0.112605. Art fit remains unverified, descriptions are generic, one location resolved and no prices were confirmed. Preserved the original schedule and screenshots separately. Primary and comparison servers remained available. No acceptance or provider change.
+
+---

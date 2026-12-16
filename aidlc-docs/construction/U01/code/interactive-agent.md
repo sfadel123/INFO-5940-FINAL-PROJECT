@@ -37,3 +37,34 @@ A different listener served the same browser request. It recognized the cooking 
 A subsequent 40.723-second generation registered six distinct candidates. Its first final schedule passed Python validation. The mandatory second transcription introduced an invalid meal label. Two further searches followed before a generic schedule or tool error. The original trace does not identify the final malformed field. No recoverable plan was persisted for this failed attempt.
 
 Interactive review now supplies the validated draft, checks, traveler context and candidate details. GPT can confirm it directly or replace it. An invalid replacement causes fresh validation of the original GPT draft under the same evidence and traveler constraints. Review cannot admit an invalid schedule. Format errors record the stage and safe field information without retaining provider payloads. Test cases cover confirmation, replacement, an invalid meal and malformed review. Original evaluation runs and other planners retain their existing review process.
+
+## Rome · Live review repair on 8091
+
+The old conversation expired after relaunch. The same family request in a new conversation produced a usable preview in 50.146 seconds from generation start. GPT confirmed its own validated schedule. Both edits independently invoked fresh authenticated research, registered options and passed review. The browser saved the original, reopened it after a refresh, saved both edits and reopened all five distinct visits with unchanged original times. This observation is separate from the failed runs.
+
+### Original schedule before edits
+
+| Date in January 2027 | Rome time | Stop and source returned by the application | Price |
+| --- | --- | --- | --- |
+| 15 | 9:00 AM – 11:30 AM | [Colosseum](https://colosseum-rome.co/official-website-of-the-colosseum) | Unknown |
+| 16 | 10:30 AM – 1:30 PM | [Rome Small-Group Pizza and Gelato Cooking Class](https://www.viator.com/tours/Rome/Pizza-and-Gelato-Making-Class-in-Rome/d511-23988P4) | Unknown |
+| 17 | 9:00 AM – 12:00 PM | [Roman Forum and Palatine Hill](https://www.artvisitguide.com/roman-forum-palatine-tickets-guide) | Unknown |
+| 18 | Free time | No stop scheduled | — |
+
+[Original preview](../evidence/rome-agent/itinerary.jpg) · [Initial map](../evidence/rome-agent/map.jpg) · [Budget](../evidence/rome-agent/budget.jpg)
+
+### Changes after saving
+
+- A request for a family lunch on the fourth day added [Trattoria Vecchia Roma](https://eatingarounditaly.com/where-to-eat-near-the-colosseum-rome) on January 18, 12:30 PM – 2:00 PM. [Lunch preview](../evidence/rome-agent/lunch.jpg)
+- A request for a family-friendly art museum added [Explora - The Children's Museum of Rome](https://www.turismoroma.it/en/node/36293) on January 17, 3:00 PM – 5:00 PM. The art match is unsupported. [Museum edit](../evidence/rome-agent/museum.jpg) · [Edited map](../evidence/rome-agent/edited-map.jpg)
+
+| Operation | GPT requests | Input tokens | Output tokens | Tavily searches | Estimated USD |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Intake and generation | 14 | 71,336 | 4,881 | 7 | 0.07244250 |
+| Lunch edit | 5 | 20,235 | 863 | 1 | 0.01905975 |
+| Museum edit | 5 | 22,389 | 958 | 1 | 0.02110275 |
+| Total | 24 | 113,960 | 6,702 | 9 | 0.11260500 |
+
+The shared interactive ledger stood at USD 0.38415540 of USD 3 with zero pending reservations and 52 of 100 local search permits used. The attached rating snapshot was available, but no confirmed prices meant no conversion demonstrated. No cost was treated as zero. The map found one of three locations initially and one of five after edits. Dates were outside the forecast window. No transfer estimate was available.
+
+The first schedule omitted all meals and left the last day open. Eleven successful registrations represented just four distinct candidates before edits. Generic descriptions came from the Python topic template in discovery.py. It mislabeled the restaurant as a historical interest. The app confirmed the trip before fulfilling the art request. Source links are evidence returned by the planner, not independent confirmation of booking availability. This verifies review and persistence without satisfying the quality gate.
