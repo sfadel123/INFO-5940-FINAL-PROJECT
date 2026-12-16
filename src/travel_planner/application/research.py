@@ -66,14 +66,16 @@ def excerpt(text, limit=500):
     return "\n".join(keep[i] for i in sorted(keep))
 
 
-def batches(group, max_sources=5):
+def batches(group, max_sources=5, *, full=False):
     """Bound serialized source text as well as count for multilingual snippets."""
+    if full:
+        max_sources = 10
     batch = {}
     size = 0
     for key, source in group.items():
-        compact = {"title": source["title"], "snippet": excerpt(source["snippet"])}
+        compact = {"title": source["title"], "snippet": source["snippet"] if full else excerpt(source["snippet"])}
         length = sum(len(s.encode()) for s in compact.values())
-        if batch and (len(batch) >= max_sources or size + length > 2900):
+        if batch and (len(batch) >= max_sources or size + length > (24000 if full else 2900)):
             yield batch
             batch, size = {}, 0
         batch[key] = compact

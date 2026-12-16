@@ -57,3 +57,8 @@ Render the destination, dates and nights, travelers, original budget with supple
 [Approved D01–D07 design](../nfr-design/8091-planning-refactor.md) · Implementation pending.
 
 The current composer sends free text without classification. Keep explicit controls, accessible progress, editable speech, focus and navigation. Show one preview diff, supported reasons, per-date gaps, uncertainty, budget deltas and permission status. Use the same selected version, visit IDs and point records for cards, map, saved views and exports.
+
+
+## 16 December 2026 · 8090 local stabilization verification
+
+FR-07, 10, 17, 23, 29. Keep individual prices, sources and Budget. Omit spend from day headings. Show unmatched requests and open meals. Map consent starts successive batches for a trip in this tab. Show pending, verified and unresolved states. Stop prevents further batches, but an in-flight server lookup may finish. Refresh requires renewed consent.

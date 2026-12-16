@@ -198,14 +198,27 @@ def outlook(preferences, itinerary, sources, rates, rate, get_price):
         source = row.get("price_source") or row["source_url"]
         kind = "listed"
         offer = applicable(row)
-        if row.get("price_conflict") or row.get("eligibility_needed"):
+        if row.get("price_conflict"):
+            continue
+        # Display only. Do not turn ticket options into confirmed costs or
+        # pass them back to the scheduler as proof of meeting a spending cap.
+        assumption = None
+        if not offer and row["category"]=="activities" and row.get("unrounded_cost_usd") is None:
+            standard = [q for q in row.get("offers",[]) if q["unit"] in ("adult","ticket")
+                        and not q.get("season") and q["kind"]=="published" and Decimal(q["low"])>0
+                        and not re.search(r"(?i)\b(?:under|only|weekdays?|weekends?|discount|student|senior|child|family|members?|residents?|concession|reduced|per hour)\b",q["evidence"])]
+            if len({(q["currency"],q["low"],q["high"]) for q in standard})==1:
+                offer = standard[0]
+                assumption = ("adult rate for each traveler" if offer["unit"]=="adult"
+                              else "one ticket per traveler")
+        if row.get("eligibility_needed") and not assumption:
             continue
         if offer and row.get("unrounded_cost_usd") is None:
             unit = offer["currency"]
-            scale = size if offer["unit"]=="person" else 1
+            scale = 1 if offer["unit"]=="group" else size
             low, high = (Decimal(offer[k])*scale for k in ("low","high"))
             source = offer["source"]
-            kind = {"from":"starting price","approximate":"approximate"}.get(offer["kind"],"listed")
+            kind = assumption or {"from":"starting price","approximate":"approximate"}.get(offer["kind"],"listed")
             factor = usd_per_unit(unit, rates)
             if factor and rate:
                 unit = preferences.currency

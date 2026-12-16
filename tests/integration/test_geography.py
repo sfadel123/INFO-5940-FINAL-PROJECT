@@ -91,6 +91,11 @@ def test_localized_city_match_requires_address_component():
     from travel_planner.geography.locations import PublicPlaces
     results = [{"namedetails": {"name:en": "Trevi Fountain"}, "display_name": "Fontana di Trevi, Roma, Italy", "lat": "41.9", "lon": "12.48"}]
     places = PublicPlaces(lambda *_: results)
+    city = dict(name="Roma", type="city", namedetails={"name:en":"Rome"},
+                display_name="Roma, Italy",lat="41.9",lon="12.5")
+    results.insert(0, city)
+    assert places.lookup("Rome, Italy", "Rome, Italy")
+    results.remove(city)
     assert places.lookup("Trevi Fountain", "Rome, Italy")
     assert not places.lookup("Trevi Fountain", "Trevi")
 

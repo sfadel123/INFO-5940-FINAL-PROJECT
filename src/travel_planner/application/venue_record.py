@@ -7,6 +7,30 @@ def fold(label):
     return normalized(label).translate(str.maketrans({"ø":"o", "ł":"l", "đ":"d", "æ":"ae", "œ":"oe"}))
 
 
+def check_site(row, source, body, destination, quoted):
+    """Check scoped geographic evidence before exposing a public lookup target."""
+    city = fold(destination.partition(",")[0])
+    title = source["title"]
+    label = fold(row["title"])
+    main = re.search(r"(?m)^# ([^\n]+)",source["snippet"])
+    if main:
+        subject = fold(main[1])
+        if subject and label.endswith(" "+subject) and subject in fold(title) and label not in fold(title):
+            return False  # Subheading wrapped around the actual name.
+    # A postal locality repeated in the listing title outranks a street-name hit.
+    for town in re.findall(r"(?:^|,\s*)\d{4,6}\s+([^\d,;|\n.]{2,50})",body,re.M):
+        if fold(town) and fold(town) in fold(title) and city not in fold(town) and city not in fold(title):
+            return False
+    if (quoted and quoted in body and re.search(r"\d",quoted) and any(c.isalpha() for c in quoted) and
+            row["evidence_kind"] in ("title","heading","listing") and
+            not row.get("venue_address") and not row.get("session_times") and
+            not row.get("lesson") and not row.get("listed_by") and
+            re.fullmatch(r"[\w .,'’/#–-]{4,115}",quoted) and
+            not re.search(r"(?i)\b(?:pickup|hotel pick|private|residence)\b",body)):
+        row["venue_address"] = quoted
+    return True
+
+
 def local_name(name, destination):
     city = fold(destination.split(",")[0])
     parts = name.split()
@@ -21,7 +45,7 @@ def local_name(name, destination):
 
 def bind(row, destination, body, labels):
     name = row["title"]
-    short = local_name(name, destination)
+    short = name if row.get("session_times") else local_name(name, destination)
     base = re.split(r"\s+[–—|]\s+", short)[0]
     # Only collapse a descriptive subtitle when an independent base name exists.
     if row["category"] == "food" and fold(base) in labels and len(base.split()) >= 2:
@@ -33,6 +57,7 @@ def bind(row, destination, body, labels):
             fold(alt[2]) in labels or re.search(r"(?i)muse|gallery|galerie|temple|cathedral|castle", alt[2])):
         aliases.extend([alt[1].strip(), alt[2]])
     if row.get("evidence_kind") in ("title","heading","listing","session"):
+        body = re.sub(r"(?i)(meeting (?:point|address|location))\s*:?\s*\n+\s*(?=[^#\n])",r"\1: ",body)
         for m in re.finditer(r"(?im)^(?:local name|also known as|native name)\s*:\s*([^\n|;]{3,70})$",body):
             aliases.append(m[1].strip())
         operator = re.search(r"(?i)operated by ([^.,|\n]{3,65})", body)
@@ -80,12 +105,27 @@ def same(a,b):
         return True
     def names(item):
         return {fold(x).removeprefix("the ") for x in [item["title"], *item.get("aliases", [])] if x}
-    return bool(names(a) & names(b))
+    if names(a) & names(b):
+        return True
+    if a.get("category") == b.get("category") == "food":
+        short, long = sorted((fold(a["title"]), fold(b["title"])), key=len)
+        if len(short.split()) >= 2 and long.startswith(short + " "):
+            # A clipped search title and its full booking label describe one listing.
+            # Do not combine siblings in an article or infer a branch from a brand.
+            single = all(x.get("evidence_kind") == "title" for x in (a,b))
+            same_page = a.get("source_url") and a["source_url"] == b.get("source_url")
+            address = a.get("venue_address") and fold(a["venue_address"]) == fold(b.get("venue_address") or "")
+            return bool(address or (same_page and single))
+    return False
 
 
 def merge(target, extra):
     for k in ("aliases","source_urls"):
         target[k] = list(dict.fromkeys(target[k]+extra[k]))
+    if target["source_id"] == extra["source_id"] and fold(target["title"]) == fold(extra["title"]):
+        for k in ("detail_quote","estimate_minutes","fit_interest"):
+            if not target.get(k) and extra.get(k):
+                target[k] = extra[k]
     # Keep claims attached to their original evidence. No transfer on name alone.
     if (target.get("venue_address") and extra.get("venue_address") and
             fold(target["venue_address"]) == fold(extra["venue_address"]) and

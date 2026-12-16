@@ -2,7 +2,7 @@
 
 16 December 2026 · Construction U01 · Code Generation Step 8 · Existing observations only
 
-**Team decision.** Prioritize the Python-coordinated GPT implementation on 8090 for MVP planning. The [stabilization proposal](../../plans/U01-8090-stabilization.md) awaits approval. Preserve the Qwen default and both hosted paths. No new implementation, provider choice, live evaluation, acceptance or merge follows from this decision.
+**Original decision before stabilization approval.** Prioritize the Python-coordinated GPT implementation on 8090 for MVP planning. The [stabilization proposal](../../plans/U01-8090-stabilization.md) awaits approval. Preserve the Qwen default and both hosted paths. No new implementation, provider choice, live evaluation, acceptance or merge follows from this decision.
 
 ## Evidence from the three Rome previews
 
@@ -35,3 +35,12 @@ Source trail in the [audit](../../../audit.md), searchable by event ID: compare-
 | Formal delivery | Approved Code Generation plan, interim tests and failed evaluations | R4–R7 remain deferred. Map applicable obligations to any approved work. Step 8.14, Step 9 traceability, generated-code approval and formal Build and Test remain open. |
 
 This register supplements the [code-generation plan](../../plans/U01-code-generation-plan.md). It does not change acceptance criteria or prescribe a new architecture.
+
+
+## 16 December 2026 · 8090 local stabilization verification
+
+The team subsequently approved the [8090 plan](../../plans/U01-8090-stabilization.md). The comparison above remains pre-change evidence. [Local verification](implementation-verification.md) does not replace any live result or establish improvement on the same traveler request.
+
+## 16 December 2026 · Coordinated selection follow-up
+
+The subsequent user-led 8090 check failed itinerary quality despite a 31.067-second completion. The stored request retained all interests, no food preference and one class. Seven authenticated searches, five selection calls, two activities and five meals. Day two had only meals. Two map matches and five unresolved. One listing belonged to a different town. Final review made a revision without correcting the deficit. Stored evidence could produce all seven labels through automatic extraction alone. This establishes a bypass, not authorship of individual choices. Full provider nominations and geocoder responses were unavailable. The four later local corrections have no live result yet.

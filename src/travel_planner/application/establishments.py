@@ -83,9 +83,18 @@ def identify(name, source, city, body, kind, entry, sources):
     if not specific(name,city,body,True):
         return None
     label=normalized(name)
+    # A page subtitle is not another venue. Directory headings and independently
+    # identified branches keep their own evidence even on a shared URL.
+    lead = re.split(r"\s+[|–—-]\s+|,\s+", source["title"])[0]
+    subject = normalized(lead)
+    if kind in ("title","mention","unbound") and not address(body):
+        # Page furniture after a separator is not the subject of a direct listing.
+        if TYPE.search(lead) and label not in subject and label in normalized(source["title"]) and not (
+                kind == "mention" and label in normalized(body)):
+            return None
     tokens=name.split()
     typed=TYPE.search(name)
-    if not label or len(tokens)>7 or not any(c.isalpha() for c in name):
+    if not label or not any(c.isalpha() for c in name):
         return None
     brand = [w for w in tokens if not TYPE.fullmatch(w.strip("()"))]
     if typed and (not brand or all(SIGNAL.fullmatch(w.strip(".,:")) for w in brand)):
@@ -103,7 +112,7 @@ def identify(name, source, city, body, kind, entry, sources):
     if kind == 'title' and TYPE.search(source['title']) and SIGNAL.search(body) and (
             normalized(source['title']) == label+' restaurant'):
         return body,kind
-    if venue_page and kind in ('unbound','mention') and typed:
+    if venue_page and kind in ('unbound','mention') and typed and (label in subject or not TYPE.search(lead)):
         body,kind=source['snippet'],'title'
     if typed and kind in ("mention","unbound") and re.search(
             r"(?im)^#+ +"+re.escape(name)+r" +[-–—|] +",source["snippet"]):
@@ -192,7 +201,10 @@ def meal_gaps(prefs, rows):
         stops=[a for a in rows if a['starts_at'][:10]==day]
         covered={a['slot'].lower() for a in stops}
         covered.update(m for a in stops for m in a.get('replaces',[]))
-        for meal in ('lunch','dinner'):
-            if meal not in covered:
+        from .timing import day_bounds, MEAL_WINDOWS
+        first,last=day_bounds(prefs.start+timedelta(days=n),prefs.start,prefs.end,
+                              prefs.arrival_time,prefs.departure_time)
+        for meal,(start,end,duration) in MEAL_WINDOWS.items():
+            if meal not in covered and min(end,last)-max(start,first)>=duration:
                 gaps.append(dict(day=day,period=meal))
     return gaps

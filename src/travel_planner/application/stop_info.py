@@ -66,6 +66,14 @@ def describe(stop, destination, sources):
     title = stop["title"]
     name = normalized(title)
     food = stop.get("category") == "food"
+    if stop.get("venue_detail") and stop.get("source_id") in sources:
+        detail = stop["venue_detail"]
+        if detail in section(title, sources[stop["source_id"]])[0]:
+            fit = stop.get("fit_interest") or next(iter(stop.get("matched_requests",())),None)
+            summary = detail
+            if fit and normalized(fit) not in normalized(detail):
+                summary = f"{detail.rstrip('.')}. A match for your interest in {fit}."
+            return dict(description=summary, photo=PHOTOS["Restaurant" if food else "Town square"], example=True)
     place = INDEX.get((normalized(destination.split(",")[0]), normalized(re.split(" [–—] ", title)[0])))
     if place and not food:
         photo, summary = place
@@ -122,5 +130,5 @@ def describe(stop, destination, sources):
             summary = f"The travel guide highlights {special[1].strip()} as a house specialty."
     if source and not (food and special):
         category = stop.get("venue_type") or stop.get("characteristics", {}).get("subtype", "visit")
-        summary = f"{title} · {category.capitalize()}. See the linked listing for visit details."
+        summary = "The source identifies this stop but gives few details. Check the listing before visiting."
     return dict(description=summary, photo=PHOTOS[photo], example=True)

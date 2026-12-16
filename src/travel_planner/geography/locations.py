@@ -1,6 +1,7 @@
 """Local filtering of pre-scoped public places. No position is stored or sent."""
 
 from ..adapters.link_availability import validated_url
+from threading import Lock
 from math import asin, cos, isfinite, radians, sin, sqrt
 
 
@@ -38,29 +39,34 @@ def nearby(origin, places, radius=10):
     return sorted(matches, key=lambda pair: pair[0]), unknown
 
 
+# All public lookups within this application share one request clock.
+_public_lock = Lock()
+_last_request = float("-inf")
+
+
 class PublicPlaces:
     """Bounded Nominatim queries for named, sourced public venues."""
 
     def __init__(self, fetch=None):
-        from threading import Lock
-
         self.fetch = fetch or fetch_public_json
-        self.lock = Lock()
+        self.lock = _public_lock if fetch is None else Lock()
+        self.misses = {}
+        self.city_names = {}
         self.cache = {}
         self.last_request = float("-inf")
 
     def cached_exact(self, name, destination, address=""):
         return self.lookup(name, destination, cached_only=True, address=address)
 
-    def lookup(self, name, destination, *, cached_only=False, address="", alternate=False, diagnostic=None, meeting=False, local_names=()):
+    def lookup(self, name, destination, *, cached_only=False, address="", alternate=False, diagnostic=None, meeting=False, local_names=(), address_only=False):
+        global _last_request
         from time import monotonic, sleep
         from ..application.research import normalized
         import re
 
         city, _, country = destination.partition(",")
         aliases = {normalized(city)}
-        if "rome" in aliases:
-            aliases.add("roma")
+        aliases.update(self.city_names.get(normalized(destination),()))
         if not normalized(city):
             return None
         center = name == destination
@@ -78,10 +84,11 @@ class PublicPlaces:
                      for n in list(names) for alias in aliases)
         names.update(normalized(n) for n in local_names if n)
         short = base
-        if meeting:
+        street = address.partition(",")[0].strip()
+        if meeting or address_only:
             if not address or not re.search(r"\d",address):
                 return None
-            short = address
+            short = street if address_only else address
         elif alternate and local_names:
             short = local_names[-1]
         elif alternate:
@@ -96,12 +103,22 @@ class PublicPlaces:
                 return match
             if cached_only:
                 return None
+            query = destination if center else short + ", " + destination
+            miss = self.misses.get((key,normalized(query)))
+            if miss and monotonic() - miss[0] < 900:
+                if diagnostic is not None:
+                    diagnostic.update(status=miss[1])
+                return None
             if diagnostic is not None:
                 diagnostic.update(attempted=True, status="provider unavailable")
+            if self.lock is _public_lock:
+                self.last_request = _last_request
             sleep(max(0, 1-(monotonic()-self.last_request)))
             self.last_request = monotonic()
+            if self.lock is _public_lock:
+                _last_request = self.last_request
             results = self.fetch("https://nominatim.openstreetmap.org/search", {
-                "q": destination if center else short + ", " + destination, "format": "jsonv2", "limit": 5,
+                "q": query, "format": "jsonv2", "limit": 5,
                 "accept-language": "en", "namedetails": 1, "extratags": 1, "addressdetails": 1,
             })
             if diagnostic is not None and isinstance(results, list):
@@ -115,7 +132,10 @@ class PublicPlaces:
                     if center:
                         if candidate.get("addresstype", candidate.get("type")) not in ("city","town","municipality"):
                             continue
-                        if normalized(candidate.get("name") or labels[0]) not in aliases:
+                        city_names = {normalized(candidate.get("name") or labels[0])}
+                        city_names.update(normalized(v) for k,v in (candidate.get("namedetails") or {}).items()
+                                          if k.startswith("name") and isinstance(v,str))
+                        if not city_names.intersection(aliases):
                             continue
                     elif not aliases.intersection(cities or {normalized(x) for x in labels[1:]}):
                         continue
@@ -135,12 +155,16 @@ class PublicPlaces:
                     brand = re.sub(r"^(?:cafe|restaurant|bistro) ","",normalized(base))
                     brand_match = (food and len(brand)>=5 and any(
                         re.sub(r"^(?:cafe|restaurant|bistro) ","",v)==brand for v in variants))
-                    if meeting:
-                        road = normalized(addr.get("road") or addr.get("pedestrian") or "")
-                        number = normalized(addr.get("house_number") or "")
-                        if not road or not number or normalized(address) not in (road+" "+number, number+" "+road):
+                    road = normalized(addr.get("road") or addr.get("pedestrian") or "")
+                    number = normalized(addr.get("house_number") or "")
+                    exact_address = bool(road and number and normalized(street) in (road+" "+number, number+" "+road))
+                    identity = bool(names.intersection(variants) or reordered or brand_match)
+                    precision = "venue"
+                    if meeting or (address_only and not identity):
+                        if not exact_address:
                             continue
-                    elif not (names.intersection(variants) or reordered or brand_match):
+                        precision = "meeting" if meeting else "address"
+                    elif not center and not identity:
                         continue
                     location = normalized(candidate["display_name"]+" "+" ".join(variants))
                     if not meeting and qualifier and not re.search(r"\b"+re.escape(qualifier)+r"\b",location):
@@ -150,25 +174,36 @@ class PublicPlaces:
                         road = normalized(addr["road"])
                         if road and f" {road} " not in f" {normalized(address)} ":
                             continue
-                        if addr.get("house_number") and re.search(r"\d",address):
-                            if normalized(addr["house_number"]) not in normalized(address).split():
+                        if addr.get("house_number") and re.search(r"\d",street):
+                            if not set(number.split()).issubset(normalized(street).split()):
                                 continue
                     tags = candidate.get("extratags") or {}
-                    website = None if meeting else validated_url(tags.get("website") or tags.get("contact:website"))
+                    website = None if precision!="venue" else validated_url(tags.get("website") or tags.get("contact:website"))
                     lat, lon = float(candidate["lat"]), float(candidate["lon"])
                     coordinates(lat, lon)
                     listing = None
                     if candidate.get("osm_type") in ("node", "way", "relation") and str(candidate.get("osm_id","")).isdigit():
                         listing = f"https://www.openstreetmap.org/{candidate['osm_type']}/{candidate['osm_id']}"
                     found[lat,lon] = dict(name=original, listing=listing, latitude=lat, longitude=lon,
-                                          source="OpenStreetMap", approximate=True, _website=website)
+                                          source="OpenStreetMap", precision=precision, approximate=True, _website=website)
+                    if center:
+                        found[lat,lon]["_city_names"] = sorted(city_names)
                 except (KeyError, TypeError, ValueError, AttributeError, IndexError):
                     continue
             if len(found) == 1:
                 if len(self.cache) >= 256:
                     self.cache.pop(next(iter(self.cache)))
-                self.cache[key] = (monotonic(), next(iter(found.values())))
+                match = next(iter(found.values()))
+                if center:
+                    if len(self.city_names)>=256:
+                        self.city_names.pop(next(iter(self.city_names)))
+                    self.city_names[normalized(destination)] = match.pop("_city_names")
+                self.cache[key] = (monotonic(), match)
                 return self.cache[key][1]
+            if isinstance(results,list):
+                if len(self.misses) >= 512:
+                    self.misses.pop(next(iter(self.misses)))
+                self.misses[key,normalized(query)] = (monotonic(),"ambiguous or rejected" if results else "no results")
         return None
 
 

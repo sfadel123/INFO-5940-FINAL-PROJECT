@@ -416,3 +416,43 @@ The course handoff still requires real Build and Test evidence, a fresh-laptop R
 ### Publication checkpoint · 16 December 2026
 
 The team authorized publication of already completed work and its documentation. See the [comparison and requirement mapping](../U01/code/interactive-comparison.md) before resuming. The earlier 8091 order is retained for traceability. Steps 14–25 remain unexecuted under that sequence. Do not infer approval to port, abandon or implement their outstanding requirements. The next decision is review of the proposed 8090 scope.
+
+## 16 December 2026 · 8090 stabilization approval
+
+Audit dec16-p1-p2-approved supersedes earlier pending labels. 8090 is the primary MVP foundation. Locally implement P1 with shared identity, request coverage and one coordinated review and rescheduling pass. Verify before P2 consent batches, pricing evidence, fit, timing and display. About 35 seconds is an objective only. Preserve existing financial enforcement, privacy, mandatory constraints and deployment defaults. No live testing, Git publication or subsequent stage authorized.
+
+
+## 16 December 2026 · 8090 local stabilization verification
+
+- [x] P1 steps 1–3 implemented and checked before P2. Identity, request coverage and existing review with bounded repair. FR-02–10, 13, 15, 22, 28.
+- [x] P2 steps 4–7 implemented and checked offline. Consent queue, offer scope, recommendations, durations and display. FR-06–11, 17, 23, 28, 29 and NFR-02, 06.
+- [ ] User-led verification pending authorization. Measure comparable generation time, costs, actual venue and meal diversity, requested experience coverage, map precision and pricing. Exercise changes, save and reopen. Check mobile and keyboard interaction. No formal acceptance.
+
+See [implementation verification](../U01/code/implementation-verification.md). Earlier pending labels are historical. Continue at the same Code Generation gate.
+
+## 16 December 2026 · Follow-up to unsuccessful 8090 verification
+
+The prior live hold was lifted for one user-led verification only. Audit dec16-8090-p1-p2-live and dec16-8090-post-stabilization-rome record that attempt. Seven stops included five meals and two activities, with two map matches. The class was covered but one day had only meals. This supersedes the pending test status without changing the historical evidence.
+
+Audit dec16-8090-four authorizes the following coordinated-path corrections in U01 Code Generation.
+
+- [x] C1. Use confirmed interests for discovery and reserve existing searches for activity gaps (FR-02–08).
+- [x] C2. Schedule GPT nominations only. Preserve scoped evidence, constraint checks and deliberate substitutions (FR-06–10, 13).
+- [x] C3. Check location conflicts and bind public sites and meeting points before map lookup, preserving consent (FR-23, 29).
+- [x] C4. Review daily coverage, preferences and variety. Let GPT direct bounded supplemental searches and recheck feasibility. Test the failure and independent examples offline (FR-07–10, 13, 15, 28).
+
+Keep current financial controls and all later gates. No live retest, commits or publication authorized.
+
+Local implementation and offline verification complete under dec16-8090-four and dec16-8090-four-general. See [offline evidence](../U01/code/implementation-verification.md). All destinations use the same coordinated path. New trips retain their shortlist for edits. No change to formal gates.
+
+## 16 December 2026 · 8090 simplification after Prague
+
+Audit dec16-8090-limits authorizes the presented recommendations. Reuse the coordinator, existing providers and financial policies. Preserve historical Qwen, agent and evaluation results.
+
+- [x] S1. Balance discovery, meals, timing, personalization and review across trips within FR-03, 07, 08 and 28.
+- [x] S2. Resolve public addresses and meeting points after consent with bounded attempts, provenance and honest precision (FR-23, 29).
+- [x] S3. Display provisional admission estimates separately from confirmed costs and protect hard limits (FR-09–11).
+- [x] S4. Improve questions and alternatives in existing chat and retain version and owner safeguards (FR-13, 15).
+- [x] S5. Verify offline, record limits, checkpoint and check publication authorization. No formal stage change.
+
+Completed locally on 16 December 2026. See the S1–S5 verification record. Publication permission applies to the reviewed public development branch only. No live run, merge or formal gate transition.

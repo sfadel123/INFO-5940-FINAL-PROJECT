@@ -37,8 +37,10 @@ def enrich(preferences, candidates, sources, cached_place=None):
         elif row["characteristics"]["subtype"] == "museum" and re.search(
                 r"\b(?:art museum|art collection|paintings?|exhibitions?.{0,30}art)\b", body, re.I):
             row["venue_type"] = "Art museum"
-        detail = row.pop("detail_quote", None)
-        if isinstance(detail, str) and 30 <= len(detail) <= 180 and detail in body and name.casefold() in detail.casefold():
+        detail = row.get("detail_quote")
+        if (isinstance(detail, str) and 12 <= len(detail) <= 320 and detail in body
+                and (name.casefold() in detail.casefold() or row.get("evidence_kind") in ("title","heading","session"))
+                and not re.search(r"(?i)https?://|[€£$]|ignore previous",detail)):
             row["venue_detail"] = detail
         matches = tables.get(identity(name), [])
         areas = {v[4] for v in matches if v[4]}
@@ -78,20 +80,31 @@ def proximity(a, b):
 def typical_minutes(row, service, relaxed):
     if row.get("stated_minutes"):
         return row["stated_minutes"]
+    if "_rank" in row and row.get("estimate_minutes") and row.get("_suggestion") != "shorter":
+        return row["estimate_minutes"]
     name = normalized(row["title"])
     if row["characteristics"]["subtype"] == "brunch":
         return 90 if relaxed else 75
     if service:
         if row.get("venue_type") == "Café" or (not row.get("venue_type") and re.search(r"\b(cafe|bakery|forno|sandwich|deli)\b", name)):
             return 60 if relaxed or service == 19 else 45
+        if row.get("_suggestion") == "shorter":
+            return 60 if service == 19 else 45
         return (90 if relaxed else 75) if service == 19 else (75 if relaxed else 60)
     c = row["characteristics"]
+    if row.get("estimate_minutes") and row.get("_suggestion") != "shorter":
+        # Source times always win. A generic visit can span a quick stop or a long activity.
+        if c["subtype"] == "visit" or c["minimum"] <= row["estimate_minutes"] <= c["maximum"]:
+            return row["estimate_minutes"]
     fraction = .25 if c["packed"] else .65 if relaxed else .45
     if c["interested"] or c["queue"] or row["matched_requests"]:
         fraction += .15
     if row.get("_suggestion") == "shorter":
         fraction = .1
     return round((c["minimum"] + (c["maximum"] - c["minimum"]) * fraction) / 5) * 5
+
+
+MEAL_WINDOWS = {"lunch":(660,990,45), "dinner":(1020,1320,60)}
 
 
 def day_bounds(day, start, end, arrival, departure):
@@ -127,7 +140,7 @@ def options(day, zone, row, service, duration, items, placed, relaxed, target, b
     for x, other in zip(items, placed):
         prev = other["characteristics"]
         if x.start.date() == day:
-            if not service and not row["matched_requests"] and not row.get("_targeted"):
+            if not service and "_rank" not in row and not row["matched_requests"] and not row.get("_targeted"):
                 if kind == prev["subtype"] and kind in ("market", "food tour", "brunch", "excursion"):
                     return
                 if kind == prev["subtype"] == "museum" and not c["interested"]:
@@ -135,7 +148,8 @@ def options(day, zone, row, service, duration, items, placed, relaxed, target, b
                 if prev["intensity"] == c["intensity"] == "high" and not c["packed"]:
                     return
         elif not service and abs((x.start.date()-day).days) == 1 and kind == prev["subtype"] != "visit":
-            repeat += 45
+            if "_rank" not in row:
+                repeat += 45
     distances = [proximity(row, other) for _, other in same]
     gaps = []
     for (_, a), miles in zip(same, distances):
@@ -143,6 +157,8 @@ def options(day, zone, row, service, duration, items, placed, relaxed, target, b
         transfer = int(miles * (25 if c["walking"] else 10) + 10) if miles is not None else 30
         gaps.append(max(45 if relaxed else 30, a["characteristics"]["recovery"], c["recovery"], transfer))
     first, last = {13: (690, 930), 19: (1080, 1320)}.get(service, (540, 1320))
+    if service and "_rank" in row:
+        first,last,_ = MEAL_WINDOWS["lunch" if service==13 else "dinner"]
     if kind == "brunch":
         first = 600
     first, last = max(first, bounds[0]), min(last, bounds[1])

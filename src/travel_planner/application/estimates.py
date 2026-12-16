@@ -122,7 +122,7 @@ def rank_candidates(preferences, candidates, rates, get_price):
     if preferences.style_for(Category.FOOD) == "budget-conscious" and len(meals) >= 4:
         affordable = median(meals)
         candidates = [item for item in candidates if item["category"] != Category.FOOD
-                      or item["matched_requests"] or prices.get(id(item), affordable) <= affordable]
+                      or "_rank" in item or item["matched_requests"] or prices.get(id(item), affordable) <= affordable]
     # First offer distinct topics before repeats. Keep alternatives for failures.
     seen, first, later = set(), [], []
     for item in sorted(candidates, key=rank):

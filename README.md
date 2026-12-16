@@ -13,7 +13,7 @@ Coding Agent: OpenAI Codex | AI-DLC Version: v1.0.1
 
 ## Development status · 16 December 2026
 
-Start with the [workflow state](aidlc-docs/aidlc-state.md), [comparison and outstanding requirements](aidlc-docs/construction/U01/code/interactive-comparison.md) and [approved work sequence](aidlc-docs/construction/plans/U01-code-generation-plan.md). The team reviewed working previews, challenged duplicate and missing recommendations, and selected 8090 for further planning. Implementation of the new proposal awaits approval. Code Generation remains open.
+Start with the [workflow state](aidlc-docs/aidlc-state.md), [comparison and outstanding requirements](aidlc-docs/construction/U01/code/interactive-comparison.md) and [approved work sequence](aidlc-docs/construction/plans/U01-code-generation-plan.md). The team reviewed working previews, challenged duplicate and missing recommendations, and selected 8090 as the primary MVP foundation. P1, P2 and follow-up corrections have offline evidence. Publication to the development branch is authorized. Fresh live verification remains pending. Code Generation remains open.
 
 | Local port | Role | Entry point |
 |---|---|---|

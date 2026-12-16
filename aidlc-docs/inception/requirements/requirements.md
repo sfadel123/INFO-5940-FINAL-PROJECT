@@ -379,3 +379,7 @@ The proposed hosted planner must use authenticated Tavily to research confirmed 
 For the amended GPT-led product path, FR-03 permits min(6 + 2 × inclusive days, 18) authenticated discovery attempts per trip and up to ten results per attempt. One persistent pool covers activities, meals, lodging variants, requested nearby discovery, edits, languages and retries. A four-day trip has 14 attempts total, a ten-day trip 18. No new pool for edits, reloads or variants. FR-04 remains one separate cached baseline of up to ten results. D04 changes product design only. Existing legacy and historical evaluation policies remain intact.
 
 FR-28 retains the seven-factor 0–100 score as advisory. GPT may explain a different eligible choice to improve whole-trip fit. FR-01/02/10 allow GPT to propose a category split from a stated total. Preserve original currency, scope and basis. Confirm the allocation before using it. An unpriced spending style alone cannot establish numeric compliance. FR-08 and FR-23 retain existing times and direct-distance limitations. FR-13 supports compound changes in one confirmed diff. FR-22 still requires hotel-specific variants when lodging is unknown. All other requirements remain binding.
+
+### 16 December 2026 · FR-03 coordinated GPT scope
+
+Under dec16-8090-limits, the coordinated 8090 path now uses the same bounded D04 discovery allowance above, including the shared trip counter and separate FR-04 baseline. Historical runs and local Qwen limits are unchanged. No financial ceiling changes.

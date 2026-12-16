@@ -111,9 +111,14 @@ def revise(trips, owner, key, details, plan, report, message, focus=None):
     if not rate or rate_day and not 0 <= (today-rate_day).days <= 7:
         raise ValueError("The conversion snapshot needs refreshing before edits. Your itinerary is unchanged.")
     requested = details.get("requested_activities",[])
-    candidates = candidates_from([dict(source_id=a["source_id"],venue=a["title"],
-        hours_quote=a.get("hours_quote"),price_quote=a.get("price_quote")) for a in rows],
-        sources,details["baseline"],prefs,requested)
+    coordinated = getattr(trips.model,"current_intake",False) is True
+    listed = details.get("nominations") or [
+        dict(source_id=a["source_id"],venue=a["title"],
+             hours_quote=a.get("hours_quote"),price_quote=a.get("price_quote")) for a in rows]
+    candidates = candidates_from(listed,sources,details["baseline"],prefs,requested,
+                                 nominated_only=coordinated, verify_headings=coordinated)
+    if coordinated:
+        candidates.sort(key=lambda a:a["_rank"])
     used = {venue_key(a["title"]) for a in rows}
 
     def protected(a):
@@ -176,6 +181,9 @@ def revise(trips, owner, key, details, plan, report, message, focus=None):
             result["note"] += " Foods still unverified: " + ", ".join(result["unmatched_food"]) + "."
         if result["unmatched_requests"]:
             result["note"] += " Still open: "+", ".join(result["unmatched_requests"])+"."
+        if coordinated:
+            from .day_review import visit_counts
+            empty = [day for day,n in visit_counts(prefs,updated).items() if not n]
         if empty:
             result["note"] += " No visits on "+", ".join(empty)+"."
         return dict(plan=result,message=summary+" This draft is unsaved.",focus=target and target["event_uid"])
@@ -183,6 +191,9 @@ def revise(trips, owner, key, details, plan, report, message, focus=None):
     if re.search(r"\b(?:never|don.t|do not|instead of)\s+(?:move|remove|drop|delete|skip|shift|cancel)",text):
         return dict(message="I’ve kept the itinerary unchanged.")
     if re.search(r"^(?:what|why|when|how|would it|is it)\b", text):
+        if coordinated:
+            from .chat_edits import consult_stops
+            return dict(message=consult_stops(trips,message,rows))
         return dict(message="I’ve kept your plan unchanged. Which change would you like to try in a draft?")
     repeat = re.fullmatch(r"(?:please )?(?:repeat|revisit|visit) stop (\d+)(?: again)? on day (\d+)[.!]?",text)
     if repeat:
@@ -304,7 +315,7 @@ def revise(trips, owner, key, details, plan, report, message, focus=None):
     if not add and not re.search(r"replace|swap|instead|alternative|different|don.t like|too far|change|rain|indoor|cheaper|affordable|less expensive|lower cost",text):
         return dict(message="Tell me which stop to replace or move, or ask for alternatives by stop number.")
     old = None if add else choices[0]
-    if add and not re.search(r"activity|activities|gap|authentic|local",text):
+    if add and not coordinated and not re.search(r"activity|activities|gap|authentic|local",text):
         terms = set(normalized(text).split())-set("add a an the to our itinerary on day please and experience".split())
         candidates = [c for c in candidates if terms.intersection(normalized(c["title"]).split())]
         if not candidates:
@@ -322,7 +333,7 @@ def revise(trips, owner, key, details, plan, report, message, focus=None):
         if "authentic" in text and not c.get("locality"):
             continue
         for day in ([day_of(old)] if old else sorted({day_of(a) for a in choices})):
-            new = place(fixed,c,day,old["slot"] if old else "Experience",840 if add else 0,1080 if add else 1320)
+            new = place(fixed,c,day,old["slot"] if old else "Experience",840 if add and not coordinated else 0,1080 if add and not coordinated else 1320)
             if not new or rain and new["characteristics"]["setting"]!="inside":
                 continue
             if old and old["replaces"]!=new["replaces"]:
@@ -344,12 +355,18 @@ def revise(trips, owner, key, details, plan, report, message, focus=None):
                     continue
             possible.append(new)
             break
+    if coordinated and possible and not any(normalized(a["title"]) in normalized(text) for a in possible):
+        from .chat_edits import consult_stops
+        possible = consult_stops(trips,message,possible,selecting=True)
     if not possible:
+        if coordinated and "nominations" not in details:
+            return dict(message="This older trip has no saved shortlist. Generate a new itinerary to research alternatives.")
         raise ValueError("I can’t substantiate a cheaper option from these prices. I kept the meal." if cheap else
                          "I couldn’t verify a suitable alternative within your constraints. I left the plan intact.")
-    possible.sort(key=lambda a: (-float(a.get("fit_score") or 0),a["title"]))
+    if not coordinated:
+        possible.sort(key=lambda a: (-float(a.get("fit_score") or 0),a["title"]))
     if add and ("alternative" in text or "suggest" in text or "ideas" in text):
-        return dict(message="Optional afternoon ideas · " + " · ".join(
+        return dict(message="Optional ideas · " + " · ".join(
             f"{a['title']} on {day_of(a):%A} at {a['starts_at'][11:16]}" for a in possible[:3])
             + ". Say “Add an activity on” followed by the day and venue name. I haven’t changed your plan.")
     if "alternative" in text and "choose" not in text:

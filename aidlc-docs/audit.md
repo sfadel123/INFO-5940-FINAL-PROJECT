@@ -47854,3 +47854,311 @@ fatal: Authentication failed for '[https://github.com/sfadel123/INFO-5940-FINAL-
 <!-- audit-event dec16-desktop-publication -->
 
 ---
+
+
+## Interaction | Construction U01 Code Generation Step 8 · coordinated MVP
+
+**Timestamp**: 2026-12-16T08:41:36Z (UTC recording time)
+
+**User Input**:
+```text
+We approve the proposed U01-8090 stabilization plan and authorize implementation of both P1 and P2 within the existing AI-DLC process.
+
+We confirm 8090 as our primary MVP foundation. Preserve the existing Python-coordinated architecture, GPT-5.4 mini integration, satisfactory conversational intake, frontend and generation performance.
+
+Please incorporate the following clarifications during implementation.
+
+**1. Final quality review**
+
+Ensure that the existing review can identify and meaningfully correct material problems, including duplicate restaurants, invalid establishment identities, insufficient diversity and missing requested experiences.
+
+Review the existing restrictions on findings, permissible corrective actions, food-related corrections and review input size. Ensure that GPT receives sufficient information and that Python can apply appropriate corrections through the existing planning infrastructure.
+
+Avoid introducing another autonomous agent or complex orchestration system.
+
+**2. Performance**
+
+Treat approximately 35 seconds as a performance objective, not a mandatory termination condition. A modest increase in generation time is acceptable when it materially improves itinerary quality, research coverage and personalization.
+
+**3. Architectural simplicity**
+
+Prefer simplifying existing mechanisms. Avoid destination-specific corrections, unnecessary deterministic restrictions, excessive abstraction and additional validation layers.
+
+Preserve mandatory project requirements, factual integrity, existing financial safeguards and the approved $30 project expenditure ceiling.
+
+**4. AI-DLC documentation and GitHub**
+
+Before implementation, verify that `audit.md`, `aidlc-state.md` and the applicable AI-DLC artifacts accurately reflect our development history, recent comparative evaluations, financial policy amendments, selection of 8090 and this approval.
+
+Verify the current local and remote GitHub synchronization status, including outstanding uncommitted and unpushed work.
+
+Record any documentation discrepancies accurately without fabricating or backdating historical evidence.
+
+Maintain all applicable AI-DLC records throughout implementation.
+
+**5. Implementation and verification**
+
+Proceed through P1 followed by P2, verifying each increment before continuing and preserving working functionality.
+
+Use offline tests and isolated browser verification where possible. Do not initiate additional paid API requests until I authorize live testing.
+
+Once implementation is complete, prepare the corrected 8090 application for my live browser evaluation.
+
+Provide a concise report identifying completed changes, remaining limitations, verification evidence, AI-DLC documentation status and outstanding GitHub synchronization requirements.
+
+Do not commit, push, merge or advance beyond the authorized construction work without separate approval.
+
+Please proceed with implementation now. Another general architectural assessment or planning proposal is unnecessary unless a genuine blocker arises.
+```
+
+**AI Response**: Verified private 4d1f8de and sanitized public 41b338c clean before logging. GitHub development branch and open draft PR 1 match 41b338c. No pending public push. The private history remains separate. Outer legacy main has 163 pre-existing changes. Comparison and superseding financial policy recorded. Approval replaces pending status for local P1 then P2 only. No publication or live authorization.
+
+**Context**: Construction U01 Code Generation Step 8 · coordinated MVP
+
+<!-- audit-event dec16-p1-p2-approved -->
+
+---
+
+## 2026-12-16T08:49:15Z · Local P1 verification
+
+Confirmed the saved Rome nominations included multiple variants on one booking page and duplicate experience/food spans. Offline reprocessing of the prior scheduled nominations and source set yielded one restaurant identity, with the class still absent. This does not establish replacement coverage in Rome. Revised span reconciliation, scoped matching and identity checks. Existing review now receives requests, missing items, evidence and alternative indices, can replace meals and promote candidates. Reuse the remaining search allowance for gaps and validate a repaired schedule. An initial filter rejected a legitimate menu-first title. Narrowed it and reran the suite. 452 passed with one TestClient warning, seed 5940, including simulated workshop discovery and six distinct meals. P2 follows locally. No live calls or publication.
+
+---
+
+## 2026-12-16T09:01:44Z · U01 local P2 verification and handoff
+
+Completed consent-based lookup batches and status display, price scope, evidence-linked descriptions and estimates, and day-heading cleanup. Preserved qualified starting prices after a regression and corrected interrupted batch counts. Isolated browser showed 12 distinct stops, 11 simulated location matches, one unresolved, five prices and saved reopening. Final offline suite 456 passed, one deprecation warning. See [implementation evidence](construction/U01/code/implementation-verification.md). Public checkout, GitHub and open draft PR 1 still at 41b338c. Prior pending labels superseded only for this local scope. No paid calls, live application restart, commit, push, merge or stage transition. Await review.
+
+
+## Interaction | Construction U01 Code Generation · coordinated MVP
+
+**Timestamp**: 2026-12-16T09:04:14Z (UTC recording time)
+
+**User Input**:
+```text
+let's do the live verification
+```
+
+**AI Response**: Approved one user-led live verification on corrected 8090. Check coverage and existing controls before activation. No assistant traveler submission or stage change.
+
+**Context**: Construction U01 Code Generation · coordinated MVP
+
+<!-- audit-event dec16-8090-p1-p2-live -->
+
+---
+
+
+## Interaction | Construction U01 Code Generation · coordinated MVP
+
+**Timestamp**: 2026-12-16T09:06:06Z (UTC recording time)
+
+**User Input**:
+```text
+I just restarted 8090. Can you verify that the corrected implementation is running and open it for me to test?
+```
+
+**AI Response**: User reported restart and requested readiness check and browser handoff only. No assistant-submitted trip.
+
+**Context**: Construction U01 Code Generation · coordinated MVP
+
+<!-- audit-event dec16-8090-restarted -->
+
+---
+
+
+## Interaction | Construction U01 Code Generation · user-led 8090 Rome verification
+
+**Timestamp**: 2026-12-16T09:11:56Z (UTC recording time)
+
+**User Input**:
+```text
+Itinerary generation was bad again, I requested what was shown in the picture, and it generated me mostly food related experiences, inlcuding many pizzerias. The map only loaded 2/7 stops
+```
+
+**AI Response**: User reported food-heavy itinerary and two mapped stops. Read-only inspection confirmed intake retained three interests and one requested class, no food preferences. 31.067 s, 7 authenticated search attempts, 5 selection calls. Five meals, class and museum, middle day only meals, one restaurant listing outside destination, two mapped and five unresolved. Review rescheduled but missed overall activity deficit. Offline direct listing replay alone reproduced all scheduled names. Full nominations and individual lookup responses unavailable in inspected record. Failed quality verification. No additional inference, lookup, application edits or publication.
+
+**Context**: Construction U01 Code Generation · user-led 8090 Rome verification
+
+<!-- audit-event dec16-8090-post-stabilization-rome -->
+
+---
+
+
+## Interaction | Construction U01 Code Generation · targeted corrections
+
+**Timestamp**: 2026-12-16T09:13:12Z (UTC recording time)
+
+**User Input**:
+```text
+We approve the four targeted corrections to 8090. Give GPT meaningful control over research and selection without another redesign. Follow AI-DLC, verify offline, and wait for approval before live testing, committing or pushing.
+```
+
+**AI Response**: Local approval for coverage, selection authority, geographic identity and final repair. Offline verification only. Live, commit and publication on hold.
+
+**Context**: Construction U01 Code Generation · targeted corrections
+
+<!-- audit-event dec16-8090-four -->
+
+---
+
+
+## Interaction | Construction U01 Code Generation · coordinated MVP
+
+**Timestamp**: 2026-12-16T09:18:01Z (UTC recording time)
+
+**User Input**:
+```text
+I want this logic to be applied to the entire application, not just in specific scenarios such as the one presented. This should not overcomplicate or add on way more to the existing architecture.
+```
+
+**AI Response**: Apply four corrections across all applicable 8090 trips and fresh edits. Keep the existing coordinator and safeguards. No destination exceptions or separate planner.
+
+**Context**: Construction U01 Code Generation · coordinated MVP
+
+<!-- audit-event dec16-8090-four-general -->
+
+---
+
+---
+
+## 2026-12-16T09:23:14Z · C1–C4 offline handoff
+
+Implemented general coordinated selection and review corrections. Historical input replay isolated the automatic admission bypass. Corrected an initial workshop repair failure. Final offline suite 458 passed, one warning. Isolated browser showed eight of nine desired activities, four meals, eleven simulated location matches out of twelve and saved reopening. See [evidence and outstanding limits](construction/U01/code/implementation-verification.md). No paid calls, live restart, commit, push, merge or formal stage advancement. Stop for review.
+
+
+## Interaction | Construction U01 Code Generation · coordinated MVP
+
+**Timestamp**: 2026-12-16T09:24:28Z (UTC recording time)
+
+**User Input**:
+```text
+Let's proceed with live verification. Please restart the corrected 8090 application and open it for me. I'll choose a destination and submit the request myself.
+```
+
+**AI Response**: User authorizes 8090 restart and one user-led live verification following C1–C4. Preserve accounting, no assistant-submitted traveler request or publication.
+
+**Context**: Construction U01 Code Generation · coordinated MVP
+
+<!-- audit-event dec16-8090-four-live -->
+
+---
+
+
+## Interaction | Construction U01 Code Generation · coordinated MVP
+
+**Timestamp**: 2026-12-16T09:25:47Z (UTC recording time)
+
+**User Input**:
+```text
+I just restarted 8090. Can you verify that the latest corrections are running and open it for me to test?
+```
+
+**AI Response**: New 8090 listener in corrected working directory. Activation after source edits, hosted page and exact JS match. Receipt matched, no pending calls. User-led verification only. No inference or itinerary submission by assistant.
+
+**Context**: Construction U01 Code Generation · coordinated MVP
+
+<!-- audit-event dec16-8090-four-restarted -->
+
+---
+
+
+## Interaction | Construction U01 Code Generation · user-led verification
+
+**Timestamp**: 2026-12-16T09:33:46Z (UTC recording time)
+
+**User Input**:
+```text
+This run was pretty good, my interactions with the chat bot worked well. Itinerary generation still needs work. It was better than last time, but i wish it included a few more food options. The budget only displayed one of the options, although it had information about multiple. Map still doens't work. For the map, why can't it look up the address or name within openstreet map until it finds it?
+```
+
+**AI Response**: User rated chat positively. Saved Prague preview showed 37.78 s, seven authenticated search attempts, six selection calls, eight activities and one meal after two interest searches. Five meal slots unfilled. UI showed one map match of nine and one price in totals. Eight address fields, including a meeting point classified as a venue address. Other ticket types excluded from totals. Inspected saved evidence and existing screen only, no new geocoding or inference. Exact geocoder rejection reasons unavailable. No implementation or stage change.
+
+**Context**: Construction U01 Code Generation · user-led verification
+
+<!-- audit-event dec16-8090-prague-observation -->
+
+---
+
+
+## Interaction | Construction U01 Code Generation · 8090 restriction review
+
+**Timestamp**: 2026-12-16T09:44:05Z (UTC recording time)
+
+**User Input**:
+```text
+Do you think it's a good idea to have every day include breakfast lunch and dinner? Also if a cooking experience is requestes, that typically counts as a meal cuz you eat there. Is it excessive to set a rule about meals? I'm annoyed that it focused less on meals given the last example since I specficially said not to make changes scenario based. I want you to present all the changes you want to make before you make them
+```
+
+**AI Response**: Delayed entry. Original time unavailable. Presented P1–P5 plan for flexible meal coverage, research, geography, estimates and personalization. No changes at that point.
+
+**Context**: Construction U01 Code Generation · 8090 restriction review
+
+<!-- audit-event dec16-8090-meals-backfill -->
+
+---
+
+
+## Interaction | Construction U01 Code Generation · 8090 restriction review
+
+**Timestamp**: 2026-12-16T09:44:05Z (UTC recording time)
+
+**User Input**:
+```text
+Can you list me general restrictions that were hardcoded which you believe are causing issues?
+```
+
+**AI Response**: Delayed entry. Original time unavailable. Reviewed research, scheduling, meal, identity, geographic, cost, description, quality review and edit restrictions. Retain safeguards.
+
+**Context**: Construction U01 Code Generation · 8090 restriction review
+
+<!-- audit-event dec16-8090-limits-backfill -->
+
+---
+
+
+## Interaction | Construction U01 Code Generation · 8090 restriction review
+
+**Timestamp**: 2026-12-16T09:44:05Z (UTC recording time)
+
+**User Input**:
+```text
+OK, make the necessary changes based on the recommendations you gave in order to improve this. remember not to overcomplicate the architecture and create even more confusion. Make sure everything is getting updated in git
+```
+
+**AI Response**: Implement in the existing 8090 workflow. Offline verification and local Git checkpoints. No paid testing or merge. Asked whether GitHub push is included in Git request.
+
+**Context**: Construction U01 Code Generation · 8090 restriction review
+
+<!-- audit-event dec16-8090-limits -->
+
+---
+
+**Publication clarification requested** · I’ll commit the completed changes locally. Your earlier instruction separately gated pushes. Should I also publish the privacy-reviewed changes to GitHub’s frontend/trotters-mvp-public branch, keeping PR #1 unmerged?
+
+
+## Interaction | Construction U01 Code Generation · publication
+
+**Timestamp**: 2026-12-16T09:44:20Z (UTC recording time)
+
+**User Input**:
+```text
+1
+```
+
+**AI Response**: First option selected. Yes, commit and push the reviewed changes, frontend/trotters-mvp-public only, PR 1 unmerged.
+
+**Context**: Construction U01 Code Generation · publication
+
+<!-- audit-event dec16-8090-publish-approved -->
+
+---
+
+## Verification | Construction U01 Code Generation · S1–S5
+
+**Timestamp**: 2026-12-16T09:53:35Z
+
+**AI Response**: Completed the approved 8090 changes and recorded offline findings in implementation-verification.md. Preserved hard financial controls, historical results and workflow stage. Private recovery checkpoint and reviewed public synchronization authorized. No additional live calls.
+
+<!-- audit-event dec16-8090-offline-verified -->
+
+---

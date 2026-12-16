@@ -37,7 +37,7 @@ def geography(plan, details, places, forecasts, page=0, routing=None):
         else:
             hit = (cache(names[i], city, address=addresses[i]) if addresses[i] and hasattr(places,"cached_exact")
                    else cache(names[i], city))
-        if hit:
+        if hit and not hit.get("uncertain"):
             located[i] = hit
         else:
             pending.append((i, a))
@@ -45,26 +45,47 @@ def geography(plan, details, places, forecasts, page=0, routing=None):
     # Advance through stable itinerary numbers. A successful earlier lookup
     # must not cause the next operation to skip over unqueried names.
     # Reserve one of the five permitted requests on the first page for a
-    # destination fallback if no venue resolves. Keep paging stable across cache hits.
+    # destination lookup and localized names. Keep paging stable across cache hits.
     eligible = [(i,a) for i,a in eligible if i not in duplicates]
     reserve = int(isinstance(places, PublicPlaces))
     pages = max(1, math.ceil((len(eligible) + reserve) / 5))
     offset = (page % pages) * 5 - reserve
     indices = {i for i, _ in eligible[max(0, offset):offset + 5]}
-    batch = [(i,a) for i,a in pending if i in indices]
+    def passes(i,a):
+        yield 0
+        if not a.get("meeting_address") and ("(" in names[i] or any(n != names[i] for n in a.get("aliases",[]))):
+            yield 1
+        if addresses[i] and re.search(r"\d",addresses[i].partition(",")[0]):
+            yield 2
+    batch = [(i,a) for i,a in pending if i in indices and page//pages in passes(i,a)]
     diagnostics = {i: dict(number=i, attempted=False, status="cached" if i in located else "pending")
                    for i, _ in eligible}
+    interrupted = False
+    checked = 0
+    if reserve and page==0 and batch:
+        # Learn city translations from one identified municipality, never a hardcoded alias.
+        status = {}
+        places.lookup(city,city,diagnostic=status)
+        interrupted = status.get("status")=="provider unavailable"
     for i, a in batch:
+        if interrupted:
+            break
+        checked += 1
         kw = {}
         if hasattr(places, "cached_exact"):
             kw = dict(address=addresses[i], alternate=page >= pages)
         if isinstance(places, PublicPlaces):
-            kw.update(diagnostic=diagnostics[i],meeting=bool(a.get("meeting_address")),
-                      local_names=[n for n in a.get("aliases",[]) if n not in (names[i],a["title"])])
+            kw.update(diagnostic=diagnostics[i],address_only=page>=2*pages,meeting=bool(a.get("meeting_address")),
+                      local_names=[n for n in a.get("aliases",[]) if n != names[i]])
         hit = places.lookup(names[i], city, **kw)
-        if hit:
+        if not hit and diagnostics[i]["status"] == "provider unavailable":
+            interrupted = True
+            break
+        if hit and not hit.get("uncertain"):
             diagnostics[i]["status"] = "located"
             located[i] = hit
+        elif diagnostics[i]["status"] == "pending":
+            diagnostics[i].update(status="unresolved", attempted=True)
     resolved = len(located)
     for i,original in duplicates.items():
         if original in located:
@@ -96,7 +117,7 @@ def geography(plan, details, places, forecasts, page=0, routing=None):
     first, last = (date.fromisoformat(details[k]) for k in ("start","end"))
     today = datetime.now(ZoneInfo(details["zone"])).date()
     anchor = points[0] if points else cache(city,city)
-    if not anchor and len(batch)<5 and hasattr(places, "cached_exact"):
+    if not reserve and not anchor and not interrupted and page == 0 and len(batch)<5 and hasattr(places, "cached_exact"):
         anchor = places.lookup(city,city)
     try:
         weather = (forecasts.get(anchor, details["zone"], first, last) or []) if anchor else []
@@ -131,6 +152,9 @@ def geography(plan, details, places, forecasts, page=0, routing=None):
                     pass
         legs.append(leg)
     center = {k: anchor[k] for k in ("latitude", "longitude")} if anchor else None
-    return dict(places=points, center=center, diagnostics=list(diagnostics.values()), pages=pages, total=len(rows), eligible=len(eligible), resolved=resolved, checked=len(batch), weather=weather, legs=legs,
+    retry_pages = sorted({(step-1)*pages+(idx+reserve)//5 for idx,(i,a) in enumerate(eligible)
+                          if i not in located for step in passes(i,a) if step})
+    return dict(places=points, center=center, interrupted=interrupted, retry_pages=retry_pages,
+                duplicates=duplicates, diagnostics=list(diagnostics.values()), pages=pages, total=len(rows), eligible=len(eligible), resolved=resolved, checked=checked, weather=weather, legs=legs,
                 unknown=[f'{i}. {a["title"]}' for i,a in enumerate(rows,1) if i not in located],
                 outside_forecast=first > today+timedelta(days=15) or last < today)

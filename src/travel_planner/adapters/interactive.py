@@ -25,6 +25,8 @@ PRIOR = 793874100
 LIMIT = PROJECT - PRIOR
 # Worst-case input for the pinned GPT-5.4 mini, independent of token estimation.
 CONTEXT = 400_000
+# Interactive selection needs space for optional source-backed details.
+INTERACTIVE_LIMITS = dict(LIMITS, live_venues=3200, day_review=1200)
 
 
 class DevelopmentBudget(EvaluationBudget):
@@ -44,7 +46,7 @@ class DevelopmentBudget(EvaluationBudget):
 
     def reserve(self,operation,payload,inputs=0,outputs=0):
         agent = self.slot.arm=="agent"
-        limits = {**OUTPUT,"interview_facts":LIMITS["interview_facts"]} if agent else LIMITS
+        limits = {**OUTPUT,"interview_facts":LIMITS["interview_facts"]} if agent else INTERACTIVE_LIMITS
         check(type(payload) is bytes and 0<len(payload)<=131072)
         if operation=="research":
             check(inputs==outputs==0)
@@ -101,7 +103,7 @@ class InteractiveGPT(LiveTrial):
         contract=closed(schema)
         body=dict(model=HOSTED_MODEL,store=False,input=messages,tools=[],
                   service_tier="default",reasoning={"effort":"none"},background=False,
-                  max_output_tokens=LIMITS[schema_name],truncation="disabled",
+                  max_output_tokens=INTERACTIVE_LIMITS[schema_name],truncation="disabled",
                   text={"format":dict(type="json_schema",name=schema_name,strict=True,schema=contract)})
         try:
             return decode(contract,self.message(self.responses(body,schema_name,remaining_seconds)))

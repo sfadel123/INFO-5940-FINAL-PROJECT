@@ -172,7 +172,8 @@ def enrich(row, sources, prefs):
                     row.update(price_quote=menu[1],price_source=src["url"])
                     break
         premium = PREMIUM.search(normalized(text)) or re.search(r"[€£$]{3,}",text)
-        if getattr(prefs,"style_for",lambda _:None)(Category.FOOD)=="budget-conscious" and premium and not row["matched_requests"]:
+        if ("_rank" not in row and getattr(prefs,"style_for",lambda _:None)(Category.FOOD)=="budget-conscious"
+                and premium and not row["matched_requests"]):
             return False
         row["value_signal"] = bool(VALUE.search(normalized(text)))
     else:

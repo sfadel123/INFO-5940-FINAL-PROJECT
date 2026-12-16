@@ -62,7 +62,7 @@ async function readPreview(response) {
     }
 }
 
-async function exchange(path, payload) {
+async function exchange(path, payload, signal) {
     const liveTrip = path === "/sample/trips" && payload?.use_live_sources;
     const stream = liveTrip || path === "/sample/interview/preview";
     if (stream) activePreview = new AbortController();
@@ -70,7 +70,7 @@ async function exchange(path, payload) {
     try {
         response = await fetch(liveTrip ? "/sample/trips/stream" : path, payload === undefined ? undefined : {
             method: "POST",
-            signal: stream ? activePreview.signal : undefined,
+            signal: stream ? activePreview.signal : signal,
             headers: {"Content-Type": "application/json", "X-Trotters":"1"},
             body: JSON.stringify(payload),
         });
@@ -962,7 +962,7 @@ function renderPlan() {
         const comparison = estimate && estimate.kind !== "listed";
         const cost = comparison ?
             formatBand(estimate.currency, estimate.per_person) + " per person · " +
-            (estimate.kind === "main course estimate" ? "Main course only · Drinks and other courses excluded" : estimate.kind === "local special comparison" ? "Comparable local special or sandwich meal · Check the actual menu" : estimate.kind === "street food comparison" ? "Local street food estimate · Menu prices may differ" : estimate.kind === "menu estimate" ? "Menu estimate" : estimate.kind === "meal comparison" ? "Typical local " + activity.slot.toLowerCase() + " · Menu prices may differ" : "Venue guide estimate") :
+            (estimate.kind.includes("traveler") ? "Estimate using "+estimate.kind : estimate.kind === "main course estimate" ? "Main course only · Drinks and other courses excluded" : estimate.kind === "local special comparison" ? "Comparable local special or sandwich meal · Check the actual menu" : estimate.kind === "street food comparison" ? "Local street food estimate · Menu prices may differ" : estimate.kind === "menu estimate" ? "Menu estimate" : estimate.kind === "meal comparison" ? "Typical local " + activity.slot.toLowerCase() + " · Menu prices may differ" : "Venue guide estimate") :
             activity.activity_cost_usd == null ?
             (activity.original_estimate ? activity.original_estimate + " · Conversion unavailable" : activity.price_range || "Cost unverified") :
             share + "USD " + activity.activity_cost_usd + (selected.plan.activities ? " estimated for the party" : "");
@@ -1414,37 +1414,79 @@ function addGeography(card, trip, endpoint) {
     const output = historyElement("div", "", card);
     output.setAttribute("aria-live", "polite");
     let map;
-    if (current) current.dispose=()=>map?.remove();
+    const cancel=historyElement("button","Stop lookup",card);
+    button.dataset.testid="map-load-venues";
+    cancel.dataset.testid="map-stop-lookup";
+    output.before(cancel);
+    cancel.hidden=true;
+    let controller;
+    const version=trip.version, token=trip.token;
+    const stale=()=>!output.isConnected || (active && (trip !== selected || current!==board ||
+        trip.version!==version || trip.token!==token));
+    cancel.onclick=()=>{
+        lookupPermissions.delete(trip.trip_id);
+        controller?.abort();
+    };
+    if (current) current.dispose=()=>{controller?.abort();map?.remove();};
     button.onclick = async () => {
         button.disabled = true;
         if(current) {
             current.draw=null;
             for (const chip of current.weather.values()) chip.textContent="Checking weather…";
         }
-        if(current) current.dispose?.();
-        else map?.remove();
+        map?.remove();
+        controller=new AbortController();
+        cancel.hidden=false;
+        page=0;
+        checks.clear();
         map = undefined;
         output.textContent = "Looking up public venues…";
         try {
             lookupPermissions.add(trip.trip_id);
-            const result = await exchange(endpoint + "/geography", {
-                token:trip.token, page,
-                expected_version: trip.version, request_id: crypto.randomUUID(),
-            });
-            output.replaceChildren();
-            if (!output.isConnected || (active && (trip !== selected || current!==board))) return;
-            page++;
-            for (const entry of result.diagnostics || []) {
-                if (entry.status !== "pending" || !checks.has(entry.number)) checks.set(entry.number,entry.status);
+            let result;
+            const queue=[0];
+            while(queue.length) {
+                page=queue.shift();
+                if (stale() || controller.signal.aborted) return;
+                result = await exchange(endpoint + "/geography", {
+                    token, page, expected_version:version, request_id:crypto.randomUUID(),
+                },controller.signal);
+                if (stale()) return;
+                controller.signal.throwIfAborted();
+                for (const entry of result.diagnostics || []) {
+                    if (entry.status !== "pending" || !checks.has(entry.number)) checks.set(entry.number,entry.status);
+                }
+                const pins=new Set(result.places.map(p=>p.number));
+                const pending=[...checks.values()].filter(x=>x==="pending").length;
+                output.textContent="Located "+result.resolved+" of "+result.eligible+" · "+pending+" pending";
+                current?.cards.forEach((card,index)=>{
+                    const n=index+1, badge=card.querySelector(".location-status");
+                    if(!badge) return;
+                    const status=checks.get(result.duplicates?.[n] ?? n);
+                    const precision=result.places.find(p=>p.number===n)?.precision;
+                    badge.textContent=precision==="address"?"Address only":precision==="meeting"?"Meeting point":
+                        pins.has(n)?"On map":status==="pending"?"Pending":"Unresolved";
+                    badge.setAttribute("aria-label",badge.textContent+" · "+trip.plan.activities[index].title);
+                });
+                if(result.interrupted) break;
+                if(page+1<result.pages) queue.push(page+1);
+                else if(page+1===result.pages) {
+                    for(const retry of result.retry_pages || []) queue.push(result.pages+retry);
+                }
             }
+            cancel.hidden=true;
+            output.replaceChildren();
             if(current) {
                 for(const [day,chip] of current.weather) {
                     chip.textContent=result.outside_forecast?"Outside forecast window":"Weather unavailable";
                     chip.title="View map and weather";
                 }
             }
-            button.textContent = page < result.pages ? "Check next venues" : "Refresh locations & forecast";
-            historyElement("p", "Located " + (result.resolved ?? result.places.length) + " of " + (result.eligible ?? result.total) + " distinct public locations · Up to five new lookups per request.", output);
+            button.textContent = result.interrupted ? "Resume lookup" : "Refresh locations & forecast";
+            const pending=[...checks.values()].filter(x=>x==="pending").length;
+            historyElement("p", (result.interrupted?"Lookup interrupted. ":"")+"Located "+result.resolved+" of "+
+                result.eligible+" distinct public locations · "+(result.eligible-result.resolved-pending)+
+                " unresolved · "+pending+" pending",output);
             const fallback = historyElement("details","",output);
             historyElement("summary", "Venue links · unlocated or unchecked stops", fallback);
             for (const name of result.unknown) {
@@ -1463,11 +1505,11 @@ function addGeography(card, trip, endpoint) {
                         historyLink("Venue website",place.checked_website,holder);
                         stop.querySelector(".page-status")?.remove();
                     }
-                    if (place.listing) historyLink(place.checked_website ? " · View place on OpenStreetMap" : "View place on OpenStreetMap",place.listing,holder);
+                    if (place.listing) historyLink(place.precision==="address"?"View street address on OpenStreetMap":place.checked_website ? " · View place on OpenStreetMap" : "View place on OpenStreetMap",place.listing,holder);
                     historyLink(" · Get directions","https://www.openstreetmap.org/directions?to="+
                         encodeURIComponent(place.latitude+","+place.longitude),holder);
                 }
-                historyLink(place.number + ". " + place.name + (place.meeting_address ? " · Meeting point at "+place.meeting_address : " · approximate location on OpenStreetMap"),
+                historyLink(place.number + ". " + place.name + (place.meeting_address ? " · Meeting point at "+place.meeting_address : place.precision==="address"?" · Street address only, venue unverified":" · approximate location on OpenStreetMap"),
                     "https://www.openstreetmap.org/?mlat=" + place.latitude +
                     "&mlon=" + place.longitude + "#map=15/" + place.latitude + "/" + place.longitude,
                     historyElement("p", "", fallback));
@@ -1478,6 +1520,7 @@ function addGeography(card, trip, endpoint) {
             for (const leg of result.legs) {
                 const routed = Object.entries(leg.routes || {}).map(([mode, minutes]) =>
                     mode + " " + minutes + " min" + (minutes + 10 > leg.gap ? " (tight connection)" : ""));
+                if (!routed.length && leg.walk == null) continue;
                 const text = "To the next stop · " +
                     (routed.length ? "Routed · " + routed.join(", ") : leg.walk == null ? "Travel time unknown" : "Approx. " + leg.walk + " min walking" +
                     (leg.walk + 10 > leg.gap ? " · Tight connection, check directions" : ""));
@@ -1562,7 +1605,7 @@ function addGeography(card, trip, endpoint) {
                     else if (!surface.isConnected) observer.disconnect();
                 });
                 observer.observe(surface);
-                if(current) current.dispose=()=>{observer.disconnect();map?.remove();};
+                if(current) current.dispose=()=>{controller?.abort();observer.disconnect();map?.remove();};
                 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
                     maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
                 }).addTo(map);
@@ -1627,9 +1670,12 @@ function addGeography(card, trip, endpoint) {
                 historyElement("p", "Interactive map unavailable. The venue links above are still available.", output);
             }
         } catch (error) {
+            if (stale()) return;
             if (current) for(const chip of current.weather.values()) chip.textContent="Weather unavailable · Retry in Map";
-            output.textContent = error.message;
+            output.textContent = controller.signal.aborted ? "Lookup stopped. Remaining venues were not checked." : error.message;
+            button.textContent="Resume lookup";
         } finally {
+            cancel.hidden=true;
             button.disabled = false;
         }
     };
@@ -1686,9 +1732,12 @@ function offerLabel(q) {
 }
 function stopPrice(a,plan) {
     if (a.price_conflict) return "Conflicting prices · check source";
-    if (!a.planning_price && a.offers?.length) return offerLabel(a.offers[0]);
+    if (a.eligibility_needed || (!a.planning_price && a.offers?.length)) return "Price unknown · check conditions";
     const p=a.planning_price;
-    if (p?.kind==="listed" && p.per_person?.length && p.per_person.every(n=>Number(n)===0)) return "Free admission";
+    if (p?.kind==="listed" && p.per_person?.length && p.per_person.every(n=>Number(n)===0)) {
+        return a.category!=="food" && (/^free\b/i.test(a.price_quote||"") || a.offers?.some(q=>q.kind==="free"))
+            ? "Free admission" : "Listed zero · check conditions";
+    }
     return p ? band(p.currency,p.per_person)+" · "+p.kind :
         a.per_person_estimate!=null ? plan.currency+" "+a.per_person_estimate+" est." : "Price unknown";
 }
@@ -1779,12 +1828,11 @@ function workspace(trip) {
         el("b",String(i+1),heading);
         const meta=el("span","",heading);
         el("small",pretty(day,{weekday:"long",month:"long",day:"numeric"}),meta);
-        const total=dayCosts(stops,plan.currency);
         const themes=[...new Set(stops.filter(a=>a.category!=="food").map(a=>{
             const type=a.characteristics?.subtype;
             return type && type!=="visit" ? type[0].toUpperCase()+type.slice(1) : a.title;
         }))].slice(0,2);
-        el("strong",(themes.join(" & ") || (stops.length?"Dining":"Free time"))+(total?" · "+total.text+" "+(total.count<stops.length?"partial ":"")+"est. per person":""),meta);
+        el("strong",themes.join(" & ") || (stops.length?"Dining":"Free time"),meta);
         const weather=action(group,"Check map & weather",()=>b.show("Map",day));
         weather.className="ws-weather";
         b.weather.set(day,weather);
@@ -1826,7 +1874,7 @@ function workspace(trip) {
             if (a.fit) {
                 if (a.fit.higher_registered) el("small","Another registered option scored higher. This stop was selected for the proposed schedule.",copy);
                 const unknown=Object.keys(a.fit.factors).filter(k=>a.fit.factors[k]===null);
-                el("small","Advisory fit "+a.fit.score+"/100"+(unknown.length?" · Unknown: "+unknown.join(", "):""),copy);
+                el("small","Advisory fit "+a.fit.score+"/100"+(unknown.length?" · Unknown: "+unknown.join(", "):""),more);
             }
             if(a.intro?.example) intro?.querySelector("details")?.remove();
             const tags=el("div","",copy);
@@ -1841,8 +1889,10 @@ function workspace(trip) {
             }
             el("span",stopPrice(a,plan),tags);
             if(a.hours_verified===false && !a.hours_checked) el("span","Check hours",tags);
-            const locate=action(tags,"On map",()=>{b.selected=j+1;b.show("Map",day);});
-            locate.setAttribute("aria-label","Show "+a.title+" on map");
+            const locate=action(tags,"Check map",()=>{b.selected=j+1;b.show("Map",day);});
+            locate.classList.add("location-status");
+            locate.dataset.testid="stop-map-status";
+            locate.setAttribute("aria-label","Check map for "+a.title);
         });
         const gaps=(plan.meal_gaps || []).filter(g=>g.day===day);
         if(gaps.length) el("p","Open for "+gaps.map(g=>g.period).join(" and ")+". No restaurant was confirmed for this time.",inside).className="open-period";
@@ -1869,7 +1919,9 @@ function drawBudget(b,root,source,plan,people) {
         const key=b.group?"party":"per_person";
         const groups=Object.entries(plan.planning_ranges||{});
         const count=groups.reduce((s,[,v])=>s+v.total.count,0);
-        const qualified=b.rows.some(a=>a.offers?.some(q=>q.kind==="from" || q.season || ["child","student","infant","family"].includes(q.unit)));
+        const assumed=b.rows.filter(a=>a.planning_price?.kind?.includes("traveler"));
+        for(const a of assumed) el("p",a.title+" · Estimated using "+a.planning_price.kind+".",top);
+        const qualified=assumed.length>0 || b.rows.some(a=>a.offers?.some(q=>q.kind==="from" || q.season || ["child","student","infant","family"].includes(q.unit)));
         if(qualified) el("p","Starting rates and ticket options vary. Check ages, dates and eligibility before booking.",top);
         if(count<b.rows.length || qualified || groups.length>1) el("p","Partial estimate · We can’t confirm the full trip fits your budget.",top);
         if(groups.length) el("p",count+" of "+b.rows.length+" stops priced · Excludes unknown expenses",top);
@@ -1888,7 +1940,7 @@ function drawBudget(b,root,source,plan,people) {
             const maximum=Number(g.total[key].at(-1));
             const portion=maximum?100*Number(g.food[key].at(-1))/maximum:0;
             dial.style.setProperty("--ratio",portion+"%");
-            el("span",g.total.count+" stops",dial);
+            el("span",g.total.count+(g.total.count===1?" stop":" stops"),dial);
             dial.hidden=!maximum;
             const breakdown=el("div","",grid);
             el("h3","By category",breakdown);
@@ -1950,7 +2002,7 @@ function drawBudget(b,root,source,plan,people) {
                     if(q.season || !["group","person"].includes(q.unit)) el("small"," · "+q.evidence,line);
                 }
             }
-            el("p","Ticket categories and room rates are shown separately until eligibility and room count are known.",box);
+            el("p","Discounts and family rates are shown separately. Estimates use the indicated ticket assumptions and exclude unconfirmed room counts.",box);
         }
         if(plan.cost_summary) el("p","Lodging · "+plan.cost_summary.lodging+". "+plan.cost_summary.transportation+".",root);
         const detail=el("details","",root);

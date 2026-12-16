@@ -161,13 +161,25 @@ def direct_listings(sources, requests):
                     yield dict(source_id=key, venue=literal[0])
 
 
-def candidates_from(entries, sources, baseline, preferences, requests, *, discovery=False, verify_headings=False):
+def candidates_from(entries, sources, baseline, preferences, requests, *, discovery=False, verify_headings=False, nominated_only=False):
     candidates = []
-    fields = ("source_id", "venue", "price_quote", "hours_quote", "detail_quote")
-    entries = [*direct_listings(sources, requests),
-               *({k: e.get(k) for k in fields} for e in entries if isinstance(e, dict))]
+    fields = ("source_id", "venue", "price_quote", "hours_quote", "detail_quote",
+              "estimate_minutes", "fit_interest", "public_address", "meal_quote", "meal_period")
     city = getattr(preferences, "destination", "")
-    entries.extend(e for k, src in sources.items() for e in listings(k, src, city))
+    nominations = [{k:e.get(k) for k in fields} for e in entries if isinstance(e,dict)]
+    if nominated_only:
+        # Automatic extraction can corroborate an exact nomination but cannot add a venue.
+        evidence = {(v["source_id"], normalized(v["venue"])):v for v in direct_listings(sources,requests)}
+        entries, ranks = [], {}
+        for v in nominations:
+            if isinstance(v["venue"],str) and v["source_id"] in sources:
+                key = normalized(v["venue"])
+                ranks.setdefault(key,len(ranks))
+                facts = evidence.get((v["source_id"],key),{})
+                entries.append({**facts, **{k:x for k,x in v.items() if x is not None}})
+    else:
+        entries = [*direct_listings(sources, requests), *nominations]
+        entries.extend(e for k, src in sources.items() for e in listings(k, src, city))
     for entry in associate(entries, sources):
         if not isinstance(entry, dict):
             continue
@@ -212,6 +224,18 @@ def candidates_from(entries, sources, baseline, preferences, requests, *, discov
         ):
             continue
         local_text, kind = section(name, source)
+        if nominated_only and not food and kind in ("unbound","mention"):
+            # A venue can be the subject of a dedicated visitor page even
+            # when the excerpt contains mostly navigation. Bind only its title.
+            city_name = normalized(city.partition(",")[0])
+            for heading in (source["title"],local_text.lstrip("# ")):
+                subject = normalized(re.split(r"[:|–—]",heading,1)[0])
+                if (city_name and subject in (normalized(name), normalized(name)+" "+city_name)
+                        and city_name in normalized(source["title"])
+                        and normalized(source["title"]).startswith(normalized(name)+" ")
+                        and normalized(name) in normalized(source["snippet"])):
+                    local_text, kind = heading, "title"
+                    break
         if verify_headings and kind == "heading":
             from .research import supported_heading
             if not supported_heading(name, local_text, source):
@@ -299,6 +323,12 @@ def candidates_from(entries, sources, baseline, preferences, requests, *, discov
         matched = [r for r in requests if matches(r, name) or (
             lesson and lesson == lesson_key(r) and normalized(r) in
             {"cooking class", "cooking workshop", "culinary class", "cookery class", "cooking lesson"})]
+        if not food and kind in ("title","heading","session","listing"):
+            for request in requests:
+                if request not in matched and any(matches(request, sentence)
+                        for sentence in re.split(r"[.!?\n]", local_text)
+                        if len(sentence) <= 320 and not re.search(r"\b(?:not|without|unavailable)\b", sentence, re.I)):
+                    matched.append(request)
         if not food and kind == "heading" and re.search(r"\bclasses?\b", name, re.I):
             matched += [r for r in requests if r not in matched and matches(r, source["title"])
                         and lesson_key(r) == lesson and hours and quote]
@@ -338,6 +368,11 @@ def candidates_from(entries, sources, baseline, preferences, requests, *, discov
                                price_quote=quote, hours_verified=False, locality_quote=local,
                                locality=bool(local), baseline_overlap=overlap, matched_requests=matched))
         row = candidates[-1]
+        if type(entry.get("estimate_minutes")) is int and 10 <= entry["estimate_minutes"] <= 780:
+            row["estimate_minutes"] = entry["estimate_minutes"]
+        fit = entry.get("fit_interest")
+        if fit and fit in (*preferences.interests, *requests, *getattr(preferences,"food_preferences",())):
+            row["fit_interest"] = fit
         if scoped_offers:
             row["offers"] = scoped_offers
         if food:
@@ -350,14 +385,44 @@ def candidates_from(entries, sources, baseline, preferences, requests, *, discov
         if food and kind == "mention":
             # A sentence can support identity without establishing who owns a price.
             row.update(price_quote=None,hours_quote=None)
+        if nominated_only:
+            row["_rank"] = ranks[normalized(entry["venue"])]
+            meal = source_excerpt(entry.get("meal_quote"),local_text)
+            if not food and meal and kind in ("title","heading","session","listing"):
+                row["meal_quote"] = meal
+                row["meal_period"] = entry.get("meal_period")
         if not assess_venue(row,sources,preferences):
             candidates.pop()
             continue
+        if nominated_only:
+            if not venue_record.check_site(row, source, local_text, city, entry.get("public_address")):
+                candidates.pop()
+                continue
         row["title"] = clean(name)
         row["_scope"] = local_text
+        from ..currency.offers import scope_price
+        scope_price(row,local_text,preferences)
+    # On a single booking page use a corroborated standalone name. Neither
+    # truncated prefixes nor the page's action label identify additional venues.
+    for row in candidates[:]:
+        if row["category"] != "food" or row["evidence_kind"] != "title":
+            continue
+        label = normalized(row["title"])
+        lead = normalized(re.split(r"\s+[|–—-]\s+|,\s+", sources[row["source_id"]]["title"])[0])
+        if not lead.startswith(label + " ") and label != lead:
+            continue
+        if not row.get("venue_address") and any(
+                c["source_id"] != row["source_id"] and c["category"] == "food"
+                and len(c["title"].split()) >= 2 and lead.startswith(normalized(c["title"])+" ")
+                and normalized(c["title"]) != label and not venue_record.incompatible(c,row)
+                and (label != lead or re.search(r"\b(?:reservation|booking|reviews?)$", lead))
+                for c in candidates):
+            candidates.remove(row)
+
     def priority(item):
         matches_request = item["matched_requests"]
-        return (not matches_request, item["category"]=="food" and bool(re.search(r"\s+[–—|]\s+",item["title"])), not item.get("duration_quote"), not item["hours_quote"], not item["table_price"] if matches_request else False,
+        return (not matches_request, nominated_only and not (item.get("venue_address") or item.get("meeting_address")),
+                item["category"]=="food" and bool(re.search(r"\s+[–—|]\s+",item["title"])), not item.get("duration_quote"), not item["hours_quote"], not item["table_price"] if matches_request else False,
                 not item["source_id"].startswith("request-"), not item["meal_prices"], not (item["price_quote"] or item.get("offers")), not item["closed"])
 
     # A duplicate without hours or price must not bypass an earlier rejection.
@@ -395,9 +460,11 @@ def candidates_from(entries, sources, baseline, preferences, requests, *, discov
                 prior["closed"] = candidate["closed"]
     for item in unique:
         offer = applicable(item)
-        if item.get("price_conflict") or (item.get("eligibility_needed") and not item.get("table_price")) or (offer and offer["kind"] in ("from","approximate")):
+        if item.get("price_conflict") or item.get("eligibility_needed") or (offer and offer["kind"] in ("from","approximate")):
             item["price_quote"] = None
-        elif offer and not item["price_quote"] and offer["kind"]=="published" and len(item["offers"])==1:
+        elif offer and offer["kind"]=="free" and item["category"]=="activities":
+            item.update(price_quote="Free admission",price_source=offer["source"])
+        elif offer and not item["price_quote"] and offer["kind"]=="published":
             item["price_quote"] = f'{offer["currency"]} {offer["low"]} per {offer["unit"]}'
             item["price_source"] = offer["source"]
     return unique
@@ -444,7 +511,7 @@ def candidate_price(candidate):
     quote = candidate.get("price_quote")
     if candidate.get("meal_prices"):
         return price_for(candidate["meal_prices"][candidate.get("service", 13)] + " per person", True)
-    if candidate.get("table_price") and candidate["category"] == "activities":
+    if quote and candidate.get("table_price") and candidate["category"] == "activities":
         if re.fullmatch(r"[€£]\d{1,6}(?:[.,]\d{1,2})?", quote):
             return price_for(quote + " per person", False)
         if re.fullmatch(r"Free(?: \(temporary exhibitions extra\))?", quote, re.I):
@@ -522,6 +589,8 @@ def layout(preferences, candidates, sources, owner, trip_id, retrieved, rates, r
         return (row["category"] == "food", not row["matched_requests"],
                 kind not in ("restaurant", "visit") and seen_types[kind] > quota)
     ranked.sort(key=variety)
+    ranked.sort(key=lambda a: (a["category"] == "food", not a["matched_requests"],
+                               a.get("_suggestion") != "prefer", a.get("_rank",0)))
     for candidate in ranked:
         if any(matches(term, candidate["title"]) for term in preferences.avoid):
             continue
@@ -669,6 +738,8 @@ def layout(preferences, candidates, sources, owner, trip_id, retrieved, rates, r
             if unit != "USD":
                 activity["rate_date"] = rate_date.isoformat()
         activity.pop("_suggestion", None)
+        activity.pop("_rank", None)
+        activity.pop("detail_quote", None)
         activity["covers"] = coverage(activity, start, end)
         activity["replaces"] = [m for m in activity["covers"] if m not in activity["characteristics"]["separate"]]
         mark(activity)

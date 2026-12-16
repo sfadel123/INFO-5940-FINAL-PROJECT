@@ -1,0 +1,349 @@
+"""Offline coordination checks. No provider or live venue evidence."""
+import json
+from datetime import date, timedelta
+from fastapi.testclient import TestClient
+
+from travel_planner.application.advisor import agent_preferences
+from travel_planner.application.day_plan import candidates_from
+from travel_planner.application.day_review import acceptable_repair
+from travel_planner.coordinator import SampleTrips
+from travel_planner.main import create_demo
+
+
+def trip():
+    day = date.today()+timedelta(days=40)
+    return dict(destination="Bristol",zone="Europe/London",start=str(day),end=str(day+timedelta(days=2)),
+                party_size=2,interests=["museums"],requested_activities=["take a weaving workshop"],
+                lodging_booked=True,budget_style="moderate",use_live_sources=True)
+
+
+def test_overlapping_spans_and_retraction():
+    facts = {}
+    agent_preferences(facts,dict(requested_activities=["take a weaving workshop"],
+                                interests=["weaving workshop","gardens"],
+                                food_preferences=["weaving workshop","affordable local restaurants","dumplings"]),
+                      "Take a weaving workshop, gardens, affordable local restaurants and dumplings.",{})
+    assert facts["food_preferences"] == ["dumplings"] and facts["interests"] == ["gardens"]
+    agent_preferences(facts,dict(remove=["weaving workshop"], requested_activities=["printmaking class"]),
+                      "Replace the weaving workshop with a printmaking class.",{})
+    assert facts["requested_activities"] == ["printmaking class"] and facts["interests"] == ["gardens"]
+
+
+def test_listing_fragments_and_branches():
+    sources = {f"meal-{i}":dict(title=title,snippet=body,url=f"https://example.org/{i}")
+               for i,(title,body) in enumerate([
+                   ("Bistro Alder","Bistro Alder in Bristol serves lunch and dinner."),
+                   ("Bistro Alder At The Quay Reservation | Bristol","Bistro Alder At The Quay Reservation serves lunch in Bristol."),
+                   ("Bistro Alder - Bristol - Restaurant Reviews","Bistro Alder serves dinner in Bristol."),
+                   ("Bistro Birch (East)","Address: 13 Maple Road\nBistro Birch (East) serves lunch."),
+                   ("Bistro Birch (West)","Address: 11 Grove Road\nBistro Birch (West) serves dinner.")])}
+    entries = [dict(source_id="meal-"+str(i),venue=n) for i,n in enumerate(
+        ["Bistro Alder","Bistro Alder At The","Restaurant Reviews","Bistro Birch (East)","Bistro Birch (West)"])]
+    pool = candidates_from(entries,sources,[],SampleTrips._preferences(trip()),[],verify_headings=True)
+    assert sorted(a["title"] for a in pool)==["Bistro Alder","Bistro Birch (East)","Bistro Birch (West)"]
+
+
+class Sources:
+    def search(self,query,**kw):
+        meals = "restaurant" in query or "dinner venues" in query
+        labels = ["Bistro "+word for word in "Alder Birch Cedar Elm Oak Pine Willow Hazel".split()] if meals else [
+            "Loom Studio","River Museum","Canal Gallery","Beacon Museum","Meadow Garden","Stone Gallery","Hill Museum"]
+        if meals and ("dinner venues" in query or "opening hours" not in query):
+            labels=labels[4:]
+        def body(n):
+            if n=="Loom Studio":
+                return "Loom Studio offers a weaving workshop. Duration: 2 hours. Operated by Loom Studio."
+            return n+(" serves lunch and dinner with seasonal vegetables." if meals else
+                      " exhibits original handmade textiles and drawings from regional artists.")
+        return [dict(title=n,content=body(n),url="https://example.org/"+n.replace(" ","-")) for n in labels]
+
+
+class Reviewer:
+    current_intake = supports_review = True
+    def generate(self,messages,schema_name,**kw):
+        data=json.loads(messages[1]["content"])
+        if schema_name=="live_venues":
+            return dict(venues=[dict(source_id=k,venue=v["title"],detail_quote=v["snippet"])
+                                for k,v in data["sources"].items()])
+        assert schema_name=="day_review"
+        assert data["requests"] and data["stops"]
+        meals=[a for a in data["stops"] if a[4] in ("Lunch","Dinner")]
+        self.replace=meals[-1][3]
+        return dict(findings=[dict(index=meals[-1][0],issue="diversity",action="replace")])
+
+
+def test_review_reschedules_meal_and_keeps_request(tmp_path,monkeypatch):
+    monkeypatch.setattr("travel_planner.application.venue_quality.verify",lambda *a,**kw:0)
+    model=Reviewer()
+    with TestClient(create_demo(tmp_path/"demo.sqlite",model=model,search=Sources())) as client:
+        client.get("/sample/session")
+        out=client.post("/sample/trips/stream",json=trip())
+        result=json.loads(out.text.splitlines()[-1])
+        assert result["type"]=="result",result
+        plan=result["plan"]
+        assert len([a for a in plan["activities"] if a["matched_requests"]])==1
+        assert len({a["title"] for a in plan["activities"] if a["category"]=="food"}) == 6, plan["day_review"]
+        assert model.replace not in [a["title"] for a in plan["activities"]]
+        assert plan["day_review"]["rescheduled"]
+        fixed=dict(plan["activities"][0],locked=True)
+        assert not acceptable_repair(SampleTrips._preferences(trip()),[fixed],[],set())
+
+
+def test_missing_request_is_researched_before_presentation(tmp_path,monkeypatch):
+    monkeypatch.setattr("travel_planner.application.venue_quality.verify",lambda *a,**kw:0)
+    class Delayed(Sources):
+        def search(self,query,**kw):
+            rows = super().search(query,**kw)
+            if "alternative bookable" in query:
+                self.followup=True
+                return rows[:1]
+            return rows[1:] if rows[0]["title"]=="Loom Studio" else rows
+    sources=Delayed()
+    with TestClient(create_demo(tmp_path/"trial.sqlite",model=Reviewer(),search=sources)) as client:
+        client.get("/sample/session")
+        out=client.post("/sample/trips/stream",json=trip())
+        result=json.loads(out.text.splitlines()[-1])
+        assert result["type"]=="result",result
+        assert sources.followup and result["plan"]["unmatched_requests"]==[]
+        assert sum(a["title"]=="Loom Studio" for a in result["plan"]["activities"])==1
+
+
+def test_public_lookup_pages_cover_all_and_stop_on_outage(monkeypatch):
+    from travel_planner.geography.preview import geography
+    from travel_planner.geography.locations import PublicPlaces
+    monkeypatch.setattr("time.sleep", lambda _: None)
+    calls = []
+    def empty(url, params):
+        calls.append(params["q"])
+        return []
+    places = PublicPlaces(fetch=empty)
+    details = trip()
+    plan = dict(activities=[dict(title=f"Studio {n}", source_url=f"https://example.org/{n}",
+                                 starts_at=details["start"]+"T12:00", ends_at=details["start"]+"T13:00")
+                            for n in range(15)])
+    for page in range(4):
+        result = geography(plan,details,places,None,page)
+        assert result["pages"] == 4 and not result["interrupted"]
+        assert not result["places"] and not result["retry_pages"]
+    assert len(calls)==16 and len(set(calls))==16  # includes city fallback
+    geography(plan,details,places,None)
+    assert len(calls)==16
+    outage = PublicPlaces(fetch=lambda url, params: calls.append(params["q"]))
+    result = geography(plan,details,outage,None)
+    assert result["interrupted"] and len(calls)==17 and result["checked"]==0  # outage during city resolution
+
+
+def test_pricing_eligibility_and_unconverted_evidence():
+    from travel_planner.currency.offers import offers, scope_price, applicable, price_record
+    prefs=SampleTrips._preferences(trip())
+    url="https://example.org/admission"
+    def scoped(body, quote=None):
+        row=dict(source_url=url,price_quote=quote,offers=offers(body,url,prefs.zone,"activities"))
+        scope_price(row,body,prefs)
+        return row
+    for body,quote in [("Free admission for members","Free admission"),
+                       ("Students only EUR 8 per person","EUR 8 per person"),
+                       ("2019 admission EUR 8 per person","EUR 8 per person"),
+                       ("Free cancellation",None)]:
+        row=scoped(body,quote)
+        assert not row["price_quote"] and applicable(row) is None
+    assert applicable(scoped("Free admission."))["kind"]=="free"
+    row=scoped(f"{prefs.start.year} General admission EUR 12")
+    assert applicable(row)["unit"]=="person"
+    price_record(row,{},None,"USD",None)
+    assert "converted" not in row["offers"][0]
+    assert applicable(scoped("EUR 50 per group"))["unit"]=="group"
+
+
+def test_sourced_duration_and_scoped_description():
+    from travel_planner.application.timing import typical_minutes
+    from travel_planner.application.stop_info import describe
+    row=dict(title="Thread Hall",source_id="request-1",fit_interest="textiles",estimate_minutes=95,
+             characteristics={"subtype":"visit"},venue_detail="Thread Hall displays antique looms.")
+    sources={"request-1":dict(title=row["title"],snippet=row["venue_detail"],url="https://example.org/hall")}
+    assert typical_minutes(row,None,False)==95
+    assert typical_minutes(dict(row,stated_minutes=135),None,False)==135
+    desc=describe(row,"Bristol",sources)["description"]
+    assert "antique looms" in desc and "textiles" in desc
+    row["venue_detail"]="An unsupported claim about ancient murals."
+    assert "ancient murals" not in describe(row,"Bristol",sources)["description"]
+
+
+def test_review_keeps_all_days_and_more_than_two_meal_repairs():
+    from travel_planner.application.day_review import review
+    from travel_planner.adapters.model_schema import closed,validate
+    prefs=SampleTrips._preferences(trip())
+    rows=[]
+    sources={}
+    for n in range(42):
+        day=prefs.start+timedelta(days=n//2)
+        name=f"Dining Room {n}"
+        sources[str(n)]=dict(title=name,snippet=name+" serves dinner.")
+        rows.append(dict(title=name,source_id=str(n),starts_at=f"{day}T12:00",ends_at=f"{day}T13:00",
+                         category="food",slot="Lunch",replaces=[],matched_requests=[],price_quote=None,
+                         venue_detail="é"*180, characteristics=dict(subtype="restaurant",intensity="low",meal=True)))
+    class ReadAll:
+        def generate(self,messages,schema_name,**kw):
+            payload=json.loads(messages[1]["content"])
+            assert len(payload["stops"])==len(rows) and payload["missing"]==["workshop"]
+            assert payload["alternatives"][0][0]==len(rows)
+            reply=dict(findings=[dict(index=n,issue="repetition",action="replace") for n in (1,7,41)]
+                       + [dict(index=len(rows),issue="missing request",action="prefer")])
+            validate(closed(kw["schema"]),reply)
+            return reply
+    replacement=dict(title="Studio",source_id="s",category="activities",matched_requests=["workshop"])
+    report, edits=review(ReadAll(),prefs,rows,sources,20,requests=["workshop"],choices=[replacement])
+    assert report["status"]=="reviewed" and list(edits.values())==["replace"]*3+["prefer"]
+
+
+def test_nominations_control_eligibility_and_scoped_location():
+    prefs=SampleTrips._preferences(dict(trip(),destination="Riverton"))
+    sources={
+        "culture-1":dict(title="Copper Tower Riverton 2030: Tickets and hours",
+                         snippet="# Copper Tower Riverton: Visiting hours\nOther Museum\nEntry EUR 80"),
+        "meal-2":dict(title="Bistro Elm, Hilltown - Menu",
+                      snippet="# Bistro Elm\n## About Bistro Elm\nBistro Elm serves lunch at Riverton Road, 7, 33002 Hilltown, North County."),
+        "source-3":dict(title="Pine Museum",snippet="Pine Museum displays historic textiles at 27 Pine Road in Riverton."),
+        "source-4":dict(title="Elm Museum",snippet="Elm Museum displays antique tools and maps in Riverton.")
+    }
+    for key,s in sources.items():
+        s["url"]="https://example.org/"+key
+    def pick(entries):
+        return candidates_from(entries,sources,[],prefs,[],nominated_only=True,verify_headings=True)
+    assert not pick([])
+    assert not pick([dict(source_id="meal-2",venue=n) for n in ["About Bistro Elm","Bistro Elm"]])
+    tower,=pick([dict(source_id="culture-1",venue="Copper Tower")])
+    assert not tower["price_quote"] and not tower["hours_quote"]
+    pine,=pick([dict(source_id="source-3",venue="Pine Museum",public_address="27 Pine Road")])
+    assert pine["venue_address"]=="27 Pine Road"
+    other,=pick([dict(source_id="source-4",venue="Elm Museum",public_address="27 Pine Road")])
+    assert not other.get("venue_address")
+
+
+def test_review_directs_activity_search_despite_fulfilled_request(tmp_path,monkeypatch):
+    from travel_planner.adapters.model_schema import closed,validate
+    import sqlite3
+    monkeypatch.setattr("travel_planner.application.venue_quality.verify",lambda *a,**kw:0)
+    class Research(Sources):
+        queries=[]
+        def search(self,query,**kw):
+            self.queries.append(query)
+            if "distinct cultural venue" in query:
+                return [dict(title=name,content=name+" displays historic photographs and regional artifacts.",
+                             url=f"https://example.org/site/{i}") for i,name in enumerate(
+                            ("Canal Museum","Oak Museum","Stone Gallery","Flax Museum","River Gallery"))]
+            if "restaurant" in query or "dinner venues" in query:
+                return super().search(query,**kw)
+            return [super().search(query,**kw)[0],dict(title="Unselected Museum",
+                    content="# Unselected Museum\nUnselected Museum displays historic relics.",url="https://example.org/skip")]
+    class Selection(Reviewer):
+        def generate(self,messages,schema_name,**kw):
+            data=json.loads(messages[1]["content"])
+            if schema_name=="live_venues":
+                reply=super().generate(messages,schema_name,**kw)
+                reply["venues"]=[v for v in reply["venues"] if v["venue"]!="Unselected Museum"]
+                return reply
+            assert schema_name=="day_review"
+            assert not data["missing"] and 0 in data["daily_visits_excluding_meals"].values()
+            assert data["research_options"]["interest-1"]=="photography"
+            reply=dict(findings=[],research=["interest-1"])
+            validate(closed(kw["schema"]),reply)
+            return reply
+    search=Research()
+    path=tmp_path/"directed.sqlite"
+    with TestClient(create_demo(path,model=Selection(),search=search)) as client:
+        client.get("/sample/session")
+        data=dict(trip(),interests=["museums","photography"],destination="Norwich")
+        res=client.post("/sample/trips/stream",json=data)
+        result=json.loads(res.text.splitlines()[-1])
+        assert result["type"]=="result",result
+        plan=result["plan"]
+        review=plan["day_review"]
+        assert review["searched"][0]=="interest-1" and review["rescheduled"]
+        assert min(review["after_visits"].values())>=1
+        assert any("Norwich photography distinct" in q for q in search.queries)
+        from travel_planner.coordinator import discovery_cap
+        prefs=SampleTrips._preferences(data)
+        assert len(search.queries)<=1+discovery_cap(prefs.start,prefs.end,agent=True)
+        assert not plan["unmatched_requests"]
+        url="/sample/trips/"+result["trip_id"]
+        assert client.post(url+"/accept",json=dict(request_id="save",expected_version=0)).is_success
+        with sqlite3.connect(path) as db:
+            saved=json.loads(db.execute("select preferences_json from trips").fetchone()[0])
+        assert saved["nominations"] and all(v["venue"]!="Unselected Museum" for v in saved["nominations"])
+        reply=client.post(url+"/chat-preview",json=dict(request_id="add",expected_version=1,
+                          message="Add Unselected Museum on day 1")).json()
+        assert "plan" not in reply
+
+
+def test_address_retry_after_name_miss_and_localized_city(monkeypatch):
+    from travel_planner.geography.preview import geography
+    from travel_planner.geography.locations import PublicPlaces
+    monkeypatch.setattr("time.sleep",lambda _: None)
+    calls=[]
+    def fetch(url,params):
+        q=params["q"]
+        calls.append(q)
+        if q=="Vienna":
+            return [dict(name="Wien",type="city",display_name="Wien, Austria",
+                         namedetails={"name:en":"Vienna"},lat="48.2",lon="16.4")]
+        if q.startswith("Oak Road 22,"):
+            return [dict(name="House",display_name="House, Wien",lat="48",lon=str(n),
+                         address=dict(city="Wien",road="Oak Road",house_number=str(n))) for n in (2,22)]
+        return []
+    details=dict(trip(),destination="Vienna")
+    plan=dict(activities=[dict(title="Art Space",venue_address="Oak Road 22, Wien",
+                    source_url="https://example.org/art",starts_at=details["start"]+"T12:00",
+                    ends_at=details["start"]+"T13:00")])
+    places=PublicPlaces(fetch)
+    from types import SimpleNamespace
+    forecasts=SimpleNamespace(get=lambda *_: [])
+    first=geography(plan,details,places,forecasts)
+    assert not first["places"] and first["retry_pages"]==[1]
+    result=geography(plan,details,places,forecasts,2)
+    assert result["places"][0]["precision"]=="address" and result["places"][0]["longitude"]==22
+    assert len(calls)==3
+
+
+def test_ticket_estimate_never_confirms_eligibility():
+    from decimal import Decimal
+    from travel_planner.application.outlook import outlook
+    from travel_planner.currency.offers import applicable
+    prefs=SampleTrips._preferences(trip())
+    url="https://example.org/tickets"
+    adult=dict(source=url,unit="adult",low="12",high="12",currency="USD",kind="published",evidence="Adults $12")
+    child=dict(adult,unit="child",low="4",high="4",evidence="Children $4")
+    row=dict(source_url=url,category="activities",offers=[adult,child])
+    assert outlook(prefs,[row],{}, {},Decimal(1),None)["USD"]["total"]["party"]==["24.00"]*2
+    assert "adult" in row["planning_price"]["kind"] and applicable(row) is None
+    row["offers"].append(dict(adult,low="18",high="18"))
+    assert not outlook(prefs,[row],{},{},Decimal(1),None) and "planning_price" not in row
+
+
+def test_semantic_options_use_only_existing_stops():
+    from threading import Lock
+    from types import SimpleNamespace
+    from travel_planner.application.chat_edits import consult_stops
+    def respond(messages,**kw):
+        assert kw["schema_name"]=="schedule_edits"
+        assert "private" not in str(messages)
+        return dict(choices=[2,2]) if "choices" in kw["schema"]["properties"] else dict(answer="Two stops.")
+    trips=SimpleNamespace(model_slot=Lock(),model=SimpleNamespace(generate=respond))
+    rows=[dict(title="Gallery",private=True),dict(title="Mill")]
+    assert consult_stops(trips,"What is planned?",rows)=="Two stops."
+    assert consult_stops(trips,"Add an industrial site",rows,selecting=True)==rows[1:]
+    assert len(rows)==2
+
+
+def test_full_meal_depends_on_evidence_and_travel_window():
+    from datetime import time
+    from travel_planner.application.experience import characterize, coverage
+    from travel_planner.application.establishments import meal_gaps
+    prefs=SampleTrips._preferences(dict(trip(),arrival_time="17:00",departure_time="14:00"))
+    row=dict(title="Cooking Studio",category="activities",_rank=1,stated_minutes=150,matched_requests=[])
+    for body,expected in [("Learn kitchen skills.",[]),("Lunch is not included.",[]),
+                          ("Enjoy what you prepare.",["lunch"])]:
+        row["characteristics"]=characterize(row,body,prefs)
+        assert coverage(row,time(10),time(12,30))==expected
+    gaps=meal_gaps(prefs,[])
+    assert [g["period"] for g in gaps]==["dinner","lunch","dinner","lunch"]

@@ -5,11 +5,11 @@
 - Project: Personalized Cultural Travel Planner
 - Requested methodology: AI-DLC v1.0.1, using installed AGENTS.md and .aidlc-rule-details
 - Start recording date: 2026-11-24T19:42:26Z
-- Last updated: 2026-12-16 UTC (comparison and publication reconciliation)
+- Last updated: 2026-12-16 UTC (8090 stabilization)
 - Product type: Greenfield travel planner, with pre-existing standalone example code
 - Workspace routing: Brownfield = true under workspace-detection.md's existing-code rule; analysis limited to examples
 - Current stage: CONSTRUCTION — approved U01 Code Generation in progress
-- Next action: Review the [8090 proposal](construction/plans/U01-8090-stabilization.md) after the [comparison](construction/U01/code/interactive-comparison.md). Documentation and publication only approved. No implementation, live test, switch, merge or stage advancement. Earlier next actions below are dated history.
+- Next action: Review offline 8090 results. Publication authorized under dec16-8090-publish-approved. Await authorization for user-led live verification. Keep PR 1 open.
 - Stop boundary: Generated code awaits separate approval after implementation and verification.
 
 ## Current checkpoint · December 15, 2026
@@ -873,4 +873,46 @@ Construction U01 Code Generation. 8090 selected as the primary MVP development f
 
 - [x] Prior read-only review recorded as a delayed entry. The team then approved documentation reconciliation, comparative evidence, privacy review, recovery checkpoints and synchronization of existing work to frontend/trotters-mvp-public only. See audit event dec16-reconciliation-approved.
 - [x] Reconciled the current direction with the [comparison](construction/U01/code/interactive-comparison.md). Approval to publish supersedes the earlier publication hold for this checkpoint alone.
-- [ ] Await team review. The 8090 proposal remains unapproved. Preserve Qwen as default, 8091 work and remaining product obligations. Keep PR 1 unmerged. No live evaluation or stage change.
+- [x] Team reviewed the 8090 proposal and approved local P1 and P2 below. Preserve Qwen as default, 8091 work and remaining product obligations. Keep PR 1 unmerged. No live evaluation or stage change.
+
+## 16 December 2026 · 8090 stabilization approval
+
+Audit dec16-p1-p2-approved supersedes earlier pending labels. 8090 is the primary MVP foundation. Locally implement P1 with shared identity, request coverage and one coordinated review and rescheduling pass. Verify before P2 consent batches, pricing evidence, fit, timing and display. About 35 seconds is an objective only. Preserve existing financial enforcement, privacy, mandatory constraints and deployment defaults. No live testing, Git publication or subsequent stage authorized.
+
+- [x] P1 local implementation and offline checks. See audit Local P1 verification. Live outcomes remain unknown.
+
+
+## 16 December 2026 · 8090 local stabilization verification
+
+- [x] P1 steps 1–3 implemented and checked before P2. Identity, request coverage and existing review with bounded repair. FR-02–10, 13, 15, 22, 28.
+- [x] P2 steps 4–7 implemented and checked offline. Consent queue, offer scope, recommendations, durations and display. FR-06–11, 17, 23, 28, 29 and NFR-02, 06.
+- [ ] User-led verification pending authorization. Measure comparable generation time, costs, actual venue and meal diversity, requested experience coverage, map precision and pricing. Exercise changes, save and reopen. Check mobile and keyboard interaction. No formal acceptance.
+
+[Local evidence](construction/U01/code/implementation-verification.md). The public branch remains at 41b338c. This increment is uncommitted. No permanent provider change, R4–R7, Step 8.14, publication, merge or Build and Test.
+
+## 16 December 2026 · Follow-up to unsuccessful 8090 verification
+
+The prior live hold was lifted for one user-led verification only. Audit dec16-8090-p1-p2-live and dec16-8090-post-stabilization-rome record that attempt. Seven stops included five meals and two activities, with two map matches. The class was covered but one day had only meals. This supersedes the pending test status without changing the historical evidence.
+
+Audit dec16-8090-four authorizes the following coordinated-path corrections in U01 Code Generation.
+
+- [x] C1. Use confirmed interests for discovery and reserve existing searches for activity gaps (FR-02–08).
+- [x] C2. Schedule GPT nominations only. Preserve scoped evidence, constraint checks and deliberate substitutions (FR-06–10, 13).
+- [x] C3. Check location conflicts and bind public sites and meeting points before map lookup, preserving consent (FR-23, 29).
+- [x] C4. Review daily coverage, preferences and variety. Let GPT direct bounded supplemental searches and recheck feasibility. Test the failure and independent examples offline (FR-07–10, 13, 15, 28).
+
+Keep current financial controls and all later gates. No live retest, commits or publication authorized.
+
+Local implementation and offline verification complete under dec16-8090-four and dec16-8090-four-general. See [offline evidence](construction/U01/code/implementation-verification.md). All destinations use the same coordinated path. New trips retain their shortlist for edits. No change to formal gates.
+
+## 16 December 2026 · 8090 simplification after Prague
+
+Audit dec16-8090-limits authorizes the presented recommendations. Reuse the coordinator, existing providers and financial policies. Preserve historical Qwen, agent and evaluation results.
+
+- [x] S1. Balance discovery, meals, timing, personalization and review across trips within FR-03, 07, 08 and 28.
+- [x] S2. Resolve public addresses and meeting points after consent with bounded attempts, provenance and honest precision (FR-23, 29).
+- [x] S3. Display provisional admission estimates separately from confirmed costs and protect hard limits (FR-09–11).
+- [x] S4. Improve questions and alternatives in existing chat and retain version and owner safeguards (FR-13, 15).
+- [x] S5. Verify offline, record limits, checkpoint and check publication authorization. No formal stage change.
+
+Completed locally on 16 December 2026. See the S1–S5 verification record. Publication permission applies to the reviewed public development branch only. No live run, merge or formal gate transition.

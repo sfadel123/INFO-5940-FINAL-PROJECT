@@ -62,3 +62,16 @@ Reject disputed evidence, missing authorization and exhausted budgets. Unknown p
 D03 supersedes mandatory score ordering for the agent. Keep the existing weights, evidence references, missing-factor labels and 0–100 calculation. Use stable IDs for comparison. GPT may justify lower-scoring choices for overall fit. Retain mode, locality, hard constraints and ownership checks.
 
 D04 replaces the agent discovery cap with min(6 + 2 × inclusive days, 18) attempts shared trip-wide, up to ten results each plus the independent FR-04 baseline. D05 keeps 09:00–22:00 and 30-minute gaps. D06 requires confirmation of suggested category allocations. D07 permits no inferred route durations. Every unresolved mandatory need prevents a complete status.
+
+
+## 16 December 2026 · 8090 local stabilization verification
+
+FR-02–13, 22, 28. Consolidate overlapping cited experience and food spans, retain supported distinct branches and avoid multiple bookings of one identity. Reuse eligible alternatives before targeted discovery. The review can recommend substitutions, including meals. Check protected times, coverage, feasibility and budget again before adoption. Retain missing items as shortfalls. Pricing distinguishes evidence for general admission, conditional offers and unknown costs. Dollar conversion and spending controls remain unchanged.
+
+## 16 December 2026 · Coordinated selection follow-up
+
+C1–C4 refine the earlier P1/P2 rules. Automated listing extraction may substantiate GPT selections but cannot add another name on the coordinated path. Explicit limits and protected visits remain binding. The relative price median does not disqualify a nomination. Only scoped public addresses can supplement geography. Do not infer precise hours, prices or coordinates from identity. Review can preserve a legitimate meal when an optional replacement fails. Fulfilling a request or populating an empty day can justify an open meal, which must be disclosed. A selected shortlist stays in the trip record. Older records without a shortlist cannot retroactively establish which alternatives GPT selected.
+
+### 16 December 2026 · 8090 S1–S4
+
+Use D04 on coordinated discovery. Broaden dining evidence and review gaps within arrival and departure windows. Breakfast stays flexible. A substantial included meal may cover a service when supported and timed appropriately. Keep booked services, traveler constraints, mandatory visit limits, hours and buffers. GPT ranks sourced options and estimates duration where evidence lacks it. Distinguish a unique street and house match from a venue identity. Single standard admission assumptions belong to the planning view only. Questions are read-only. Additions and replacements remain subject to feasibility and existing draft acceptance.

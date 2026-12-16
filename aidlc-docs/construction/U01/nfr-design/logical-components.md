@@ -26,3 +26,8 @@ The C03 coordinator controls a shared attempt budget across interview, generatio
 [Approved D01–D07 design](8091-planning-refactor.md) · Implementation pending.
 
 One trip state and planning agent coordinate the existing service boundaries. C03 mediates C04 requests to C05/C06/C07/C12. C08 holds transient exchanges and C14 controls durable state. No direct model writes, new agent process or duplicate planner.
+
+
+## 16 December 2026 · 8090 local stabilization verification
+
+NFR-02, 06. Location processing is separate from generation. Keep version and owner checks, deduplicate, reuse positive and short-lived negative results and stop on provider interruption. PublicPlaces serializes default requests with a one-second spacing within a Python process. This does not synchronize independent preview processes. Avoid concurrent public lookup runs. Generation has an advisory 35-second objective for comparable three-day trips. Existing operation deadlines, paid call admission, promotional coverage and the shared USD 30 ceiling remain unchanged.

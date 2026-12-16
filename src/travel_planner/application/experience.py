@@ -10,7 +10,7 @@ TYPES = [
     ("brunch", "brunch", 60, 100, "low", "mixed", "brunch"),
     ("cruise", "cruise|boat trip", 90, 180, "low", "mixed", "any"),
     ("food tour", "food tour|culinary tour|tasting tour|food walk", 120, 210, "medium", "mixed", "any"),
-    ("workshop", "chocolate|pastry|dessert|baking", 60, 120, "low", "inside", "any"),
+    ("workshop", "chocolate|pastry|dessert|baking|workshop|masterclass", 60, 180, "low", "inside", "any"),
     ("cooking", "cooking|cookery|culinary class|pasta making", 120, 240, "medium", "inside", "any"),
     ("tasting", "tasting|wine flight", 45, 90, "low", "mixed", "afternoon"),
     ("hike", "hike|hiking|trek|cycling|climb", 120, 240, "high", "outside", "daylight"),
@@ -95,11 +95,17 @@ def characterize(row, body, prefs):
         meal = "listed"
         if full and not label:
             label = re.search(r"\b(brunch|lunch|dinner|breakfast)\b", full[0])
-    elif re.search(r"\b(snacks?|appetizers?|small bites|light bites|samples only)\b", text) or kind in ("tasting", "workshop", "break"):
+    elif re.search(r"\b(snacks?|appetizers?|small bites|light bites|samples only)\b", text):
         meal = "light"
-    elif (kind in ("food tour", "cooking") and high >= 120) or row.get("_suggestion") == "likely meal":
+    elif row.get("meal_quote"):
+        meal = "likely"
+    elif kind in ("tasting","workshop","break"):
+        meal = "light"
+    elif "_rank" not in row and ((kind in ("food tour", "cooking") and high >= 120) or row.get("_suggestion") == "likely meal"):
         meal = "likely"
     named = label[1] if label and meal in ("likely", "listed") else None
+    if not named and meal in ("likely","listed") and row.get("meal_period") in ("breakfast","lunch","dinner"):
+        named = row["meal_period"]
     if named and kind != "excursion" and not row.get("session_times") and high <= 240:
         period = named
     if row.get("_suggestion") in ("morning", "afternoon") and period in ("any", "daytime"):

@@ -55,6 +55,9 @@ def traveler_preferences(details):
 
 def agent_prompt():
     return pilot_prompt().replace("using history for references", "using known_trip_details for references") + """
+Assign each preference once. Use a concise noun phrase for a requested experience, even if
+it involves food. Reserve food_preferences for actual dishes, cuisines and food wishes.
+Keep affordability in budget fields, not food wishes. For corrections cite the superseded phrase in remove.
 The current facts and pending topic replace conversation history. Return only changes supported by
 the latest reply. For occasion, party_description, routine and travel_purpose use a short verbatim
 phrase for that topic only, never a transcript, budget, lodging decision, party count, dates or
@@ -842,14 +845,20 @@ def revision_intent(message):
 
 
 def agent_preferences(facts, model, reply, state):
-    """Trial only. Interpret polarity in the model, verify spans against the current turn."""
+    """Interpret polarity in the model, verify spans against the current turn."""
     from .venue_record import fold
     raw = " ".join(reply.casefold().split())
     def cited(key):
         return [x.strip() for x in model.get(key,[]) if isinstance(x,str) and 1<=len(x.strip())<=100
                 and " ".join(x.casefold().split()) in raw]
 
+    def key_for(value):
+        # Compare cited spans without changing the traveler's displayed wording.
+        from .day_plan import words
+        return (frozenset(words(value)) or fold(value)) if fold(value).isascii() else fold(value)
+
     retract = {fold(v) for v in cited("remove")}
+    withdrawn = {key_for(v) for v in cited("remove")}
     # Notes cannot replay the free-form transcript alongside corrected fields.
     notes = {k:v for k,v in state.get("notes",{}).items() if k in NOTE_FIELDS and fold(v) not in retract}
     for key in NOTE_FIELDS:
@@ -871,9 +880,6 @@ def agent_preferences(facts, model, reply, state):
         superseded = retract | (positive-negative if key in ("avoid","rejected","tentative") else set())
         prior = [v for v in facts.get(key,[]) if fold(v) not in superseded]
         values = [v for v in cited(key) if fold(v) not in retract]
-        if key=="food_preferences":
-            activities = {fold(v) for v in facts.get("requested_activities",[])}
-            values = [v for v in values if fold(v) not in activities]
         if key=="dietary":
             values.extend(v for v in cited("food_preferences") if fold(v) not in retract
                           and re.fullmatch(CONSTRAINT_EVIDENCE["dietary"][1],v,re.I))
@@ -884,3 +890,21 @@ def agent_preferences(facts, model, reply, state):
         if prior or values or key in facts:
             cap = 5 if key in ("interests","requested_activities") else 12 if key=="avoid" else 8
             facts[key] = unique([*prior,*values],cap)
+
+    seen = withdrawn | {key_for(v) for k in ("avoid","rejected","tentative") for v in facts.get(k,())}
+    for field in ("requested_activities","food_preferences","interests"):
+        kept = []
+        for value in facts.get(field, ()):
+            label = key_for(value)
+            if label in seen:
+                continue
+            if field == "food_preferences":
+                from .spending import CATEGORIES
+                # A dining price preference is not a dish to tick off.
+                if any(re.fullmatch(rf"(?:{pattern})(?: local)? (?:{CATEGORIES['food']})",fold(value))
+                       for pattern in STYLES.values()):
+                    continue
+            seen.add(label)
+            kept.append(value)
+        if field in facts:
+            facts[field] = kept

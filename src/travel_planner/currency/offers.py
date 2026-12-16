@@ -83,7 +83,7 @@ def offers(body, url, zone, category):
         matches = [(m,amount(m,zone)) for m in pattern(zone).finditer(line)]
         values = [(m,v) for m,v in matches if v]
         free = re.fullmatch(r"(?i)(?:free (?:entry|admission)|(?:entry|admission):? free)\.?",line)
-        if free:
+        if free and category=="activities":
             found.append(dict(currency="USD",low="0",high="0",unit="person",kind="free",source=url,evidence=line))
             continue
         if len(values)!=1:
@@ -131,8 +131,34 @@ def price_record(row, rates, date, target, rate):
                      rate=str(factor/rate),rate_date=str(date))
 
 
+def scope_price(row,body,prefs):
+    """Use full source lines for applicability, even when the model quotes only a number."""
+    start, end = getattr(prefs,"start",None), getattr(prefs,"end",None)
+    for offer in row.get("offers",()):
+        years = set(re.findall(r"\b20\d\d\b",offer["evidence"]))
+        if (start and end and years == {str(start.year)} == {str(end.year)}
+                and not re.search(r"(?i)season|peak|winter|summer|\d{4}[-/]\d|\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b",offer["evidence"])):
+            offer.pop("season", None)
+        if offer["unit"]=="ticket" and re.search(r"(?i)\b(?:general|standard) admission\b",offer["evidence"]):
+            offer["unit"]="person"
+    quote = row.get("price_quote")
+    if not quote or row.get("table_price") or row.get("price_source",row["source_url"]) != row["source_url"]:
+        return
+    if re.match(r"(?i)^from ", quote):
+        return  # Display its qualifier. exact() will not settle a starting price.
+    lines = [line.strip() for line in re.split(r"\n|;|(?<=[.!?])\s+",body) if quote.casefold() in line.casefold()]
+    if any(re.search(r"(?i)\b(?:members?|students?|residents?|children|under|discount|deposit|from|only|weekdays?|weekends?|season|per hour|per dish)\b",line)
+           for line in lines) or any(q.get("season") for q in row.get("offers",())):
+        row["price_quote"] = None
+    if re.fullmatch(r"(?i)free (?:entry|admission)\.?",quote) and not any(
+            re.fullmatch(r"(?i)(?:(?:general|standard) )?(?:free (?:entry|admission)|admission(?: is|:)? free)\.?",line)
+            for line in lines + body.splitlines()):
+        row["price_quote"] = None
+
+
 def applicable(row):
-    candidates=[q for q in row.get("offers",[]) if q["unit"] in ("person","group") and not q.get("season")]
+    candidates=[q for q in row.get("offers",[]) if q["unit"] in ("person","group") and not q.get("season")
+                and not re.search(r"(?i)\b(?:only|weekdays?|weekends?|under|per hour|per dish)\b",q.get("evidence",""))]
     if len({(q["currency"],q["low"],q["high"],q["unit"]) for q in candidates})>1:
         row["price_conflict"]=True
         return

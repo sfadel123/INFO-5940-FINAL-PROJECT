@@ -68,3 +68,11 @@ Load scoped current facts and version, interpret all clauses together, stage cha
 ### 8091 pre-generation conversation · 16 December 2026
 
 Under FR-01/02/10 and the [intake amendment](../nfr-design/8091-planning-refactor.md#16-december-2026--user-led-intake-amendment-after-london), a plain answer or partial update completes an ordinary turn. Either may leave the draft unready. Undated duration and flexible timing replace stale dates without becoming calendar commitments. GPT requests preparation when appropriate. After validation only the owner's current confirmation enables generation. The post-generation proposal and persistence rules above continue unchanged.
+
+## 16 December 2026 · 8090 stabilization approval
+
+Audit dec16-p1-p2-approved supersedes earlier pending labels. 8090 is the primary MVP foundation. Locally implement P1 with shared identity, request coverage and one coordinated review and rescheduling pass. Verify before P2 consent batches, pricing evidence, fit, timing and display. About 35 seconds is an objective only. Preserve existing financial enforcement, privacy, mandatory constraints and deployment defaults. No live testing, Git publication or subsequent stage authorized.
+
+## 16 December 2026 · Coordinated selection follow-up
+
+The existing 8090 pipeline owns initial searches, calls GPT for nominations and orders, and applies the scheduler. The existing review sees day counts excluding meals and all confirmed interests. It chooses supplemental research from trip interests, requested experiences, public site names, activities and dining. Python uses those identifiers to construct searches with the existing time, credit and call limits. A missing explicit request, underfilled day or meal gap can also prompt bounded follow-up. No free-form model-authored outbound payloads or second agent. New destination-independent selection and verification rules apply equally to supplemental results and the server-held shortlist for edits. 8040 and 8091 retain their respective orchestration.
