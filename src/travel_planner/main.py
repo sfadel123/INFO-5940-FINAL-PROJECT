@@ -120,9 +120,13 @@ def _assemble(database,model,search,places,forecasts,routing,*,offline=None):
     mode = ("cached-only" if cached_only else search.mode if isinstance(search, TavilySearch)
             else "injected" if search is not None else "missing")
     from .adapters.live_trial import LiveTrial
+    from .adapters.interactive import InteractiveAgent
+    agent = type(model) is InteractiveAgent
+    if agent and (not offline or offline[0] is not model or not strict or cached_only):
+        raise ConfigurationError("Agent requires the authenticated live tool loop")
     live_trial = offline and type(model) is LiveTrial
     if offline:
-        mode = "authenticated" if live_trial else "offline"
+        mode = "authenticated" if live_trial or agent else "offline"
     if strict and mode != "authenticated" and not offline:
         raise ConfigurationError("Authenticated Tavily required. Check credentials and disable offline mode.")
     logger = logging.getLogger("uvicorn.error")
@@ -136,19 +140,23 @@ def _assemble(database,model,search,places,forecasts,routing,*,offline=None):
     @app.get("/sample/search-status", include_in_schema=False)
     def search_status():
         result = search.last_result if isinstance(search, TavilySearch) and not cached_only else "untested"
+        if agent:
+            result = model.last_result
         return JSONResponse({"mode": mode, "last_result": result, "strict": strict},
                             headers={"Cache-Control": "no-store"})
 
     local_model = model if model is not None else OllamaModel(Settings.load(), direct_local=True)
     trips = SampleTrips(repository, local_model, search, cached_only=cached_only, require_live=strict,offline=offline)
-    if offline:
+    if offline and not agent:
         from datetime import date
         from .currency.ecb import parse_snapshot
         trips.rates = lambda today,timeout: parse_snapshot(offline[1].get("ecb_xml",b""),today)
         trips.replay_selection = True
     app.include_router(sample_routes(trips, places=places, forecasts=forecasts, routing=routing))
     html = (directory / "templates/index.html").read_bytes()
-    if offline:
+    if agent:
+        html = html.replace(b"<!-- source-status -->",b"<p>GPT-5.4 mini planning agent &middot; Live Tavily tools &middot; Guest</p>")
+    elif offline:
         html = html.replace(b"<!-- source-status -->",b"<p>Controlled live evaluation</p>" if live_trial else b"<p>Offline evaluation. All results are fictional.</p>")
     if getattr(local_model,"current_intake",False) is True:
         html = html.replace(b"<!-- source-status -->",b"<p>GPT-5.4 mini &middot; Live Tavily research &middot; Guest workspace</p>")

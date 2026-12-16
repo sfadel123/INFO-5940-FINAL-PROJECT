@@ -17,8 +17,8 @@ DEADLINES = {"day_review":25, "live_venues":60, "interview_facts":35, "schedule_
 
 def invoke(model, messages, **kwargs):
     if getattr(model, "hosted", False) is True and not isinstance(model, Pilot):
-        from ..adapters.interactive import InteractiveGPT
-        if type(model) is not InteractiveGPT:
+        from ..adapters.interactive import InteractiveGPT, InteractiveAgent
+        if type(model) not in (InteractiveGPT,InteractiveAgent):
             raise ModelResponseError("Unscoped inference denied")
     return model.generate(messages, **kwargs)
 
@@ -101,7 +101,9 @@ def plan_offline(adapter, tools, context, progress=None, *, clock=time.monotonic
     from ..adapters.evaluation import Evaluation
     from ..adapters.live_trial import LiveTrial
     from .discovery import CAPABILITIES, schema_tools, bound_schema
-    dynamic = type(adapter) in (Evaluation, LiveTrial)
+    from ..adapters.interactive import InteractiveAgent
+    interactive = type(adapter) is InteractiveAgent
+    dynamic = interactive or type(adapter) in (Evaluation, LiveTrial)
     capabilities = CAPABILITIES if dynamic else TOOLS
     if not dynamic and type(adapter) is not OfflineResponses:
         raise ModelResponseError("Synthetic planner required")
@@ -126,6 +128,17 @@ def plan_offline(adapter, tools, context, progress=None, *, clock=time.monotonic
             "Allow rest and realistic travel. Check dates, opening hours, accessibility and included meals. "
             "Call validate_itinerary before the final answer. Review the full schedule against the returned "
             "gaps, travel constraints, costs and alternatives. Return the validated proposal or repair it.")
+    if interactive:
+        history[0]["content"] += (
+            " Cover EVERY requested date, include specific restaurants and address all priorities. "
+            "Use a baseline search and focused searches. Register several distinct venues in parallel "
+            "immediately after each research batch. Use null evidence and exact source names. "
+            "Prefer concise venue names, not page titles. Include cited ticket prices and addresses when available. "
+            "Use a single listing per registration unless the names match. Use the traveler's exact interest labels. "
+            "Avoid duplicate visits, allow 30 minutes between visits. Keep tool calls under 32 per request. "
+            "Reserve time to compose. With enough choices submit the entire visits list, review once then "
+            "return the identical validated schedule as final JSON. Never return a partial day as a complete trip. "
+            "For add requests use fresh research and add one newly registered venue. Preserve all previous visits.")
     base = history.copy()
     latest = []
     last_proposal = None
@@ -145,10 +158,17 @@ def plan_offline(adapter, tools, context, progress=None, *, clock=time.monotonic
         if dynamic:
             state = tools.working_state(last_proposal)
             state["turns_left"] = 16 - turn
+            if interactive:
+                state["tools_left"] = 32-len(seen)
             history = [*base, *([dict(role="user",content=json.dumps(state,ensure_ascii=False))]
                                 if latest or tools.known else []), *latest]
+            if interactive and tools.known and (review or turn>=13 or len(seen)>=28):
+                phase = "proposal"
+                available = []
+            else:
+                available = schema_tools(tools)
             output = adapter.structured(history,bound_schema(Proposal,tools.known),phase,
-                                        deadline-clock(),schema_tools(tools),require_tool=not tools.known)
+                                        deadline-clock(),available,require_tool=not tools.known)
             latest = []
             batch_sources = set()
         else:
@@ -184,6 +204,10 @@ def plan_offline(adapter, tools, context, progress=None, *, clock=time.monotonic
                     history.extend([dict(role="assistant",content=proposal.model_dump_json()),
                                     dict(role="user",content=json.dumps(result,default=str))])
                 continue
+            if interactive and len(seen)+len(output)>32:
+                latest = [dict(role="user",content="This batch would exceed the tool allowance. Use registered visits now.")]
+                phase = "proposal"
+                continue
             pending = []
             for item in output:
                 name, cid = item["name"], item["call_id"]
@@ -205,7 +229,7 @@ def plan_offline(adapter, tools, context, progress=None, *, clock=time.monotonic
                     raise ModelResponseError("Repeated tool requests made no progress. Check venue registration.")
             for name,cid,args in pending:
                 checkpoint()
-                if dynamic:
+                if dynamic and not interactive:
                     if adapter.tools_used>=32:
                         raise ModelResponseError("Trial tool limit reached")
                     adapter.tools_used += 1
@@ -241,7 +265,9 @@ def plan_offline(adapter, tools, context, progress=None, *, clock=time.monotonic
                             if repairs>3:
                                 raise ModelResponseError("Correction limit reached")
                             phase = "review"
-                if name == "research" and result["status"]=="denied":
+                if interactive:
+                    tools.events.append((name,result.get("status"),str(result.get("issue",""))[:160]))
+                if not interactive and name == "research" and result["status"]=="denied":
                     raise ModelResponseError("Research allowance exhausted")
                 checkpoint()
                 (latest if dynamic else history).extend([dict(type="function_call",name=name,call_id=cid,arguments=args.model_dump_json()),

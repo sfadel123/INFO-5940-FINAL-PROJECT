@@ -58,8 +58,12 @@ class SampleTrips:
     def __init__(self, repository, model=None, search=None, *, rates=fetch_snapshot, cached_only=False, require_live=False, offline=None):
         from .adapters.evaluation import Evaluation
         from .adapters.live_trial import LiveTrial
+        from .adapters.interactive import InteractiveAgent
+        self.interactive_agent = type(model) is InteractiveAgent
+        if self.interactive_agent and (not offline or offline[0] is not model or model.budget.slot.arm!="agent"):
+            raise ValueError("Missing agent context")
         self.offline = offline
-        self.trial = offline[0] if offline and type(offline[0]) in (Evaluation, LiveTrial) else None
+        self.trial = offline[0] if offline and type(offline[0]) in (Evaluation, LiveTrial, InteractiveAgent) else None
         self.evaluation_trip = None
         self.evaluation_lock = Lock()
         self.repository = repository
@@ -97,7 +101,7 @@ class SampleTrips:
     def preview(self, owner, details, *, progress=None):
         preferences = self.check_details(details)
         trip_id = str(uuid4())
-        if self.trial:
+        if self.trial and not self.interactive_agent:
             from .application.venue_record import fold
             from .application.evaluation_budget import DAYS
             slot = self.trial.budget.slot
@@ -167,12 +171,21 @@ class SampleTrips:
         from .config import require_offline_planner
         adapter, catalog = self.offline
         from .adapters.live_trial import LiveTrial
-        if type(adapter) is LiveTrial:
+        if self.interactive_agent or type(adapter) is LiveTrial:
             adapter.check_scope()
         else:
             require_offline_planner()
         prefs = self.check_details(details)
         current = self.repository.load(owner,trip_id)
+        if self.interactive_agent:
+            catalog = self.repository.agent_catalog(owner,trip_id)
+            if not catalog:
+                if previous or verify:
+                    raise ValueError("Missing trip evidence. Rebuild the itinerary.")
+                catalog = dict(venues={},consent=False)
+                snapshot = self.rates(self.now().date(),5)
+                if snapshot:
+                    catalog.update(rate_day=snapshot[0].isoformat(),rates={k:str(v) for k,v in snapshot[1].items()})
         cap = discovery_cap(prefs.start,prefs.end)
         def reserve():
             self.repository.reserve_discovery(owner,trip_id,cap)
@@ -187,7 +200,7 @@ class SampleTrips:
                 context["candidates"] = {k:catalog["venues"][k]["title"] for k in previous["agent_known"]}
         from .application.discovery import DiscoveryTools
         if self.trial:
-            if self.evaluation_trip != (owner,trip_id):
+            if not self.interactive_agent and self.evaluation_trip != (owner,trip_id):
                 raise ValueError("Evaluation scope changed")
             context.update(geography_consent=bool(catalog.get("consent")),
                            condition=adapter.budget.slot.condition)
@@ -197,7 +210,10 @@ class SampleTrips:
             owner=owner,trip_id=trip_id,guard=guard,retrieved=datetime.fromisoformat(prior["retrieved_at"])
             if prior else self.now())
         if self.trial:
-            tools.remaining -= adapter.budget.used_searches()
+            if self.interactive_agent:
+                tools.remaining = 6 if previous else min(18,6+2*((prefs.end-prefs.start).days+1))
+            else:
+                tools.remaining -= adapter.budget.used_searches()
             tools.baseline = bool(catalog.get("baseline_used"))
         else:
             tools.remaining = 0 if current["version"] else max(0,cap-current["attempts"])
@@ -211,9 +227,18 @@ class SampleTrips:
             raise ModelResponseError("Offline planner busy")
         try:
             plan_offline(adapter,tools,context,progress)
+            if self.interactive_agent:
+                if not tools.projection or not tools.known:
+                    raise ModelResponseError("No verified schedule returned")
+                self.repository.agent_catalog(owner,trip_id,catalog)
             return tools.projection
         finally:
             self.model_slot.release()
+            if self.interactive_agent:
+                from .adapters.interactive import ROOT
+                with (ROOT/"agent-tools.jsonl").open("a") as out:
+                    print(json.dumps(dict(edit=bool(previous),events=tools.events,known=len(tools.known),
+                                          rates=bool(tools.rates))),file=out)
 
     def _live_preview(self, owner, trip_id, details, preferences, progress, *, fallback=None):
         if self.search is None and not self.cached_only:

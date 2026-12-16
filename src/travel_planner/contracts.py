@@ -194,6 +194,6 @@ class InspectEvidence(PlannerInput):
 
 
 class EditIntent(PlannerInput):
-    action: Literal["move","replace","remove","clarify","question"]
+    action: Literal["move","replace","remove","add","clarify","question"]
     candidate: Reference | None
     response: Annotated[str, Field(min_length=1,max_length=400)]

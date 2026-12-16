@@ -7,7 +7,7 @@ import sys
 import time
 
 from fastapi import Request, Response
-from travel_planner.adapters.interactive import DevelopmentBudget, InteractiveGPT, InteractiveSearch, ROOT, PRIOR, LIMIT
+from travel_planner.adapters.interactive import DevelopmentBudget, InteractiveAgent, InteractiveGPT, InteractiveSearch, ROOT, PRIOR, LIMIT
 from travel_planner.adapters.live_trial import remaining, ROOT as STUDY
 from travel_planner.adapters.search import TavilySearch
 from travel_planner.application.inference_budget import check, reconcile, report, RATE
@@ -44,14 +44,16 @@ def activate(ledger,project,credits):
     return budget
 
 
-def protect(app):
+def protect(app, *, port=PORT):
+    host = f"127.0.0.1:{port}"
+    cookie = "trotters_agent" if port==8091 else "trotters_gpt"
     @app.middleware("http")
     async def guest(request:Request,call_next):
-        if (request.headers.get("host")!=HOST or request.url.path.startswith("/sample/account")
+        if (request.headers.get("host")!=host or request.url.path.startswith("/sample/account")
             or request.method not in ("GET","POST") or
-            (request.method=="POST" and request.headers.get("origin")!="http://"+HOST)):
+            (request.method=="POST" and request.headers.get("origin")!="http://"+host)):
             return Response(status_code=403)
-        token = request.cookies.get("trotters_gpt")
+        token = request.cookies.get(cookie)
         headers = [(k,v) for k,v in request.scope["headers"] if k!=b"cookie"]
         if token and token.isascii() and token.replace("-","").replace("_","").isalnum():
             headers.append((b"cookie",b"sample_session="+token.encode()))
@@ -59,7 +61,7 @@ def protect(app):
         start = time.monotonic()
         response = await call_next(request)
         if "set-cookie" in response.headers:
-            response.headers["set-cookie"] = response.headers["set-cookie"].replace("sample_session=","trotters_gpt=",1)
+            response.headers["set-cookie"] = response.headers["set-cookie"].replace("sample_session=",cookie+"=",1)
         response.headers["Cache-Control"]="no-store"
         response.headers["X-Frame-Options"]="DENY"
         if request.url.path=="/sample/interview/preview":
@@ -69,7 +71,7 @@ def protect(app):
                     async for part in original:
                         yield part
                 finally:
-                    with (ROOT/"generation.log").open("a") as out:
+                    with (ROOT/("agent-generation.log" if port==8091 else "generation.log")).open("a") as out:
                         print(round(time.monotonic()-start,3),file=out)
             response.body_iterator=timed()
         return response
@@ -100,6 +102,16 @@ def run():
     check(input("Type verified to start: ").strip()=="verified")
     credits=remaining(TavilySearch()._key)
     budget=activate(Ledger(ROOT),project,credits)
+    agent = sys.argv[1:]==["--agent"]
+    check(agent or not sys.argv[1:])
+    places = PublicPlaces()
+    if agent:
+        model = InteractiveAgent(budget,places)
+        app = protect(_assemble(ROOT/"agent.sqlite",model,InteractiveSearch(model),places,
+                      PublicForecasts(),None,offline=(model,{})),port=8091)
+        print("GPT-5.4 mini planning agent · authenticated Tavily · http://127.0.0.1:8091/ · keep open. Shared paid window 60 minutes.",flush=True)
+        uvicorn.run(app,host="127.0.0.1",port=8091,access_log=False,log_config=None)
+        return
     model=InteractiveGPT(budget)
     app=protect(_assemble(ROOT/"trips.sqlite",model,InteractiveSearch(model),PublicPlaces(),PublicForecasts(),None))
     print(f"GPT-5.4 mini · authenticated Tavily · http://{HOST}/ · keep open. Paid calls expire in 60 minutes.",flush=True)

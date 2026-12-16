@@ -183,7 +183,7 @@ def protect_visits(plan, report, candidate=None):
 def revision_guard(plan, report, target, action, text):
     import re
     from ..contracts import Proposal
-    if list(protect_visits(plan,report,target)):
+    if report.get("completed") or (action!="add" and list(protect_visits(plan,report,target))):
         raise ValueError("This visit is protected. Choose another stop.")
     original = Proposal.model_validate(plan["agent_proposal"])
     prior = {v.candidate:v for v in original.visits}
@@ -192,6 +192,8 @@ def revision_guard(plan, report, target, action, text):
         if any(after.get(k)!=v for k,v in prior.items() if k!=target):
             raise ValueError("Keep all unrelated visits unchanged.")
         added = after.keys()-prior.keys()
+        if action=="add" and target is None and len(added)==1 and not added.intersection(plan["agent_known"]):
+            return
         if action=="move" and target in after and not added:
             old, new = prior[target],after[target]
             clock = re.search(r"\b([01]?\d|2[0-3]):([0-5]\d)\b(?!\s*[ap]m)",text)

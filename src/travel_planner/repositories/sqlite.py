@@ -32,6 +32,24 @@ class TripRepository:
                 (owner_id, trip_id, preferences_json),
             )
 
+    def agent_catalog(self,owner,trip,catalog=None):
+        """Persist trusted evidence outside client-editable proposals, scoped to the guest trip."""
+        import json
+        with closing(self._connect()) as db, db:
+            db.execute("""CREATE TABLE IF NOT EXISTS agent_evidence (
+                owner TEXT, trip TEXT, data TEXT NOT NULL, PRIMARY KEY(owner,trip),
+                FOREIGN KEY(owner,trip) REFERENCES trips(owner_id,trip_id))""")
+            if catalog is None:
+                row = db.execute("SELECT data FROM agent_evidence WHERE owner=? AND trip=?",(owner,trip)).fetchone()
+                if not row:
+                    return None
+                data = json.loads(row[0])
+                data["visible_sources"] = set(data.get("visible_sources",[]))
+                return data
+            payload = {**catalog,"visible_sources":sorted(catalog.get("visible_sources",set()))}
+            db.execute("INSERT OR REPLACE INTO agent_evidence VALUES(?,?,?)",
+                       (owner,trip,json.dumps(payload,default=str)))
+
     def prior_sources(self, owner, destination, zone):
         """Only reuse this session's last matching live discovery, never a replay."""
         with closing(self._connect()) as connection:

@@ -69,3 +69,63 @@ def test_single_date_and_corrected_limit():
         "Plan a visit on July 8, 2028 for two people. We're vegetarian. 90 euros each.",{},[],agent=True)
     assert facts["start"]==facts["end"]=="2028-07-08"
     assert facts["dietary"]==["vegetarian"] and "budget_style" not in facts
+
+
+def test_shared_agent_ledger_no_baseline_operations(tmp_path):
+    ledger = Ledger(tmp_path/"development")
+    project = "d"*64
+    baseline = activate(ledger,project,10)
+    agent = activate(ledger,project,10)
+    agent.slot.arm="agent"
+    with pytest.raises(Denied):
+        agent.reserve("live_venues",b"offline",200,1200)
+    ticket=agent.reserve("proposal",b"offline",5000,6000)
+    with pytest.raises(Denied):
+        baseline.reserve("research",b"offline")
+    agent.settle(ticket,b"offline",Usage(500,0,100))
+    with ledger.transaction() as db:
+        assert baseline.policy(db)["available"]==LIMIT-825000
+
+
+def test_agent_catalog_survives_reopen_and_is_owner_scoped(tmp_path):
+    from travel_planner.repositories.sqlite import TripRepository
+    path=tmp_path/"test.sqlite"
+    repo=TripRepository(path)
+    repo.initialize()
+    repo.create("a","trip","{}")
+    data=dict(venues={},visible_sources={"source_a","source_b"})
+    repo.agent_catalog("a","trip",data)
+    other=TripRepository(path)
+    assert other.agent_catalog("a","trip")==data
+    assert other.agent_catalog("b","trip") is None
+
+
+def test_interactive_agent_no_fallback_and_cookie_isolation(tmp_path,monkeypatch):
+    from types import SimpleNamespace
+    from scripts.interactive_gpt import InteractiveAgent,_assemble
+    from travel_planner.main import ConfigurationError
+    monkeypatch.setenv("TRAVEL_REQUIRE_AUTHENTICATED","1")
+    model=object.__new__(InteractiveAgent)
+    model.budget=SimpleNamespace(slot=SimpleNamespace(arm="agent"))
+    model.last_result="untested"
+    path=tmp_path/"test.sqlite"
+    with pytest.raises(ConfigurationError):
+        _assemble(path,model,object(),None,None,None)
+    app=protect(_assemble(path,model,object(),None,None,None,offline=(model,{})),port=8091)
+    client=TestClient(app,base_url="http://127.0.0.1:8091")
+    assert list(client.get("/sample/session").cookies)==["trotters_agent"]
+    assert b"planning agent" in client.get("/").content
+    assert client.post("/sample/interview",headers={"origin":"http://127.0.0.1:8090"}).status_code==403
+
+
+def test_add_protects_all_original_visits():
+    from travel_planner.application.revisions import revision_guard
+    from travel_planner.contracts import Proposal
+    first=dict(candidate="venue_old",day="2030-10-23",start="10:00",minutes=60,meal="None")
+    new=dict(first,candidate="venue_new",start="15:00")
+    plan=dict(activities=[],agent_known=["venue_old"],agent_proposal=dict(visits=[first]))
+    guard=revision_guard(plan,{},None,"add","add a stop")
+    guard(Proposal(visits=[first,new]))
+    for visits in [[new],[first],[dict(first,minutes=70),new]]:
+        with pytest.raises(ValueError):
+            guard(Proposal(visits=visits))

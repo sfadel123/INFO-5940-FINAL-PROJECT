@@ -113,6 +113,8 @@ class DiscoveryTools(FixtureTools):
 
     def __init__(self, adapter, prefs, context, catalog, **kwargs):
         super().__init__(prefs,context,catalog,**kwargs)
+        self.events = []
+        self.fresh_sources = set()
         self.adapter = adapter
         self.places = getattr(adapter,"places",self.places)
         self.sources = catalog.setdefault("source_records",{})
@@ -165,6 +167,7 @@ class DiscoveryTools(FixtureTools):
             row = self.sources[sid]
             results.append(dict(source=sid,title=row["title"],url=row["url"],excerpt=row["snippet"][:1600],
                                 length=len(row["snippet"]),truncated=len(row["snippet"])>1600))
+        self.fresh_sources.update(r["source"] for r in results)
         self.search_log[(key,args.page)] = dict(query=key[0],page=args.page,more=start+10<len(ids))
         self.trace.append(dict(operation="evidence",purpose=args.purpose,page=args.page,sources=[(r["source"],r["length"],r["truncated"]) for r in results]))
         return outcome("ok" if results else "unavailable",sources=results,
@@ -304,6 +307,12 @@ class DiscoveryTools(FixtureTools):
 
     def validate_itinerary(self,proposal):
         result = self.reference_error(v.candidate for v in proposal.visits)
+        message = self.context.get("message")
+        if not result and isinstance(message,dict) and message.get("action")=="add":
+            prior = {v["candidate"] for v in self.context["schedule"]["visits"]}
+            if not any(v.candidate not in prior and any(c["source"] in self.fresh_sources
+                       for c in self.venue(v.candidate)["claims"]) for v in proposal.visits):
+                result = outcome("conflict",issue="Research the addition and register a new venue from those results")
         if result:
             self.projection = None
         else:
@@ -312,7 +321,7 @@ class DiscoveryTools(FixtureTools):
                                candidates=[v.candidate for v in proposal.visits]))
         if self.projection:
             from ..adapters.live_trial import LiveTrial
-            if type(self.adapter) is LiveTrial:
+            if isinstance(self.adapter,LiveTrial):
                 self.projection["note"] = self.projection["note"].removeprefix("Synthetic evaluation. ")
             enrich(self,self.projection)
             result["stops"] = [dict(candidate=a["source_id"],matches=a["matched_requests"],

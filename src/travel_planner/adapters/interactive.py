@@ -12,7 +12,7 @@ from collections import deque
 from .live_trial import LiveTrial, public_rows
 from .model import ModelResponseError
 from .search import TavilySearch, SearchError
-from ..application.evaluation_budget import EvaluationBudget
+from ..application.evaluation_budget import EvaluationBudget, OUTPUT
 from ..application.inference_budget import check, cost, LIMITS, RATE, USD, PROJECT, DEVELOPMENT
 from ..config import load_pilot_key, ProviderSettings, HOSTED_MODEL
 from .model_schema import closed, decode
@@ -38,11 +38,13 @@ class DevelopmentBudget(EvaluationBudget):
             check(not db.execute("SELECT 1 FROM trial_calls WHERE settled=0").fetchone())
 
     def reserve(self,operation,payload,inputs=0,outputs=0):
-        check(type(payload) is bytes and 0<len(payload)<=131072)
+        agent = self.slot.arm=="agent"
+        limits = {**OUTPUT,"interview_facts":LIMITS["interview_facts"]} if agent else LIMITS
+        check(type(payload) is bytes and 0<len(payload)<=(512000 if agent else 131072))
         if operation=="research":
             check(inputs==outputs==0)
         else:
-            check(operation in LIMITS and outputs==LIMITS[operation] and 0<inputs<=16000)
+            check(operation in limits and outputs==limits[operation] and 0<inputs<=(80000 if agent else 16000))
         amount = cost(Usage(inputs,0,outputs))
         ticket = uuid4().hex
         with self.ledger.transaction() as db:
@@ -103,6 +105,22 @@ class InteractiveGPT(LiveTrial):
         # No wire content is persisted. The signed ledger records usage and request hashes.
         super().__init__(budget,lambda *a,**kw:None,None)
         self.trace = deque(maxlen=64)
+
+
+class InteractiveAgent(InteractiveGPT):
+    """Live tool loop on the shared development ledger. No fixed study slots."""
+    def __init__(self,budget,places):
+        budget.slot = SimpleNamespace(arm="agent",condition="fresh",session=budget.slot.session,searches=18)
+        super().__init__(budget)
+        self.places = places
+        self.groups = deque(maxlen=1)
+        self.last_result = "untested"
+
+    def research(self,*args,**kwargs):
+        self.last_result = "failed"
+        result = super().research(*args,**kwargs)
+        self.last_result = "authenticated"
+        return result
 
 
 class InteractiveSearch(TavilySearch):
