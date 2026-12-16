@@ -116,8 +116,9 @@ def revise(trips, owner, key, details, plan, report, message, focus=None, *, ver
         dict(source_id=a["source_id"],venue=a["title"],
              hours_quote=a.get("hours_quote"),price_quote=a.get("price_quote")) for a in rows]
     trace = getattr(trips.model,"record_validation",None) if coordinated else None
-    def screened(entries):
-        decisions = [] if trace else None
+    def screened(entries, decisions=None):
+        if trace and decisions is None:
+            decisions = []
         pool = candidates_from(entries,sources,details["baseline"],prefs,requested,
                               nominated_only=coordinated, verify_headings=coordinated,decisions=decisions)
         if trace:
@@ -214,6 +215,27 @@ def revise(trips, owner, key, details, plan, report, message, focus=None, *, ver
         if trace:
             trace(stage="edit_intent",action=intent["intent"] if intent["intent"] in ("other","add","replace","replan","adjust","clarify","swap") else "unknown",
                   targets=len(intent.get("targets",[])), adjustments=len(intent.get("adjustments",[])))
+        if intent["intent"] == "adjust" and not intent.get("adjustments"):
+            intent = consult_stops(trips,message,rows,resolving=True,context={
+                "focused_stop": selected, "trip_start": str(prefs.start),
+                "feedback": "Your adjustment had no operations. Supply the requested operations or clarify. Never guess."})
+            if not intent:
+                return dict(message="The planner is busy. Nothing changed.")
+            if trace:
+                trace(stage="edit_intent",action=intent["intent"],targets=len(intent["targets"]),
+                      adjustments=len(intent.get("adjustments",[])))
+        def fresh_pool(old, existing):
+            topic = intent.get("topic","").strip()
+            if not (topic and topic.casefold() in text and topic.casefold()!=text
+                    and re.fullmatch(r"[^\W\d_]+(?:[ ’'-][^\W\d_]+)*",topic)):
+                topic = ""
+            def check(entries, decisions):
+                pool = screened(entries, decisions)
+                if pool:
+                    details.setdefault("nominations",list(listed)).extend(entries)
+                return pool
+            return research_alternatives(trips,owner,key,version,prefs,old,message,
+                                         visit_context(existing),sources,topic_hint=topic,screen=check)
         if intent["intent"]=="other":
             return dict(message=consult_stops(trips,message,rows,context={"focused_stop":selected}))
         if intent["intent"]=="clarify":
@@ -308,17 +330,10 @@ def revise(trips, owner, key, details, plan, report, message, focus=None, *, ver
                 pool = candidates
                 if fresh:
                     missing = [r for r in requested if not any(r in a["matched_requests"] for a in rows)]
-                    topic = intent.get("topic","").strip()
-                    if (topic and topic.casefold() in text and topic.casefold()!=text
-                            and re.fullmatch(r"[^\W\d_]+(?:[ ’'-][^\W\d_]+)*",topic)):
-                        missing = [topic]
                     target = dict(category="activities" if slot=="Experience" else "food",title=slot,matched_requests=missing)
-                    extra = research_alternatives(trips,owner,key,version,prefs,target,message,
-                                                  visit_context(rows),sources)
-                    if not extra:
-                        break
-                    details.setdefault("nominations",list(listed)).extend(extra)
-                    pool = screened(extra)
+                    pool = fresh_pool(target, rows)
+                    if not pool:
+                        return dict(message="I couldn’t verify a new venue from the search results. Your itinerary is unchanged.")
                 options = []
                 for c in pool:
                     if c.get("provider_unconfirmed") or (c["category"]=="food") != (slot!="Experience") or any(overlaps(c,a) for a in rows):
@@ -346,13 +361,9 @@ def revise(trips, owner, key, details, plan, report, message, focus=None, *, ver
                 old = rows[i-1]
                 fixed = updated[:i-1]+updated[i:]
                 for fresh in ([True] if intent["fresh"] else [False,True]):
-                    if fresh:
-                        extra = research_alternatives(trips,owner,key,version,prefs,old,message,
-                                                      visit_context(rows+updated),sources)
-                        if not extra:
-                            break
-                        details.setdefault("nominations",list(listed)).extend(extra)
-                    pool = screened(extra) if fresh else candidates
+                    pool = fresh_pool(old, rows+updated) if fresh else candidates
+                    if fresh and not pool:
+                        return dict(message="I couldn’t verify a replacement for "+old["title"]+". Nothing changed.")
                     options = []
                     for c in pool:
                         if c.get("provider_unconfirmed") or c["category"]!=old["category"] or any(overlaps(c,a) for a in rows+fixed):

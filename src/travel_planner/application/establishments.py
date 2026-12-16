@@ -104,6 +104,15 @@ def identify(name, source, city, body, kind, entry, sources, *, nominated=False)
     if typed and not (name.startswith(typed[0]) or name.endswith(typed[0])
                       or all(w[:1].isupper() or len(w)<=2 for w in tokens)):
         typed=None
+    # A locality subheading on a dedicated page doesn't end the venue's record.
+    if nominated and subject == label and kind == "heading":
+        lines = source["snippet"].strip().splitlines()
+        if (len(lines) >= 3 and normalized(lines[0].lstrip("# ")) == label
+                and lines[1].startswith("## ") and normalized(lines[1][3:]) == normalized(city.split(",")[0])):
+            paragraph = lines[2].strip()
+            if (not paragraph.startswith(("#","|","*","-")) and
+                    f" {label} " in f" {normalized(paragraph)} " and SIGNAL.search(paragraph)):
+                return "\n".join(lines[:3]),kind
     venue_page=direct(name,city,source)
     if re.search(r"\s+[|–—-]\s+", name) and any(
             TYPE.search(part) and direct(part,city,source)

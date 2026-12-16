@@ -56,7 +56,7 @@ def traveler_preferences(details):
 def agent_prompt():
     return pilot_prompt().replace("using history for references", "using known_trip_details for references") + """
 Assign each preference once. Use a concise noun phrase for a requested experience, even if
-it involves food. Reserve food_preferences for actual dishes, cuisines and food wishes.
+it involves food. Reserve food_preferences for actual dishes, cuisines and food wishes. A request for a restaurant serving a dish belongs there once. Do not duplicate that same wish in requested_activities.
 Keep affordability in budget fields, not food wishes. For corrections cite the superseded phrase in remove.
 The current facts and pending topic replace conversation history. Return only changes supported by
 the latest reply. For occasion, party_description, routine and travel_purpose use a short verbatim

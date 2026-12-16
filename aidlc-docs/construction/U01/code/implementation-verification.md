@@ -354,3 +354,30 @@ Recorded at the publication checkpoint, superseding the earlier pending activati
 Generation recorded 13 initial scheduled stops and up to 14 during repair. A subsequent OpenAI venue-selection request returned HTTP 503. There was no completed browser itinerary, and no live verification of the new swap action. Intermediate counts do not establish that final validation would pass. One reservation remained unresolved at diagnosis. No billing outcome inferred.
 
 Outstanding proposals include improving count interpretation, retaining a validated itinerary through an optional research failure and improving provider error handling. None is included as a completed fix in this checkpoint. Financial reconciliation is separate.
+
+### Module 58 · focused demo corrections
+Updated the coordinated instructions for traveler counting and qualitative budgets. No secondary text parser. Actual GPT interpretation needs live verification. A transient response error during optional selection or review stops further model work, discloses the interruption and continues through existing proposal acceptance, validation and persistence. No retry or automatic settlement. Initial provider failure still stops the preview.
+
+Simulated HTTP 503 at the original selection, review and follow-up selection stages through the provider adapter. A first supplemental fixture returned only previously seen results and did not reach the intended call. With a fresh result, all three cases passed, including a single outstanding hold and no retry. This checks failure handling, not live availability.
+
+Map checks cover a transient city failure followed by a venue hit, street abbreviation and administrative name, with wrong number and wrong city rejected. Alternate lookups can use the original listed name. The browser retains earlier lookup results on a later page failure. Existing throttling, outage stops and uncertain matches remain. No live coverage percentage inferred. The earlier run did not retain per-request map responses.
+
+Module 58 offline regression run passed 511 tests with one dependency warning (seed 5940). JavaScript syntax and diff checks passed. Observed matching served asset and a single conservative reconciliation entry, zero pending at verification. This is not a provider receipt. User-led live checks remain open.
+
+### Module 59 · Dining, admission titles and continuous edits
+
+Module 58 live evidence showed two entries for one museum, six scheduled dining stops without a matching food wish and four edit intents without a proposal. One adjustment lacked operations. Four fresh nominations failed identity, name or table checks. Rejected venue names were unavailable. No billing error established. Saving already used the same working editor but posted a misleading introduction.
+
+The coordinated path normalizes explicit admission ticket suffixes before identity comparison, scopes dining evidence to dedicated listings with an intervening city heading, prioritizes an eligible match per uncovered food preference within meal positions, and asks intake to avoid double classification. Edits can use a public topic for replacements and meal searches. One metered correction is allowed for an empty adjustment and one for a wholly rejected fresh batch using existing evidence. No provider failure retry or automatic application. Removed the redundant editing introduction.
+
+Offline replay with archived sources and one reconstructed restaurant nomination reproduced the rejection before correction. After correction the reduced scheduling replay contained one museum and a matching lunch among 11 stops. This was not a regenerated live trip. Offline suite passed 512 tests before splitting the wire test into ordinary and recovery paths. Final wire suite passed 21 including proposal before saving, saved removal, stale version protection and scoped evidence. JavaScript syntax and whitespace checks passed. A TestClient deprecation warning remains. No paid call, live browser verification, trip mutation or formal acceptance. Full slots, lack of supporting evidence and protected visits can still prevent edits.
+
+### Module 60 · Location verification after reconnection
+
+The previous 8090 run showed zero mapped stops across 13 entries. Twelve reported ambiguous or rejected results and one reported no results. A new public lookup showed same-name cities in two countries and district-level addresses within a broader metropolitan area. The old code also shortened a landmark name. Individual original rejection reasons were unavailable.
+
+Use the existing IANA zone country hint when available for destinations without an explicit country, retain full names and match local administrative labels. Keep uncertain branches separate, retry supported variants and numbered addresses, and display a center and markers as batches return. Explicit assisted research uses the existing allowance and requires cited address evidence plus an external location match. No model-supplied coordinates.
+
+An isolated replay with collected public responses produced 11 pins. After reconnecting, the regular 8090 app served module 60. Opening the existing London itinerary showed loaded tiles, initially three markers and then 11 of 12 distinct locations, one unresolved and none pending. Day 2 showed five markers and All days restored 11. Two historical museum entries share one location. The restaurant with only a similar deli result remained unresolved. This measures displayed coverage, not independent accuracy of every pin or global coverage. The saved trip was not regenerated.
+
+An initial offline test exposed a missing import for optional research. Corrected and retested. Full offline rerun with seed 5940 passed 515 tests with one Starlette TestClient deprecation warning. No live assisted research, paid inference or formal acceptance in this verification. Private trip data and lookup captures excluded from publication.

@@ -987,3 +987,9 @@ U01 Step 8 · Module 56 local offline verification passed (507, one warning). Li
 U01 Step 8 · Module 57 working tree. Offline revision and display checks complete. Live 8090 still on module 56 pending restart and swap verification. No gate advancement.
 
 U01 Step 8 · Module 57 activated and frontend verified. User-led run failed during supplemental venue selection after a corrected traveler count. Live swap, recovery and accounting remain open. See U01/code/implementation-verification.md. Code Generation continues without formal acceptance.
+
+U01 Step 8 · Module 58 active on 8090, frontend matched. Recorded one conservative reconciliation and zero pending at preflight. Offline checks passed. Verify live party count, completed itinerary and map coverage next. No acceptance or stage change.
+
+U01 Step 8 · Module 59 working tree. Dining, admission identity and edit recovery verified offline only. Last confirmed server module 58. Restart and user-led verification pending. No formal stage change.
+
+U01 Step 8 · Module 60 verified on regular 8090. Saved London map displayed 11 of 12 distinct locations and working day filters. One unmatched restaurant. Optional paid research tested offline only. See U01/code/implementation-verification.md. Code Generation remains open.

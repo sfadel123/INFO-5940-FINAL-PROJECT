@@ -587,3 +587,18 @@ Additional observed defects in step 2 affect application/venue_record.py, coordi
 3. Check tests/integration/test_8090_wire.py, offline London replay and regression suite. Record outcomes in U01/code/implementation-verification.md, audit.md and aidlc-state.md. No stage advancement.
 
 4. Update tests/api/test_browser_contracts.py for day-aware accessibility labels after the old global-index assertion failed. Align the offline request text with the two actual museum stops.
+
+### Module 58 · reliability follow-up
+1. Update src/travel_planner/coordinator.py, adapters/interactive.py and web/routes.py for intake instructions, transient interruption handling and safe UI messages.
+2. Update geography/locations.py, geography/preview.py, static/app.js and templates/index.html for bounded map resolution, visibility and build identification.
+3. Exercise tests/integration/test_8090_wire.py, tests/integration/test_8091_transport.py and tests/integration/test_coordinated_mvp.py plus existing financial and regression checks. Document outcomes in U01/code/implementation-verification.md, audit.md and aidlc-state.md. Reconcile only the reviewed snapshot using the existing launcher.
+
+### Module 59 · Focused corrective work in U01
+1. Under src/travel_planner/application update advisor.py, day_plan.py and establishments.py for distinct dining wishes, scoped evidence and admission names.
+2. Update chat_edits.py and working.py for edit research and incomplete operations. Update static/app.js and templates/index.html for continuous editing.
+3. Exercise tests/integration/test_8090_wire.py and replay available evidence offline. Record results in U01/code/implementation-verification.md, aidlc-state.md and audit.md. No stage change.
+
+### Module 60 · Geography correction
+1. Update src/travel_planner/geography/locations.py and preview.py for city, venue, retry and diagnostic handling including saved records.
+2. Connect explicit assisted lookups in src/travel_planner/web/routes.py. Update static/app.js and templates/index.html in that package for progressive mapping.
+3. Verify tests/integration/test_geography.py, saved itinerary and browser output. Record findings in U01/code/implementation-verification.md, audit.md and aidlc-state.md. Publish reviewed changes on the public development branch only.

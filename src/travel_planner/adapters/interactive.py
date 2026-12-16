@@ -190,6 +190,13 @@ class InteractiveGPT(LiveTrial):
         failure.safe_detail = ("I couldn’t read the planner’s reply. Please try the change again."
                                if stage=="structured_output" else
                                "Planning paused. Please check the session before trying again.")
+        failure.transient = (stage in ("create","count") and (
+            isinstance(exc,(httpx.TimeoutException,httpx.TransportError)) or
+            isinstance(exc,httpx.HTTPStatusError) and exc.response.status_code in (429,500,502,503,504)))
+        if failure.transient:
+            failure.safe_detail = ("The planning service is temporarily unavailable. "
+                                   + ("Further requests are paused until the last charge is checked."
+                                      if hold=="reserved" else "Please try again later."))
         return failure
 
 

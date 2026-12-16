@@ -435,7 +435,7 @@ async function buildInterview() {
         const missing=result.plan.unmatched_requests || [];
         const checks=result.plan.day_review?.final_schedule;
         const concerns=checks && (checks.duplicates || checks.empty_days || checks.outstanding);
-        chatLine("Planner", autoMap && !missing.length && concerns ? "I made a partial itinerary. Some visits or gaps still need review. You can ask me to revise it." : autoMap && missing.length ? "I couldn’t confirm coverage for "+missing.join(", ")+". You can ask me to look again." : result.plan.assessment ? [result.plan.assessment.status,...result.plan.assessment.issues,"Keep chatting to change your trip. Save whenever you’re ready."].join(" · ") : "Your itinerary is ready. Want a slower pace or a different activity? Tell me here and we can adjust it.");
+        chatLine("Planner", result.plan.day_review?.interrupted ? result.plan.research_notice : autoMap && !missing.length && concerns ? "I made a partial itinerary. Some visits or gaps still need review. You can ask me to revise it." : autoMap && missing.length ? "I couldn’t confirm coverage for "+missing.join(", ")+". You can ask me to look again." : result.plan.assessment ? [result.plan.assessment.status,...result.plan.assessment.issues,"Keep chatting to change your trip. Save whenever you’re ready."].join(" · ") : "Your itinerary is ready. Want a slower pace or a different activity? Tell me here and we can adjust it.");
         confirmInterview.hidden = true;
     } catch (error) {
         if (revision !== tripRevision) return;
@@ -758,7 +758,7 @@ function startEditing(trip) {
     confirmInterview.hidden = true;
     newConversation.hidden = false;
     const name = trip.destination || trip.data.get("destination") || "your trip";
-    chatLine("Planner", "You’re editing " + name + " (" + trip.data.get("start") + " to " +
+    if (!autoMap) chatLine("Planner", "You’re editing " + name + " (" + trip.data.get("start") + " to " +
         trip.data.get("end") + "). What would you like to change? You can move a stop, adjust your activity budget or tell me how you’d like to change the trip.");
     messageInput.focus();
     messageInput.scrollIntoView({block: "center"});
@@ -1468,18 +1468,121 @@ function addGeography(card, trip, endpoint) {
         page=0;
         checks.clear();
         map = undefined;
-        output.textContent = "Looking up public venues…";
+        output.replaceChildren();
         try {
             pausedMaps.delete(trip.trip_id);
             lookupPermissions.add(trip.trip_id);
-            let result;
+            let result, redraw;
+            const progress = historyElement("p","Locating public stops…",output);
+            const renderMap = async () => {
+                if (!result.center && !result.places.length) return;
+                if (map) {
+                    if (redraw && (!current || current.view==="Map")) redraw();
+                    return;
+                }
+            try {
+                await loadLeaflet();
+                if(stale() || controller.signal.aborted) return;
+                const surface = historyElement("div", "", output);
+                output.prepend(surface);
+                surface.className = "venue-map";
+                map = L.map(surface);
+                const center=result.center || result.places[0];
+                map.setView([center.latitude,center.longitude],12);
+                const observer=new ResizeObserver(()=>{
+                    if (surface.isConnected && surface.clientWidth && map) map.invalidateSize({pan:false});
+                    else if (!surface.isConnected) observer.disconnect();
+                });
+                observer.observe(surface);
+                if(current) current.dispose=()=>{controller?.abort();observer.disconnect();map?.remove();};
+                L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+                    maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+                }).addTo(map);
+                const filter = historyElement("select","", historyElement("label","Map day",output));
+                const days = [...new Set(trip.plan.activities.map(a=>a.starts_at.slice(0,10)))];
+                filter.add(new Option("All days",""));
+                for (const day of days) filter.add(new Option(day,day));
+                if(active) filter.parentElement.hidden=true;
+                const legend=el("div","",output);
+                legend.className="tags";
+                surface.after(legend);
+                for(const kind of new Set(trip.plan.activities.map(kindOf))) {
+                    const tag=el("span",kind,legend);
+                    tag.dataset.kind=kind;
+                    tag.prepend(symbol(kind));
+                }
+                const markers = L.layerGroup().addTo(map);
+                const draw = () => {
+                    let chosen;
+                    map.invalidateSize();
+                    markers.clearLayers();
+                    const points = [];
+                    const visible = result.places.filter(p => !filter.value || p.day === filter.value);
+                    for (const place of visible) {
+                        if (result.duplicates?.[place.number] && visible.some(p=>p.number===result.duplicates[place.number])) continue;
+                        const point = [place.latitude,place.longitude];
+                        const a=trip.plan.activities[place.number-1];
+                        const kind=kindOf(a);
+                        const label=document.createElement("div");
+                        el("strong",place.name,label);
+                        if(place.meeting_address) el("p","Meeting point · "+place.meeting_address,label);
+                        el("p",pretty(place.day)+" · "+a.starts_at.slice(11,16)+" · "+kind+" · "+stopPrice(a,trip.plan),label);
+                        el("small","Approximate location · ",label);
+                        historyLink("Directions","https://www.openstreetmap.org/directions?to="+encodeURIComponent(point.join(",")),label);
+                        if(current) action(label,"View activity",()=>{
+                            current.show("Itinerary",place.day);
+                            const card=current.cards[place.number-1];
+                            card.closest("ol").parentElement.hidden=false;
+                            card.closest(".day-block").querySelector(".day-heading").setAttribute("aria-expanded","true");
+                            card.focus();
+                        });
+                        const pin=document.createElement("span");
+                        pin.dataset.kind=kind;
+                        pin.append(symbol(kind));
+                        el("b",String(numbers[place.number-1]),pin);
+                        const icon=L.divIcon({className:"ws-pin",iconSize:[36,36],html:pin});
+                        const marker=L.marker(point,{icon,title:place.name,alt:place.name}).addTo(markers).bindPopup(label);
+                        if(current?.selected===place.number) chosen=marker;
+                        points.push(point);
+                    }
+                    if (points.length) map.fitBounds(points,{padding:[20,20],maxZoom:15});
+                    else map.setView([center.latitude,center.longitude],12);
+                    if(chosen) chosen.openPopup();
+                    empty.textContent=current?.selected && !chosen?"Selected stop has no map match yet.":"No map matches for this day.";
+                    empty.hidden=Boolean(points.length) && !(current?.selected && !chosen);
+                    if(current) current.selected=null;
+                };
+                const empty = historyElement("p","No confirmed matches for this day.",output);
+                filter.onchange = draw;
+                if(current) current.draw=day=>{filter.value=day;draw();};
+                redraw = draw;
+                if(!active) draw();
+                else if(current.view==="Map") current.draw(current.day);
+            } catch {
+                historyElement("p", "Interactive map unavailable. The venue links above are still available.", output);
+            }
+            };
+            if (autoMap) {
+                const city = await exchange(endpoint+"/geography", {
+                    token, expected_version:version, request_id:crypto.randomUUID(), center_only:true
+                },controller.signal);
+                if (stale()) return;
+                if (city.interrupted) throw new Error("Map service unavailable. Try again later.");
+                if (city.center) { result=city; await renderMap(); }
+            }
             const queue=[0];
             while(queue.length) {
                 page=queue.shift();
                 if (stale() || controller.signal.aborted) return;
-                result = await exchange(endpoint + "/geography", {
-                    token, page, expected_version:version, request_id:crypto.randomUUID(),
-                },controller.signal);
+                try {
+                    result = await exchange(endpoint + "/geography", {
+                        token, page, expected_version:version, request_id:crypto.randomUUID(),
+                    },controller.signal);
+                } catch (error) {
+                    if (!result?.diagnostics || controller.signal.aborted || stale()) throw error;
+                    result.interrupted=true;
+                    break;
+                }
                 if (stale()) return;
                 controller.signal.throwIfAborted();
                 for (const entry of result.diagnostics || []) {
@@ -1487,7 +1590,7 @@ function addGeography(card, trip, endpoint) {
                 }
                 const pins=new Set(result.places.map(p=>p.number));
                 const pending=[...checks.values()].filter(x=>x==="pending").length;
-                output.textContent="Located "+result.resolved+" of "+result.eligible+" · "+pending+" pending";
+                progress.textContent="Located "+result.resolved+" of "+result.eligible+" · "+pending+" pending";
                 current?.cards.forEach((card,index)=>{
                     const n=index+1, badge=card.querySelector(".location-status");
                     if(!badge) return;
@@ -1497,6 +1600,7 @@ function addGeography(card, trip, endpoint) {
                         pins.has(n)?"On map":status==="pending"?"Pending":"Unresolved";
                     badge.setAttribute("aria-label",badge.textContent+" · "+trip.plan.activities[index].title);
                 });
+                await renderMap();
                 if(result.interrupted) break;
                 if(page+1<result.pages) queue.push(page+1);
                 else if(page+1===result.pages) {
@@ -1504,7 +1608,7 @@ function addGeography(card, trip, endpoint) {
                 }
             }
             cancel.hidden=true;
-            output.replaceChildren();
+            progress.remove();
             if(current) {
                 for(const [day,chip] of current.weather) {
                     chip.textContent=result.outside_forecast?"Outside forecast window":"Weather unavailable";
@@ -1518,10 +1622,31 @@ function addGeography(card, trip, endpoint) {
                 " unresolved · "+pending+" pending",output);
             const fallback = historyElement("details","",output);
             historyElement("summary", "Venue links · unlocated or unchecked stops", fallback);
+            if(autoMap && result.unknown.length && !result.interrupted)
+                historyElement("p","Research location uses a web search and may use one GPT request from the project allowance.",fallback);
             for (const name of result.unknown) {
                 const number=parseInt(name,10);
                 const line=historyElement("p",(numbers[number-1]?name.replace(/^\d+/,mapLabel(number)):name)+" · "+(checks.get(number)||"No public source"),fallback);
                 const a=trip.plan.activities[number-1];
+                if(autoMap && a && !result.interrupted && !a.pickup_only && !a.meeting_address && checks.has(number)) {
+                    const retry=historyElement("button","Research location",line);
+                    retry.type="button";
+                    retry.onclick=async()=>{
+                        if(stale() || button.disabled) return;
+                        retry.disabled=button.disabled=true;
+                        try {
+                            const response=await exchange(endpoint+"/geography",{
+                                token,expected_version:version,research_stop:number,request_id:crypto.randomUUID()
+                            },controller.signal);
+                            if(stale()) return;
+                            if (response.located) {
+                                button.disabled=false;
+                                button.click();
+                            } else retry.textContent="No confirmed address found";
+                        } catch(error) { retry.textContent=error.message; }
+                        finally { if (!stale() && retry.isConnected) button.disabled=false; }
+                    };
+                }
                 if(a?.venue_url) historyLink(" · Venue page",a.venue_url,line);
             }
             for (const place of result.places) {
@@ -1534,6 +1659,7 @@ function addGeography(card, trip, endpoint) {
                         historyLink("Venue website",place.checked_website,holder);
                         stop.querySelector(".page-status")?.remove();
                     }
+                    if (place.address_source) historyLink("Address source",place.address_source,holder);
                     if (place.listing) historyLink(place.precision==="address"?"View street address on OpenStreetMap":place.checked_website ? " · View place on OpenStreetMap" : "View place on OpenStreetMap",place.listing,holder);
                     historyLink(" · Get directions","https://www.openstreetmap.org/directions?to="+
                         encodeURIComponent(place.latitude+","+place.longitude),holder);
@@ -1622,88 +1748,10 @@ function addGeography(card, trip, endpoint) {
                     nearbyResult.textContent = names.join(" · ") || "No located venues within this radius.";
                 }, () => { nearbyResult.textContent = "Location unavailable."; }, {timeout: 8000});
             };
-            try {
-                await loadLeaflet();
-                if(!output.isConnected || (active && current!==board)) return;
-                const surface = historyElement("div", "", output);
-                output.prepend(surface);
-                surface.className = "venue-map";
-                map = L.map(surface);
-                const center=result.center || result.places[0];
-                map.setView([center.latitude,center.longitude],12);
-                const observer=new ResizeObserver(()=>{
-                    if (surface.isConnected && surface.clientWidth && map) map.invalidateSize({pan:false});
-                    else if (!surface.isConnected) observer.disconnect();
-                });
-                observer.observe(surface);
-                if(current) current.dispose=()=>{controller?.abort();observer.disconnect();map?.remove();};
-                L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-                    maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-                }).addTo(map);
-                const filter = historyElement("select","", historyElement("label","Map day",output));
-                const days = [...new Set(trip.plan.activities.map(a=>a.starts_at.slice(0,10)))];
-                filter.add(new Option("All days",""));
-                for (const day of days) filter.add(new Option(day,day));
-                if(active) filter.parentElement.hidden=true;
-                const legend=el("div","",output);
-                legend.className="tags";
-                surface.after(legend);
-                for(const kind of new Set(trip.plan.activities.map(kindOf))) {
-                    const tag=el("span",kind,legend);
-                    tag.dataset.kind=kind;
-                    tag.prepend(symbol(kind));
-                }
-                const markers = L.layerGroup().addTo(map);
-                const draw = () => {
-                    let chosen;
-                    map.invalidateSize();
-                    markers.clearLayers();
-                    const points = [];
-                    for (const place of result.places.filter(p => !filter.value || p.day === filter.value)) {
-                        const point = [place.latitude,place.longitude];
-                        const a=trip.plan.activities[place.number-1];
-                        const kind=kindOf(a);
-                        const label=document.createElement("div");
-                        el("strong",place.name,label);
-                        if(place.meeting_address) el("p","Meeting point · "+place.meeting_address,label);
-                        el("p",pretty(place.day)+" · "+a.starts_at.slice(11,16)+" · "+kind+" · "+stopPrice(a,trip.plan),label);
-                        el("small","Approximate location · ",label);
-                        historyLink("Directions","https://www.openstreetmap.org/directions?to="+encodeURIComponent(point.join(",")),label);
-                        if(current) action(label,"View activity",()=>{
-                            current.show("Itinerary",place.day);
-                            const card=current.cards[place.number-1];
-                            card.closest("ol").parentElement.hidden=false;
-                            card.closest(".day-block").querySelector(".day-heading").setAttribute("aria-expanded","true");
-                            card.focus();
-                        });
-                        const pin=document.createElement("span");
-                        pin.dataset.kind=kind;
-                        pin.append(symbol(kind));
-                        el("b",String(numbers[place.number-1]),pin);
-                        const icon=L.divIcon({className:"ws-pin",iconSize:[36,36],html:pin});
-                        const marker=L.marker(point,{icon,title:place.name,alt:place.name}).addTo(markers).bindPopup(label);
-                        if(current?.selected===place.number) chosen=marker;
-                        points.push(point);
-                    }
-                    if (points.length) map.fitBounds(points,{padding:[20,20],maxZoom:15});
-                    else map.setView([center.latitude,center.longitude],12);
-                    if(chosen) chosen.openPopup();
-                    empty.textContent=current?.selected && !chosen?"Selected stop has no map match yet.":"No map matches for this day.";
-                    empty.hidden=Boolean(points.length) && !(current?.selected && !chosen);
-                    if(current) current.selected=null;
-                };
-                const empty = historyElement("p","No confirmed matches for this day.",output);
-                filter.onchange = draw;
-                if(current) current.draw=day=>{filter.value=day;draw();};
-                if(!active) draw();
-                else if(current.view==="Map") current.draw(current.day);
-            } catch {
-                historyElement("p", "Interactive map unavailable. The venue links above are still available.", output);
-            }
         } catch (error) {
             if (stale()) return;
             if (current) for(const chip of current.weather.values()) chip.textContent="Weather unavailable · Retry in Map";
-            output.textContent = controller.signal.aborted ? "Lookup stopped. Remaining venues were not checked." : error.message;
+            historyElement("p", controller.signal.aborted ? "Lookup stopped. Remaining venues were not checked." : error.message,output);
             button.textContent="Resume lookup";
         } finally {
             cancel.hidden=true;

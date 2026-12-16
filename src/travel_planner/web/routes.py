@@ -196,6 +196,11 @@ class WorkingVersion(Selection):
     page: int = Field(default=0, ge=0, le=100)
 
 
+class MapSelection(WorkingVersion):
+    center_only: bool = False
+    research_stop: int | None = Field(default=None,ge=1)
+
+
 class WorkingEdit(WorkingVersion):
     message: str = Field(min_length=1, max_length=2000)
     focus: str | None = Field(default=None, max_length=64)
@@ -329,7 +334,7 @@ def sample_routes(trips, *, places=None, forecasts=None, routing=None):
             except InterruptedError:
                 return
             except (ModelResponseError, SearchError, ValueError, KeyError) as exc:
-                event = {"type": "error", "message": str(exc)}
+                event = {"type": "error", "message": getattr(exc,"safe_detail",str(exc))}
             except Exception:
                 event = {"type": "error", "message": "Preview interrupted. Try again."}
             if not stopped.is_set():
@@ -605,7 +610,7 @@ def sample_routes(trips, *, places=None, forecasts=None, routing=None):
         try:
             plan, trip_id = trips.preview(identity, details.model_dump())
         except (ModelResponseError, SearchError) as exc:
-            raise HTTPException(503, str(exc)) from exc
+            raise HTTPException(503, getattr(exc,"safe_detail",str(exc))) from exc
         except (ValueError, KeyError) as exc:
             raise HTTPException(422, str(exc)) from exc
         return {"trip_id": trip_id, "version": 0, "plan": plan}
@@ -800,9 +805,19 @@ def sample_routes(trips, *, places=None, forecasts=None, routing=None):
         return row,details,plan
 
     @routes.post("/trips/{trip_id}/geography")
-    def geography(request: Request, trip_id: str, selection: WorkingVersion):
-        _,details,plan = working(owner(request),trip_id,selection)
-        return public_geography(plan,details,places,forecasts,selection.page,routing)
+    def geography(request: Request, trip_id: str, selection: MapSelection):
+        identity = owner(request)
+        _,details,plan = working(identity,trip_id,selection)
+        if selection.research_stop is not None:
+            from ..geography.preview import research_location
+            if getattr(trips.model,"current_intake",False) is not True or trips.cached_only or not trips.search:
+                raise HTTPException(409,"Location research unavailable.")
+            try:
+                return research_location(trips,places,identity,trip_id,selection.expected_version,
+                                         details,plan,selection.research_stop)
+            except (VersionConflict,ModelResponseError,SearchError) as exc:
+                raise HTTPException(409,"Location research stopped. Check trip version and allowance.") from exc
+        return public_geography(plan,details,places,forecasts,selection.page,routing,center_only=selection.center_only)
 
     @routes.post("/trips/{trip_id}/draft")
     def draft(request: Request, trip_id: str, change: WorkingEdit):

@@ -44,6 +44,28 @@ _public_lock = Lock()
 _last_request = float("-inf")
 
 
+def zone_country(zone):
+    """Country hint only for a named IANA zone, never inferred from venue text."""
+    from zoneinfo import TZPATH
+    from pathlib import Path
+    for root in TZPATH:
+        try:
+            with (Path(root)/"zone.tab").open(encoding="utf-8") as table:
+                for line in table:
+                    parts = line.strip().split("\t")
+                    if len(parts)>=3 and parts[2]==zone:
+                        return parts[0].lower()
+        except OSError:
+            continue
+    return ""
+
+
+def street_part(address):
+    import re
+    parts = address.split(",")
+    return next((s.strip() for s in parts if re.search(r"\d",s) and " " in s.strip()), parts[0].strip())
+
+
 class PublicPlaces:
     """Bounded Nominatim queries for named, sourced public venues."""
 
@@ -58,7 +80,7 @@ class PublicPlaces:
     def cached_exact(self, name, destination, address=""):
         return self.lookup(name, destination, cached_only=True, address=address)
 
-    def lookup(self, name, destination, *, cached_only=False, address="", alternate=False, diagnostic=None, meeting=False, local_names=(), address_only=False):
+    def lookup(self, name, destination, *, cached_only=False, address="", alternate=False, diagnostic=None, meeting=False, local_names=(), address_only=False, region="", researched_address=""):
         global _last_request
         from time import monotonic, sleep
         from ..application.research import normalized
@@ -66,12 +88,17 @@ class PublicPlaces:
 
         city, _, country = destination.partition(",")
         aliases = {normalized(city)}
-        aliases.update(self.city_names.get(normalized(destination),()))
+        scope = normalized(destination), region
+        aliases.update(self.city_names.get(scope,()))
         if not normalized(city):
             return None
         center = name == destination
         original = name
-        key = normalized(name) if not meeting else "@meeting", normalized(destination), normalized(address)
+        key = normalized(name) if not meeting else "@meeting", scope, normalized(address)
+        # A corroborated street may refine a search, never change the saved visit.
+        if researched_address and not address:
+            address = researched_address
+            address_only = True
         name = re.split(r"\s+[–—]\s+",name)[0]
         # Parentheses usually qualify the venue (street, branch or type).
         # They are never sufficient evidence of identity on their own.
@@ -80,11 +107,13 @@ class PublicPlaces:
             return None
         qualifier = normalized(name.partition("(")[2].partition(")")[0])
         names = {normalized(name), normalized(base)}
-        names.update(re.sub(r"\s+(?:di|de|of|in) "+re.escape(alias)+r"$","",n)
-                     for n in list(names) for alias in aliases)
         names.update(normalized(n) for n in local_names if n)
+        names.update(n.removeprefix("the ") for n in list(names))
         short = base
-        street = address.partition(",")[0].strip()
+        street = street_part(address)
+        def street_key(value):
+            # Only expand terminal street types, never parts of venue names.
+            return re.sub(r"\bst(?= (?:\d+\w*)$|$)", "street", normalized(value))
         if meeting or address_only:
             if not address or not re.search(r"\d",address):
                 return None
@@ -104,6 +133,8 @@ class PublicPlaces:
             if cached_only:
                 return None
             query = destination if center else short + ", " + destination
+            if not center and not meeting and not address_only and normalized(short).endswith(" "+normalized(city)) and not country:
+                query = short
             miss = self.misses.get((key,normalized(query)))
             if miss and monotonic() - miss[0] < 900:
                 if diagnostic is not None:
@@ -121,33 +152,43 @@ class PublicPlaces:
                 "q": query, "format": "jsonv2", "limit": 5,
                 "accept-language": "en", "namedetails": 1, "extratags": 1, "addressdetails": 1,
             })
+            if diagnostic is not None and results == {"transient": True} and center:
+                diagnostic.update(status="city unavailable")
             if diagnostic is not None and isinstance(results, list):
                 diagnostic.update(results=len(results), status="no results" if not results else "ambiguous or rejected")
             found = {}
+            reason = "no results"
             for candidate in results if isinstance(results, list) else []:
                 try:
+                    reason = "invalid place data"
                     labels = candidate["display_name"].split(",")
                     addr = candidate.get("address") or {}
                     cities = {normalized(addr[k]) for k in ("city","town","village","municipality") if addr.get(k)}
+                    reason = "outside destination"
+                    if region and addr.get("country_code") and addr["country_code"].lower()!=region:
+                        continue
                     if center:
                         if candidate.get("addresstype", candidate.get("type")) not in ("city","town","municipality"):
                             continue
                         city_names = {normalized(candidate.get("name") or labels[0])}
                         city_names.update(normalized(v) for k,v in (candidate.get("namedetails") or {}).items()
-                                          if k.startswith("name") and isinstance(v,str))
+                                          if (k.startswith("name") or k=="_place_name") and isinstance(v,str))
                         if not city_names.intersection(aliases):
                             continue
-                    elif not aliases.intersection(cities or {normalized(x) for x in labels[1:]}):
+                    elif not aliases.intersection(cities | {normalized(x) for x in labels[1:]} |
+                            {normalized(addr[k]) for k in ("municipality","city","borough","city_district") if addr.get(k)}):
                         continue
                     if country and normalized(country) not in {normalized(x) for x in labels[1:] + list(addr.values())}:
                         continue
                     variants = {normalized(v) for k,v in (candidate.get("namedetails") or {}).items()
                                 if k.startswith(("name", "alt_name", "official_name")) and isinstance(v,str)}
                     variants.add(normalized(candidate.get("name") or labels[0]))
+                    variants.update(n.removeprefix("the ") for n in list(variants))
                     words = lambda s: sorted(w for w in s.split() if w not in ("the","of","de","di","del","dell","la","le"))
                     reordered = any(len(words(a))>=2 and words(a)==words(b) for a in names for b in variants)
                     kind = candidate.get("type","")
                     category = candidate.get("category") or candidate.get("class")
+                    reason = "unrelated feature type"
                     if category in ("highway","railway","public_transport") or (category=="boundary" and not center) or kind in (
                             "bus_stop","tram_stop","station","platform","parking","pedestrian","subway_entrance","road","residential"):
                         continue
@@ -157,26 +198,32 @@ class PublicPlaces:
                         re.sub(r"^(?:cafe|restaurant|bistro) ","",v)==brand for v in variants))
                     road = normalized(addr.get("road") or addr.get("pedestrian") or "")
                     number = normalized(addr.get("house_number") or "")
-                    exact_address = bool(road and number and normalized(street) in (road+" "+number, number+" "+road))
+                    road = street_key(road)
+                    exact_address = bool(road and number and street_key(street) in (road+" "+number, number+" "+road))
                     identity = bool(names.intersection(variants) or reordered or brand_match)
                     precision = "venue"
+                    reason = "address not confirmed"
                     if meeting or (address_only and not identity):
                         if not exact_address:
                             continue
                         precision = "meeting" if meeting else "address"
                     elif not center and not identity:
+                        reason = "venue name mismatch"
                         continue
                     location = normalized(candidate["display_name"]+" "+" ".join(variants))
+                    reason = "branch mismatch"
                     if not meeting and qualifier and not re.search(r"\b"+re.escape(qualifier)+r"\b",location):
                         if not (kind=="museum" and qualifier.endswith(" museum")):
                             continue
+                    reason = "street mismatch"
                     if address and not meeting and addr.get("road"):
-                        road = normalized(addr["road"])
-                        if road and f" {road} " not in f" {normalized(address)} ":
+                        if road and not exact_address and f" {road} " not in f" {normalized(address)} ":
                             continue
                         if addr.get("house_number") and re.search(r"\d",street):
+                            reason = "house number mismatch"
                             if not set(number.split()).issubset(normalized(street).split()):
                                 continue
+                    reason = "invalid coordinates"
                     tags = candidate.get("extratags") or {}
                     website = None if precision!="venue" else validated_url(tags.get("website") or tags.get("contact:website"))
                     lat, lon = float(candidate["lat"]), float(candidate["lon"])
@@ -184,7 +231,11 @@ class PublicPlaces:
                     listing = None
                     if candidate.get("osm_type") in ("node", "way", "relation") and str(candidate.get("osm_id","")).isdigit():
                         listing = f"https://www.openstreetmap.org/{candidate['osm_type']}/{candidate['osm_id']}"
-                    found[lat,lon] = dict(name=original, listing=listing, latitude=lat, longitude=lon,
+                    if not center and any(distance_miles((lat,lon),other)<0.02 and
+                                          hit["_identity"]==(kind,normalized(labels[0]),road,number)
+                                          for other,hit in found.items()):
+                        continue
+                    found[lat,lon] = dict(_identity=(kind,normalized(labels[0]),road,number),name=original, listing=listing, latitude=lat, longitude=lon,
                                           source="OpenStreetMap", precision=precision, approximate=True, _website=website)
                     if center:
                         found[lat,lon]["_city_names"] = sorted(city_names)
@@ -194,16 +245,20 @@ class PublicPlaces:
                 if len(self.cache) >= 256:
                     self.cache.pop(next(iter(self.cache)))
                 match = next(iter(found.values()))
+                match.pop("_identity",None)
                 if center:
                     if len(self.city_names)>=256:
                         self.city_names.pop(next(iter(self.city_names)))
-                    self.city_names[normalized(destination)] = match.pop("_city_names")
+                    self.city_names[scope] = match.pop("_city_names")
                 self.cache[key] = (monotonic(), match)
                 return self.cache[key][1]
             if isinstance(results,list):
                 if len(self.misses) >= 512:
                     self.misses.pop(next(iter(self.misses)))
-                self.misses[key,normalized(query)] = (monotonic(),"ambiguous or rejected" if results else "no results")
+                status = "multiple plausible locations" if found else reason
+                if diagnostic is not None:
+                    diagnostic.update(status=status)
+                self.misses[key,normalized(query)] = (monotonic(),status)
         return None
 
 
@@ -217,7 +272,11 @@ def fetch_public_json(endpoint, params):
         query = Request(endpoint + "?" + urlencode(params),
                         headers={"User-Agent": "INFO-5940-Cultural-Travel-Planner/1.0",
                                  "Accept": "application/json"})
-        with build_opener(NoRedirect()).open(query, timeout=4) as response:
+        with build_opener(NoRedirect()).open(query, timeout=10) as response:
             return json.loads(response.read(256 * 1024))
-    except (OSError, ValueError):
+    except (OSError, ValueError) as exc:
+        # A transient failure of an optional city-name lookup should not
+        # discard venue queries. Never continue on throttling or denial.
+        if isinstance(exc,TimeoutError) or getattr(exc,"code",None) in (500,502,503,504):
+            return {"transient": True}
         return None

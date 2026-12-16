@@ -34,7 +34,7 @@ MESSAGE = ("Two adults visiting Bristol June 10 to June 12, 2030. We want museum
 PORT=8187
 
 
-def rehearsal(tmp_path, monkeypatch, turns=None):
+def rehearsal(tmp_path, monkeypatch, turns=None, outage=None, repair=False):
     from test_coordinated_mvp import Sources
     from travel_planner.main import _assemble
     from travel_planner.geography.locations import PublicPlaces
@@ -44,6 +44,9 @@ def rehearsal(tmp_path, monkeypatch, turns=None):
     operations=[]
     def search(query):
         operations.append("search")
+        if outage and "day_review" in operations:
+            return [dict(title="Blue Bistro",url="https://example.org/blue",
+                         content="Blue Bistro serves lunch and dinner with seasonal vegetables.")]
         if "gnocchi di patate" in query and "restaurants" in query: operations.append("dish")
         if "restaurants" in query and "gnocchi" not in query and "dumplings" not in query: operations.append("general")
         assert "unapproved expansion" not in query
@@ -70,8 +73,14 @@ def rehearsal(tmp_path, monkeypatch, turns=None):
             sources=json.loads(body["input"][1]["content"])["sources"]
             data=dict(venues=[dict(source_id=k,venue=v["title"],detail_quote=v["snippet"].split(". ")[0].rstrip(".")+".",
                        estimate_minutes=60) for k,v in sources.items()][:fmt["schema"]["properties"]["venues"]["maxItems"]])
+            if repair and len(sources)==1 and next(iter(sources.values()))["title"]=="Harbor Gallery":
+                if "repair-venue" not in operations:
+                    data["venues"][0]["venue"]="Unsupported Gallery"
+                    operations.append("repair-venue")
+                else:
+                    assert "missing_name_in_source" in json.dumps(body["input"])
         elif name=="day_review":
-            data=dict(findings=[],research=[])
+            data=dict(findings=[],research=["meals"] if outage else [])
         else:
             assert name=="schedule_edits"
             stops=json.loads(body["input"][1]["content"])["stops"]
@@ -88,11 +97,14 @@ def rehearsal(tmp_path, monkeypatch, turns=None):
             if request=="Remove the first two stops.":
                 data["resolution"]=dict(intent="adjust",targets=[],topic="",fresh=False,adjustments=[
                     dict(action="remove",target=i,day="",minute=-1) for i in (1,2)])
+                if repair and "feedback" not in json.loads(body["input"][1]["content"])["context"]:
+                    data["resolution"]["adjustments"]=[]
+                    operations.append("repair-operation")
         return json.dumps(encode_fixture(fmt["schema"],data))
     monkeypatch.setattr(launcher,"ROOT",tmp_path)
     monkeypatch.setattr(link_availability,"fetch_status",lambda *a,**kw:(None,None))
     monkeypatch.setenv("TRAVEL_REQUIRE_AUTHENTICATED","1")
-    trips,_,_=wire(tmp_path,monkeypatch,adapter=InteractiveGPT,reply=reply,search=search)
+    trips,_,_=wire(tmp_path,monkeypatch,case=outage or "ok",adapter=InteractiveGPT,reply=reply,search=search)
     model=trips.model
     def places(url,params):
         operations.append("lookup")
@@ -104,9 +116,10 @@ def rehearsal(tmp_path, monkeypatch, turns=None):
     return launcher.protect(app,port=PORT),model,operations
 
 
-def test_guest_journey(tmp_path,monkeypatch):
+@pytest.mark.parametrize("repair",[False,True])
+def test_guest_journey(tmp_path,monkeypatch,repair):
     from fastapi.testclient import TestClient
-    app,model,ops=rehearsal(tmp_path,monkeypatch)
+    app,model,ops=rehearsal(tmp_path,monkeypatch,repair=repair)
     events=[]
     record=model.record_validation
     def capture(**event):
@@ -162,6 +175,7 @@ def test_guest_journey(tmp_path,monkeypatch):
         assert "Harbor Gallery" in client.get("/sample/saved").text
         edit=dict(message="Remove the first two stops.",request_id="compound",expected_version=1)
         changed=client.post(path+"/draft",json=edit).json()
+        assert ops.count("repair-operation")==ops.count("repair-venue")==int(repair)
         assert len(changed["plan"]["activities"])==len(draft["plan"]["activities"])-2
         question=dict(message="Which gallery is included?",request_id="question",expected_version=1,token=changed["token"])
         assert "gallery" in client.post(path+"/draft",json=question).json()["message"]
@@ -376,3 +390,47 @@ def test_confirmed_dish_expansion_is_separate_from_general_dining(tmp_path,monke
         stream=client.post("/sample/interview/preview",json={"draft_id":intake["draft_id"]})
         assert json.loads(stream.text.splitlines()[-1]).get("plan")
         assert "dish" in ops and "general" in ops
+
+
+@pytest.mark.parametrize("point",["initial","review","supplement"])
+def test_provider_interruption_does_not_retry_or_lose_valid_schedule(tmp_path,monkeypatch,point):
+    from fastapi.testclient import TestClient
+    calls=[]
+    def outage(body):
+        name=body["text"]["format"]["name"]
+        assert "outage" not in calls
+        fail=(point=="initial" and name=="live_venues" or
+              point=="review" and name=="day_review" or
+              point=="supplement" and name=="live_venues" and "day_review" in calls)
+        calls.append("outage" if fail else name)
+        return fail
+    app,model,ops=rehearsal(tmp_path,monkeypatch,outage=outage)
+    origin=f"http://127.0.0.1:{PORT}"
+    with TestClient(app,base_url=origin,headers={"origin":origin}) as client:
+        client.get("/sample/session")
+        intake=client.post("/sample/interview",json={"message":MESSAGE}).json()
+        stream=client.post("/sample/interview/preview",json={"draft_id":intake["draft_id"]})
+        result=json.loads(stream.text.splitlines()[-1])
+        assert calls[-1]=="outage",calls
+        assert model.budget.totals()["pending"]==1
+        assert "PRIVATE" not in stream.text and "Reservation status" not in stream.text
+        if point=="initial":
+            assert result["type"]=="error" and "temporarily unavailable" in result["message"]
+        else:
+            assert result["type"]=="result",result.get("message")
+            assert result["plan"]["activities"] and result["plan"]["day_review"]["interrupted"]
+            assert "paused" in result["plan"]["research_notice"]
+
+
+def test_admission_and_scoped_dining():
+    from test_coordinated_mvp import trip,SampleTrips
+    from travel_planner.application.day_plan import candidates_from
+    prefs=SampleTrips._preferences(dict(trip(),destination="Bristol",food_preferences=["potato dumplings","lentils"]))
+    sources={
+        "culture-1":dict(title="River Museum Entry Tickets",snippet="River Museum Entry Tickets. Visit the permanent collection.",url="https://example.org/tickets"),
+        "culture-2":dict(title="River Museum",snippet="River Museum displays paintings.",url="https://example.org/museum"),
+        "meal-3":dict(title="Blue Finch, Bristol | Guide",snippet="# Blue Finch\n## Bristol\nBlue Finch restaurant serves potato dumplings for lunch.\n## Other Pub\nOther Pub serves lentils.",url="https://example.org/finch")}
+    entries=[dict(source_id=k,venue=s["title"].split(",")[0]) for k,s in sources.items()]
+    rows=candidates_from(entries,sources,[],prefs,[],verify_headings=True,nominated_only=True)
+    assert sorted(r["title"] for r in rows)==["Blue Finch","River Museum"]
+    assert next(r for r in rows if r["category"]=="food")["food_matches"]==["potato dumplings"]

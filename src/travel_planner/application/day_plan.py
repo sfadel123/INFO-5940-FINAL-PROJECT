@@ -474,6 +474,10 @@ def candidates_from(entries, sources, baseline, preferences, requests, *, discov
             decision["evidence"] = "supported"
             row["_decision"] = decision
         row["title"] = clean(name)
+        if nominated_only and not food:
+            venue = re.sub(r"(?i)\s+(?:entry|admission|entrance) tickets?$", "", row["title"])
+            if venue != row["title"] and specific(venue, city, local_text, False):
+                row["title"] = venue
         row["_scope"] = local_text
         from ..currency.offers import scope_price
         scope_price(row,local_text,preferences)
@@ -669,6 +673,16 @@ def layout(preferences, candidates, sources, owner, trip_id, retrieved, rates, r
         # Follow-up batches append to the pool. Keep confirmed traveler requests
         # ahead of unrelated options, preserving nomination order within groups.
         ranked.sort(key=lambda a: (a.get("_suggestion")!="prefer", not a["matched_requests"], a["_rank"]))
+        # Promote one supported nomination per unmet wish within meal positions.
+        meals = [a for a in ranked if a["category"] == "food"]
+        covered = {f for a in fixed for f in a.get("food_matches", ())}
+        first = []
+        for meal in meals:
+            if set(meal.get("food_matches", ())) - covered:
+                first.append(meal)
+                covered.update(meal["food_matches"])
+        ordered = iter(first + [m for m in meals if m not in first])
+        ranked = [next(ordered) if a["category"] == "food" else a for a in ranked]
     else:
         # Anchor visits before choosing nearby meals. Keep explicit requests first.
         # Resolve multi-purpose experiences before committing restaurant costs.

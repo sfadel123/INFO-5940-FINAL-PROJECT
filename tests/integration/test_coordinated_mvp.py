@@ -674,3 +674,24 @@ def test_nominated_listings_keep_supported_choices_and_explain_rejection():
     assert [d["evidence"] for d in decisions]==["eligible","eligible","missing_name_in_source"]
     assert all("_decision" not in row for row in pool+nominations)
     assert "Nacre" not in json.dumps(decisions)
+
+
+def test_map_transient_city_failure_and_scoped_address(monkeypatch):
+    from travel_planner.geography.preview import geography
+    from travel_planner.geography.locations import PublicPlaces
+    monkeypatch.setattr("time.sleep",lambda _:None)
+    details = dict(trip(),destination="Northport")
+    def fetch(url,params):
+        if params["q"]=="Northport":
+            return {"transient":True}
+        return [dict(name="Oak Hall",display_name="Oak Hall, East Ward, Northport",
+                     address=dict(city="East Ward",municipality="Northport",road="Bay Street",house_number="12"),
+                     lat="45",lon="-80",type="museum")]
+    plan=dict(activities=[dict(title="Oak Hall",venue_address="12 Bay St., Northport",
+              source_url="https://example.org/hall",starts_at=details["start"]+"T12:00",
+              ends_at=details["start"]+"T13:00")])
+    places=PublicPlaces(fetch)
+    result=geography(plan,details,places,None)
+    assert result["resolved"]==1 and not result["interrupted"]
+    assert not places.lookup("Oak Hall","Northport",address="13 Bay St.")
+    assert not places.lookup("Oak Hall","Other City")

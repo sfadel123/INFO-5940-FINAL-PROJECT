@@ -109,3 +109,50 @@ def test_named_alias_and_station_do_not_collide():
     assert places.lookup("Fine Arts Museum","City")["latitude"]==40
     assert places.cached_exact("Fine Arts Museum","City")["latitude"]==40
     assert places.cached_exact("Fine Arts Museum","Elsewhere") is None
+
+
+def test_metropolitan_hierarchy_and_saved_names(monkeypatch):
+    from travel_planner.geography.locations import PublicPlaces
+    from travel_planner.geography.preview import lookup_name
+    monkeypatch.setattr("time.sleep",lambda _:None)
+    assert lookup_name(dict(title="Fort of Lakeport",canonical_name="Fort of"),"Lakeport")=="Fort of Lakeport"
+    assert lookup_name(dict(title="Harbour Museum Entry Tickets"),"Lakeport")=="Harbour Museum"
+    results=[dict(name="Lakeport",address=dict(country_code="ca"),display_name="Lakeport, Canada",
+                  lat=42,lon=-80,type="city"),
+             dict(name="Greater Lakeport",namedetails={"_place_name":"Lakeport"},
+                  address=dict(country_code="gb"),display_name="Greater Lakeport, UK",type="city",lat=51,lon=0)]
+    places=PublicPlaces(lambda *a:results)
+    assert places.lookup("Lakeport","Lakeport",region="gb")["latitude"]==51
+    results[:]=[dict(name="Marina Hall",display_name="Marina Hall, West Ward, Greater Lakeport, UK",
+                     type="museum",address=dict(city="West Ward",country_code="gb"),lat=51.02,lon=.01)]
+    assert places.lookup("Marina Hall","Lakeport",region="gb")
+    diagnostic={}
+    assert not places.lookup("Marina Hall","Lakeport",region="ca",diagnostic=diagnostic)
+    assert diagnostic["status"]=="outside destination"
+
+
+def test_assisted_lookup_needs_cited_street_and_external_match(monkeypatch):
+    from types import SimpleNamespace
+    from threading import Lock
+    from travel_planner.geography.preview import research_location
+    from travel_planner.geography.locations import PublicPlaces
+    calls=[]
+    source=dict(title="Harbour Hall",url="https://example.org/hall",
+                content="# Harbour Hall\nHarbour Hall is located at 12 Bay Street in Northport.")
+    model=SimpleNamespace(generate=lambda *a,**kw:dict(index=1,address="12 Bay Street"))
+    trips=SimpleNamespace(model=model,model_slot=Lock(),repository=SimpleNamespace(
+        reserve_discovery=lambda *a,**kw:calls.append("search")),search=SimpleNamespace(search=lambda *a,**kw:[source]))
+    def fetch(url,params):
+        calls.append(params["q"])
+        return [dict(name="Building",display_name="Building, Northport",type="house",
+                     address=dict(city="Northport",road="Bay Street",house_number="12"),lat=40,lon=2)]
+    places=PublicPlaces(fetch)
+    args=trips,places,"owner","trip",1,dict(destination="Northport",zone="UTC"),dict(
+        activities=[dict(title="Harbour Hall",source_url=source["url"])]),1
+    assert research_location(*args)["located"]
+    assert calls==["search","12 Bay Street, Northport"]
+    assert places.cached_exact("Harbour Hall","Northport")["precision"]=="address"
+    places.cache.clear()
+    model.generate=lambda *a,**kw:dict(index=1,address="91 Bay Street")
+    assert not research_location(*args)["located"]
+    assert calls[-1]=="search"

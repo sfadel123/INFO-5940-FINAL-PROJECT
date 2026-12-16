@@ -48,6 +48,8 @@ def wire(tmp_path, monkeypatch, case="ok", adapter=InteractiveAgent, *, reply=No
                               ("store","service_tier","background","max_output_tokens")}
         assert body["store"] is False and body["background"] is False
         assert body["model"]==HOSTED_MODEL and body["truncation"]=="disabled"
+        if callable(case) and case(body):
+            return httpx.Response(503,json={"error":{"message":"PRIVATE"}})
         if case=="schema":
             return httpx.Response(400,json={"error":{"code":"invalid_function_parameters","message":"SECRET"}})
         if case=="timeout":

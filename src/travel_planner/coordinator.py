@@ -98,8 +98,12 @@ follow-up for missing essential information. Check destination, start, duration 
 budget preference and interests across known and new facts. A start plus a duration is complete.
 The app calculates the end. Never request it again. If complete, briefly acknowledge the trip
 and invite review. The app shows the summary alongside your reply. Use ambiguity for genuine
-conflicts only. Count companions
-in addition to the speaker unless a total is given. Preserve group context even without a count.
+conflicts only. For party_size, use an explicit group total or correction directly.
+Otherwise identify who is traveling and sum disjoint groups. Count the speaker exactly once
+when traveling. Never count them again in an inclusive group. Ignore dates, durations,
+ages and costs when counting. Check the total against the traveler wording before replying.
+If the composition is unclear, ask for the total. Preserve group context even without a count.
+A qualitative budget needs no group or per-person clarification.
 Use natural follow-up questions about missing facts. Return only new decisions. Resolve references
 in remove to the previous value. Report ambiguity only for genuine conflicts. Never infer dates
 from duration alone. For monetary limits supply limits with decimal strings, scope, basis
@@ -828,10 +832,21 @@ unverifiable needs in unsupported_requirements. Never infer eligibility or permi
 
             # One pass through the existing review. The original candidate set
             # remains evidence-bound and the scheduler still checks every change.
+            interruption = None
+            def optional_review(rows, **kwargs):
+                nonlocal interruption
+                try:
+                    return review(self.model, preferences, rows, by_id, deadline-monotonic()-5, **kwargs)
+                except ModelResponseError as exc:
+                    if not (coordinated and rows and getattr(exc,"transient",False)):
+                        raise
+                    interruption = exc
+                    return {"status":"interrupted","findings":[]}, {}
+
             report, edits = {"status": "skipped", "findings": []}, {}
             if (itinerary or coordinated) and getattr(self.model, "supports_review", False) is True and (coordinated or calls < selection_cap):
                 phase("Checking requests, variety, timing and meals…")
-                report, edits = review(self.model, preferences, itinerary, by_id, deadline-monotonic()-5,
+                report, edits = optional_review(itinerary,
                                        requests=requests, choices=choices if coordinated else (),
                                        screening=screening if coordinated else None,
                                        target=target if coordinated else None,
@@ -881,6 +896,8 @@ unverifiable needs in unsupported_requirements. Never infer eligibility or permi
                 if "meals" in research:
                     research.append("dining")
                 for option in dict.fromkeys(research):
+                    if interruption:
+                        break
                     if option=="dining" and not (dining and meal_gaps(preferences,trial[1])):
                         continue
                     if option == "meals" and (not dining or not meal_gaps(preferences,trial[1]) and
@@ -939,7 +956,15 @@ unverifiable needs in unsupported_requirements. Never infer eligibility or permi
                             task = ("Re-nominate the requested venue if supported, even if already selected. "
                                     "Prioritize its sourced public location and applicable prices. "
                                     "The target is identified in the user data.")
-                        venues.extend(select_batch(group,task,target_site=stop["title"] if kind=="site" else None))
+                        try:
+                            venues.extend(select_batch(group,task,target_site=stop["title"] if kind=="site" else None))
+                        except ModelResponseError as exc:
+                            if not (coordinated and (trial[1] or itinerary) and getattr(exc,"transient",False)):
+                                raise
+                            interruption = exc
+                            break
+                    if interruption:
+                        break
                     choices = eligible()
                     if kind == "food":
                         match = next((c for c in choices if dish in c.get("food_matches",())),None)
@@ -954,11 +979,11 @@ unverifiable needs in unsupported_requirements. Never infer eligibility or permi
                         snapshot = self.rates(retrieved_at.date(), deadline - monotonic())
                         rate_day, rates = snapshot or (None,{})
                     trial = reschedule()
-            if (coordinated and trial is not original and trial[1]
+            if (coordinated and not interruption and trial is not original and trial[1]
                     and report.get("status")=="reviewed" and deadline-monotonic()>15
                     and trial[1] != itinerary):
                 # One check of newly scheduled options. No further search loop.
-                check, corrections = review(self.model, preferences, trial[1], by_id, deadline-monotonic()-5,
+                check, corrections = optional_review(trial[1],
                                            requests=requests, choices=choices, target=target, screening=screening)
                 report["final_check"] = check
                 duplicates.update(tuple(k) for k in check.get("duplicate_keys",()))
@@ -1046,6 +1071,11 @@ unverifiable needs in unsupported_requirements. Never infer eligibility or permi
                 report["final_schedule"] = audit_schedule(report,preferences,itinerary,requests)
                 if report["status"]=="skipped" and deadline-monotonic()<9:
                     first_limit = first_limit or "time"
+                if interruption:
+                    first_limit = first_limit or "provider interruption"
+                    report["interrupted"] = True
+                    if trace:
+                        trace(stage="optional_interruption",stops=len(itinerary))
                 report["first_limit"] = first_limit
                 report["after_visits"] = visit_counts(preferences,itinerary)
                 empty_days = [day for day,n in report["after_visits"].items() if not n]
@@ -1166,6 +1196,8 @@ unverifiable needs in unsupported_requirements. Never infer eligibility or permi
                     proposal["baseline_available"] = False
                 if search_warning:
                     proposal["research_notice"] = "Some follow-up searches were unavailable. This plan uses the sources already retrieved."
+                if interruption:
+                    proposal["research_notice"] = "Some final checks were interrupted. I kept the schedule that passed validation. " + interruption.safe_detail
                 proposal["research_stats"].update(search_ceiling=search_cap,selection_ceiling=selection_cap)
                 # Keep the verified shortlist server-side for subsequent edits.
                 details["nominations"] = [
