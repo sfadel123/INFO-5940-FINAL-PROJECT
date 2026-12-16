@@ -55,7 +55,8 @@ class SampleTrips:
     def now():
         return datetime.now(timezone.utc)
 
-    def __init__(self, repository, model=None, search=None, *, rates=fetch_snapshot, cached_only=False, require_live=False):
+    def __init__(self, repository, model=None, search=None, *, rates=fetch_snapshot, cached_only=False, require_live=False, offline=None):
+        self.offline = offline
         self.repository = repository
         self.model = model
         self.search = search
@@ -87,6 +88,11 @@ class SampleTrips:
     def preview(self, owner, details, *, progress=None):
         preferences = self.check_details(details)
         trip_id = str(uuid4())
+        if self.offline is not None:
+            self.repository.create(owner, trip_id, json.dumps(details,default=str))
+            plan = self.offline_plan(owner,trip_id,details,progress=progress)
+            self.repository.save_preview(owner,trip_id,json.dumps({**details,"live_preview":plan},default=str))
+            return plan,trip_id
         if details.get("use_live_sources"):
             try:
                 return self._live_preview(owner, trip_id, details, preferences, progress)
@@ -128,6 +134,47 @@ class SampleTrips:
         proposal = self._proposal(owner, trip_id, preferences, activity_id)
         self.repository.create(owner, trip_id, json.dumps({**details, "activity_id": activity_id}, default=str))
         return proposal, trip_id
+
+    def offline_plan(self, owner, trip_id, details, *, previous=None, message="", guard=None,
+                     progress=None, verify=None):
+        from .application.planning_tools import FixtureTools
+        from .application.inference import plan_offline
+        from .contracts import Proposal
+        from .config import require_offline_planner
+        require_offline_planner()
+        adapter, catalog = self.offline
+        prefs = self.check_details(details)
+        current = self.repository.load(owner,trip_id)
+        cap = discovery_cap(prefs.start,prefs.end)
+        def reserve():
+            self.repository.reserve_discovery(owner,trip_id,cap)
+        prior = previous or verify or {}
+        context = dict(preferences={k:details[k] for k in ("destination","start","end","zone","party_size",
+            "interests","requested_activities","avoid","rejected","budgets","budget_style","daily_limits",
+            "currency","arrival_time","departure_time","total_budget_per_person","transportation","dietary",
+            "accessibility","activities_per_day","mode","food_preferences","pace") if k in details},
+            schedule=prior.get("agent_proposal",{}), message=message)
+        if previous:
+            from .application.revisions import protect_visits
+            context["protected"] = list(protect_visits(previous,json.loads(current.get("report") or "{}")))
+            context["candidates"] = {k:catalog["venues"][k]["title"] for k in previous["agent_known"]}
+        tools = FixtureTools(prefs,context,catalog,known=prior.get("agent_known",[]),reserve=reserve,
+            owner=owner,trip_id=trip_id,guard=guard,retrieved=datetime.fromisoformat(prior["retrieved_at"])
+            if prior else self.now())
+        tools.remaining = 0 if current["version"] else max(0,cap-current["attempts"])
+        tools.points = {a["source_id"]:a["location"] for a in prior.get("activities",[])}
+        if verify is not None:
+            tools.validate_itinerary(Proposal.model_validate(verify["agent_proposal"]))
+            if tools.projection != verify:
+                raise ValueError("Evidence changed. Request a fresh preview.")
+            return verify
+        if not self.model_slot.acquire(blocking=False):
+            raise ModelResponseError("Offline planner busy")
+        try:
+            plan_offline(adapter,tools,context,progress)
+            return tools.projection
+        finally:
+            self.model_slot.release()
 
     def _live_preview(self, owner, trip_id, details, preferences, progress, *, fallback=None):
         if self.search is None and not self.cached_only:
@@ -705,6 +752,10 @@ class SampleTrips:
         if details.get("use_live_sources") and "live_preview" not in details:
             raise LookupError("No completed preview")
         proposal = details.get("live_preview")
+        if self.offline is not None:
+            if not proposal or expected_version != 0:
+                raise VersionConflict("Reload the current trip")
+            self.offline_plan(owner,trip_id,details,verify=proposal)
         if proposal is None:
             proposal = self._proposal(owner, trip_id, preferences, details.get("activity_id", "sample-walk"))
         if lodging_index is not None:

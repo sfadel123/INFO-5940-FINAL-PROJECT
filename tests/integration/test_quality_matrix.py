@@ -1,5 +1,6 @@
 """Invented listings and rates. No external requests or user data."""
-from datetime import datetime, timezone
+from datetime import datetime
+from zoneinfo import ZoneInfo
 from decimal import Decimal
 import json
 
@@ -33,7 +34,7 @@ def scenario(case):
     src={k:dict(title=n,snippet=f"## {n}\n{body}",url=f"https://example.org/{k}") for k,n,body in zip(keys,names,facts)}
     info["evidence"]=src
     prefs=SampleTrips._preferences(info)
-    ts=datetime.now(timezone.utc)
+    ts=datetime.now(ZoneInfo(zone))
     rates={"USD":Decimal("1"),unit:Decimal("10")} if unit!="ARS" else {"USD":Decimal("1")}
     info["rate_snapshot"]={"date":str(ts.date()),"rates":{k:str(v) for k,v in rates.items()}}
     pool=candidates_from([dict(venue=n,source_id=k) for n,k in zip(names,keys)],src,[],prefs,[])

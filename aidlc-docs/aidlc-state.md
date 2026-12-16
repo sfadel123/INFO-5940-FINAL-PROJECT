@@ -5,11 +5,11 @@
 - Project: Personalized Cultural Travel Planner
 - Requested methodology: AI-DLC v1.0.1, using installed AGENTS.md and .aidlc-rule-details
 - Start recording date: 2026-11-24T19:42:26Z
-- Last updated: 2026-12-15 (Step 8.8 design review)
+- Last updated: 2026-12-15 (Step 8.12 offline review)
 - Product type: Greenfield travel planner, with pre-existing standalone example code
 - Workspace routing: Brownfield = true under workspace-detection.md's existing-code rule; analysis limited to examples
 - Current stage: CONSTRUCTION — approved U01 Code Generation in progress
-- Next action: Await [Step 8.8 implementation approval](construction/plans/U01-option-c-questions.md). Qwen remains the default.
+- Next action: Review [offline results](construction/U01/code/step-8-12-offline.md). Hold before Step 8.13. Qwen remains the default.
 - Stop boundary: Generated code awaits separate approval after implementation and verification.
 
 ## Current checkpoint · December 15, 2026
@@ -759,4 +759,12 @@ Use existing credits only. USD 15 maximum, USD 12 application ceiling including 
 
 - [x] Team approved Option C as the design direction. GPT-5.4 mini would lead planning with authenticated Tavily available through a controlled research tool.
 - [x] [Design and acceptance cases](construction/U01/nfr-design/option-c-planning.md) and [proposed sequence](construction/plans/U01-code-generation-plan.md#step-88--option-c) prepared. Earlier Step 8.7 approval and results remain historical.
-- [ ] Await [team decision](construction/plans/U01-option-c-questions.md). No implementation authorized. No live calls, new expenditure, default change, merge or formal stage transition. Preserve earlier open verification items.
+- [x] The [team decision](construction/plans/U01-option-c-questions.md) released the offline implementation hold. No live calls, new expenditure, default change, merge or formal stage transition. Preserve earlier open verification items.
+
+### Step 8.8 review · Option B approved
+
+- [x] Option C design and amended plan approved through offline Step 8.12 only. Stop before 8.13. Earlier holds on offline implementation are superseded.
+- [x] 8.9 · Offline adapter and six strict contracts. Transport boundary test passed.
+- [x] 8.10 · Synthetic Tavily, geography and price tools checked for missing evidence, scope, eligibility, ambiguous matches, consent and search limits.
+- [x] 8.11 · Seven offline integration cases passed, including preference-dependent scripted choices, conflicts, correction limits, interruption and ownership.
+- [x] 8.12 · Draft-only changes, protected and stale write checks, save/reopen and rollback verified. 325 tests passed in both checkouts at 84% coverage. Step 8.13 remains pending.

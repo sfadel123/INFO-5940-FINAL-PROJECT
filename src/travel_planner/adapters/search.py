@@ -117,3 +117,19 @@ class TavilySearch:
             raise SearchRateLimited(
                 f"Live search has reached its request limit. Try again in {minutes} {unit}."
             )
+
+
+class RecordedSearch:
+    """Replay synthetic Tavily rows keyed by destination, language and query."""
+    mode = "offline"
+    last_result = "offline"
+
+    def __init__(self, rows):
+        from copy import deepcopy
+        self.rows = deepcopy(rows)
+
+    def search(self, query, *, limit, timeout):
+        from copy import deepcopy
+        if timeout <= 0:
+            raise SearchError("Search deadline reached")
+        return deepcopy(self.rows.get(query, [])[:limit])

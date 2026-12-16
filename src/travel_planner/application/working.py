@@ -53,6 +53,17 @@ def revise(trips, owner, key, details, plan, report, message, focus=None):
     text = message.lower().strip()
     prefs = trips._preferences(details)
     rows = plan["activities"]
+    if trips.offline is not None:
+        from .advisor import revision_intent
+        from .revisions import revision_guard
+        action = revision_intent(text)
+        targets = identify(text,rows,prefs,focus)
+        if not action or len(targets)!=1 or (focus and focus!=targets[0]["event_uid"]):
+            return dict(message="Select one stop to move, replace or remove. Your plan is unchanged.")
+        target = targets[0]["event_uid"]
+        guard = revision_guard(plan,report,target,action,text)
+        draft = trips.offline_plan(owner,key,details,previous=plan,message=message,guard=guard)
+        return dict(plan=draft,message="Review the proposed change. Save to apply it.")
     if not all(a.get("characteristics") for a in rows):
         return dict(message="This older itinerary lacks scheduling evidence. Start a new draft to compare alternatives.")
     sources = details["evidence"]

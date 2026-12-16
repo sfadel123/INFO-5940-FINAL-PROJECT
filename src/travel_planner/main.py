@@ -31,7 +31,52 @@ def create_demo(
     return _assemble(database,model,search,places,forecasts,routing)
 
 
-def _assemble(database,model,search,places,forecasts,routing):
+def create_offline_evaluation(transport, catalog):
+    """Private test harness. Only synthetic data in a disposable database."""
+    from tempfile import TemporaryDirectory
+    from copy import deepcopy
+    import re
+    import json
+    from .adapters.openai_responses import OfflineResponses
+    from .adapters.search import RecordedSearch
+    from .geography.locations import PublicPlaces
+    adapter = OfflineResponses(transport)
+    catalog = deepcopy(catalog)
+
+    class Interview:
+        def generate(self, messages, **kwargs):
+            reply = json.loads(messages[-1]["content"])["latest_reply"]
+            return deepcopy(catalog.get("interviews",{}).get(reply,{}))
+
+    class Forecast:
+        def get(self, anchor, zone, first, last):
+            return []
+
+    def lookup(endpoint, params):
+        rows = catalog.get("locations",{}).get(params["q"],[]) if catalog.get("consent") else []
+        return [{k:v for k,v in row.items() if k!="extratags"} for row in rows]
+
+    temp = TemporaryDirectory()
+    app = _assemble(Path(temp.name)/"fixture.sqlite",Interview(),RecordedSearch({}),
+                    PublicPlaces(lookup),Forecast(),None,offline=(adapter,catalog))
+    app.state.fixture_directory = temp
+
+    @app.middleware("http")
+    async def isolated(request, call_next):
+        path = request.url.path
+        if not (path=="/" or path.startswith("/static/") or re.fullmatch(
+                r"/sample/(session|voice|interview(/preview)?|saved|search-status|trips(/stream|/[a-f0-9-]+/(accept|draft|save-draft|report|geography))?)",path)):
+            return Response(status_code=404)
+        if path=="/sample/voice" and request.method!="GET":
+            return Response(status_code=403)
+        response = await call_next(request)
+        response.headers["Content-Security-Policy"] = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:"
+        return response
+
+    return app
+
+
+def _assemble(database,model,search,places,forecasts,routing,*,offline=None):
     """Shared UI and routes. Only the isolated operator entry point injects a pilot."""
     directory = Path(__file__).parent
     repository = TripRepository(database or Path(".runtime/demo/sample-trips.sqlite3"))
@@ -69,9 +114,11 @@ def _assemble(database,model,search,places,forecasts,routing):
                             headers={"Cache-Control": "no-store"})
 
     local_model = model if model is not None else OllamaModel(Settings.load(), direct_local=True)
-    trips = SampleTrips(repository, local_model, search, cached_only=cached_only, require_live=strict)
+    trips = SampleTrips(repository, local_model, search, cached_only=cached_only, require_live=strict,offline=offline)
     app.include_router(sample_routes(trips, places=places, forecasts=forecasts, routing=routing))
     html = (directory / "templates/index.html").read_bytes()
+    if offline:
+        html = html.replace(b"<!-- source-status -->",b"<p>Offline evaluation. All results are fictional.</p>")
     if cached_only:
         html = html.replace(
             b"<!-- source-status -->",

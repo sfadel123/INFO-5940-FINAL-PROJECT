@@ -761,3 +761,16 @@ def review_summary(facts, state):
     if previous and state.get("stay_reply") == "needed" and not facts.get("stay_type"):
         question = "I’ll include accommodation options. Would you prefer a hotel or an apartment?"
     return {"title": title, "rows": rows, "question": question}
+
+
+def revision_intent(message):
+    """Limit the offline experiment to individual stop changes."""
+    text = message.strip().casefold()
+    if re.match(r"^(why|what|when|where|how|is|does|did)\b", text) or re.search(
+            r"\b(?:do not|don't|never|don't want to|don't need to)\b", text):
+        return None
+    actions = {action for action,pattern in (
+        ("move",r"\b(move|reschedule|shift)\b"),
+        ("replace",r"\b(replace|swap|substitute)\b"),
+        ("remove",r"\b(remove|delete|drop)\b")) if re.search(pattern,text)}
+    return actions.pop() if len(actions)==1 else None

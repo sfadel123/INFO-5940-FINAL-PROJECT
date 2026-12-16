@@ -165,3 +165,42 @@ class BudgetRevisions:
             if move:
                 return {"version": result, "plan": plan}
             return {"version": result, "plan": plan, "activity_budget": assessment}
+
+
+def protect_visits(plan, report, candidate=None):
+    from .trip_views import activity_id
+    for item in plan["activities"]:
+        key = activity_id(item)
+        if candidate is not None and key != candidate:
+            continue
+        status = report.get("reports",{}).get(key,{})
+        if (report.get("completed") or status.get("visited") or
+                any(item.get(k) for k in ("locked","booked","completed","reservation_id")) or
+                datetime.fromisoformat(item["starts_at"]) <= datetime.now(timezone.utc)):
+            yield key
+
+
+def revision_guard(plan, report, target, action, text):
+    import re
+    from ..contracts import Proposal
+    if list(protect_visits(plan,report,target)):
+        raise ValueError("This visit is protected. Choose another stop.")
+    original = Proposal.model_validate(plan["agent_proposal"])
+    prior = {v.candidate:v for v in original.visits}
+    def check(proposal):
+        after = {v.candidate:v for v in proposal.visits}
+        if any(after.get(k)!=v for k,v in prior.items() if k!=target):
+            raise ValueError("Keep all unrelated visits unchanged.")
+        added = after.keys()-prior.keys()
+        if action=="move" and target in after and not added:
+            old, new = prior[target],after[target]
+            clock = re.search(r"\b([01]?\d|2[0-3]):([0-5]\d)\b(?!\s*[ap]m)",text)
+            if clock and new.start != clock.group().zfill(5):
+                raise ValueError("Use the requested start time.")
+            if old!=new and old.minutes==new.minutes and old.meal==new.meal:
+                return
+        if target not in after and ((action=="remove" and not added) or
+                                    (action=="replace" and len(added)==1)):
+            return
+        raise ValueError("Change only the requested stop.")
+    return check

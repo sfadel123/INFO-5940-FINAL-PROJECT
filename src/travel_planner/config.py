@@ -100,3 +100,11 @@ def load_pilot_key():
     private(path)
     with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW), "rb") as stream:
         return _project_key(stream.read(512).decode("ascii"))
+
+
+def require_offline_planner():
+    if (os.getenv("TRAVEL_PROFILE") != "evaluation"
+            or os.getenv("TRAVEL_OFFLINE_AGENT") != "1"
+            or os.getenv("TRAVEL_INFERENCE_PROVIDER", "local") != "local"
+            or any(os.getenv("TRAVEL_HOSTED_" + k, "0") != "0" for k in ("ENABLED", "LIVE_TEST"))):
+        raise ValueError("The isolated planning evaluation is disabled")

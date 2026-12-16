@@ -43204,3 +43204,37 @@ We approve Option C, starting with GPT-5.4 mini as the central planning agent an
 A) Request Changes. B) Continue to Next Stage, starting at 8.9 only after explicit approval. [Pending answer](construction/plans/U01-option-c-questions.md). No paid calls, integrated web search, merge, provider switch or formal acceptance.
 
 ---
+
+
+## Interaction | Construction U01 | Step 8.8 review
+
+**Timestamp**: 2026-12-15T23:58:18Z (UTC recording time)
+
+**User Input**:
+```text
+Option B approved
+```
+
+**AI Response**: Option B answers the Step 8.8 approval question. Proceed with Option C offline Steps 8.9–8.12 only. Retain Qwen, skip disabled Security and Resiliency extensions, apply partial PBT. No live services, spend, merge or formal acceptance.
+
+**Context**: Construction U01 | Step 8.8 review
+
+<!-- audit-event u01-option-c-offline-approval-1215 -->
+
+---
+
+## Construction U01 | Offline implementation and review hold
+
+**Timestamp**: 2026-12-16T00:10:00Z
+
+**AI Response**: Implemented the Option C offline adapter, six tools, structured schedule checks, correction limits and server-owned draft revisions. A Mendoza date mismatch reproduced on the unchanged public branch was corrected in the fixture only. Both checkouts passed 325 tests with 84% coverage and one TestClient deprecation warning. Synthetic test results do not establish live quality or latency. No provider traffic, new spend, default change, merge or stage advancement. Security and Resiliency disabled and skipped. Partial PBT checks recorded in the [offline report](construction/U01/code/step-8-12-offline.md).
+
+**Context**: Steps 8.9–8.12 complete for offline review. Synchronize only the reviewed changes to frontend/trotters-mvp-public. No live approval inferred.
+
+**Approval prompt**: Do you want changes to the offline implementation or to proceed to Step 8.13 planning and spending review only?
+
+A) Request Changes. B) Continue to Next Stage for Step 8.13 planning and spending review only. No paid calls, ledger edits or provider changes are authorized by this question.
+
+[Answer]: Pending
+
+---

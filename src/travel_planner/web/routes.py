@@ -246,6 +246,8 @@ def sample_routes(trips, *, places=None, forecasts=None, routing=None):
 
     @routes.get("/voice")
     def voice_ready():
+        if trips.offline is not None:
+            return {"ready":False}
         directory = Path(os.environ.get("TRAVEL_VOICE_DIR", ".runtime/voice"))
         return {"ready": (directory / "ggml-tiny.en.bin").is_file() and
                 (directory / "packages/pywhispercpp/model.py").is_file()}
@@ -506,6 +508,9 @@ def sample_routes(trips, *, places=None, forecasts=None, routing=None):
         except VersionConflict as exc:
             raise HTTPException(409, str(exc)) from exc
 
+        except ValueError as exc:
+            raise HTTPException(409,"Refresh this preview.") from exc
+
     @routes.post("/trips/{trip_id}/chat-preview")
     def chat_preview(trip_id: str, change: ChatEdit, request: Request):
         from ..application.chat_edits import resolve
@@ -688,6 +693,8 @@ def sample_routes(trips, *, places=None, forecasts=None, routing=None):
             raise HTTPException(409,str(e))
         except ValueError as e:
             return {"message":str(e)}
+        except ModelResponseError:
+            return {"message":"No safe revision available. Your plan is unchanged."}
         if "plan" in result:
             with draft_lock:
                 for k in [k for k,v in drafts.items() if v[0]<=monotonic()]:
@@ -708,6 +715,16 @@ def sample_routes(trips, *, places=None, forecasts=None, routing=None):
             if change.lodging_index >= len(plan.get("lodging_options", [])):
                 raise HTTPException(422, "Choose a listed lodging option.")
             plan["lodging"] = plan["lodging_options"][change.lodging_index]
+        if trips.offline is not None:
+            from ..application.revisions import protect_visits
+            prior = json.loads(row["accepted_json"]) if row["accepted_json"] else details["live_preview"]
+            protected = set(protect_visits(prior,json.loads(row.get("report") or "{}")))
+            if any(a["event_uid"] in protected and a not in plan["activities"] for a in prior["activities"]):
+                raise HTTPException(409,"A protected visit changed. Refresh your trip.")
+            try:
+                trips.offline_plan(identity,trip_id,details,verify=plan)
+            except ValueError as exc:
+                raise HTTPException(409,"Refresh this preview.") from exc
         details["live_preview"] = plan
         try:
             version = repo.accept(identity,trip_id,change.request_id,digest(change.model_dump_json()),

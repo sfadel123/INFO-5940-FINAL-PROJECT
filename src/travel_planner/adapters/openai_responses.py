@@ -120,3 +120,42 @@ def dispatch(request, timeout, transport):
         return InferenceResult("invalid_schema",usage)
     except Exception:
         return InferenceResult("invalid_envelope",usage)
+
+
+class OfflineResponses:
+    """Exercise Responses wire contracts with a mandatory synthetic transport."""
+    def __init__(self, transport):
+        from ..config import require_offline_planner
+        require_offline_planner()
+        if type(transport) is not httpx.MockTransport:
+            raise ValueError("Only an injected offline transport is allowed")
+        self.transport = transport
+
+    def turn(self, history, remaining):
+        from ..config import require_offline_planner
+        from ..contracts import Proposal
+        from ..application.planning_tools import functions
+        require_offline_planner()
+        if type(self.transport) is not httpx.MockTransport or remaining <= 0:
+            raise ModelResponseError("Offline operation unavailable")
+        body = dict(model=HOSTED_MODEL, store=False, input=history, tools=functions(),
+                    max_output_tokens=1200, truncation="disabled",
+                    text={"format":dict(type="json_schema", name="proposal", strict=True,
+                                        schema=Proposal.model_json_schema())})
+        raw = json.dumps(body, ensure_ascii=False, separators=(",",":"), allow_nan=False).encode()
+        if len(raw) > 14000 or re.search(rb"(?i)sk-[a-z0-9_-]{12,}|tvly-|bearer |@", raw):
+            raise ModelResponseError("Offline input requires review")
+        try:
+            with httpx.Client(transport=self.transport, trust_env=False, timeout=remaining,
+                              follow_redirects=False) as client:
+                response = client.post("https://offline.invalid/v1/responses", content=raw)
+                response.raise_for_status()
+                if len(response.content) > 65536:
+                    raise ValueError
+                envelope = response.json()
+                if (envelope.get("status") != "completed" or envelope.get("model") != HOSTED_MODEL
+                        or not isinstance(envelope.get("output"), list) or not envelope["output"]):
+                    raise ValueError
+                return envelope["output"]
+        except Exception:
+            raise ModelResponseError("Offline response unavailable") from None

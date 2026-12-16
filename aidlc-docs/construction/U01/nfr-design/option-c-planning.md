@@ -1,5 +1,7 @@
 # Step 8.8 · GPT-led planning with authenticated Tavily
 
+**Implementation status.** Option B approved the offline sequence only. See the [Step 8.12 verification record](../code/step-8-12-offline.md). Live operation remains gated.
+
 **Decision for review · 15 December 2026 · Construction U01, Code Generation.** The team approved Option C as the design direction in audit event u01-88-option-c-1215. This amendment defines the first version. It grants no implementation, deployment, spending or default-provider authority. [Review the sequence](../../plans/U01-code-generation-plan.md#step-88--option-c) and [record the decision](../../plans/U01-option-c-questions.md).
 
 ## What changes for a traveler

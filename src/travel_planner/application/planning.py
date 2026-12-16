@@ -219,3 +219,115 @@ def recover_destination(current, proposed, reply):
             proposed["zone"] = zone
 
 
+
+
+def check_agent_schedule(tools, proposal):
+    """Build from trusted fixture references only, including on final acceptance."""
+    tools.projection = None
+    try:
+        plan = project_schedule(tools, proposal)
+    except ValueError as exc:
+        return dict(status="conflict", issue=str(exc), action="repair affected visits",
+                    candidates=[v.candidate for v in proposal.visits], searches_left=tools.remaining)
+    tools.projection = plan
+    return dict(status="ok", unmatched=plan["unmatched_requests"], gaps=plan["meal_gaps"],
+                costs=plan["cost_summary"]["total"])
+
+
+def project_schedule(tools, proposal):
+    from collections import Counter
+    from datetime import timedelta
+    from ..contracts import Evidence, ScheduledItem
+    from ..currency.costs import display_cents, usd_per_unit
+    from ..validation.schedule import closed_on, visit_slot
+    from .day_plan import matches
+    from .day_review import annotate
+    from .establishments import meal_gaps
+    from .estimates import breakdown
+    from .research import topics
+    from .timing import day_bounds
+    from .venue_record import fold, same
+
+    p = tools.prefs
+    rows, items, flags = [], [], []
+    costs = {cat: [] for cat in Category}
+    evidence, daily, counts = {}, Counter(), Counter()
+    requests = topics([*p.interests, *tools.context["preferences"].get("requested_activities", [])])
+    covered = set()
+    usd = usd_per_unit(p.currency, tools.rates)
+    if tools.guard:
+        tools.guard(proposal)
+    for visit in proposal.visits:
+        key = visit.candidate
+        data = tools.venue(key)
+        cat = Category(data.get("category","activities"))
+        day = date.fromisoformat(visit.day)
+        start = datetime.fromisoformat(visit.day+"T"+visit.start).replace(tzinfo=ZoneInfo(p.zone))
+        end = start + timedelta(minutes=visit.minutes)
+        lo, hi = day_bounds(day,p.start,p.end,p.arrival_time,p.departure_time)
+        minute = start.hour*60+start.minute
+        if (minute < lo or minute+visit.minutes > hi or closed_on(day,data["passage"])
+                or visit_slot(day,data.get("hours"),start.time(),end.time(),visit.minutes) != start.time()
+                or data.get("minutes",visit.minutes) != visit.minutes):
+            raise ValueError(f"{key} conflicts with travel dates, opening hours or duration")
+        if (cat == Category.FOOD) != (visit.meal != "None") or (
+                visit.meal == "Lunch" and not 660 <= minute < 960 or
+                visit.meal == "Dinner" and minute < 1020):
+            raise ValueError(f"{key} has an invalid meal slot")
+        identity = dict(title=data["title"], aliases=data.get("aliases",[]),
+                        venue_address=data.get("address"), meeting_address=data.get("meeting"))
+        if any(same(identity,row) for row in rows):
+            raise ValueError(f"{key} duplicates a venue")
+        tags = " ".join([data["title"],*data.get("topics",[])])
+        if any(matches(x,tags) or fold(x)==fold(data["title"]) for x in (*p.avoid,*p.rejected)):
+            raise ValueError(f"{key} is excluded")
+        matched = [x for x in requests if matches(x,tags) or fold(x) in fold(tags)]
+        covered.update(matched)
+        if cat == Category.ACTIVITIES:
+            counts[day] += 1
+            if counts[day] > (p.activities_per_day or 4):
+                raise ValueError(f"{key} exceeds the requested pace")
+            flags.append((data.get("baseline",False),data.get("local",False)))
+        quote = tools.quote(key)
+        cost = None
+        if quote and quote["upper"] is not None:
+            cost = Decimal(quote["high"]) * Decimal(quote["rate"])
+        if cost is None and (p.hard_limit or cat in p.budgets or p.total_budget_per_person is not None):
+            raise ValueError(f"{key} has no bounded price for this budget")
+        for group in ("overall", cat.value):
+            if group in p.daily_limits:
+                if cost is None:
+                    raise ValueError(f"{key} lacks a daily budget amount")
+                daily[day,group] += cost
+                if daily[day,group] > p.daily_limits[group]*p.party_size:
+                    raise ValueError(f"{key} exceeds the daily budget")
+        costs[cat].append(cost)
+        items.append(ScheduledItem(key,start,end,cat))
+        evidence[key] = Evidence(tools.owner,tools.trip_id,data["url"],tools.retrieved)
+        dollars = cost*usd if quote and quote["exact"] and usd else None
+        row = dict(**identity, source_id=key, event_uid=key, source_url=data["url"],
+                   retrieved_at=tools.retrieved.isoformat(), starts_at=start.isoformat(), ends_at=end.isoformat(),
+                   category=cat.value, duration_minutes=visit.minutes, slot="Experience" if visit.meal=="None" else visit.meal,
+                   intro=data["passage"], matched_requests=matched, replaces=data.get("includes",[]),
+                   characteristics=dict(subtype=data.get("subtype","visit"),meal="confirmed" if data.get("includes") else "unknown"),
+                   price_quote=data["passage"] if quote else None, price_details=quote,
+                   activity_cost_usd=str(display_cents(dollars)) if dollars is not None else None,
+                   unrounded_cost_usd=str(dollars) if dollars is not None else None,
+                   locked=data.get("locked",False), location=tools.points.get(key,{"status":"unresolved"}))
+        if cost is not None and dollars is None:
+            row.update(range_upper_per_person=str(cost/p.party_size),
+                       range_lower_per_person=str(Decimal(quote["low"])*Decimal(quote["rate"])/p.party_size))
+        rows.append(row)
+    validate_proposal(p,tools.owner,tools.trip_id,items,evidence,costs,flags)
+    rows.sort(key=lambda a:a["starts_at"])
+    empty = annotate(rows,dict(start=p.start,end=p.end,arrival_time=p.arrival_time,departure_time=p.departure_time))
+    missing = [x for x in requests if x not in covered]
+    note = "Synthetic evaluation. Unknown prices are excluded. Verify hours and transfers."
+    if missing:
+        note += " No scheduled match for " + ", ".join(missing) + "."
+    if empty:
+        note += " No visits on " + ", ".join(empty) + "."
+    return dict(**rows[0], activities=rows, agent_proposal=proposal.model_dump(), agent_known=sorted(tools.known),
+                mode=p.mode.value, currency=p.currency, cost_summary=breakdown(p,rows,usd or Decimal(1)),
+                lodging_options=[], lodging_booked=p.lodging_booked, meal_gaps=meal_gaps(p,rows),
+                unmatched_requests=missing, note=note)
