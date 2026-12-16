@@ -43790,3 +43790,10 @@ Proceed with the authorized work.
 **Context**: Technical launch. Blocked shell network and missing exception details at the usage boundary.
 
 ---
+
+## Construction U01 · 8.13 evidence review
+**Timestamp**: 2026-12-16T01:03:42Z
+**AI Response**: Verified the restored Qwen application on 8040 through Chrome. Published first observations and verified public tracking commit aada863. Both checkouts passed 352 tests at 85 percent coverage. Three sets of NOK offers survived saving. Independently verified the reindeer starting conversion. No confirmed family total inferred. Continuation requires the operator process on 8083. No 8.14 advancement, provider switch, acceptance or merge.
+**Context**: Partial live evidence. Keep the original seven results and stop if outstanding reservations or coverage cannot be verified.
+
+---

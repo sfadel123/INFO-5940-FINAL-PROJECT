@@ -46,7 +46,7 @@ The following first checkpoint includes intake in session expenditure only. Othe
 
 ### Tromsø · legacy · fresh
 
-Both legacy controls returned the same timed schedule. Both saved and reopened consistently twice via API. The pre-save move prompted a day question, the post-save replacement produced no alternative and stale edits returned HTTP 409. No successful edit. The first geography page resolved two of four attempted stops. One Skirri result was rejected and the aurora product title returned no result. Seven further stops remain unchecked. The dates were outside the forecast window. 
+Both legacy controls returned the same timed schedule. Both saved and reopened consistently twice via API. The pre-save move prompted a day question, the post-save replacement produced no alternative and stale edits returned HTTP 409. No successful edit. The first geography page resolved two of four attempted stops. One Skirri result was rejected and the aurora product title returned no result. Seven further stops remain unchecked. The dates were outside the forecast window.
 
 | Local date and time | Minutes | Stop | Type | Price quote | Venue link | Returned pin |
 |---|---|---|---|---|---|---|
@@ -65,3 +65,17 @@ Both legacy controls returned the same timed schedule. Both saved and reopened c
 **Traveler assessment.** Both controls address culture, aurora and reindeer. Museum variety is limited. A 95-minute combined camp and aurora trip is unverified and potentially too short. Skirri appears twice under different titles. All four restaurant introductions are generic, six of eleven descriptions overall. None of the eleven prices or venue-specific links are confirmed. No conversion can be scored. The trip needs independent checking before booking.
 
 **Decision trace.** GPT chose queries, including hotel research despite the corrected exclusion. The stale context reached the model. The issued source IDs identify passages only. The agent read those passages but skipped the separate nomination step. Python correctly refused to schedule unverified IDs. A repeated validation call then surfaced as an offline error. Preserve provenance, spending and schedule safety. Separate source inspection from nomination in the tool schema, return actionable repair feedback, remove superseded context and distinguish query failures from rejected places. Additional tokens alone cannot repair those failures. Keep Qwen as default and Step 8.14 closed.
+
+### Where the money went in the fresh Tromsø control
+
+Three of eleven scheduled stops retained structured offers on both reads of the saved plan. The model had extracted the relevant numbers. A missing confirmed total does not establish a failed exchange rate.
+
+| Stop | Evidence returned and extracted | What survived | Interpretation |
+|---|---|---|---|
+| Northern lights tour | NOK 1,900 starting and adult rate, NOK 1,400 child rate | Three offers, eligibility needed | Party ages unknown. A single confirmed family total would be unjustified. |
+| Tromsø Museum | NOK 130 adult and NOK 100 senior in 2026 | Two offers | The trip is in February 2027. Flag date and eligibility before totaling. |
+| Sámi reindeer camp | From NOK 1,950 per person | Three offers and a USD starting estimate | The December 15 ECB snapshot gave NOK 10.8450 and USD 1.0733 per euro. NOK 1,950 × 5 × 1.0733 ÷ 10.8450 rounds to USD 964.93, matching the saved estimate. Per person rounds to USD 192.99. |
+
+The remaining eight stops had no structured offers in the saved result. Several source pages covered multiple venues. Prices elsewhere on a page cannot establish a price for a particular restaurant. The frontend has separate display branches for offers, planning amounts and confirmed totals. These are code and persistence observations. The browser did not render a successful agent draft at this checkpoint.
+
+The historical Step 8.7 Tromsø GPT replay took 15.84 seconds and returned seven stops. The current legacy matched run used a different packet. Only the current matched pair shares this trial's evidence. Comparing its 22.81 seconds to a 37.78-second failed agent attempt measures time to different outcomes, not an itinerary speedup.
