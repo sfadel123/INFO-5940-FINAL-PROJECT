@@ -48593,3 +48593,168 @@ Let's implement these changes
 <!-- audit-event u01-wire-result -->
 
 ---
+
+
+## Interaction | Construction U01 · coordinated user-led live verification
+
+**Timestamp**: 2026-12-16T17:18:09Z (UTC recording time)
+
+**User Input**:
+```text
+let's do the live verification
+```
+
+**AI Response**: Focused traveler-led live verification authorized after the HTTP fixture checkpoint. Previous 8090 listener still served module 47. No pending reservations at initial check. Operator restart and promotional confirmation requested. No assistant submission or stage advancement.
+
+**Context**: Construction U01 · coordinated user-led live verification
+
+<!-- audit-event dec16-u01-wire-live -->
+
+---
+
+
+## Backfill | Construction U01 · Step 8 · coordinated planner review
+
+**Timestamp**: 2026-12-16T17:38:12Z (UTC recording time)
+
+**User Input**:
+```text
+1. It didn't understand that I'm going with my friends, and when I said I had 2 other friends coming, it forgot to include me as the third person in the traveler count
+2. There was still repetition on the itinerary and it didn't find me a cooking class
+3. Why are these issues not getting addressed? What is happening that I'm not understanding
+```
+
+**AI Response**: The user-led module 48 run exposed a party undercount, duplicate visits, missing experience and unrelated edit. Prior read-only investigation reproduced counting and duplicate behavior. Search results existed. Per-candidate rejection history was unavailable. Screenshots and private trip data excluded.
+
+**Context**: Construction U01 · Step 8 · coordinated planner review Reconstructed from visible conversation order. Original time unavailable.
+
+<!-- audit-event dec16-wire-observed -->
+
+---
+
+
+## Backfill | Construction U01 · Step 8 · coordinated planner review
+
+**Timestamp**: 2026-12-16T17:38:12Z (UTC recording time)
+
+**User Input**:
+```text
+Python needs to stop getting in the way of GTPs interpretations? Why is this happening. Python should not be interpreting natural language if it's not properly understanding it. It is getting in the way of all our improvements.
+```
+
+**AI Response**: Explained competing interpretation and proposed a decision inventory before changing code. No implementation approval.
+
+**Context**: Construction U01 · Step 8 · coordinated planner review Reconstructed from visible conversation order. Original time unavailable.
+
+<!-- audit-event dec16-wire-meaning -->
+
+---
+
+
+## Interaction | Construction U01 · Step 8 · coordinated planner review
+
+**Timestamp**: 2026-12-16T17:38:12Z (UTC recording time)
+
+**User Input**:
+```text
+Please review every remaining Python override throughout 8090 and present what you recommend removing, retaining and why. Keep this application-wide and simple. Follow AI-DLC and wait for my approval before implementation.
+When making improvements, think about the application as a whole, not just example based issues
+```
+
+**AI Response**: Reviewed coordinated guest intake through reopened edits including browser routing, evidence, scheduling, costs and safeguards. Proposed remedies in reports/8090-decision-review.md. FR-03/04 and later coordinated limits need reconciliation. Approval pending. No design or code changes, provider calls, publication or stage advancement.
+
+**Context**: Construction U01 · Step 8 · coordinated planner review
+
+<!-- audit-event dec16-8090-review-only -->
+
+---
+
+
+## Backfill | Construction U01 · Step 8 · coordinated MVP scope
+
+**Timestamp**: 2026-12-16T17:52:30Z (UTC recording time)
+
+**User Input**:
+```text
+If you feel like the prior original requirements made do not align with the current application, that's fine. Suggest what would work best and we can talk about changing them
+```
+
+**AI Response**: Proposed a requirement-by-requirement review. No scope change in that turn.
+
+**Context**: Construction U01 · Step 8 · coordinated MVP scope Reconstructed from visible conversation order. Original time unavailable.
+
+<!-- audit-event dec16-scope-question -->
+
+---
+
+
+## Backfill | Construction U01 · Step 8 · coordinated MVP scope
+
+**Timestamp**: 2026-12-16T17:52:30Z (UTC recording time)
+
+**User Input**:
+```text
+Let's proceed with reviewing all 29 functional requirements against the rubric and our current MVP objectives. Identify what we should retain, revise, simplify or defer. Wait for my approval before making changes.
+```
+
+**AI Response**: Compared the saved 350-point assignment and 41 stories. Recommended 12 retained, eight revised, seven simplified and two deferred. Corrected prior oversight about the already approved 8090 search limits and weather withdrawal. Identified model-call policy drift. No edits in that review.
+
+**Context**: Construction U01 · Step 8 · coordinated MVP scope Reconstructed from visible conversation order. Original time unavailable.
+
+<!-- audit-event dec16-scope-review -->
+
+---
+
+
+## Backfill | Construction U01 · Step 8 · coordinated MVP scope
+
+**Timestamp**: 2026-12-16T17:52:30Z (UTC recording time)
+
+**User Input**:
+```text
+Do the application wide divisions between gpt and python let gpt's recommendations go through without being blocked by python? The old model was built arounf qwen, now we're using open ai api
+```
+
+**AI Response**: Confirmed remaining competing interpretation. Proposed GPT authority over meaning and eligible selections, Python verification with actionable feedback and end-to-end preservation tests.
+
+**Context**: Construction U01 · Step 8 · coordinated MVP scope Reconstructed from visible conversation order. Original time unavailable.
+
+<!-- audit-event dec16-scope-boundary -->
+
+---
+
+
+## Interaction | Construction U01 · Step 8 · coordinated MVP scope
+
+**Timestamp**: 2026-12-16T17:52:30Z (UTC recording time)
+
+**User Input**:
+```text
+Ok, I approve (make sure everything is bering recorder and pushed to git accordingly)
+```
+
+**AI Response**: Approval follows the 29-requirement reconciliation and explicit GPT/Python division. Record both as the 8090 target and publish reviewed documentation to frontend/trotters-mvp-public. Prior RC2 scope and evidence stay historical. No inference, financial change, implementation of a previously unseen file plan, code acceptance or merge implied.
+
+**Context**: Construction U01 · Step 8 · coordinated MVP scope
+
+<!-- audit-event dec16-scope-authority -->
+
+---
+
+
+## Interaction | U01 Step 8 · Code Generation plan review
+
+**Timestamp**: 2026-12-16T17:53:27Z (UTC recording time)
+
+**User Input**:
+```text
+[Agent approval prompt, no traveler answer yet]
+```
+
+**AI Response**: Scope recorded in requirements and stories, design, vision, environment and README. Please approve the complete nine-step 8090 P1–P3 sequence and isolated offline verification in aidlc-docs/construction/plans/U01-code-generation-plan.md or request changes. Live testing and formal acceptance remain separate.
+
+**Context**: U01 Step 8 · Code Generation plan review
+
+<!-- audit-event dec16-authority-plan -->
+
+---

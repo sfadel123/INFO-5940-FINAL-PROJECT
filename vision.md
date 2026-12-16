@@ -129,3 +129,8 @@ The team is prioritizing a usable, personalized, researched itinerary. The [inte
 The 16 December 8090 follow-up supports the same vision through editable, distinct recommendations and clearer consent and cost coverage. Reliable live dining, mapping and price coverage remain product goals.
 
 16 December 2026 · The coordinated MVP prioritizes distinct supported visits, editable itineraries and automatic public mapping. The team removed weather from this MVP. Historical comparison configurations retain their earlier scope.
+
+
+## 8090 scope decision · 16 December 2026
+
+The approved local MVP centers on a traveler describing a trip, confirming the party and priorities, exploring a researched plan, understanding costs and places, revising it conversationally and saving it. GPT should understand the traveler and choose supported recommendations. Python protects facts, feasibility, privacy and transactions. Live testing exposed lost intent and repeats, so a reliable guest journey takes priority over mandatory onboarding, multiple hotel itineraries, nearby tracking, recaps and weather. See the [scope register](aidlc-docs/inception/requirements/requirements.md#8090-scope-decision--16-december-2026) for current targets and deferrals.

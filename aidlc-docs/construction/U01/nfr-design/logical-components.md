@@ -41,3 +41,8 @@ Launcher renewal uses verified remaining free capacity and persistent usage. Pre
 ## 16 December 2026 · Coordinated MVP correction (u01-wire-start)
 
 Exercise production request construction, strict JSON decoding including booleans, usage settlement, authenticated search adapter, actual routes, guest persistence and UI in isolation. Stub HTTP, fixture credentials and live-only environment admission in tests only. Forbid external access in rehearsal. Keep launch checks and financial protections in production. Component fakes do not establish adapter correctness. Live judgment, retrieval, geography and performance require separate verification.
+
+
+## 8090 scope decision · 16 December 2026
+
+The 8090 coordinator retains approved providers and bounded calls. GPT proposes public searches and evaluates options. Python restricts outbound data to relevant public terms, validates references against the owner's retrieved evidence and executes only supported operations. No arbitrary network actions. Return factual conflicts through existing bounded review, with a final consistency check on what will be displayed. Keep the original user decision when repair fails. Record anonymized stage, reason, counts and first binding limit without raw messages, private addresses or secrets. Retain production decoder and settlement paths in isolated HTTP tests. Live behavior requires separate evidence.

@@ -349,3 +349,8 @@ The offline-only statement above describes the original pilot. See [current loca
 8090 checkpoint, 16 December 2026. The shared interactive launcher verifies remaining free search capacity. Coordinated generation and edits share the trip allowance defined by [FR-03/04](aidlc-docs/inception/requirements/requirements.md). Optional venue lookup uses existing integrations. No dependency, provider or infrastructure change.
 
 16 December 2026 · Coordinated 8090 uses automatic public-place lookup and omits forecast calls. The reproducible offline rehearsal uses port 8187, test-only credentials, a temporary ledger and SQLite, simulated HTTP and blocked external connections. Run instructions are in the README. No new provider or permanent default change.
+
+
+## 8090 scope decision · 16 December 2026
+
+The coordinated local 8090 target retains GPT-5.4 mini, authenticated Tavily, the Python coordinator, SQLite, ECB and public geographic services. Guest use does not require SMTP or mandatory registration. No added services, tracking or weather dependency on this path. Preserve the 8040 local Qwen and 8091 comparison configurations. The hosted role changes are approved design, pending generation and verification. Existing spending and credential enforcement continues.

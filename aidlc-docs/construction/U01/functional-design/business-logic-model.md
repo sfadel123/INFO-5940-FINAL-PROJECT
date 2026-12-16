@@ -76,3 +76,10 @@ Audit dec16-p1-p2-approved supersedes earlier pending labels. 8090 is the primar
 ## 16 December 2026 · Coordinated selection follow-up
 
 The existing 8090 pipeline owns initial searches, calls GPT for nominations and orders, and applies the scheduler. The existing review sees day counts excluding meals and all confirmed interests. It chooses supplemental research from trip interests, requested experiences, public site names, activities and dining. Python uses those identifiers to construct searches with the existing time, credit and call limits. A missing explicit request, underfilled day or meal gap can also prompt bounded follow-up. No free-form model-authored outbound payloads or second agent. New destination-independent selection and verification rules apply equally to supplemental results and the server-held shortlist for edits. 8040 and 8091 retain their respective orchestration.
+
+
+## 8090 scope decision · 16 December 2026
+
+Target under dec16-scope-authority. Use the same GPT interpretation in the 8090 interview, generation, working draft and reopened trip. Give GPT current decisions, unresolved references and relevant prior context. GPT identifies meaning, query priorities, evidence-supported choices, overlaps, meal roles, duration estimates, order and changes. Python carries out searches, checks evidence, computes feasible times and costs, stores state and enforces objective constraints. Keep the existing coordinator. No extra agent.
+
+A feasible supported choice survives unchanged in meaning. Return any material obstacle with its affected reference and reason to the existing repair or clarification path while resources permit. Check the resulting schedule after the last change. Explain remaining gaps or limits to the traveler. Questions alone never change the plan.

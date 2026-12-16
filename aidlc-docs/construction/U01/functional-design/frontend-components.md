@@ -74,3 +74,8 @@ US-07/24/41. Show priced stop counts, excluded stops with reasons, open meals an
 ## 16 December 2026 · Coordinated MVP correction (u01-wire-start)
 
 On 8090 replace confirmation opt-in with a short disclosure near the planner and automatic public-stop lookup at render. No private location, weather controls or forecast requests. Keep interruption and retry. Show a shortfall message instead of unconditional success. Show actionable editing errors while reserving technical diagnostics for local logs.
+
+
+## 8090 scope decision · 16 December 2026
+
+Use the same hosted interpretation for free text before and after save. Keep explicit buttons and selected stop IDs. Show current facts, editable assumptions and strict limits, unresolved experiences, verified map status and partial costs. A draft change can be reviewed, accepted or discarded without saving. Keep keyboard and typed fallback. Guest onboarding is sufficient. Weather, tracking, recaps and multi-hotel itinerary switching are outside this MVP.

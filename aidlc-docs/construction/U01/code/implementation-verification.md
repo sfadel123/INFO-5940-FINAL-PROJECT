@@ -254,3 +254,8 @@ Before correction, both true and false failed at structured decoding after simul
 - Live gates remain open. Verify natural requests, explicit interest coverage, restaurant variety, prices and party totals, distinct locations, timing and compound edits with real services only after renewed approval. Formal Build and Test, generated-code acceptance and remaining product requirements are pending.
 
 Public checkout rerun with the same isolated dependencies and seed passed 489 tests in 17.63 seconds with one warning. This was not a fresh installation.
+
+
+## 8090 scope decision · 16 December 2026
+
+Module 48 traveler observation before this amendment. Stored generation figures showed 139.19 seconds, 22 authenticated search attempts, 21 model selections, 76 nominations, 16 eligible candidates, nine entries and six meal gaps. Group undercount, same-place repeats, missing requested experience and unrelated addition failed the intended journey. Prior isolated replay reproduced the undercount even with the correct proposed total. The actual model count and individual rejection causes were not recoverable. A successful HTTP response did not establish product success. No rerun or new implementation claimed. The earlier review's open search-policy question is resolved by dec16-8090-flex-approved.

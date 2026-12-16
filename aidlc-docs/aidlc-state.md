@@ -940,3 +940,16 @@ Under dec16-u01-post-reconcile-live, a new 8090 listener from the reviewed check
 Prior traveler check ended with coverage and editing failures. u01-wire-start authorizes corrections and isolated production-path verification. Remain at U01 Step 8. Require fresh permission before live testing.
 
 Step 8 corrective verification completed offline. Both Boolean failures reproduced before correction. 489 checks passed. Isolated browser proposal, save and refresh verified. See [verification](construction/U01/code/implementation-verification.md). Prior live server untouched. No acceptance, merge or stage advance.
+
+## 16 December 2026 · User-led 8090 verification
+
+Under dec16-u01-wire-live, the restarted process serves module 48 with matching JavaScript from the reviewed checkout. Strict authenticated search is configured. The renewed window has no pending reservations. Awaiting traveler input. No assistant submission or formal advancement.
+
+## 16 December 2026 · Module 48 outcome and decision review
+
+Traveler verification reached generation but failed quality expectations for group count, distinct visits, meals, requested experience and edit relevance. This supersedes the waiting status above. See audit dec16-wire-observed and dec16-8090-review-only. The [decision review](../reports/8090-decision-review.md) is proposed only. Check FR-03/04 and US-22 against the later interactive allowance before any policy amendment. Remain at Construction U01 Step 8 pending review. No implementation, live retry or formal advancement authorized by this review.
+
+
+## 8090 scope decision · 16 December 2026
+
+Construction U01 · Code Generation · Step 8. Audit dec16-scope-authority approves the 8090 target, division of responsibilities and reviewed Git synchronization. [29 requirements](inception/requirements/requirements.md#8090-scope-decision--16-december-2026) and [41 stories](inception/user-stories/stories.md#8090-scope-decision--16-december-2026) reconciled. The earlier FR-03/04 concern was an oversight. Existing dec16-8090-flex-approved already includes the baseline in 40 searches. Weather remains withdrawn. FR-15 model-selection limits are distinct. Module 48 failures remain open. [Nine-step P1–P3 plan](construction/plans/U01-code-generation-plan.md#8090-scope-decision--16-december-2026) awaits explicit approval. No code, live retry, formal acceptance, Build and Test, provider change or merge in this checkpoint.

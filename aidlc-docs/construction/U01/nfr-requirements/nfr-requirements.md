@@ -34,3 +34,8 @@ Measure latency and cost across all turns and tool calls. Report omitted interes
 [Approved D01–D07 design](../nfr-design/8091-planning-refactor.md) · Implementation pending.
 
 For the amended GPT-led path only, D04 replaces discovery limits with min(6 + 2 × inclusive days, 18) shared attempts and ten results per attempt. Preserve baseline, privacy, deadlines, single-flight access, receipts, cancellation and all NFR-01–06 evidence obligations. No automatic adoption of experimental turn or response limits.
+
+
+## 8090 scope decision · 16 December 2026
+
+FR-15 and US-12.AC2 for 8090. Replace the historical twelve-call aggregate with the existing coordinated bounds of at most 40 nomination calls per generation, separately bounded review and repair, and 40 authenticated Basic search attempts shared per trip including baseline and revisions. These limits count different operations. No unbounded retries or new headroom for expenditure. Keep the 300-second operation bound, 120-second model and 30-second search/rate maxima and tighter applicable deadlines. Measure wall time and first binding limit. Approximately 35 seconds is an objective. Preserve the shared USD 30 ceiling, promotional window, free search capacity, durable holds, settlement and privacy protections. Verify actual enforcement before acceptance.

@@ -911,3 +911,27 @@ US-05/09/30 cover sequential stop numbering, contextual multi-stop replacements 
 ## 16 December 2026 · Coordinated MVP correction (u01-wire-start)
 
 US-26 now starts public-stop lookup automatically on 8090. Preserve manual retry and cancel. US-27 is withdrawn for this MVP, not passed or deleted from history. US-05/09/22/25/30 require that equivalent labels do not cause loss of a requested visit, fresh additions consume shared capacity and edits require explicit acceptance.
+
+
+## 8090 scope decision · 16 December 2026
+
+Apply the [8090 scope decision](../requirements/requirements.md#8090-scope-decision--16-december-2026) to the original FR trace table above. Preserve story IDs and preceding evidence. Only conflicting clauses are superseded for this path.
+
+| US identifiers | Acceptance delta |
+|---|---|
+| 01, 02, 35 | Support incomplete conversation and flexible spending. Prior answers survive. Explicit confirmation controls generation and new-trip creation. |
+| 03, 04, 22, 23 | Keep amended shared allowance. Baseline outage permits disclosed Mixed/Iconic gaps only. GPT proposes public searches, identifies equivalents and ranks supported options without score veto. |
+| 05, 06, 25 | Check final distinctness, request fulfillment and appropriate meals. Adapt defaults to real availability and explicit pace. No invented timing. |
+| 07, 41 | Show basis, applicable offers, exclusions and correct party arithmetic after each confirmed change. |
+| 08, 30, 36, 37 | Keep ratings, explicit locks and favorites. Defer extended feedback analysis. |
+| 09, 10, 11 | Interpret all clauses in context before and after saving. No unrelated substitutions. Confirm changes and separate trip-only from durable preferences. |
+| 12, 13, 17, 40 | Preserve safe retries, expiry, authorized reopening, deletion and cleanup. US-12.AC2 uses the coordinated NFR bounds. |
+| 14, 21 | Accessible typed input and supported voice input with review. Speech output optional. |
+| 15, 16 | Original anonymous protocol and KPI rules stand. |
+| 18, 19, 20 | Guest path requires no signup, verification or mandatory profile. Defer these prerequisites. Enforce ownership if profiles are used. |
+| 24, 26 | One plan after optional accommodation choice. Automatically resolve public stops with accurate pin status. |
+| 27, 28, 29 | Weather remains withdrawn. Dedicated nearby and device tracking deferred. |
+| 31, 32, 33, 34 | Preserve links, booking protection, simple costs, safe read-only sharing and calendar download. Defer advanced booking management. |
+| 38, 39 | Use relevant history with confirmation. Defer recaps. |
+
+Scope changes are not evidence of delivery. Unaffected acceptance criteria remain binding.

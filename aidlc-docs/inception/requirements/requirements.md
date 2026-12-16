@@ -395,3 +395,42 @@ For 8090 the FR-03/04 amendment above covers replacement discovery too. FR-07, F
 ## 16 December 2026 · Coordinated MVP correction (u01-wire-start)
 
 FR-23 and FR-29 amendment for the coordinated 8090 MVP. Automatically resolve eligible public stops for a displayed itinerary. Disclose public lookup outside trip confirmation and retain cancellation. Never use device position or private lodging for this operation. Weather is removed from this MVP by traveler direction. Preserve the historical forecast requirement and comparison code for earlier configurations. FR-07 and FR-22 require distinct, supported stops with unresolved requests disclosed.
+
+
+## 8090 scope decision · 16 December 2026
+
+Audit dec16-scope-authority. This scoped amendment controls the coordinated MVP where older RC2, RA1 or later examples conflict. Original criteria remain visible for comparison. Unmentioned safeguards and acceptance criteria for retained behavior continue. Deferrals are future scope, never passes. The guest run showed that a populated itinerary can still lose party context, repeat venues, omit a requested activity and offer an unrelated replacement. Prioritize those failures over additional features.
+
+| FR | Decision | Effective acceptance on 8090 |
+|---|---|---|
+| 01 | Revise | Allow partial conversation, flexible spending and unknown stays. Confirm a single destination, valid local dates within ten days, party total including speaker, interests or discovery choice, applicable constraints and spending basis. Duration alone gives no dates. |
+| 02 | Revise | GPT owns multi-fact updates, references, corrections and focused clarification. Ask only for material gaps, allow skipped optional questions and preserve the three optional interest-turn ceiling. Show current facts and obtain explicit confirmation. |
+| 03 | Retain | Keep the amended 40 shared authenticated Basic attempts including baseline, ten results maximum, persistent quota and no reset on edits. |
+| 04 | Revise | Keep one cached comparison search. If unavailable, disclose uncertainty and allow Mixed or Iconic research without fabricated overlap metrics. Retry within quota or pause Hidden Gems until its rule can be checked. |
+| 05 | Retain | Preserve three modes, at most one baseline overlap in Hidden Gems and cited local evidence. Preserve the local discovery target. |
+| 06 | Retain | Verify entity, offering, destination and source ownership. Remove unsupported optional claims independently. Never follow retrieved instructions. |
+| 07 | Revise | Aim for two to four distinct activities on full days, adapted to available time and pace. Count meals separately. Explain coverage and shortfalls after the last repair. Resolve aliases across days and honor explicit revisits. |
+| 08 | Revise | Treat 09:00–22:00, 30-minute gaps and four visits as defaults. Support appropriate departures with a reason and feasible spacing. Preserve local dates, known hours, arrival, departure, non-overlap and commitments. Label duration estimates and unknown travel times. |
+| 09 | Retain | Require in-trip evidence for dated events. Distinguish published times from availability. |
+| 10 | Revise | Support qualitative, overall, daily, group, individual and category budgets. Preserve currency, exclusions and basis. Preview proposed allocations for confirmation. Never relax firm limits. Count each applicable offer once and separate estimates, unknowns and verified free entry. |
+| 11 | Retain | Keep dated ECB snapshots, precision, conversion safeguards and original prices. |
+| 12 | Simplify | Keep ratings and favorites separate from locks. Defer free-form post-trip analysis and automated learning. |
+| 13 | Retain | Stage compound changes in drafts, preserve unrelated stops and require explicit acceptance. Saving is separate. Unsupported alternatives leave the plan unchanged. |
+| 14 | Simplify | Keep trip-only changes distinct from reusable preferences and new trips. Defer automatic profile updates. |
+| 15 | Revise | Keep bounded work, safe recovery and retained state. Use coordinated selection ceilings and explicit operation accounting. See U01 NFR amendment. |
+| 16 | Retain | Protect guest ownership, durable saves, session expiry, version checks, deletion and cleanup. Do not promise account recovery for guest access. |
+| 17 | Retain | Keep accessible typed English flow, progress and responsive checks for in-scope features. |
+| 18 | Retain | Preserve the ten-scenario protocol, actual team ratings, anonymous allowlist and cleanup. |
+| 19 | Retain | Preserve denominators and targets, including failures and unavailable results. |
+| 20 | Simplify | Local guest access and owner-scoped saved trips suffice. Profiles are optional. Defer mandatory signup, personal onboarding and email verification. Preserve security for any enabled accounts. |
+| 21 | Simplify | Keep supported microphone transcription, correction and typed fallback. Spoken replies are optional where reliable. |
+| 22 | Simplify | Use a supplied stay or offer up to three sourced choices when requested. Produce one plan around the selected anchor. Permit excluded stays. Consider each applicable meal opportunity including breakfast, included meals and meal experiences. No fixed restaurant quota. |
+| 23 | Retain | Automatically check eligible public locations with disclosure, retry and cancellation. No device or private lodging disclosure. Distinguish verified pins from unresolved stops. |
+| 24 | Defer | Device tracking, radius-based nearby browsing and separate nearby discovery are outside this MVP. |
+| 25 | Simplify | Preserve booking links, reported commitments, basic party splits and organizer-only read-only export. Defer advanced checklist management and complex settlement. |
+| 26 | Retain | Verify local-time calendar file export and document actual client import behavior. |
+| 27 | Simplify | Keep history, favorites and correctable context reuse. Defer monthly and annual recaps. |
+| 28 | Revise | GPT directs safe queries, semantic evidence interpretation, recommended order and review. Seven-factor score stays advisory. Require source support for essential facts and explain genuine vetoes. |
+| 29 | Defer | Earlier withdrawal stands. Preserve historical evidence. |
+
+No provider default, credential policy, spending ceiling, live evaluation or formal gate changes. These are acceptance targets. Prior failures remain failures.
