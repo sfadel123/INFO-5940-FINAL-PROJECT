@@ -633,3 +633,7 @@ Steps 3, 7, 8 and 9 only. Keep the application frozen.
 - [x] Finish Step 3 verification in tests/property/test_properties.py for category isolation, mode eligibility and active request round trips. Repeat the offline workflow on both trees.
 
 - [x] Present the [U01 generated-code review](U01-code-approval.md) for a distinct team decision. No approval assumed.
+
+### Step 9 · UTC verification follow-up
+
+- [x] Align the mock ECB date in tests/api/test_readiness.py with both the host and Mendoza calendars. Preserve the original USD and NOK assertions. Repeat both cases across date boundaries and repeat the seeded public suite in UTC. No application or acceptance changes.

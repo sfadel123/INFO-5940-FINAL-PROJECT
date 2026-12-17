@@ -49608,3 +49608,13 @@ We also choose A for Q1, we want to approve these four scope changes
 <!-- audit-event u01-four-deferrals-20261216 -->
 
 ---
+
+## U01 Step 9 · CI follow-up
+
+**Timestamp**: 2026-12-17T00:04:49Z
+
+**AI Response**: Hosted checks failed on 9b5a277. Local UTC reproduction found two future-dated synthetic rate failures. Corrected the fixture only. Both cases passed in four time zones and the full public UTC suite passed 522 tests with one warning. Retain the generated-code decision prompt and wait for team approval.
+
+**Context**: Follow-up to u01-four-deferrals-20261216. No additional user input.
+
+---

@@ -441,3 +441,7 @@ Tested isolated archives of working 54fa803 and public b31f3ce with the same thr
 | PBT-09 | Hypothesis with pytest on Python 3.12. |
 
 These checks support the reviewed pure functions and serialization paths. They do not certify all application paths. PBT-01, 04–06 and 10 are advisory under partial enforcement. Security and resiliency extensions remain disabled. No application changes or new provider calls. Native browser, fresh laptop, individual runs, evaluation and unresolved acceptance evidence remain open.
+
+### UTC date boundary · 16 December 2026 New York time
+
+Both [push](https://github.com/sfadel123/INFO-5940-FINAL-PROJECT/actions/runs/49937109173) and [PR](https://github.com/sfadel123/INFO-5940-FINAL-PROJECT/actions/runs/49937119209) failed on 9b5a277 after midnight UTC. The public job identified the test step, but detailed runner logs required sign-in. The same public tree under TZ=UTC produced 520 passes and two missing USD failures in test_unseeded_flow (matched and fresh). A mock rate dated December 17 was ahead of Mendoza on December 16. The application rejects future rates. Use the earlier of host and destination dates for that valid-rate fixture. All assertions and application code remain unchanged. The two focused tests passed under UTC, America/New_York, Pacific/Kiritimati and Pacific/Honolulu. The public suite rerun in UTC passed 522 tests in 35.18 s, 85.05% targeted coverage and one Starlette warning. These are local observations. No live currency behavior was modified or verified.

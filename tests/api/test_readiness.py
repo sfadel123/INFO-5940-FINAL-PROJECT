@@ -1,5 +1,6 @@
 """Provider calls terminate in httpx.MockTransport. No catalog or real credentials."""
-from datetime import date
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
 import json
 import time
 import httpx
@@ -100,7 +101,10 @@ def test_unseeded_flow(tmp_path,agent_case,condition):
         return completion(call("validate_itinerary",4,visits=visits))
     locations={f"{name}, Calle Norte 9, Mendoza, Argentina":[dict(name=name,lat=-32,lon=-68,
         display_name=f"{name}, Mendoza, Argentina")]}
-    xml=f'<r><Cube time="{date.today()}"><Cube currency="USD" rate="1"/><Cube currency="NOK" rate="10"/></Cube></r>'
+    # Both the loader and the destination check reject future exchange rates.
+    local_day = datetime.now(ZoneInfo(agent_case.details["zone"])).date()
+    rate_day = min(date.today(), local_day)
+    xml=f'<r><Cube time="{rate_day}"><Cube currency="USD" rate="1"/><Cube currency="NOK" rate="10"/></Cube></r>'
     app=create_offline_evaluation(httpx.MockTransport(handle),dict(consent=True,locations=locations,
                                   packet=packet,ecb_xml=xml.encode()),budget=budget)
     with TestClient(app) as client:

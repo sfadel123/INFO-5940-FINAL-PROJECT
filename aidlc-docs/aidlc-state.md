@@ -1025,3 +1025,5 @@ Team evaluation is conducted separately via Google Form. No responses or persona
 
 - [x] Repeat the offline workflow for the working and public snapshots with three additional property tests. Both passed 522 tests at 85.05% subset coverage.
 - [ ] Await the [U01 generated-code decision](construction/plans/U01-code-approval.md). The scope decision did not authorize formal Build and Test.
+
+- [x] Reproduce UTC fixture failures on 9b5a277 and correct the test date. See [verification](construction/U01/code/implementation-verification.md). Generated-code approval remains pending.
