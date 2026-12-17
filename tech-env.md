@@ -366,4 +366,4 @@ The [U01 decision](aidlc-docs/construction/plans/U01-scope-review.md) limits thi
 
 ## Formal verification · 16 December 2026
 
-The [formal Build and Test results](aidlc-docs/construction/build-and-test/build-and-test-summary.md) supersede earlier testing status. The team approved the amended implementation. Offline checks and package installation passed with cached dependencies. Fresh-laptop setup and live quality remain unverified. The team approved the recorded results and stopped after Build and Test.
+The [formal Build and Test results](aidlc-docs/construction/build-and-test/build-and-test-summary.md) supersede earlier testing status. The team approved the amended implementation. Offline checks and package installation passed with cached dependencies. The team subsequently confirmed the fresh-laptop walkthrough. Live quality remains unverified. The team approved the recorded results and stopped after Build and Test.

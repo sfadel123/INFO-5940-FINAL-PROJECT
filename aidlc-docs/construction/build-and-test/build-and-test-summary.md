@@ -55,7 +55,8 @@ The [earlier live Rome run](../U01/code/gate-review.md) took 90.27 seconds again
 
 - NFR-01 and NFR-03 retain the reference-device workload and measured browser acknowledgement gap. Earlier harness data does not establish current live performance.
 - NFR-02 and NFR-06 have focused offline evidence. Full lifecycle, live recovery and post-demo cleanup remain open.
-- NFR-04 still needs the fresh-laptop README check, individual runs, native Chrome and Safari layouts, zoom, contrast, keyboard tasks, voice and fallback. One shared run was reported. Earlier in-app start-page checks covered 1280 and 391 CSS pixels.
+- After approval on 16 December, the team confirmed that a teammate followed the README on a fresh laptop and all six ran the application on their own laptops. The team supplied no device details, logs or individual test results. This supplements the earlier shared run and leaves the recorded installation results unchanged.
+- NFR-04 still needs native Chrome and Safari layouts, zoom, contrast, keyboard tasks, voice and fallback. Earlier in-app start-page checks covered 1280 and 391 CSS pixels.
 - NFR-05 uses partial property testing. PBT-08 complied at this stage through seeded pytest and CI with Hypothesis shrinking. PBT-02, 03, 07 and 09 have [generation evidence](../U01/code/implementation-verification.md) for the reviewed scope. Other PBT rules are advisory. Security and resiliency extensions were disabled. Project protections still apply.
 - Keep the [176-criterion review](../U01/code/criterion-review.md) open where evidence is missing. No anonymous ten-case KPI totals were supplied. Do not count synthetic outputs as team ratings.
 

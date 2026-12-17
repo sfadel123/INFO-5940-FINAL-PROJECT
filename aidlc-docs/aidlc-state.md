@@ -1016,13 +1016,14 @@ Team evaluation is conducted separately via Google Form. No responses or persona
 - [x] Record shared run and team review. Reconcile the four scope decisions below.
 - [ ] Record native browser and evaluation results separately.
 - [x] Generated-code approval and formal Build and Test execution. Results decision tracked separately.
-- [ ] Verify fresh laptop setup, final publication and accessible video. Keep individual Canvas evaluations separate.
+- [x] Verify fresh laptop setup (team confirmation recorded below).
+- [ ] Verify final publication and accessible video. Keep individual Canvas evaluations separate.
 
 ## 16 December 2026 · Step 9 team report
 
 - [x] Record [Q1 C and Q2 A](construction/plans/U01-team-review-questions.md). Team code review and one shared run reported.
 - [x] Record the [four approved deferrals](construction/plans/U01-scope-review.md) against requirements, stories and design.
-- [ ] Collect outstanding evidence. Individual runs, native browser verification, new laptop setup and evaluation totals remain unconfirmed. See the later approval and results below.
+- [ ] Collect outstanding evidence. Native browser verification and evaluation totals remain unconfirmed. See the later approval and results below.
 
 - [x] Repeat the offline workflow for the working and public snapshots with three additional property tests. Both passed 522 tests at 85.05% subset coverage.
 - [x] Record the [U01 generated-code decision](construction/plans/U01-code-approval.md). The scope decision did not authorize formal Build and Test.
@@ -1037,3 +1038,10 @@ The team approved public fa14ac1 and the corresponding working implementation un
 
 - [x] Execute the [plan](construction/plans/build-and-test-plan.md) and issue the [summary](construction/build-and-test/build-and-test-summary.md). The wheel built and installed from cached dependencies. Both local snapshots passed 522 tests each with 85.05% combined subset coverage. The online install attempt failed locally. Push and PR checks passed on the approval commit.
 - [x] Team selected B in the [results decision](construction/plans/build-and-test-results.md). Construction is closed. Manual and live checks remain open as listed in the summary. No Operations. PR #1 stays open.
+
+## 16 December 2026 · Submission checks after Construction
+
+- [x] Team approved the updated README and confirmed a teammate followed it on a fresh laptop.
+- [x] Team confirmed all six members ran Trotters on their own laptops.
+
+These are team reports. See the [verification summary](construction/build-and-test/build-and-test-summary.md) for remaining checks. Construction remains closed.
