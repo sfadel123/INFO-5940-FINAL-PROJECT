@@ -14,3 +14,7 @@ Evaluation publication is implemented in evaluation/service.py. It stages a proj
 ## Guest session review · 16 December 2026
 
 scripts/interactive_gpt.py maps the 8090 cookie to sample_session. web/routes.py sets a session cookie. repositories/sqlite.py looks up the digest in sample_sessions without a time check. The table stores a digest and owner. Browser session lifetime and interview draft timeout do not establish server-side guest expiry or revocation. US-13.AC2 remains open.
+
+## U01 submission scope · 16 December 2026
+
+The [approved U01 decision](../../plans/U01-scope-review.md) defers guest expiry and revocation only. Temporary data cleanup remains unverified.

@@ -427,3 +427,17 @@ Local macOS, Python 3.12.16, isolated public Git archive. Online installation co
 On existing 8090 the in-app browser reported equal viewport and document widths at 1280 and 391 CSS pixels. Typed text, tabbed to Use microphone with visible focus, then cleared text without sending. No visible button lacked both text and an aria-label. This is only a start-page check. Native Chrome and Safari, zoom, contrast, full keyboard tasks, speech, denial and recovery remain unverified.
 
 Partial property mode. PBT-02 has schema, nomination and group-budget round trips. PBT-03 adds 15/30 minute buffer rejection, USD identity, anonymous field filtering and empty denominator checks. PBT-07 uses constrained times, rates and ratings. PBT-08 uses seed 5940 and default shrinking. PBT-09 uses Hypothesis. These checks do not certify every transformation or invariant. Check remaining projections, category isolation and eligibility before full sign-off. Disabled security and resiliency extensions skipped.
+
+## Step 9 · Approved scope and offline evidence · 16 December 2026
+
+Tested isolated archives of working 54fa803 and public b31f3ce with the same three additional property tests. Python 3.12.16 and the cached virtual environment were reused. Both pip checks passed. Both local workflow commands with seed 5940 passed 522 tests with one Starlette HTTPX deprecation warning. Coverage reached 165/194 lines (85.05%) across preferences and validation. Preferences alone was 72%, validation/evidence.py 68%, validation/plan.py 100% and validation/schedule.py 91%. This is pre-approval evidence only.
+
+| Partial extension rule | Evidence for the reviewed scope |
+|---|---|
+| PBT-02 | Generated dates, modes, Unicode destinations, decimal strings and missing versus unknown lodging survive the active request wire round trip. Existing typed model and budget tests exercise additional pairs. |
+| PBT-03 | The active projection drops retired and private fields. Tests check subcent category separation, unknown prices and Hidden Gems eligibility in both orders, alongside scheduling and evaluation checks. |
+| PBT-07 | Domain-specific bounded dates, rates, categories and structured evidence flags. |
+| PBT-08 | Fixed seed 5940 with Hypothesis shrinking enabled. |
+| PBT-09 | Hypothesis with pytest on Python 3.12. |
+
+These checks support the reviewed pure functions and serialization paths. They do not certify all application paths. PBT-01, 04–06 and 10 are advisory under partial enforcement. Security and resiliency extensions remain disabled. No application changes or new provider calls. Native browser, fresh laptop, individual runs, evaluation and unresolved acceptance evidence remain open.

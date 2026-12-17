@@ -144,3 +144,7 @@ Use the establishment name for admission listings while retaining original sourc
 
 ### Module 60 · Public locations
 Keep full source names, including localities. Resolve the city independently and use consistent country, municipal hierarchy, identity, address and location evidence. Do not place a guess at a city centroid. Show the map progressively, distinguish address-only results and identify unresolved reasons. Use bounded automatic retries and allow explicit, metered model assistance on unresolved public locations only. Require external confirmation for coordinates. Retain owner/version, financial, privacy and public provider controls. This clarifies existing geographic coverage and factual requirements without changing traveler stories or advancing acceptance.
+
+## U01 submission scope · 16 December 2026
+
+Apply the [approved four deferrals](../../plans/U01-scope-review.md) to the frozen prototype. The implementation is unchanged. Preserve draft acceptance and ownership, source checks and disclosure of unresolved locations. Measure gaps in visit coverage and compound edits. For NFR-02, server-side guest expiry and revocation are deferred only for local synthetic use on a trusted laptop. Privacy and cleanup remain required. No testing, performance or spending limits changed.

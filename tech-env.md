@@ -359,3 +359,7 @@ The coordinated local 8090 target retains GPT-5.4 mini, authenticated Tavily, th
 ## 16 December 2026 · U01 review
 
 8090 uses GPT-5.4 mini with authenticated Tavily in the guest launcher. Keep private credentials and accounting records local. 8040 retains local Ollama Qwen3:4b and 8091 is experimental. The offline suite reused installed dependencies. Clean installation remains unverified. See [current evidence](aidlc-docs/construction/U01/code/gate-review.md).
+
+## U01 submission scope · 16 December 2026
+
+The [U01 decision](aidlc-docs/construction/plans/U01-scope-review.md) limits this prototype to synthetic trips on a trusted laptop. Server-side guest expiry and revocation are deferred. No provider, installation or spending changes.

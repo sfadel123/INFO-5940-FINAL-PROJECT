@@ -139,3 +139,7 @@ The approved local MVP centers on a traveler describing a trip, confirming the p
 ## 16 December 2026 · U01 review
 
 The team selected coordinated 8090 as the MVP demonstration path. Keep the local alternative. Weather and device-based nearby discovery are deferred. Requested experiences, venue diversity and reliable editing remain quality obligations. See [current evidence](aidlc-docs/construction/U01/code/gate-review.md).
+
+## U01 submission scope · 16 December 2026
+
+The team retained the guest planning journey while [deferring four improvements](aidlc-docs/construction/plans/U01-scope-review.md) for the deadline. Missing or repeated recommendations, incomplete edits and unmatched places remain visible limitations.

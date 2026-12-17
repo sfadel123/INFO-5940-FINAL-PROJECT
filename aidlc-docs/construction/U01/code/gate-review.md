@@ -89,3 +89,7 @@ The [criterion review](criterion-review.md) supersedes grouped mappings for indi
 The course requires team code review and execution before approval. Record actual runs and a disposition for retained gaps before requesting acceptance. The fresh laptop README walkthrough is due before submission. Project checks include all teammates running the app, native browser evidence and the ten-case evaluation. The private Google Form cannot establish those outcomes without anonymized counts. Each student separately completes the course peer evaluation on Canvas.
 
 After code approval, commit, push and reset context at the gate. Execute whole-product Build and Test, record failures and obtain results approval, then stop. Submit the public development branch link and one signed-out accessible video on Canvas. Present the product, planned versus delivered scope and AI-DLC critique for 5–7 minutes, then demonstrate the running product and explain the model's role for 5–7 minutes. Label saved or scripted demonstrations accurately. No cloud deployment, merge, CI action upgrade or provider redesign is required for this review.
+
+## Team clarification · 16 December 2026
+
+One member operated the app with the team present. The team reports reviewing the code. See the [approved scope](../../plans/U01-scope-review.md). The exact version and flows used in the shared run were unspecified.

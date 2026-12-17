@@ -39,3 +39,7 @@ For the amended GPT-led path only, D04 replaces discovery limits with min(6 + 2 
 ## 8090 scope decision · 16 December 2026
 
 FR-15 and US-12.AC2 for 8090. Replace the historical twelve-call aggregate with the existing coordinated bounds of at most 40 nomination calls per generation, separately bounded review and repair, and 40 authenticated Basic search attempts shared per trip including baseline and revisions. These limits count different operations. No unbounded retries or new headroom for expenditure. Keep the 300-second operation bound, 120-second model and 30-second search/rate maxima and tighter applicable deadlines. Measure wall time and first binding limit. Approximately 35 seconds is an objective. Preserve the shared USD 30 ceiling, promotional window, free search capacity, durable holds, settlement and privacy protections. Verify actual enforcement before acceptance.
+
+## U01 submission scope · 16 December 2026
+
+Apply the [approved four deferrals](../../plans/U01-scope-review.md) to the frozen prototype. The implementation is unchanged. Preserve draft acceptance and ownership, source checks and disclosure of unresolved locations. Measure gaps in visit coverage and compound edits. For NFR-02, server-side guest expiry and revocation are deferred only for local synthetic use on a trusted laptop. Privacy and cleanup remain required. No testing, performance or spending limits changed.

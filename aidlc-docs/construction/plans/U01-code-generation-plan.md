@@ -624,4 +624,12 @@ Steps 3, 7, 8 and 9 only. Keep the application frozen.
 
 - [x] Extend tests/property/test_properties.py for schedule buffers, USD identity, anonymous projection and metric denominators. Execute the seeded suite on the public tree.
 - [x] Reconcile the story IDs, amended requirements, actual test paths and partial results. Update README and review records.
-- [ ] Obtain team run and review evidence and resolve remaining scope discrepancies before closing U01.
+- [x] Record the shared team run, reported review and decision on the four scope gaps.
+- [ ] Obtain separate generated-code approval. Keep unverified criteria open.
+
+- [x] Record Q1 C and Q2 A and submit specific scope changes for review.
+- [x] Record the decision on those changes and propagate any approved amendments before a separate code decision.
+
+- [x] Finish Step 3 verification in tests/property/test_properties.py for category isolation, mode eligibility and active request round trips. Repeat the offline workflow on both trees.
+
+- [x] Present the [U01 generated-code review](U01-code-approval.md) for a distinct team decision. No approval assumed.

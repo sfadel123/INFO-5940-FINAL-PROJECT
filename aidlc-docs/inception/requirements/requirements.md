@@ -434,3 +434,14 @@ Audit dec16-scope-authority. This scoped amendment controls the coordinated MVP 
 | 29 | Defer | Earlier withdrawal stands. Preserve historical evidence. |
 
 No provider default, credential policy, spending ceiling, live evaluation or formal gate changes. These are acceptance targets. Prior failures remain failures.
+
+## U01 submission scope · 16 December 2026
+
+The team approved [four deadline deferrals](../../construction/plans/U01-scope-review.md) for the frozen 8090 prototype. Apply these narrow exceptions to the earlier criteria without changing historical results.
+
+- FR-07 and FR-22, US-05 and US-25. Defer further alias matching and automatic repair of missing requests and meals. Continue measuring distinctness and coverage.
+- FR-13, US-09 through US-11. Defer guaranteed completion of every compound live edit. Keep draft review, explicit acceptance and protection of saved trips.
+- FR-23, US-26. Defer additional resolution of unmatched places. Keep source validation, visible gaps and readable text.
+- FR-16, US-13 and US-40. Defer server-side guest expiry and revocation for this local prototype. Use synthetic trips on a trusted laptop. Owner checks, privacy, deletion and cleanup remain required.
+
+Unaffected criteria stand. Deferred work earns no passing result.

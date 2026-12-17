@@ -9,7 +9,7 @@
 - Product type: Greenfield travel planner, with pre-existing standalone example code
 - Workspace routing: Brownfield = true under workspace-detection.md's existing-code rule; analysis limited to examples
 - Current stage: CONSTRUCTION — approved U01 Code Generation in progress
-- Next action: Obtain team run evidence and resolve retained gaps at U01 Step 9. Keep PR 1 open and live spending paused.
+- Next action: Await the separate team decision on U01 generated code. Keep PR 1 open and live spending paused.
 - Stop boundary: Generated code awaits separate approval after implementation and verification.
 
 ## Current checkpoint · December 15, 2026
@@ -1012,6 +1012,16 @@ Team evaluation is conducted separately via Google Form. No responses or persona
 ## 16 December 2026 · U01 verification follow-up
 
 - [x] Verify public a47f499 push and PR runs, reproduce offline tests and check all 176 IDs against the [review](construction/U01/code/criterion-review.md). Local suite now 519 after three property tests.
-- [ ] Obtain team review and run evidence. Resolve or explicitly revise retained scope gaps. Record native browser and evaluation results separately.
+- [x] Record shared run and team review. Reconcile the four scope decisions below.
+- [ ] Record native browser and evaluation results separately.
 - [ ] Generated-code approval, then formal Build and Test and results approval. Stop before Operations.
 - [ ] Verify fresh laptop setup, final publication and accessible video. Keep individual Canvas evaluations separate.
+
+## 16 December 2026 · Step 9 team report
+
+- [x] Record [Q1 C and Q2 A](construction/plans/U01-team-review-questions.md). Team code review and one shared run reported.
+- [x] Record the [four approved deferrals](construction/plans/U01-scope-review.md) against requirements, stories and design.
+- [ ] Collect outstanding evidence. Individual runs, native browser verification, new laptop setup and evaluation totals remain unconfirmed. Code approval and formal Build and Test remain pending.
+
+- [x] Repeat the offline workflow for the working and public snapshots with three additional property tests. Both passed 522 tests at 85.05% subset coverage.
+- [ ] Await the [U01 generated-code decision](construction/plans/U01-code-approval.md). The scope decision did not authorize formal Build and Test.

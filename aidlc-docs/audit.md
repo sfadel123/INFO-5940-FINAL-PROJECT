@@ -49522,3 +49522,89 @@ Here is the rubric:
 <!-- audit-event u01-step9-continued-20261216 -->
 
 ---
+
+
+## Interaction | Construction U01 Step 9 timing estimate
+
+**Timestamp**: 2026-12-16T23:42:18Z (UTC recording time)
+
+**User Input**:
+```text
+How long do you think it will take to generate this code finish the steps from the rubric
+```
+
+**AI Response**: Estimated 45–90 minutes of repository work once team review and scope decisions are available, and 2–4 hours overall with video and submission if work overlaps. Additional verification or fixes could extend this. No approval or stage change.
+
+**Context**: Construction U01 Step 9 timing estimate
+
+<!-- audit-event u01-time-estimate-1216 -->
+
+---
+
+
+## Interaction | U01 Step 9 team response and scope review request
+
+**Timestamp**: 2026-12-16T23:55:38Z (UTC recording time)
+
+**User Input**:
+```text
+Please provide two answers.
+
+
+
+**Q1 — Team verification**
+
+- **A.** All six teammates have run the application and the team has reviewed the code.
+- **B.** Partially completed. Specify what has been done.
+- **C.** Other.
+
+Include any fresh-laptop installation and evaluation results available.
+
+
+
+C. One teammate ran the application with everyone around, and the code has been reviewed. [Out-of-scope text omitted from public copy.]
+
+
+
+**Q2 — Remaining MVP limitations**
+
+- **A.** Preserve the frozen application and formally review specific scope deferrals while retaining documented failures. **Recommended given the deadline.**
+- **B.** Request targeted corrections before approval.
+- **C.** Other.
+
+
+
+We choose A for Q2 given deadline constraints
+
+
+
+These answers will allow me to reconcile the remaining prerequisites and present the separate generated-code approval checkpoint.
+```
+
+**AI Response**: Recorded C and A, one shared run and reported code review. [Out-of-scope discussion omitted.] Proposed four deferrals in U01-scope-review.md and asked whether to approve the proposed scope only, request changes or specify another disposition. No amendment adopted. No generated-code approval, paid run, merge or Build and Test. Partial PBT remains open. Disabled security and resiliency extensions skipped.
+
+**Context**: U01 Step 9 team response and scope review request
+
+<!-- audit-event u01-review-c-a-20261216 -->
+
+---
+
+
+## Interaction | U01 Step 9 scope approval and generated-code review
+
+**Timestamp**: 2026-12-16T23:59:49Z (UTC recording time)
+
+**User Input**:
+```text
+[Out-of-scope text omitted from public copy.]
+
+We also choose A for Q1, we want to approve these four scope changes
+```
+
+**AI Response**: Recorded Q1 A for the four scope changes only and updated the requirements, stories, design and verification records. Earlier team evidence remains Q1 C. Preserved the private messages and excluded out-of-scope details from publication. Both local suites passed 522 tests at 85.05% targeted coverage. Disabled security and resiliency extensions skipped. Partial property testing evidence recorded. Presented U01 generated code for team review with the options Request Changes or Continue to Next Stage (approve generated code and proceed to Build and Test). No code approval inferred, paid calls, merge or formal testing stage started.
+
+**Context**: U01 Step 9 scope approval and generated-code review
+
+<!-- audit-event u01-four-deferrals-20261216 -->
+
+---

@@ -1,5 +1,7 @@
 # U01 criterion review · 16 December 2026
 
+Apply the [four approved exceptions](../../plans/U01-scope-review.md) to US-05, 09–11, 13, 25, 26 and 40. Each row retains the original evidence. No entire story passed by deferral.
+
 All 176 original IDs were matched to the [story text and December amendments](../../../inception/user-stories/stories.md) and the 41 ranges in the [review](gate-review.md). The requirements column follows each original story. Apply the [8090 decisions](../../../inception/requirements/requirements.md#8090-scope-decision--16-december-2026) before judging it. The paths under tests/ are starting points from the story index, checked for existence. A mapped file does not establish assertion coverage. Open means no complete criterion-level verdict. No blanket passes or scope waivers.
 
 Additional direct evidence comes from api/test_trip_actions.py, property/test_properties.py and integration/test_8090_wire.py. See [verification](implementation-verification.md) for the distinction between local, hosted and live evidence.
@@ -62,7 +64,7 @@ Additional direct evidence comes from api/test_trip_actions.py, property/test_pr
 | US-12.AC5 | FR-15, FR-04, FR-17, NFR-02, NFR-06 | integration/test_identity.py, unit/test_workspace_recovery.py | Open. Verify the amended outcome. |
 | US-13.AC1 | FR-16, FR-06, FR-15, NFR-02, NFR-03, NFR-06 | integration/test_identity.py, unit/test_workspace_recovery.py | Open. Verify the amended outcome. |
 | US-13.AC2 | FR-16, FR-06, FR-15, NFR-02, NFR-03, NFR-06 | integration/test_identity.py, unit/test_workspace_recovery.py | Open. Check temporary data cleanup separately from FR-16 guest expiry. |
-| US-13.AC3 | FR-16, FR-06, FR-15, NFR-02, NFR-03, NFR-06 | integration/test_identity.py, unit/test_workspace_recovery.py | Partial. Cross-owner save rejected. Expiry remains open. |
+| US-13.AC3 | FR-16, FR-06, FR-15, NFR-02, NFR-03, NFR-06 | integration/test_identity.py, unit/test_workspace_recovery.py | Partial. Cross-owner save rejected. Guest expiry deferred. Other access checks remain in scope. |
 | US-13.AC4 | FR-16, FR-06, FR-15, NFR-02, NFR-03, NFR-06 | integration/test_identity.py, unit/test_workspace_recovery.py | Open. Verify the amended outcome. |
 | US-13.AC5 | FR-16, FR-06, FR-15, NFR-02, NFR-03, NFR-06 | integration/test_identity.py, unit/test_workspace_recovery.py | Partial. Stale saves rejected in test_trip_actions. |
 | US-14.AC1 | FR-17, FR-21, NFR-04 | api/test_browser_contracts.py, api/test_voice.py | Partial. Start page only at 1280 and 391 CSS px. |

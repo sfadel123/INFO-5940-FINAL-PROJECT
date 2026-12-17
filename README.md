@@ -13,6 +13,8 @@ Coding Agent: OpenAI Codex | AI-DLC Version: v1.0.1
 
 ## Trotters · Start here
 
+The [approved U01 scope](aidlc-docs/construction/plans/U01-scope-review.md) covers the local 8090 prototype. Use synthetic trips on a trusted laptop. Guest sessions lack verified server-side expiry and revocation. Check for repeated or missing stops, review edits before accepting, and expect some unresolved map locations.
+
 Travelers need a realistic plan that fits the group, dates and budget without comparing dozens of search results. On 8090, GPT-5.4 mini interprets conversational changes, proposes searches, selects places and reviews the plan. Python coordinates authenticated Tavily research, checks costs and schedules, and stores accepted guest trips in SQLite. Travelers can review, edit, save and reopen a plan and inspect map matches. Check prices and sources before booking. Live runs have missed requests, repeated attractions and left pins unresolved.
 
 Our team used Codex to build one unit, reviewed previews together and reported failures in edits, pricing and maps. We selected the coordinated guest flow for the demo and retained the local model for setup. Mandatory accounts, weather, device-based nearby discovery and recaps are outside this demo. See the [criterion review](aidlc-docs/construction/U01/code/criterion-review.md).

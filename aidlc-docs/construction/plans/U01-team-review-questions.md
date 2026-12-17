@@ -12,7 +12,7 @@ B) Partial or pending. Give the number who ran it and what remains.
 
 C) Other (describe).
 
-[Answer]:
+[Answer]: C — Team reports code review and one operator running the application with the team present. Build and flows unspecified. No independent setup or evaluation results supplied.
 
 Include any fresh-laptop README result, native Chrome and Safari checks, and anonymous counts from the ten product fixtures if available. Keep individual responses, names, private logs and keys out. Mark missing results pending.
 
@@ -26,4 +26,4 @@ B) Request targeted corrections. Identify mandatory blockers and leave other lim
 
 C) Other (describe).
 
-[Answer]:
+[Answer]: A — Keep the application frozen for the deadline and review [proposed deferrals](U01-scope-review.md). The subsequent scope decision approved four deferrals. Code approval remains separate.
