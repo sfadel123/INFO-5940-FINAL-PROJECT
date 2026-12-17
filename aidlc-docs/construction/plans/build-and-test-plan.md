@@ -7,4 +7,4 @@ Execution authorized 16 December 2026. Use the public approval snapshot 537c8d4 
 - [x] Run both suites and record disjoint counts, coverage, failure details and warnings.
 - [x] Exercise offline behavior, contract, safety and performance checks. Identify missing human and live evidence.
 - [x] Publish instructions, summary, state and audit for review.
-- [ ] Record separate team approval of the results and stop.
+- [x] Record [team approval](build-and-test-results.md) of the results and stop.

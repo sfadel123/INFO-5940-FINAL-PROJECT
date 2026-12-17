@@ -5,11 +5,11 @@
 - Project: Personalized Cultural Travel Planner
 - Requested methodology: AI-DLC v1.0.1, using installed AGENTS.md and .aidlc-rule-details
 - Start recording date: 2026-11-24T19:42:26Z
-- Last updated: 16 December 2026 New York (formal results)
+- Last updated: 16 December 2026 New York (results approved)
 - Product type: Greenfield travel planner, with pre-existing standalone example code
 - Workspace routing: Brownfield = true under workspace-detection.md's existing-code rule; analysis limited to examples
-- Current stage: CONSTRUCTION — formal Build and Test executed, results approval pending
-- Next action: Review the [results](construction/build-and-test/build-and-test-summary.md) and record the team decision. Keep PR 1 open and live spending paused.
+- Current stage: CONSTRUCTION — complete through approved Build and Test
+- Final decision: [Approve Results and Stop](construction/plans/build-and-test-results.md). Keep PR 1 open and live spending paused.
 - Stop boundary: Stop after Build and Test. Operations excluded.
 
 ## Current checkpoint · December 15, 2026
@@ -53,7 +53,7 @@ The seven checked November stages below are the original milestone baseline. The
 - [x] Application Design - five generated artifacts explicitly approved with "approve & continue"; recorded 2026-11-25T02:02:35Z
 - [x] Units Generation - P1–P7/G1–G7 complete; generated artifacts approved with "approve and finish inception "; recorded 2026-11-25T02:27:53Z
 - [x] Inception revision cycle - RA1, SP1/SA1, WA1, ADR1–ADR7/DA1, UGR1/UA1 and final R6 complete; actual approvals preserved.
-- [ ] Construction — execution finished, waiting for formal results approval.
+- [x] Construction — results approved under the amended scope. Workflow stopped after Build and Test.
 - Operations - excluded
 
 ## Current Revision Execution Plan Summary
@@ -86,7 +86,7 @@ The seven checked November stages below are the original milestone baseline. The
 - [x] U01 Code Generation plan approval — team approved the nine-step plan at 2026-12-12T01:08:13Z.
 - [x] U01 Code Generation and generated-code approval. Option B under the amended scope. Earlier checks remain open. See [verification](construction/U01/code/implementation-verification.md) for current evidence.
 - [x] Whole-product Build and Test execution and reporting
-- [ ] Team approval of Build and Test results
+- [x] Team approval of Build and Test results
 
 The Inception execution plan is the dated baseline. Review the intake, budget and dictation differences recorded in the U01 plan before reconciling upstream documents.
 
@@ -1036,4 +1036,4 @@ The team approved public fa14ac1 and the corresponding working implementation un
 ## 16 December 2026 · Formal Build and Test
 
 - [x] Execute the [plan](construction/plans/build-and-test-plan.md) and issue the [summary](construction/build-and-test/build-and-test-summary.md). The wheel built and installed from cached dependencies. Both local snapshots passed 522 tests each with 85.05% combined subset coverage. The online install attempt failed locally. Push and PR checks passed on the approval commit.
-- [ ] Record the [results decision](construction/plans/build-and-test-results.md). Manual and live checks remain open as listed in the summary. No Operations. PR #1 stays open.
+- [x] Team selected B in the [results decision](construction/plans/build-and-test-results.md). Construction is closed. Manual and live checks remain open as listed in the summary. No Operations. PR #1 stays open.

@@ -8,10 +8,10 @@
 | What failed and what succeeded? | [Step 8.7](U01/code/step-8-7-comparison.md), [original observations](U01/code/step-8-13-live.md), [v2 results](U01/code/step-8-13-v2-live.md) |
 | Which refactor work was approved? | [Design decisions and separate implementation authorization](plans/U01-8091-review.md), [amendment](U01/nfr-design/8091-planning-refactor.md), [verification record](U01/code/implementation-verification.md) |
 | What changed after the intake failures? | [Transport and accounting](U01/code/8091-transport.md), [decision and outstanding requirements](U01/code/interactive-comparison.md) |
-| What is authorized now? | Review the [results decision](plans/build-and-test-results.md). Stop before Operations. |
+| Where did the workflow stop? | The team [approved the results](plans/build-and-test-results.md) and stopped after Build and Test. |
 
 
-**Current stage**  Formal Build and Test executed. Team results approval is pending. Operations is out of scope.
+**Current stage**  Construction complete. The team approved the formal Build and Test results. Operations is out of scope.
 
 Use the [state](../aidlc-state.md) for current status and the [audit](../audit.md) for original messages. If GitHub truncates the large audit, use Raw or download it and search for the timestamps or event names below. Line numbers refer to this snapshot. Times retain their original recording zones.
 

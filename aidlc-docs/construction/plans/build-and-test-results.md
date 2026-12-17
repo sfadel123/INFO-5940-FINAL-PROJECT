@@ -10,4 +10,4 @@ A) Request Changes — identify a correction or verification to repeat.
 
 B) Approve Results and Stop — accept the recorded results with their failures, limitations and outstanding checks. End the course workflow after Build and Test. Do not enter Operations.
 
-[Answer]:
+[Answer]: B — Approve Results and Stop. The team approved the results published at 705ed7f on 16 December 2026 (New York). Construction ended after Build and Test. The documented limitations and remaining checks stand. See audit event u01-final-results-b-20261216.

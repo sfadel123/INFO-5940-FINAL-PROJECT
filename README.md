@@ -34,7 +34,7 @@ Only an authorized hosted operator needs a dedicated [OpenAI project key](https:
 
 ## Formal Build and Test · 16 December 2026
 
-The team approved U01 under the amended scope. The [formal results](aidlc-docs/construction/build-and-test/build-and-test-summary.md) await separate team approval. Both local snapshots passed 522 offline tests each with 85.05% combined preferences and validation coverage. A fresh virtual environment used cached dependencies after the online attempt failed. A teammate still needs to verify setup on a fresh laptop.
+The team approved U01 under the amended scope. The team [approved the formal results](aidlc-docs/construction/plans/build-and-test-results.md) and closed Construction after [Build and Test](aidlc-docs/construction/build-and-test/build-and-test-summary.md). Both local snapshots passed 522 offline tests each with 85.05% combined preferences and validation coverage. A fresh virtual environment used cached dependencies after the online attempt failed. A teammate still needs to verify setup on a fresh laptop.
 
 [Build and install](aidlc-docs/construction/build-and-test/build-instructions.md) · [Run the full test suite](aidlc-docs/construction/build-and-test/unit-test-instructions.md) · [Review remaining criteria](aidlc-docs/construction/U01/code/criterion-review.md)
 

@@ -448,4 +448,4 @@ Both [push](https://github.com/sfadel123/INFO-5940-FINAL-PROJECT/actions/runs/49
 
 ## Formal review · 16 December 2026
 
-The [U01 decision](../../plans/U01-code-approval.md) approved generated code. See the [formal results](../../build-and-test/build-and-test-summary.md) for measured outcomes, outstanding evidence and the separate pending decision. Earlier observations retain their original scope.
+The [U01 decision](../../plans/U01-code-approval.md) approved generated code. See the [formal results](../../build-and-test/build-and-test-summary.md) for measured outcomes, outstanding evidence and the final team approval. Earlier observations retain their original scope.

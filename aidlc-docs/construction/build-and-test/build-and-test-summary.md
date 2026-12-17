@@ -1,6 +1,6 @@
 # Trotters · Formal Build and Test
 
-**16 December 2026, New York · U01 · Results awaiting team approval**
+**16 December 2026, New York · U01 · Results approved · Construction closed**
 
 The installed package and offline suites passed. Live performance, complete accessibility and team evaluation remain unverified. This is the final course stage. Operations is excluded.
 
@@ -59,4 +59,4 @@ The [earlier live Rome run](../U01/code/gate-review.md) took 90.27 seconds again
 - NFR-05 uses partial property testing. PBT-08 complied at this stage through seeded pytest and CI with Hypothesis shrinking. PBT-02, 03, 07 and 09 have [generation evidence](../U01/code/implementation-verification.md) for the reviewed scope. Other PBT rules are advisory. Security and resiliency extensions were disabled. Project protections still apply.
 - Keep the [176-criterion review](../U01/code/criterion-review.md) open where evidence is missing. No anonymous ten-case KPI totals were supplied. Do not count synthetic outputs as team ratings.
 
-The [team decision](../plans/build-and-test-results.md) is pending. Approval acknowledges the measured results and limitations. No Operations stage follows.
+The team [approved the results and stopped](../plans/build-and-test-results.md) on 16 December 2026. Both the [push](https://github.com/sfadel123/INFO-5940-FINAL-PROJECT/actions/runs/49939355403) and [PR checks](https://github.com/sfadel123/INFO-5940-FINAL-PROJECT/actions/runs/49939366728) passed on the reviewed results commit 705ed7f. The approval preserves the limitations above. Operations was not started.
