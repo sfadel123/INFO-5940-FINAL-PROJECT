@@ -115,3 +115,35 @@ The [revised requirements](aidlc-docs/inception/requirements/requirements.md), [
 ## Future Scope
 
 Explore social-media recommendations/media, direct bookings/payment handling, calendar synchronization, collaborative editing and live transport-disruption information through future scope/access reviews. The team also hopes to relax the MVP search constraints later; that does not authorize unlimited usage or bypass provider limits now.
+
+## December 15, 2026 · Optional inference pilot
+
+The team authorized design of a credit-funded comparison to address latency on the reference laptop. Preserve the free local experience and existing traveler goals. Success requires measured speed and grounded recommendations.
+
+[Amended design](aidlc-docs/construction/U01/nfr-design/hosted-inference.md) · [U01 implementation approval pending](aidlc-docs/construction/plans/U01-code-generation-plan.md#step-8-amendment)
+
+## Delivery checkpoint · 16 December 2026
+
+The team is prioritizing a usable, personalized, researched itinerary. The [interactive comparison](aidlc-docs/construction/U01/code/interactive-comparison.md) records which features were demonstrated, which fell short and why 8090 was selected for planning. The vision remains the target. This checkpoint does not reduce scope or assert acceptance.
+
+The 16 December 8090 follow-up supports the same vision through editable, distinct recommendations and clearer consent and cost coverage. Reliable live dining, mapping and price coverage remain product goals.
+
+16 December 2026 · The coordinated MVP prioritizes distinct supported visits, editable itineraries and automatic public mapping. The team removed weather from this MVP. Historical comparison configurations retain their earlier scope.
+
+
+## 8090 scope decision · 16 December 2026
+
+The approved local MVP centers on a traveler describing a trip, confirming the party and priorities, exploring a researched plan, understanding costs and places, revising it conversationally and saving it. GPT should understand the traveler and choose supported recommendations. Python protects facts, feasibility, privacy and transactions. Live testing exposed lost intent and repeats, so a reliable guest journey takes priority over mandatory onboarding, multiple hotel itineraries, nearby tracking, recaps and weather. See the [scope register](aidlc-docs/inception/requirements/requirements.md#8090-scope-decision--16-december-2026) for current targets and deferrals.
+
+
+## 16 December 2026 · U01 review
+
+The team selected coordinated 8090 as the MVP demonstration path. Keep the local alternative. Weather and device-based nearby discovery are deferred. Requested experiences, venue diversity and reliable editing remain quality obligations. See [current evidence](aidlc-docs/construction/U01/code/gate-review.md).
+
+## U01 submission scope · 16 December 2026
+
+The team retained the guest planning journey while [deferring four improvements](aidlc-docs/construction/plans/U01-scope-review.md) for the deadline. Missing or repeated recommendations, incomplete edits and unmatched places remain visible limitations.
+
+## Formal verification · 16 December 2026
+
+The [formal Build and Test results](aidlc-docs/construction/build-and-test/build-and-test-summary.md) supersede earlier testing status. The team approved the amended implementation. Offline checks and package installation passed with cached dependencies. The team subsequently confirmed the fresh-laptop walkthrough. Live quality remains unverified. The team approved the recorded results and stopped after Build and Test.

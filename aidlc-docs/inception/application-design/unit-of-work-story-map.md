@@ -195,3 +195,15 @@ Coverage is 41 unique U01 story assignments, 176 existing criteria, all 29 FRs, 
 This map, the [unit definition](unit-of-work.md), [dependencies](unit-of-work-dependency.md) and [itemized review](../plans/inception-revision-units-review.md) received actual [UA1](../plans/inception-revision-units-approval-questions.md)=A generated-artifact approval separately from UGR1.
 
 The [final consistency and handoff](../plans/inception-revision-completion-review.md) completes revised Inception; work stopped before Construction. The partial-PBT per-rule applicability is in the unit definition; Security/Resiliency remain disabled and skipped.
+
+## December 15, 2026 · Optional inference pilot
+
+Apply the pilot checks in the amended stories to U01 intake, discovery, scheduling, edits, failure and persistence. Map new tests to the original criteria in the implementation record. No user-facing paid tier.
+
+[Amended design](../../construction/U01/nfr-design/hosted-inference.md) · [U01 implementation approval pending](../../construction/plans/U01-code-generation-plan.md#step-8-amendment)
+
+## 8091 design amendment · 15 December 2026
+
+[Approved D01–D07 design](../../construction/U01/nfr-design/8091-planning-refactor.md) · Implementation pending.
+
+All 41 stories and 176 original criterion IDs stay in U01. The numbered Code Generation plan maps them to verification slices. D03 affects US-03/23, D04 US-22/29, D05 US-05/06, D06 US-02/07/41 and D07 US-26–29. US-09/10/11/13/30/35 span all turn states. No scope removal.

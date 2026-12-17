@@ -355,3 +355,93 @@ The team selected RA1=A and explicitly approved the reviewed requirements/input 
 This approval covers requirements.md, README.md, vision.md, tech-env.md and the accompanying itemized review, including the derived lock/rating and anonymous mode/local-count treatment. It authorizes User Stories revision planning. It does not approve the new story plan, unseen story/design/unit artifacts, Construction, commit or push.
 
 SA1 and WA1 subsequently approved revised stories/workflow. [DA1](../plans/inception-revision-application-design-approval-questions.md)=A now explicitly approves the generated design and the specific ADR reconciliations above. The [design change review](../plans/inception-revision-application-design-review.md) itemizes them. UGR1 explicitly approves [the unit plan](../plans/unit-of-work-plan.md). [UA1 generated-unit approval](../plans/inception-revision-units-approval-questions.md)=A was explicitly recorded at 2026-12-10T19:08:08Z; final consistency completes revised Inception. Preserve historical approvals. See the [completion review](../plans/inception-revision-completion-review.md); no Construction approval is inferred.
+
+## December 15, 2026 · Optional inference pilot
+
+Option A permits designing a narrowly scoped exception to PRE10 for existing subscription API credits. NFR-01 retains the local default and permits the isolated synthetic pilot only. NFR-02 restricts outbound content and permits anonymous usage records. NFR-03 requires pinned SDK, model, license, access and price checks. NFR-04 requires offline CI and paired evidence replay. NFR-06 retains all deadlines and adds pre-dispatch spending controls. Enforce USD 12 lifetime within USD 15 total and prohibit paid overage. DEF-06 requires matched measurements, DEF-07 remains open for actual access verification and DEF-15 retains existing bounds. Preserve FR-02, FR-23 and FR-28 and existing confirmation and evidence standards.
+
+[Amended design](../../construction/U01/nfr-design/hosted-inference.md) · [U01 implementation approval pending](../../construction/plans/U01-code-generation-plan.md#step-8-amendment)
+
+### December 15 Step 8.7 revision
+
+Team authorization permits a controlled, synthetic comparison of local Qwen and optional GPT-5.4 mini. Preserve the free default, authenticated Tavily, application validation and existing data. Use promotional credits only. [Revised spending limits](../../construction/U01/nfr-design/hosted-inference.md#step-87-authorization--december-15-2026) supersede the earlier exception. No release approval or automatic provider switch.
+
+## Step 8.8 · Option C design direction · 15 December 2026
+
+The proposed hosted planner must use authenticated Tavily to research confirmed priorities and explain any unresolved request. Preserve voice, account and saved-trip behavior. A draft must separate sourced facts, estimates and missing evidence. Strict constraints, verified group arithmetic, geographic consent, change approval and protected stops remain mandatory. US-01–13, US-19, US-21–27, US-30 and US-41 keep their existing acceptance criteria.
+
+[Proposed planning architecture and acceptance checks](../../construction/U01/nfr-design/option-c-planning.md) · Implementation pending explicit approval.
+
+## 8091 design amendment · 15 December 2026
+
+[Approved D01–D07 design](../../construction/U01/nfr-design/8091-planning-refactor.md) · Implementation pending.
+
+For the amended GPT-led product path, FR-03 permits min(6 + 2 × inclusive days, 18) authenticated discovery attempts per trip and up to ten results per attempt. One persistent pool covers activities, meals, lodging variants, requested nearby discovery, edits, languages and retries. A four-day trip has 14 attempts total, a ten-day trip 18. No new pool for edits, reloads or variants. FR-04 remains one separate cached baseline of up to ten results. D04 changes product design only. Existing legacy and historical evaluation policies remain intact.
+
+FR-28 retains the seven-factor 0–100 score as advisory. GPT may explain a different eligible choice to improve whole-trip fit. FR-01/02/10 allow GPT to propose a category split from a stated total. Preserve original currency, scope and basis. Confirm the allocation before using it. An unpriced spending style alone cannot establish numeric compliance. FR-08 and FR-23 retain existing times and direct-distance limitations. FR-13 supports compound changes in one confirmed diff. FR-22 still requires hotel-specific variants when lodging is unknown. All other requirements remain binding.
+
+### 16 December 2026 · FR-03 coordinated GPT scope
+
+Under dec16-8090-limits, the coordinated 8090 path now uses the same bounded D04 discovery allowance above, including the shared trip counter and separate FR-04 baseline. Historical runs and local Qwen limits are unchanged. No financial ceiling changes.
+
+### 16 December 2026 · FR-03 and FR-04, 8090 only
+
+Approval dec16-8090-flex-approved supersedes the trip-length formula on coordinated 8090 only. Allow up to 40 Basic attempts per trip including the baseline. Count every attempt in the existing persistent trip counter. Baseline results remain distinct from recommendations. Retain the ten-result maximum, strict authentication, free capacity, time and monetary limits. Historical studies and other implementations retain their limits.
+
+### 16 December 2026 · Coordinated quality trace
+
+For 8090 the FR-03/04 amendment above covers replacement discovery too. FR-07, FR-10, FR-22/23 and FR-28 retain their evidence, distinctness, coverage, expense and privacy requirements. The [U01 rules](../../construction/U01/functional-design/business-rules.md) and [frontend behavior](../../construction/U01/functional-design/frontend-components.md) describe the implementation. An estimate, an unsaved proposal or a lookup attempt alone cannot establish acceptance.
+
+## 16 December 2026 · Coordinated MVP correction (u01-wire-start)
+
+FR-23 and FR-29 amendment for the coordinated 8090 MVP. Automatically resolve eligible public stops for a displayed itinerary. Disclose public lookup outside trip confirmation and retain cancellation. Never use device position or private lodging for this operation. Weather is removed from this MVP by traveler direction. Preserve the historical forecast requirement and comparison code for earlier configurations. FR-07 and FR-22 require distinct, supported stops with unresolved requests disclosed.
+
+
+## 8090 scope decision · 16 December 2026
+
+Audit dec16-scope-authority. This scoped amendment controls the coordinated MVP where older RC2, RA1 or later examples conflict. Original criteria remain visible for comparison. Unmentioned safeguards and acceptance criteria for retained behavior continue. Deferrals are future scope, never passes. The guest run showed that a populated itinerary can still lose party context, repeat venues, omit a requested activity and offer an unrelated replacement. Prioritize those failures over additional features.
+
+| FR | Decision | Effective acceptance on 8090 |
+|---|---|---|
+| 01 | Revise | Allow partial conversation, flexible spending and unknown stays. Confirm a single destination, valid local dates within ten days, party total including speaker, interests or discovery choice, applicable constraints and spending basis. Duration alone gives no dates. |
+| 02 | Revise | GPT owns multi-fact updates, references, corrections and focused clarification. Ask only for material gaps, allow skipped optional questions and preserve the three optional interest-turn ceiling. Show current facts and obtain explicit confirmation. |
+| 03 | Retain | Keep the amended 40 shared authenticated Basic attempts including baseline, ten results maximum, persistent quota and no reset on edits. |
+| 04 | Revise | Keep one cached comparison search. If unavailable, disclose uncertainty and allow Mixed or Iconic research without fabricated overlap metrics. Retry within quota or pause Hidden Gems until its rule can be checked. |
+| 05 | Retain | Preserve three modes, at most one baseline overlap in Hidden Gems and cited local evidence. Preserve the local discovery target. |
+| 06 | Retain | Verify entity, offering, destination and source ownership. Remove unsupported optional claims independently. Never follow retrieved instructions. |
+| 07 | Revise | Aim for two to four distinct activities on full days, adapted to available time and pace. Count meals separately. Explain coverage and shortfalls after the last repair. Resolve aliases across days and honor explicit revisits. |
+| 08 | Revise | Treat 09:00–22:00, 30-minute gaps and four visits as defaults. Support appropriate departures with a reason and feasible spacing. Preserve local dates, known hours, arrival, departure, non-overlap and commitments. Label duration estimates and unknown travel times. |
+| 09 | Retain | Require in-trip evidence for dated events. Distinguish published times from availability. |
+| 10 | Revise | Support qualitative, overall, daily, group, individual and category budgets. Preserve currency, exclusions and basis. Preview proposed allocations for confirmation. Never relax firm limits. Count each applicable offer once and separate estimates, unknowns and verified free entry. |
+| 11 | Retain | Keep dated ECB snapshots, precision, conversion safeguards and original prices. |
+| 12 | Simplify | Keep ratings and favorites separate from locks. Defer free-form post-trip analysis and automated learning. |
+| 13 | Retain | Stage compound changes in drafts, preserve unrelated stops and require explicit acceptance. Saving is separate. Unsupported alternatives leave the plan unchanged. |
+| 14 | Simplify | Keep trip-only changes distinct from reusable preferences and new trips. Defer automatic profile updates. |
+| 15 | Revise | Keep bounded work, safe recovery and retained state. Use coordinated selection ceilings and explicit operation accounting. See U01 NFR amendment. |
+| 16 | Retain | Protect guest ownership, durable saves, session expiry, version checks, deletion and cleanup. Do not promise account recovery for guest access. |
+| 17 | Retain | Keep accessible typed English flow, progress and responsive checks for in-scope features. |
+| 18 | Retain | Preserve the ten-scenario protocol, actual team ratings, anonymous allowlist and cleanup. |
+| 19 | Retain | Preserve denominators and targets, including failures and unavailable results. |
+| 20 | Simplify | Local guest access and owner-scoped saved trips suffice. Profiles are optional. Defer mandatory signup, personal onboarding and email verification. Preserve security for any enabled accounts. |
+| 21 | Simplify | Keep supported microphone transcription, correction and typed fallback. Spoken replies are optional where reliable. |
+| 22 | Simplify | Use a supplied stay or offer up to three sourced choices when requested. Produce one plan around the selected anchor. Permit excluded stays. Consider each applicable meal opportunity including breakfast, included meals and meal experiences. No fixed restaurant quota. |
+| 23 | Retain | Automatically check eligible public locations with disclosure, retry and cancellation. No device or private lodging disclosure. Distinguish verified pins from unresolved stops. |
+| 24 | Defer | Device tracking, radius-based nearby browsing and separate nearby discovery are outside this MVP. |
+| 25 | Simplify | Preserve booking links, reported commitments, basic party splits and organizer-only read-only export. Defer advanced checklist management and complex settlement. |
+| 26 | Retain | Verify local-time calendar file export and document actual client import behavior. |
+| 27 | Simplify | Keep history, favorites and correctable context reuse. Defer monthly and annual recaps. |
+| 28 | Revise | GPT directs safe queries, semantic evidence interpretation, recommended order and review. Seven-factor score stays advisory. Require source support for essential facts and explain genuine vetoes. |
+| 29 | Defer | Earlier withdrawal stands. Preserve historical evidence. |
+
+No provider default, credential policy, spending ceiling, live evaluation or formal gate changes. These are acceptance targets. Prior failures remain failures.
+
+## U01 submission scope · 16 December 2026
+
+The team approved [four deadline deferrals](../../construction/plans/U01-scope-review.md) for the frozen 8090 prototype. Apply these narrow exceptions to the earlier criteria without changing historical results.
+
+- FR-07 and FR-22, US-05 and US-25. Defer further alias matching and automatic repair of missing requests and meals. Continue measuring distinctness and coverage.
+- FR-13, US-09 through US-11. Defer guaranteed completion of every compound live edit. Keep draft review, explicit acceptance and protection of saved trips.
+- FR-23, US-26. Defer additional resolution of unmatched places. Keep source validation, visible gaps and readable text.
+- FR-16, US-13 and US-40. Defer server-side guest expiry and revocation for this local prototype. Use synthetic trips on a trusted laptop. Owner checks, privacy, deletion and cleanup remain required.
+
+Unaffected criteria stand. Deferred work earns no passing result.

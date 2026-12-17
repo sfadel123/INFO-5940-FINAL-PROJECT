@@ -354,3 +354,15 @@ No applicable Application Design extension blocker is identified. Documentation 
 Review this consolidation and [components](components.md), [methods](component-methods.md), [services](services.md), [dependencies](component-dependency.md), the [itemized package review](../plans/inception-revision-application-design-review.md), affected inputs/requirements/stories and updated audit/state.
 
 The team explicitly selected A in [DA1](../plans/inception-revision-application-design-approval-questions.md), recorded 2026-12-10T18:41:59Z. The generated design and disclosed upstream refinements are approved. UGR1 approves the [revised unit plan](../plans/unit-of-work-plan.md); the three generated unit artifacts are approved through [UA1](../plans/inception-revision-units-approval-questions.md). Final consistency is complete and revised Inception has finished; see the [completion review](../plans/inception-revision-completion-review.md). Work is stopped before Construction. No code, setup, runtime tests, new chat, commit or push is performed here.
+
+## December 15, 2026 · Optional inference pilot
+
+One loopback application with one optional HTTPS inference path. C03 admits and accounts for requests, C04 interprets and C07 validates independently.
+
+[Amended design](../../construction/U01/nfr-design/hosted-inference.md) · [U01 implementation approval pending](../../construction/plans/U01-code-generation-plan.md#step-8-amendment)
+
+## Step 8.8 · Option C design direction · 15 December 2026
+
+For the proposed hosted path, amend ADR1 sequencing within the existing U01 boundary. C04 proposes research and planning actions. C03 controls permissions, dispatch, validation and persistence. C05 supplies authenticated Tavily. C06, C07 and C12 provide checked results. There is no model-accessible save or account operation. Retain the existing fourteen components and current local route.
+
+[Proposed planning architecture and acceptance checks](../../construction/U01/nfr-design/option-c-planning.md) · Implementation pending explicit approval.

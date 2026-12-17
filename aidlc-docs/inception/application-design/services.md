@@ -147,3 +147,15 @@ New email, verification, geocoding, weather, voice and link-fetch limits must be
 ## Detailed design boundary
 
 These flows assign all approved product outcomes to concrete responsibilities and interfaces. Functional Design will resolve exact pricing/occupancy, changed-trip invalidation, event/revision accounting, scoring weights and export/recap algorithms. NFR stages resolve authentication, provider limits, storage protection, dependency versions and real feasibility. No unresolved detail is permission to guess during Code Generation.
+
+## December 15, 2026 · Optional inference pilot
+
+Only the designated backend may send allowlisted synthetic payloads to the Responses API. Tavily remains independent. Preserve admission and ownership before dispatch and validate before preview.
+
+[Amended design](../../construction/U01/nfr-design/hosted-inference.md) · [U01 implementation approval pending](../../construction/plans/U01-code-generation-plan.md#step-8-amendment)
+
+## 8091 design amendment · 15 December 2026
+
+[Approved D01–D07 design](../../construction/U01/nfr-design/8091-planning-refactor.md) · Implementation pending.
+
+Use one conversation service across intake, questions, preview and saved revisions. Existing endpoints can translate transport formats but cannot choose intent. Use shared authorized geographic and cost projections before selection and after save. No new external service or deployment.

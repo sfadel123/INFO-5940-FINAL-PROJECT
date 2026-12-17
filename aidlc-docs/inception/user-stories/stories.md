@@ -883,3 +883,66 @@ No applicable extension blocker was identified in this document review. This doe
 The team approved these 41 stories/176 scenarios, personas and accompanying review through [SA1](../plans/inception-revision-user-stories-approval-questions.md); exact answer and approved-content fingerprints recorded at 2026-12-09T22:29:55Z in audit.md. This completes the revised User Stories stage and authorizes Workflow Planning revision.
 
 The revised execution plan, Application Design and Units received their own actual approvals through WA1, ADR1–ADR7/DA1 and UGR1/UA1. Final consistency completes revised Inception. Construction remains on hold and requires separate permission; no commit or push is authorized by these approvals.
+
+## December 15, 2026 · Optional inference pilot
+
+Apply these additional checks to the mapped criteria without renumbering the 41 stories.
+
+- US-01/02/09–11/21/30. Given a scripted correction, preserve omitted and protected facts, distinguish removal and require confirmation. Keep raw audio local to existing speech handling.
+- US-03–07/22–27/41. Given incomplete evidence, retain provenance, show unknowns and reject unsupported values under either provider.
+- US-12/13/18–20/35. Given denial, cancellation, duplicate submission or reopening, preserve authorized saved state. No automatic repeat charge, profile disclosure or change of provider.
+
+[Amended design](../../construction/U01/nfr-design/hosted-inference.md) · [U01 implementation approval pending](../../construction/plans/U01-code-generation-plan.md#step-8-amendment)
+
+## 8091 design amendment · 15 December 2026
+
+[Approved D01–D07 design](../../construction/U01/nfr-design/8091-planning-refactor.md) · Implementation pending.
+
+For 8091, US-22.AC1–3 and US-29.AC1 use the amended FR-03 shared pool of min(6 + 2 × inclusive days, 18) attempts with at most ten results each. Ten days or three hotel variants never confer more than 18 total attempts. The separate FR-04 baseline is unchanged. Earlier numeric examples remain legacy references.
+
+US-02/07/41 require confirmation of any proposed split and retention of original budget basis. US-03/23 keep the score visible and require an explanation when whole-trip fit changes the selection. US-09/10/11/30 require one preview accounting for each clause, with no silent partial application. US-05/06/24–27 distinguish intentional rest, unavailable evidence, lodging variants and unresolved locations. Preserve all existing criterion IDs.
+
+## 16 December 2026 · Scope of 8090 amendments
+
+For the coordinated 8090 path only, dec16-8090-flex-approved supersedes the numerical limits in US-22.AC1–3. Count the separate baseline query within 40 shared Basic attempts per trip, with up to ten results per search. Revisions consume that same allowance. AC4–5 remain binding. Earlier text preserves the original baseline. See [FR-03/04](../requirements/requirements.md).
+
+US-05/09/30 cover sequential stop numbering, contextual multi-stop replacements and protected draft acceptance. US-03/23/25 cover distinct supported visits and meals. US-26/27 permit optional preloading after explicit disclosure and consent. US-07/24/41 require transparent exclusions and ticket assumptions. These implementation notes neither close the stories nor change the remaining acceptance criteria.
+
+## 16 December 2026 · Coordinated MVP correction (u01-wire-start)
+
+US-26 now starts public-stop lookup automatically on 8090. Preserve manual retry and cancel. US-27 is withdrawn for this MVP, not passed or deleted from history. US-05/09/22/25/30 require that equivalent labels do not cause loss of a requested visit, fresh additions consume shared capacity and edits require explicit acceptance.
+
+
+## 8090 scope decision · 16 December 2026
+
+Apply the [8090 scope decision](../requirements/requirements.md#8090-scope-decision--16-december-2026) to the original FR trace table above. Preserve story IDs and preceding evidence. Only conflicting clauses are superseded for this path.
+
+| US identifiers | Acceptance delta |
+|---|---|
+| 01, 02, 35 | Support incomplete conversation and flexible spending. Prior answers survive. Explicit confirmation controls generation and new-trip creation. |
+| 03, 04, 22, 23 | Keep amended shared allowance. Baseline outage permits disclosed Mixed/Iconic gaps only. GPT proposes public searches, identifies equivalents and ranks supported options without score veto. |
+| 05, 06, 25 | Check final distinctness, request fulfillment and appropriate meals. Adapt defaults to real availability and explicit pace. No invented timing. |
+| 07, 41 | Show basis, applicable offers, exclusions and correct party arithmetic after each confirmed change. |
+| 08, 30, 36, 37 | Keep ratings, explicit locks and favorites. Defer extended feedback analysis. |
+| 09, 10, 11 | Interpret all clauses in context before and after saving. No unrelated substitutions. Confirm changes and separate trip-only from durable preferences. |
+| 12, 13, 17, 40 | Preserve safe retries, expiry, authorized reopening, deletion and cleanup. US-12.AC2 uses the coordinated NFR bounds. |
+| 14, 21 | Accessible typed input and supported voice input with review. Speech output optional. |
+| 15, 16 | Original anonymous protocol and KPI rules stand. |
+| 18, 19, 20 | Guest path requires no signup, verification or mandatory profile. Defer these prerequisites. Enforce ownership if profiles are used. |
+| 24, 26 | One plan after optional accommodation choice. Automatically resolve public stops with accurate pin status. |
+| 27, 28, 29 | Weather remains withdrawn. Dedicated nearby and device tracking deferred. |
+| 31, 32, 33, 34 | Preserve links, booking protection, simple costs, safe read-only sharing and calendar download. Defer advanced booking management. |
+| 38, 39 | Use relevant history with confirmation. Defer recaps. |
+
+Scope changes are not evidence of delivery. Unaffected acceptance criteria remain binding.
+
+## U01 submission scope · 16 December 2026
+
+The team approved [four deadline deferrals](../../construction/plans/U01-scope-review.md) for the frozen 8090 prototype. Apply these narrow exceptions to the earlier criteria without changing historical results.
+
+- FR-07 and FR-22, US-05 and US-25. Defer further alias matching and automatic repair of missing requests and meals. Continue measuring distinctness and coverage.
+- FR-13, US-09 through US-11. Defer guaranteed completion of every compound live edit. Keep draft review, explicit acceptance and protection of saved trips.
+- FR-23, US-26. Defer additional resolution of unmatched places. Keep source validation, visible gaps and readable text.
+- FR-16, US-13 and US-40. Defer server-side guest expiry and revocation for this local prototype. Use synthetic trips on a trusted laptop. Owner checks, privacy, deletion and cleanup remain required.
+
+Unaffected criteria stand. Deferred work earns no passing result.

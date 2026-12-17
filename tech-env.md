@@ -333,3 +333,37 @@ The project remains a locally run greenfield product with only an existing illus
 The RA1 baseline incorporated actual R1/RC/RF/RV decisions and was approved with requirements.md, vision.md, README.md and its itemized register at 2026-12-09T21:58:03Z. Subsequent SA1/WA1 approvals cover revised stories/workflow. ADR1–ADR7 select the providers/storage/export routes now reflected here; DA1 now approves the generated design and these reconciliations. The revised unit mapping received separate UA1=A generated-artifact approval at 2026-12-10T19:08:08Z; the final consistency checkpoint completes revised Inception.
 
 The final assignment requires eventual Construction through Build and Test, runnable code, real results and complete setup documentation. This design/input review starts none of that work. Construction remains on hold. See the [generated Application Design](aidlc-docs/inception/application-design/application-design.md) and [itemized review](aidlc-docs/inception/plans/inception-revision-application-design-review.md); UGR1 approves the [current Units plan](aidlc-docs/inception/plans/unit-of-work-plan.md); its generated artifacts are approved through [UA1](aidlc-docs/inception/plans/inception-revision-units-approval-questions.md). See the [completion review and handoff](aidlc-docs/inception/plans/inception-revision-completion-review.md); Construction still requires separate authorization.
+
+## December 15, 2026 · Optional inference pilot
+
+Keep the loopback app and Ollama default. Permit the OpenAI Responses service only for an explicitly activated, isolated pilot on one backend. Use a restricted process-only OPENAI_API_KEY and an external persistent ledger. No new hosting, search service, frontend key or automated paid traffic.
+
+The offline implementation pins openai 2.54.0. The only accepted Responses transport is httpx.MockTransport. Step 8.7 is locked even with both flags set. Python 3.12 and SQLite STRICT tables are required. The operator utility `scripts/inference_budget.py` uses `~/.trotters-inference` outside the repository. Its init, reconcile, receipt and report commands operate on a single ledger. Reconciliation uses integer nano-USD, Unix expiry within one hour, an explicit rate version and a credit isolation attestation. Prior spend excludes attempts already recorded in this ledger. A receipt requires a verified attempt ID and input, cached and output counts. Do not initialize or reconcile for routine tests. Use temporary ledgers only. [Verification and rollback](aidlc-docs/construction/U01/code/inference-verification.md).
+
+[Amended design](aidlc-docs/construction/U01/nfr-design/hosted-inference.md) · [U01 approved offline plan](aidlc-docs/construction/plans/U01-code-generation-plan.md#step-8-amendment)
+
+## Implemented environments · 16 December 2026
+
+The offline-only statement above describes the original pilot. See [current local setup](README.md) and [configuration comparison](aidlc-docs/construction/U01/code/interactive-comparison.md). Qwen3:4b via Ollama remains the default. The two opt-in hosted launch modes use authenticated research, private local accounting and GPT-5.4 mini. They share monetary enforcement and differ in planning control. Never include credentials, local databases, private messages or runtime evidence in the repository. Formal clean installation and final environment reconciliation remain open.
+
+8090 checkpoint, 16 December 2026. The shared interactive launcher verifies remaining free search capacity. Coordinated generation and edits share the trip allowance defined by [FR-03/04](aidlc-docs/inception/requirements/requirements.md). Optional venue lookup uses existing integrations. No dependency, provider or infrastructure change.
+
+16 December 2026 · Coordinated 8090 uses automatic public-place lookup and omits forecast calls. The reproducible offline rehearsal uses port 8187, test-only credentials, a temporary ledger and SQLite, simulated HTTP and blocked external connections. Run instructions are in the README. No new provider or permanent default change.
+
+
+## 8090 scope decision · 16 December 2026
+
+The coordinated local 8090 target retains GPT-5.4 mini, authenticated Tavily, the Python coordinator, SQLite, ECB and public geographic services. Guest use does not require SMTP or mandatory registration. No added services, tracking or weather dependency on this path. Preserve the 8040 local Qwen and 8091 comparison configurations. The hosted role changes are approved design, pending generation and verification. Existing spending and credential enforcement continues.
+
+
+## 16 December 2026 · U01 review
+
+8090 uses GPT-5.4 mini with authenticated Tavily in the guest launcher. Keep private credentials and accounting records local. 8040 retains local Ollama Qwen3:4b and 8091 is experimental. The offline suite reused installed dependencies. Clean installation remains unverified. See [current evidence](aidlc-docs/construction/U01/code/gate-review.md).
+
+## U01 submission scope · 16 December 2026
+
+The [U01 decision](aidlc-docs/construction/plans/U01-scope-review.md) limits this prototype to synthetic trips on a trusted laptop. Server-side guest expiry and revocation are deferred. No provider, installation or spending changes.
+
+## Formal verification · 16 December 2026
+
+The [formal Build and Test results](aidlc-docs/construction/build-and-test/build-and-test-summary.md) supersede earlier testing status. The team approved the amended implementation. Offline checks and package installation passed with cached dependencies. The team subsequently confirmed the fresh-laptop walkthrough. Live quality remains unverified. The team approved the recorded results and stopped after Build and Test.
