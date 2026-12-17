@@ -49618,3 +49618,21 @@ We also choose A for Q1, we want to approve these four scope changes
 **Context**: Follow-up to u01-four-deferrals-20261216. No additional user input.
 
 ---
+
+
+## Interaction | Construction U01 generated-code approval and Build and Test authorization
+
+**Timestamp**: 2026-12-17T00:08:26Z (UTC recording time)
+
+**User Input**:
+```text
+We choose B. We approve the generated U01 code under the amended scope. Please proceed with formal Build and Test, update all documentation and audit records, and push everything to GitHub. Stop before Operations.
+```
+
+**AI Response**: Option B accepted under the four approved scope amendments. Preserve outstanding evidence and the frozen application. Start whole-product Build and Test using isolated, credential-free checks. Publish the sanitized branch only. Keep PR 1 open. No paid requests. Stop before Operations and seek separate results approval. Security and resiliency baselines skipped as disabled. Partial PBT remains enabled.
+
+**Context**: Construction U01 generated-code approval and Build and Test authorization
+
+<!-- audit-event u01-approval-b-formal-20261216 -->
+
+---

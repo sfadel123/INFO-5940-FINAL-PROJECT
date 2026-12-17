@@ -8,9 +8,9 @@
 - Last updated: 2026-12-16 UTC (8090 stabilization)
 - Product type: Greenfield travel planner, with pre-existing standalone example code
 - Workspace routing: Brownfield = true under workspace-detection.md's existing-code rule; analysis limited to examples
-- Current stage: CONSTRUCTION — approved U01 Code Generation in progress
-- Next action: Await the separate team decision on U01 generated code. Keep PR 1 open and live spending paused.
-- Stop boundary: Generated code awaits separate approval after implementation and verification.
+- Current stage: CONSTRUCTION — formal Build and Test in progress
+- Next action: Execute the approved Build and Test plan. Keep PR 1 open and live spending paused.
+- Stop boundary: Stop after Build and Test. Operations excluded.
 
 ## Current checkpoint · December 15, 2026
 
@@ -84,7 +84,7 @@ The seven checked November stages below are the original milestone baseline. The
 - [x] U01 NFR Design — team explicitly approved the two artifacts at 2026-12-12T01:01:53Z; ND-G5 complete.
 - [x] U01 focused local Infrastructure Design — team explicitly approved both artifacts at 2026-12-12T01:04:33Z; ID-G4 complete.
 - [x] U01 Code Generation plan approval — team approved the nine-step plan at 2026-12-12T01:08:13Z.
-- [ ] U01 Code Generation and generated-code approval. Step 8 in progress. Earlier checks remain open. See [verification](construction/U01/code/implementation-verification.md) for current evidence.
+- [x] U01 Code Generation and generated-code approval. Option B under the amended scope. Earlier checks remain open. See [verification](construction/U01/code/implementation-verification.md) for current evidence.
 - [ ] Whole-product Build and Test and team approval
 
 The Inception execution plan is the dated baseline. Review the intake, budget and dictation differences recorded in the U01 plan before reconciling upstream documents.
@@ -1024,6 +1024,10 @@ Team evaluation is conducted separately via Google Form. No responses or persona
 - [ ] Collect outstanding evidence. Individual runs, native browser verification, new laptop setup and evaluation totals remain unconfirmed. Code approval and formal Build and Test remain pending.
 
 - [x] Repeat the offline workflow for the working and public snapshots with three additional property tests. Both passed 522 tests at 85.05% subset coverage.
-- [ ] Await the [U01 generated-code decision](construction/plans/U01-code-approval.md). The scope decision did not authorize formal Build and Test.
+- [x] Record the [U01 generated-code decision](construction/plans/U01-code-approval.md). The scope decision did not authorize formal Build and Test.
 
 - [x] Reproduce UTC fixture failures on 9b5a277 and correct the test date. See [verification](construction/U01/code/implementation-verification.md). Generated-code approval remains pending.
+
+## 16 December 2026 · U01 approved
+
+The team approved public fa14ac1 and the corresponding working implementation under the four recorded deferrals. All 522 offline tests passed locally after the UTC correction. GitHub [push](https://github.com/sfadel123/INFO-5940-FINAL-PROJECT/actions/runs/49937859065) and [PR](https://github.com/sfadel123/INFO-5940-FINAL-PROJECT/actions/runs/49937872283) passed. Historical unchecked items retain their evidence status. Approval does not certify all 176 criteria. Formal Build and Test follows. No Operations.
