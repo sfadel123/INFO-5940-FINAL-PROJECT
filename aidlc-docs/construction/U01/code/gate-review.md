@@ -93,3 +93,7 @@ After code approval, commit, push and reset context at the gate. Execute whole-p
 ## Team clarification · 16 December 2026
 
 One member operated the app with the team present. The team reports reviewing the code. See the [approved scope](../../plans/U01-scope-review.md). The exact version and flows used in the shared run were unspecified.
+
+## Formal review · 16 December 2026
+
+The [U01 decision](../../plans/U01-code-approval.md) approved generated code. See the [formal results](../../build-and-test/build-and-test-summary.md) for measured outcomes, outstanding evidence and the separate pending decision. Earlier observations retain their original scope.

@@ -143,3 +143,7 @@ The team selected coordinated 8090 as the MVP demonstration path. Keep the local
 ## U01 submission scope · 16 December 2026
 
 The team retained the guest planning journey while [deferring four improvements](aidlc-docs/construction/plans/U01-scope-review.md) for the deadline. Missing or repeated recommendations, incomplete edits and unmatched places remain visible limitations.
+
+## Formal verification · 16 December 2026
+
+The [formal Build and Test results](aidlc-docs/construction/build-and-test/build-and-test-summary.md) supersede earlier testing status. The team approved the amended implementation. Offline checks and package installation passed with cached dependencies. Fresh-laptop setup and live quality remain unverified. Results approval is pending.

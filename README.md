@@ -32,9 +32,15 @@ For offline tests and the scripted rehearsal, use the virtual environment and de
 
 Only an authorized hosted operator needs a dedicated [OpenAI project key](https://platform.openai.com/api-keys). On an unconfigured authorized machine, use the hidden prompt in `python3.12 scripts/configure_openai.py`. Check existing configuration with `python3.12 scripts/configure_openai.py --check`. Never replace the demo key for setup. A key alone cannot start the private 8090 environment.
 
-## Development status · 16 December 2026
+## Formal Build and Test · 16 December 2026
 
-Start with the [workflow state](aidlc-docs/aidlc-state.md), [comparison and outstanding requirements](aidlc-docs/construction/U01/code/interactive-comparison.md) and [approved work sequence](aidlc-docs/construction/plans/U01-code-generation-plan.md). The team reviewed working previews, challenged duplicate and missing recommendations, and selected 8090 as the primary MVP foundation. The [quality follow-up](aidlc-docs/construction/U01/code/implementation-verification.md) has offline evidence for multi-stop replacements, detection of repeated visits, automatic public map lookup on 8090 and ticket estimates. A subsequent live run exposed duplicate visits, missing experiences and a failed edit. The [Module 60 review](aidlc-docs/construction/U01/code/gate-review.md) covers live London map recovery and unresolved Rome failures. The 8090 preview uses guest sessions and requires private provider configuration and existing accounting history. See the [offline checks](aidlc-docs/construction/U01/code/implementation-verification.md) for the seeded suite and coverage commands. New live verification requires approval. Code Generation remains open.
+The team approved U01 under the amended scope. The [formal results](aidlc-docs/construction/build-and-test/build-and-test-summary.md) await separate team approval. Both local snapshots passed 522 offline tests each with 85.05% combined preferences and validation coverage. A fresh virtual environment used cached dependencies after the online attempt failed. A teammate still needs to verify setup on a fresh laptop.
+
+[Build and install](aidlc-docs/construction/build-and-test/build-instructions.md) · [Run the full test suite](aidlc-docs/construction/build-and-test/unit-test-instructions.md) · [Review remaining criteria](aidlc-docs/construction/U01/code/criterion-review.md)
+
+## Implementation overview
+
+Start with the [workflow state](aidlc-docs/aidlc-state.md), [comparison and outstanding requirements](aidlc-docs/construction/U01/code/interactive-comparison.md) and [approved work sequence](aidlc-docs/construction/plans/U01-code-generation-plan.md). The team reviewed working previews, challenged duplicate and missing recommendations, and selected 8090 as the primary MVP foundation. The [quality follow-up](aidlc-docs/construction/U01/code/implementation-verification.md) has offline evidence for multi-stop replacements, detection of repeated visits, automatic public map lookup on 8090 and ticket estimates. A subsequent live run exposed duplicate visits, missing experiences and a failed edit. The [Module 60 review](aidlc-docs/construction/U01/code/gate-review.md) covers live London map recovery and unresolved Rome failures. The 8090 preview uses guest sessions and requires private provider configuration and existing accounting history. See the [offline checks](aidlc-docs/construction/U01/code/implementation-verification.md) for the seeded suite and coverage commands. New live verification requires approval. Generated code was approved on 16 December.
 
 | Local port | Role | Entry point |
 |---|---|---|
@@ -44,7 +50,7 @@ Start with the [workflow state](aidlc-docs/aidlc-state.md), [comparison and outs
 
 For an already authorized operator on a configured Mac, the hosted command from the checkout is `PYTHONPATH=src:. python3.12 scripts/interactive_gpt.py` in the activated environment. Hosted modes require the existing private project credential, authenticated Tavily, prior accounting records, promotional coverage and a time-limited admission check. A fresh clone lacks these records. Do not create dummy ledgers or bypass checks. Use 8040 for local setup. Hosted operations can incur charges. This publication grants no live testing permission.
 
-The earlier pilot and planned-scope sections below are historical. The [settlement record](aidlc-docs/construction/U01/code/8091-transport.md) supersedes previous interactive limits. The current preview still has duplicate, coverage and pricing defects. The clean-laptop check and formal Build and Test remain pending.
+The earlier pilot and planned-scope sections below are historical. The [settlement record](aidlc-docs/construction/U01/code/8091-transport.md) supersedes previous interactive limits. The current preview still has duplicate, coverage and pricing defects. The formal results above supersede earlier status notes.
 
 ## Repeatable offline 8090 rehearsal
 
@@ -58,7 +64,7 @@ Open [the temporary planner](http://127.0.0.1:8187/) and check for OFFLINE SIMUL
 
 ## Current demo and setup
 
-Construction is in progress. The demo supports typed and spoken trip planning, live source searches, itinerary previews and saved trips in a browser session. The selected guest flow does not require account verification or a profile. Review the [implementation evidence](aidlc-docs/construction/U01/code/implementation-verification.md) for limits on prices, opening hours and testing.
+The demo supports typed and spoken trip planning, live source searches, itinerary previews and saved trips in a browser session. The selected guest flow does not require account verification or a profile. Review the [implementation evidence](aidlc-docs/construction/U01/code/implementation-verification.md) for limits on prices, opening hours and testing.
 
 From the repository root on macOS, use Python 3.12 and a running local Ollama installation. These are the development setup steps. A teammate still needs to verify a fresh installation.
 
@@ -195,7 +201,7 @@ The browser rejects hosted settings. Leave `TRAVEL_INFERENCE_PROVIDER=local`, `T
 
 The [approved scope](aidlc-docs/inception/requirements/requirements.md#8090-scope-decision--16-december-2026) and [story amendments](aidlc-docs/inception/user-stories/stories.md#8090-scope-decision--16-december-2026) supersede older demo plans for 8090. The local guest journey prioritizes reliable conversation, researched visits and dining, maps, budgets, edits and saved trips. Mandatory email onboarding, multiple hotel-specific itineraries, device-based nearby discovery, recaps and weather are outside this MVP.
 
-The current module 48 run exposed party-count, duplicate, missing experience and edit failures. The [next implementation plan](aidlc-docs/construction/plans/U01-code-generation-plan.md#8090-scope-decision--16-december-2026) awaits approval. No new behavior or completed Build and Test is claimed. The [prior review](reports/8090-decision-review.md) describes the earlier build. Its search-policy concern was resolved by the existing 8090 amendment.
+The historical module 48 run exposed party-count, duplicate, missing experience and edit failures. The [implementation plan](aidlc-docs/construction/plans/U01-code-generation-plan.md#8090-scope-decision--16-december-2026) records subsequent work. See the formal results above. The [prior review](reports/8090-decision-review.md) describes the earlier build. Its search-policy concern was resolved by the existing 8090 amendment.
 
 ### 8090 coordinated MVP verification
 

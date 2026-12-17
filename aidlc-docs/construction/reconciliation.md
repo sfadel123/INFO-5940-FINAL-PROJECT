@@ -1,5 +1,7 @@
 # Construction evidence review · December 15, 2026
 
+This historical review predates [generated-code approval](plans/U01-code-approval.md) and [formal Build and Test](build-and-test/build-and-test-summary.md). The original observations follow.
+
 **The recorded decisions support the work through U01 Code Generation Step 8.** The team has not accepted the generated code or completed whole-product Build and Test. This review records evidence only. Publication and merge remain separate decisions.
 
 ## Reconciliation results

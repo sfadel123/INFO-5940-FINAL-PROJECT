@@ -1,6 +1,6 @@
 # Construction record · U01
 
-**16 December 2026 · Read first.** [Current state](../aidlc-state.md) · [Documentation supplement](reconciliation.md#16-december-2026--publication-supplement) · [Three interactive configurations](U01/code/interactive-comparison.md) · [Pending 8090 plan](plans/U01-8090-stabilization.md). U01 remains in Code Generation. Historical gate references below are unchanged.
+**16 December 2026 · Read first.** [Current state](../aidlc-state.md) · [Documentation supplement](reconciliation.md#16-december-2026--publication-supplement) · [Three interactive configurations](U01/code/interactive-comparison.md) · [Formal Build and Test](build-and-test/build-and-test-summary.md). U01 code is approved. Historical gate references below are unchanged.
 
 | Review question | Where to look |
 |---|---|
@@ -8,10 +8,10 @@
 | What failed and what succeeded? | [Step 8.7](U01/code/step-8-7-comparison.md), [original observations](U01/code/step-8-13-live.md), [v2 results](U01/code/step-8-13-v2-live.md) |
 | Which refactor work was approved? | [Design decisions and separate implementation authorization](plans/U01-8091-review.md), [amendment](U01/nfr-design/8091-planning-refactor.md), [verification record](U01/code/implementation-verification.md) |
 | What changed after the intake failures? | [Transport and accounting](U01/code/8091-transport.md), [decision and outstanding requirements](U01/code/interactive-comparison.md) |
-| What is authorized now? | Search [audit](../audit.md) for dec16-reconciliation-approved. Publication only. |
+| What is authorized now? | Review the [results decision](plans/build-and-test-results.md). Stop before Operations. |
 
 
-**Current stage**  Code Generation, Step 8 of 9. The plan has approval. Generated code and whole-product Build and Test await separate review. Operations is out of scope.
+**Current stage**  Formal Build and Test executed. Team results approval is pending. Operations is out of scope.
 
 Use the [state](../aidlc-state.md) for current status and the [audit](../audit.md) for original messages. If GitHub truncates the large audit, use Raw or download it and search for the timestamps or event names below. Line numbers refer to this snapshot. Times retain their original recording zones.
 

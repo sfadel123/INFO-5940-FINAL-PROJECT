@@ -1,6 +1,6 @@
 # U01 Code Generation Plan
 
-**Status:** Team approved all steps and file paths at 2026-12-12T01:08:13Z (UTC recording time). Implementation in progress.
+**Status:** Team approved all steps and file paths at 2026-12-12T01:08:13Z (UTC recording time). The team approved generated code under the [amended scope](U01-scope-review.md). See [formal results](../build-and-test/build-and-test-summary.md). Earlier unchecked criteria remain visible.
 
 ## Authority and sequence
 
@@ -105,7 +105,7 @@ Approval covers the ordered nine steps and listed paths. Runtime private files a
 
 ## Construction reconciliation recorded 2026-12-13T23:28:07Z
 
-The original nine steps above are the approved baseline. Earlier progress notes describe individual runs. Use this table for current status. A step stays open when only some of its checks passed.
+The original nine steps above are the approved baseline. Earlier progress notes describe individual runs. This table records the December 13 status. A step stays open when only some of its checks passed.
 
 | Step | Evidence in this checkout | Remaining work |
 | --- | --- | --- |

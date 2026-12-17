@@ -49636,3 +49636,21 @@ We choose B. We approve the generated U01 code under the amended scope. Please p
 <!-- audit-event u01-approval-b-formal-20261216 -->
 
 ---
+
+## Build and Test Stage
+
+**Timestamp**: 2026-12-17T00:13:38Z
+
+**Build Status**: Wheel compilation, installation and installed smoke passed using cached packages. Local online dependency installation failed. Fresh-laptop setup remains unverified.
+
+**Test Status**: Both local archives passed 522 tests each with one Starlette warning and 85.05% combined preferences and validation coverage. CI passed on 537c8d4. The local saved-list benchmark does not establish live latency. Native device, individual team runs, live quality and real evaluation evidence remain incomplete. PBT-08 seeded execution verified. Security and resiliency extensions disabled and skipped.
+
+**Files Generated**: build-instructions.md, unit-test-instructions.md, integration-test-instructions.md, performance-test-instructions.md, contract-test-instructions.md, security-test-instructions.md, e2e-test-instructions.md, build-and-test-summary.md, build-and-test-plan.md and build-and-test-results.md.
+
+**Approval Prompt**: Does the team approve the formal Build and Test results under the amended scope? A) Request Changes. B) Approve Results and Stop. Separate results approval pending. Stop before Operations.
+
+**Context**: Construction U01, formal results after Option B generated-code approval. Publish sanitized documentation only. PR 1 remains open. No live spending or application changes.
+
+<!-- audit-event u01-formal-results-prompt-20261216 -->
+
+---

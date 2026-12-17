@@ -363,3 +363,7 @@ The coordinated local 8090 target retains GPT-5.4 mini, authenticated Tavily, th
 ## U01 submission scope · 16 December 2026
 
 The [U01 decision](aidlc-docs/construction/plans/U01-scope-review.md) limits this prototype to synthetic trips on a trusted laptop. Server-side guest expiry and revocation are deferred. No provider, installation or spending changes.
+
+## Formal verification · 16 December 2026
+
+The [formal Build and Test results](aidlc-docs/construction/build-and-test/build-and-test-summary.md) supersede earlier testing status. The team approved the amended implementation. Offline checks and package installation passed with cached dependencies. Fresh-laptop setup and live quality remain unverified. Results approval is pending.
